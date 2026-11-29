@@ -1,0 +1,34 @@
+/// 4-pt spacing scale and fixed sizes of design.md §2.4.
+abstract final class AppSpacing {
+  static const double xxs = 4;
+  static const double xs = 8;
+  static const double sm = 12;
+  static const double md = 16;
+  static const double lg = 20;
+  static const double xl = 24;
+  static const double xxl = 32;
+  static const double xxxl = 44;
+
+  static const double screenCompact = md;
+  static const double screenExpanded = xl;
+
+  /// Minimum touch target on every platform (44 pt iOS and 48 dp Android).
+  static const double minTarget = 48;
+
+  /// Icon inside a control button.
+  static const double controlIcon = 22;
+
+  /// Height of the primary capsule button.
+  static const double capsuleButtonHeight = 56;
+
+  /// Widest the start screen content gets in the expanded layout.
+  static const double startMaxWidth = 480;
+
+  /// Meter bar thickness.
+  static const double meterBarCompact = 14;
+  static const double meterBarExpanded = 24;
+
+  /// Focus ring: 2 px wide, 2 px away from the control.
+  static const double focusRingWidth = 2;
+  static const double focusRingGap = 2;
+}
