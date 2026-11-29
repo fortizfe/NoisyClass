@@ -100,7 +100,9 @@ class ListeningViewModel extends ChangeNotifier {
   }
 
   Future<void> _close(ListeningStatus next) async {
-    await _levels?.cancel();
+    // No events arrive after cancel(); its future (the end of a closing
+    // stream) is not waited for, so it can never stall the queue.
+    unawaited(_levels?.cancel());
     _levels = null;
     await _repository.stop();
     _setLevel(0);
