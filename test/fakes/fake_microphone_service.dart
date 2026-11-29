@@ -1,0 +1,82 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:noisyclass/data/services/microphone_service.dart';
+import 'package:noisyclass/domain/models/microphone_exception.dart';
+
+/// In-memory microphone: the test decides support, permission and devices,
+/// then pushes PCM chunks with [emit].
+class FakeMicrophoneService implements MicrophoneService {
+  bool supported = true;
+  bool permissionGranted = true;
+  bool deviceAvailable = true;
+
+  /// Thrown by [start] when set.
+  MicrophoneException? startError;
+
+  /// When set, [requestPermission] waits for it (to observe `requesting`).
+  Completer<bool>? pendingPermission;
+
+  int permissionRequests = 0;
+  int startCalls = 0;
+  int stopCalls = 0;
+  bool disposed = false;
+
+  StreamController<Uint8List>? _pcm;
+  final StreamController<void> _lost = StreamController<void>.broadcast();
+
+  bool get isCapturing => _pcm != null;
+
+  void emit(Uint8List chunk) => _pcm!.add(chunk);
+
+  /// The platform ends the take (unplugged, interruption): the stream closes
+  /// and [onLost] fires, as `record` does.
+  Future<void> loseMicrophone() async {
+    final pcm = _pcm;
+    _pcm = null;
+    await pcm?.close();
+    _lost.add(null);
+  }
+
+  void failStream(Object error) => _pcm!.addError(error);
+
+  @override
+  Future<bool> isSupported() async => supported;
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return pendingPermission?.future ?? permissionGranted;
+  }
+
+  @override
+  Future<bool> hasInputDevice() async => deviceAvailable;
+
+  @override
+  Future<Stream<Uint8List>> start() async {
+    startCalls++;
+    final error = startError;
+    if (error != null) throw error;
+    final pcm = StreamController<Uint8List>();
+    _pcm = pcm;
+    return pcm.stream;
+  }
+
+  @override
+  Future<void> stop() async {
+    stopCalls++;
+    final pcm = _pcm;
+    _pcm = null;
+    await pcm?.close();
+  }
+
+  @override
+  Stream<void> get onLost => _lost.stream;
+
+  @override
+  Future<void> dispose() async {
+    disposed = true;
+    await stop();
+    await _lost.close();
+  }
+}
