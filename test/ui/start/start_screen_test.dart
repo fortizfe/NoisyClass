@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,14 +18,18 @@ import '../../helpers/pump_app.dart';
 
 void main() {
   late FakeMicrophoneService microphone;
-  late ListeningViewModel listening;
+  ListeningViewModel? created;
+
+  // Created on first use inside the test body, so its futures and streams
+  // live in the test's fake-async zone (not in setUp's real one).
+  ListeningViewModel listening() => created ??= listeningViewModel(microphone);
 
   setUp(() {
     microphone = FakeMicrophoneService();
-    listening = listeningViewModel(microphone);
+    created = null;
   });
 
-  tearDown(() => listening.dispose());
+  tearDown(() => created?.dispose());
 
   Future<void> pumpStart(
     WidgetTester tester, {
@@ -35,7 +40,7 @@ void main() {
   }) => pumpApp(
     tester,
     const StartScreen(),
-    listening: listening,
+    listening: listening(),
     size: size,
     textScale: textScale,
     locale: locale,
@@ -45,7 +50,7 @@ void main() {
   Future<void> failWith(WidgetTester tester, ListeningStatus expected) async {
     await tester.tap(find.text('Start listening'));
     await tester.pumpAndSettle();
-    expect(listening.status, expected);
+    expect(listening().status, expected);
   }
 
   SemanticsNode liveRegionNode(WidgetTester tester, String text) {
@@ -91,7 +96,7 @@ void main() {
       await tester.tap(find.text('Start listening'));
       await tester.pumpAndSettle();
       expect(microphone.permissionRequests, 1);
-      expect(listening.status, ListeningStatus.listening);
+      expect(listening().status, ListeningStatus.listening);
     });
 
     testWidgets('Tab reaches the button and Enter activates it', (
@@ -164,7 +169,7 @@ void main() {
       microphone.permissionGranted = true;
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
-      expect(listening.status, ListeningStatus.listening);
+      expect(listening().status, ListeningStatus.listening);
 
       handle.dispose();
       debugDefaultTargetPlatformOverride = null;
@@ -228,7 +233,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pumpAndSettle();
-      expect(listening.status, ListeningStatus.listening);
+      expect(listening().status, ListeningStatus.listening);
     });
 
     for (final size in [compactSize, expandedSize]) {

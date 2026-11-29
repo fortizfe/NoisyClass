@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/app/localization_delegates.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
@@ -43,7 +44,7 @@ Future<void> pumpApp(
             ? AppTheme.light()
             : AppTheme.dark(),
         locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, app) => MediaQuery(
           data: MediaQuery.of(context)
@@ -63,3 +64,9 @@ Future<void> expectAccessibilityGuidelines(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectLater(tester, meetsGuideline(textContrastGuideline));
 }
+
+/// The `material_ui` [Tooltip] with [message]. (`find.byTooltip` looks for
+/// the Tooltip of `package:flutter/material.dart`.)
+Finder findTooltip(String message) => find.byWidgetPredicate(
+  (widget) => widget is Tooltip && widget.message == message,
+);

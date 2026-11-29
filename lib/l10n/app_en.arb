@@ -3,5 +3,54 @@
   "appTitle": "NoisyClass",
   "@appTitle": {
     "description": "App name. Not translated."
-  }
+  },
+  "startTagline": "Everyone sees in real time how much noise they make, and gets a nudge when it's too much.",
+  "@startTagline": {
+    "description": "HU-01 start screen: what the app does."
+  },
+  "startPrivacy": "The microphone only measures the noise level. Nothing is recorded or sent.",
+  "@startPrivacy": {
+    "description": "HU-01 start screen: what the microphone is used for. On Android this is the explanation read before the system permission dialog (D2)."
+  },
+  "startButton": "Start listening",
+  "retryButton": "Try again",
+  "deniedTitle": "NoisyClass can't measure without the microphone",
+  "deniedIos": "To turn it on: Settings > NoisyClass > Microphone.",
+  "deniedAndroid": "To turn it on: Settings > Apps > NoisyClass > Permissions > Microphone.",
+  "deniedMacos": "To turn it on: System Settings > Privacy & Security > Microphone > NoisyClass.",
+  "deniedWindows": "To turn it on: Settings > Privacy & security > Microphone > Let desktop apps access your microphone.",
+  "deniedWeb": "To turn it on: click the microphone or lock icon in the address bar, allow the microphone and press Try again.",
+  "deniedOther": "Allow NoisyClass to use the microphone in the system settings and press Try again.",
+  "noMicrophoneTitle": "No microphone found",
+  "noMicrophoneBody": "Connect a microphone, or check that no other app is using it.",
+  "noMicrophoneLinux": "On Linux, NoisyClass needs the audio tools. Install them with:",
+  "unsupportedTitle": "This browser can't use the microphone",
+  "unsupportedBody": "Open NoisyClass in a recent version of Chrome, Edge, Firefox or Safari.",
+  "meterLabel": "Noise level",
+  "meterOutOf": "out of 100",
+  "meterSemantics": "Noise level: {level} out of 100",
+  "@meterSemantics": {
+    "description": "Screen reader label of the meter.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "meterUnavailableSemantics": "Noise level: {state}",
+  "@meterUnavailableSemantics": {
+    "description": "Screen reader label of the meter when there is no level.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "meterMicOff": "Microphone off",
+  "meterPaused": "Paused",
+  "meterDisconnected": "No microphone",
+  "micTurnOff": "Turn microphone off",
+  "micTurnOn": "Turn microphone on",
+  "micLostTitle": "The microphone was disconnected",
+  "micLostBody": "Check that it is connected and press Try again."
 }
