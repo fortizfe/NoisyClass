@@ -1,0 +1,50 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/app/app.dart';
+import 'package:noisyclass/l10n/app_localizations.dart';
+import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
+import 'package:noisyclass/ui/start/widgets/start_screen.dart';
+
+import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/pcm.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('start → permission → the meter rises with sound', (
+    tester,
+  ) async {
+    final microphone = FakeMicrophoneService();
+    await tester.pumpWidget(App(microphone: microphone));
+    await tester.pumpAndSettle();
+
+    // The app follows the system language: read the texts from it.
+    final l10n = AppLocalizations.of(tester.element(find.byType(StartScreen)));
+    await tester.tap(find.text(l10n.startButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(MainScreen), findsOneWidget);
+    expect(microphone.isCapturing, isTrue);
+
+    for (var i = 0; i < 10; i++) {
+      microphone.emit(loudPcm());
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle();
+
+    final value = tester.widget<MeterBar>(find.byType(MeterBar)).value;
+    expect(value, isNotNull);
+    expect(value, greaterThan(0));
+    expect(find.text('$value'), findsOneWidget);
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is Tooltip && widget.message == l10n.micTurnOff,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(microphone.isCapturing, isFalse);
+    expect(find.text(l10n.meterMicOff), findsOneWidget);
+  });
+}
