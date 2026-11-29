@@ -47,12 +47,12 @@ class ListeningViewModel extends ChangeNotifier {
     }
   });
 
-  /// The microphone switch of the main screen.
+  /// The microphone switch of the main screen (it also reconnects).
   Future<void> toggleMicrophone() => _enqueue(() async {
     switch (_status) {
       case ListeningStatus.listening:
         await _close(ListeningStatus.micOff);
-      case ListeningStatus.micOff:
+      case ListeningStatus.micOff || ListeningStatus.disconnected:
         await _open(inSession: true);
       case _:
         return;

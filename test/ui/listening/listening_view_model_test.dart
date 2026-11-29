@@ -225,6 +225,14 @@ void main() {
       expect(viewModel.status, ListeningStatus.micOff);
     });
 
+    test('the microphone switch reconnects after a disconnection', () async {
+      await startListening();
+      await microphone.loseMicrophone();
+      await pumpEventQueue();
+      await viewModel.toggleMicrophone();
+      expect(viewModel.status, ListeningStatus.listening);
+    });
+
     test('retry after a disconnection listens again', () async {
       await startListening();
       await microphone.loseMicrophone();
