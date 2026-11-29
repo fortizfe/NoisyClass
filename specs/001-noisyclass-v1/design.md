@@ -1,0 +1,291 @@
+# 001 — NoisyClass v1 · Identidad visual (propuesta)
+
+**Estado: VALIDADA por el usuario el 2026-11-29** (con el acento cambiado a azul del sistema; ver §8). Estilo pedido:
+"minimalista Apple-like": fondo neutro, materiales translúcidos y acentos de color.
+Construida con `flutter-design`, `apple-design` y `emil-design-eng`. Tokens en
+`lib/ui/core/theme/` (ningún hex, `Duration` ni `Curve` fuera de ahí).
+
+## 1. Idea
+La pantalla es de las **bolas**: son el único color fuerte. Todo lo demás (medidor, controles,
+ajustes) es vidrio neutro y discreto que flota encima, con un solo acento azul (el azul del sistema) para lo
+interactivo y un rojo reservado para "por encima del umbral". Sensación buscada: **calma
+lúdica**, juguetona en las bolas y tranquila en el chrome. Debe verse bien en una pizarra
+digital a 6 m y en un móvil en la mano.
+
+## 2. Tokens
+
+### 2.1 Color (claro / oscuro). Sigue al sistema; contraste medido con WCAG 2.x
+Vidrio = relleno translúcido sobre el fondo. Los ratios se calculan con el color resultante
+(vidrio al 80 % sobre el fondo neutro y sobre el fondo acuático de Burbujas, el peor caso).
+
+| Rol | Claro | Oscuro | Contraste (claro / oscuro) |
+|---|---|---|---|
+| `canvas` (fondo de app) | `#F2F2F7` | `#000000` | — |
+| `glass` (relleno) | `#FFFFFF` α 0,80 → `#FCFCFD` | `#1C1C1E` α 0,80 → `#161618` | — |
+| `glassEdge` (borde 0,5 px) | `#000000` α 0,06 + brillo superior `#FFFFFF` α 0,6 | `#FFFFFF` α 0,10 | — |
+| `labelPrimary` | `#000000` | `#FFFFFF` | 20,5 / 18,1 sobre vidrio · 19,3 / 15,6 sobre vidrio acuático |
+| `labelSecondary` | `#3C3C43` α 0,78 | `#EBEBF5` α 0,70 | 5,56 / 7,92 · acuático 5,34 / 7,20 |
+| `accent` (azul del sistema) | `#0066D6` | `#409CFF` | texto sobre vidrio 5,29 / 6,38 · acuático 4,98 / 5,53 · contra `canvas` 4,86 / 7,42 · contra `meterTrack` 4,19 / 4,06 |
+| `onAccent` (texto sobre botón) | `#FFFFFF` | `#000000` | 5,42 / 7,42 |
+| `over` (por encima del umbral) | `#D70015` | `#FF6961` | sobre vidrio 5,25 / 6,41 · acuático 4,94 / 5,55 |
+| `onOver` | `#FFFFFF` | `#000000` | 5,38 / 7,45 |
+| `meterTrack` | `#787880` α 0,20 | `#787880` α 0,36 | decorativo: la información la dan el relleno y el número |
+| `thresholdMarker` | `labelPrimary` | `labelPrimary` + contorno 1,5 px `#000000` | contra relleno `accent`: 3,87 (negro) / 7,42 (contorno negro; el blanco solo daría 2,83) · contra vidrio 20,5 / 18,1 · atenuada al 60 % (alerta desactivada): 5,69 / 7,09 (≥ 3:1 UI) |
+| `focusRing` (2 px, separación 2 px) | `accent` | `accent` | contra `canvas`: 4,86 / 7,42 |
+
+- Todo texto que se usa para leer cumple ≥ 4,5:1; todo componente de UI ≥ 3:1, en ambos modos y sobre el fondo acuático.
+- "Por encima del umbral" nunca solo por color: el número lleva un indicador ▲ y el texto "Por encima del umbral". (En claro, `accent` y `over` tienen casi la misma luminancia —1,01:1—, así que el indicador y el texto son obligatorios, no un extra.)
+- No se usa `labelTertiary` para texto con información.
+- **Alto contraste** (`MediaQuery.highContrastOf`): vidrio → sólido (`#FFFFFF` / `#1C1C1E`), borde 1 px `labelPrimary` α 0,5, pista del medidor α 0,45.
+
+### 2.2 Paleta de las bolas (temas Bolas de colores y Números)
+10 tonos del sistema; en Números el numeral usa la tinta que da ≥ 4,5:1 (verificado):
+
+| # | Color | Numeral | Contraste |
+|---|---|---|---|
+| 1 | rojo `#FF3B30` | tinta `#1C1C1E` | 4,80 |
+| 2 | naranja `#FF9500` | tinta | 7,74 |
+| 3 | amarillo `#FFCC00` | tinta | 11,25 |
+| 4 | verde `#34C759` | tinta | 7,66 |
+| 5 | turquesa `#00C7BE` | tinta | 8,03 |
+| 6 | cian `#32ADE6` | tinta | 6,69 |
+| 7 | azul `#0062CC` | blanco | 5,80 |
+| 8 | índigo `#5856D6` | blanco | 5,65 |
+| 9 | morado `#8944AB` | blanco | 6,04 |
+| 10 | rosa `#FF2D55` | tinta | 4,67 |
+
+Las bolas son decorativas (no transmiten información por sí mismas): no se les exige contraste con el fondo.
+
+### 2.3 Tipografía
+- **Nativo**: fuente del sistema (SF Pro en iOS/macOS, Roboto en Android, Segoe UI en Windows, la de fontconfig en Linux). No se empaqueta.
+- **Web**: Roboto empaquetada (necesaria para no pedir fuentes a Google; ver plan HU-11).
+- Cifras del medidor y del contador con `FontFeature.tabularFigures()` (no bailan al cambiar).
+
+| Estilo | Tamaño/interlineado, peso, tracking | Uso |
+|---|---|---|
+| `meterValueCompact` | 56/56, w700, −1,2 | Número del nivel (compacto) |
+| `meterValueExpanded` | clamp(alto×0,12, 88, 176)/1,0, w700, −2,5 | Número del nivel (expandido, legible a 6 m) |
+| `alertCompact` | 44/48, w800, −0,8 | Mensaje del aviso (compacto) |
+| `alertExpanded` | clamp(ancho×0,07, 72, 160)/1,05, w800, −2,0 | Mensaje del aviso (expandido) |
+| `largeTitle` | 34/41, w700, −0,4 | "NoisyClass" en inicio, "Ajustes" |
+| `title3` | 20/25, w600, −0,2 | Títulos de estado de error |
+| `headline` | 17/22, w600, −0,2 | Etiquetas de fila, botones |
+| `body` | 17/22, w400, 0 | Explicaciones |
+| `subheadline` | 15/20, w400, 0 | Valores, etiqueta "Nivel de ruido", "Umbral 60" |
+| `footnote` | 13/18, w400, +0,1 | Nota de privacidad, ayuda de ajustes |
+
+- Escalado de texto: todo el texto escala hasta 200 %. **Excepción justificada**: los dos estilos de número del medidor y los del aviso ya son "texto grande" y se limitan a `textScaler.clamp(maxScaleFactor: 1,3)` para no salirse de su contenedor; además el aviso usa `FittedBox(fit: scaleDown)` y admite dos líneas.
+
+### 2.4 Espaciado, radios, sombras
+- Espaciado (escala de 4 pt): 4, 8, 12, 16, 20, 24, 32, 44. Margen de pantalla: 16 (compacto) / 24 (expandido).
+- Radios: 10 controles · 16 tarjetas y filas agrupadas · 24 hojas y paneles · cápsula (altura/2) para la barra de controles y botones redondos. `RoundedSuperellipseBorder` donde esté disponible.
+- Sombras: vidrio pequeño `0 2 8` negro α 0,08; vidrio grande `0 8 32` negro α 0,12 (oscuro: α 0,4). Sin separadores de 1 px: se separa con espacio.
+- Objetivos táctiles: mínimo 48×48 en todas las plataformas (cumple 44 pt iOS y 48 dp Android a la vez).
+
+### 2.5 Movimiento (`MotionTokens`)
+| Token | Valor | Uso |
+|---|---|---|
+| `press` | 120 ms, `Cubic(0.23, 1, 0.32, 1)`, escala 0,96 | Pulsar botones (feedback en pointer-down) |
+| `fade` | 200 ms ease-out | Cambios de estado, textos |
+| `meterFollow` | 120 ms ease-out | Barra del nivel entre muestras |
+| `sheet` | muelle 0,35 s, rebote 0 | Hoja y panel de ajustes (entra y sale por el mismo lado) |
+| `alertIn` | muelle 0,45 s, rebote 0,35; escala 0,6→1 + opacidad | Aparición del mensaje (rebote justificado: es el momento lúdico) |
+| `alertOut` | 250 ms ease-in; escala 1→0,96 + opacidad | Salida del mensaje |
+| `alertShake` | 500 ms, 6 px con caída lineal, 12 Hz, solo traslación | Temblor de las bolas |
+| `themeSwap` | 250 ms: 120 ms fundido a 0 → cambio → 130 ms a 1 | Cambio de tema |
+| `bubblePop` | 180 ms: anillo 1→1,35 + opacidad a 0 | Reventar burbuja |
+
+## 3. Componentes compartidos (`lib/ui/core/widgets/`)
+- `GlassSurface` — relleno `glass` + `glassEdge` + sombra; parámetro `blur` (por defecto **sin** desenfoque: el chrome está sobre fondo estático; con desenfoque σ 24 solo la cápsula del aviso y el panel de ajustes). Alto contraste → sólido.
+- `Pressable` — escala 0,96 en pointer-down, vuelve con muelle; cursor de clic; háptico `selectionClick` en iOS al confirmar; movimiento reducido → atenuación de opacidad en vez de escala.
+- `ControlButton` — botón redondo 48×48 sobre `Pressable`, icono 22, `tooltip` = etiqueta accesible, anillo de foco `focusRing`; variante "con etiqueta" (icono + texto) para expandido.
+
+## 4. Pantallas
+
+Breakpoint por ancho de ventana: **compacto < 840 ≤ expandido**.
+
+### 4.1 Inicio
+Compacto (390×844):
+```
+┌──────────────────────────────────┐
+│                                  │
+│                                  │
+│           ●  ●                   │  ← marca: 3 bolas de colores apoyadas sobre una barra
+│          ●●▁▁▁▁▁▁▁               │
+│                                  │
+│           NoisyClass             │  largeTitle
+│                                  │
+│   El grupo ve en tiempo real     │  body, centrado, máx. 34 caracteres por línea
+│   cuánto ruido hace y recibe     │
+│   un aviso si se pasa.           │
+│                                  │
+│  ╭────────────────────────────╮  │
+│  │     Empezar a escuchar     │  │  botón cápsula 56 alto, accent / onAccent
+│  ╰────────────────────────────╯  │
+│                                  │
+│   [candado] Solo se mide el      │  footnote, labelSecondary
+│   nivel. Nada se graba ni se     │
+│   envía.                         │
+│ ●  ● ●   ●  ●  ●   ● ●  ●   ●  ● │  ← fila de bolas estáticas (decorativas, sin animación)
+└──────────────────────────────────┘
+```
+Expandido: el mismo bloque centrado, ancho máximo 480, marca más grande; la fila de bolas ocupa todo el ancho inferior. Sin dos columnas: es una única acción.
+
+Estados de error (sustituyen texto + botón por una tarjeta de vidrio con icono, título, instrucciones de la plataforma y "Reintentar"; `liveRegion`):
+```
+  ╭────────────────────────────────╮
+  │ [micro tachado]                │
+  │ Sin micrófono no se puede medir│  title3
+  │ Para activarlo: Ajustes >      │  body, texto específico de la plataforma
+  │ NoisyClass > Micrófono.        │
+  │ ╭──────────────╮               │
+  │ │  Reintentar  │               │
+  │ ╰──────────────╯               │
+  ╰────────────────────────────────╯
+```
+Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: incluye `sudo apt install pulseaudio-utils ffmpeg`) · navegador no compatible (recomienda Chrome, Edge, Firefox o Safari recientes) · micrófono desconectado (este aparece en la pantalla principal como banner).
+
+### 4.2 Principal — compacto (vertical)
+```
+┌──────────────────────────────────┐
+│ ╭──────────────────────────────╮ │  franja del medidor: GlassSurface radio 24, margen 16
+│ │ Nivel de ruido           42  │ │  subheadline · meterValueCompact
+│ │ ▓▓▓▓▓▓▓▓▓▓▓░░░░░░┃░░░░░░░░░░ │ │  barra 14 alto, radio 7; ┃ = marca del umbral (pulgar 4×28 + asa 28×28 invisible para el toque)
+│ │                Umbral 60      │ │  etiqueta bajo la marca
+│ ╰──────────────────────────────╯ │
+│                                  │
+│                                  │
+│            área de juego         │  las bolas no pasan bajo la franja ni la barra
+│        ●     ●                   │
+│   ●  ●   ●  ●  ●   ●   ●  ●      │
+│ ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● │
+│ ╭──────────────────────────────╮ │  barra de controles: cápsula de vidrio, zona del pulgar
+│ │ [Micro]  Avisos 2 [↺]  [⛶] [⚙]│ │  botones 48×48; "Avisos 2" es texto (no botón)
+│ ╰──────────────────────────────╯ │
+└──────────────────────────────────┘
+```
+- Por encima del umbral: el relleno pasa de `accent` a `over` y junto al número aparece "▲" (con semántica "por encima del umbral").
+- Micrófono apagado: número "—", barra vacía, texto "Micrófono apagado" con icono de micro tachado; el botón de micro cambia icono y etiqueta ("Encender micrófono").
+- Alerta desactivada (decisión del usuario, P7 = a): marca visible y movible, atenuada al 60 % de opacidad, con la etiqueta "Aviso desactivado" bajo la marca.
+- Horizontal compacto (< 840 de ancho, poco frecuente): igual, con la franja más baja (número a la derecha de la barra en una sola fila).
+
+### 4.3 Principal — expandido (pizarra, escritorio, tablet horizontal)
+```
+┌────────────────────────────────────────────────────────────────────────────────────┐
+│ ╭────────────────────────────────────────────────────────────────────────────────╮ │
+│ │            Nivel de ruido                                       Avisos en esta  │ │
+│ │   42      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░┃░░░░░░░░░░░░░░░░░░   sesión   2     │ │
+│ │  de 100                                   Umbral 60                [Reiniciar]  │ │
+│ │                                                         [Micro] [⛶] [⚙ Ajustes]│ │
+│ ╰────────────────────────────────────────────────────────────────────────────────╯ │
+│                                                                                    │
+│                                   área de juego                                    │
+│                  ●          ●                                                      │
+│     ●    ●   ●      ●   ●       ●     ●   ●     ●    ●    ●      ●   ●    ●        │
+│ ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● │
+└────────────────────────────────────────────────────────────────────────────────────┘
+```
+- Franja superior de vidrio a todo el ancho (margen 24): número enorme (`meterValueExpanded`) a la izquierda, barra larga (alto 24, radio 12) en el centro, contador y controles a la derecha. La barra larga da resolución y se lee desde el fondo.
+- Controles con etiqueta visible en expandido ("Ajustes", "Pantalla completa").
+- Pantalla completa: la franja y las bolas se reajustan al nuevo tamaño (HU-02/HU-10).
+
+### 4.4 Aviso
+```
+                ╭─────────────────────────╮
+                │       ¡Shhh!            │   cápsula de vidrio con desenfoque σ 24, radio 28
+                ╰─────────────────────────╯   alertCompact / alertExpanded, labelPrimary
+     ●>  ●<   ●>    ●<  ●>   ●<   ●>   ●<      bolas "enfadadas" (cejas fruncidas) saltando
+```
+- Posición: centro del área de juego (nunca tapa el medidor). Ancho máx. 90 % del área; dos líneas como mucho.
+- Entra con `alertIn`, se queda ~2 s y sale con `alertOut`. Si salta otro aviso mientras está visible, se reinicia la cuenta (sin parpadeo: no sale y vuelve a entrar).
+- Bolas: cambian a su aspecto "enfadado" (motivo común a todos los temas: **cejas fruncidas**), dan un salto grande contra la gravedad y tiemblan (`alertShake`). Vuelven a su aspecto al desaparecer el mensaje.
+- Destellos: 0. No hay cambios de luminancia de áreas grandes; el cambio de aspecto ocurre 2 veces por aviso (entrada y salida), separado ≥ 2 s.
+- **Movimiento reducido**: el mensaje aparece y se va con `fade` (sin escala ni rebote), sin salto ni temblor; el cambio de aspecto de las bolas se mantiene.
+
+### 4.5 Ajustes
+Compacto: hoja inferior modal (92 % de alto, asa visible, arrastrable para cerrar, desenfoque en el fondo de la hoja, atenuación del fondo α 0,2), título grande "Ajustes" y botón "Cerrar". Expandido: panel lateral derecho de 400 de ancho, **debajo de la franja del medidor** (no lo tapa), sin atenuación, entra y sale por la derecha (`sheet`); Esc o "Cerrar".
+
+```
+╭──────────────────────────────────╮
+│ Ajustes                 [Cerrar] │  largeTitle
+│                                  │
+│ AVISO                            │  encabezado de sección (footnote, mayúsculas, labelSecondary)
+│ ╭──────────────────────────────╮ │
+│ │ Aviso                  [ on ]│ │  Switch.adaptive
+│ │ Umbral                    60 │ │
+│ │ ─────────────●───────────    │ │  Slider 0–100
+│ │ Tiempo por encima       2 s  │ │  0,5–10 s
+│ │ ───●──────────────────────   │ │
+│ │ Pausa entre avisos      5 s  │ │  0–30 s
+│ │ ───●──────────────────────   │ │
+│ │ Sonido   (•) Shh ( ) Pitido  │ │  selector segmentado, 3 opciones, vista previa al elegir
+│ │          ( ) Sin sonido      │ │
+│ ╰──────────────────────────────╯ │
+│ ANIMACIÓN                        │
+│ ╭──────────────────────────────╮ │
+│ │ Tema                         │ │
+│ │ ┌──────┐┌──────┐┌──────┐     │ │  rejilla de tarjetas 2 col (compacto) / 2 col (panel)
+│ │ │ ●●●  ││ (:)  ││ 1 2 3│ ... │ │  vista previa estática + nombre; seleccionada: borde accent 2 px + marca ✓
+│ │ │Bolas ││Caras ││Núm.  │     │ │
+│ │ └──────┘└──────┘└──────┘     │ │
+│ │ Sensibilidad          100 %  │ │  10–200 %
+│ │ Número de bolas  [Automático]│ │  interruptor "Automático"; si está apagado, slider 25–máx
+│ │ Reducir movimiento     [off] │ │  bloqueado y activado si el sistema lo pide ("Activado por el sistema")
+│ ╰──────────────────────────────╯ │
+│ MICRÓFONO                        │
+│ ╭──────────────────────────────╮ │
+│ │ Micrófono   Interno (MacBook)│ │  lista desplegable; iOS: "Micrófono del sistema" + explicación
+│ ╰──────────────────────────────╯ │
+│ IDIOMA                           │
+│ ╭──────────────────────────────╮ │
+│ │ (•) Sistema ( ) Español      │ │
+│ │ ( ) English                  │ │
+│ ╰──────────────────────────────╯ │
+│        Restablecer ajustes       │  botón de texto en `over`, con diálogo de confirmación
+╰──────────────────────────────────╯
+```
+- Si "Aviso" está apagado, las filas de tiempos y sonido se ocultan (con `fade`).
+- Cada slider anuncia nombre, valor y unidad; con texto al 200 % la etiqueta y el valor pasan a dos líneas.
+- Orden de foco: de arriba abajo; "Cerrar" es el primero.
+
+### 4.6 Diálogos de confirmación
+`AlertDialog.adaptive` (Cupertino en iOS/macOS, Material en el resto): "¿Reiniciar contador?" — "Cancelar" / "Reiniciar"; "¿Restablecer ajustes?" — "Cancelar" / "Restablecer" (destructivo en `over`). El foco vuelve al botón que lo abrió.
+
+## 5. Temas (arte propio, dibujado con vectores en código)
+Todos se rasterizan a sprites (`SpriteAtlas`). "Enfadado" = mismo motivo en todos: dos cejas fruncidas en tinta `#1C1C1E` (blanco en Burbujas oscuro).
+
+| Tema | Aspecto normal | Aspecto enfadado | Fondo |
+|---|---|---|---|
+| **Bolas de colores** (defecto) | Esferas con degradado radial del tono (paleta 2.2) a un 12 % más oscuro abajo a la derecha, reflejo especular elíptico blanco α 0,55 arriba a la izquierda (30 % del radio), borde interior sutil. Tamaños 0,7–1,3 | Aparecen cara enfadada: cejas fruncidas + dos ojos punto + boca en arco hacia abajo | `canvas` |
+| **Caras** | Discos planos (amarillo, naranja, rosa, verde, cian, morado) con 6 expresiones: sonrisa, risa, guiño, sorpresa "o", lengua fuera, dormido. Trazo de tinta 8 % del radio. Ruedan | Todas pasan a cara enfadada con mejillas rojas α 0,25 | `canvas` |
+| **Números** | Discos de la paleta 2.2 con el numeral 1–10 en w800 a 1,05×radio, tinta según la tabla de contraste, anillo interior α 0,15. No ruedan (el número siempre derecho) | Cejas fruncidas sobre el numeral | `canvas` |
+| **Ojos** | Esclerótica blanca `#FFFFFF` con borde `#D1D1D6`, iris de 6 colores (azul, verde, avellana, marrón `#8E5B3A`, gris, violeta) al 45 % del radio, pupila negra al 20 %, brillo. Ruedan (el iris "gira") | Párpado superior oblicuo `#3A3A3C` tapando el 35 % + pupila más pequeña | `canvas` |
+| **Burbujas** | Burbujas transparentes: relleno blanco α 0,08, borde iridiscente (cian → magenta α 0,6), reflejo en media luna. Suben (gravedad hacia arriba) | Cejas fruncidas (tinta en claro, blanco en oscuro) | Acuático: degradado vertical claro `#E3F4FD → #9ED8F2`, oscuro `#06263A → #0C4A66`; estático (sin rayos animados) |
+
+- Reventar burbuja: anillo que se expande y se desvanece en 180 ms; movimiento reducido → fundido de 150 ms.
+- Selector de temas: vista previa = 3 sprites estáticos sobre el fondo del tema; seleccionado con borde + ✓ + `Semantics(selected: true)`; nunca solo por color.
+- Cambio de tema: `themeSwap` (fundido sin destello: nunca pasa por blanco ni por negro).
+
+## 6. Marca e icono (decisión del usuario: icono propio en HU-01)
+Icono: fondo azul `#0066D6` en superelipse; tres bolas (rojo, amarillo, cian) apoyadas sobre una barra blanca de nivel con una pequeña marca de umbral. Sin texto.
+
+## 7. Movimiento reducido (sistema o interruptor propio) — resumen
+| Elemento | Normal | Reducido |
+|---|---|---|
+| Saltos por ruido | hasta ~85 % del alto | hasta ~30 %, subida suavizada, menos rebote |
+| Aviso: mensaje | muelle con rebote + escala | fundido 200 ms |
+| Aviso: bolas | aspecto enfadado + salto + temblor | solo aspecto enfadado |
+| Lanzar bolas | hasta 4 000 px/s | hasta 800 px/s |
+| Inclinación | activa (Android/iOS) | desactivada |
+| Reventar burbuja | anillo 180 ms | fundido 150 ms |
+| Botones | escala 0,96 | atenuación de opacidad |
+| Hoja/panel de ajustes | desliza | fundido |
+| Cambio de tema | fundido | fundido (se mantiene; solo opacidad) |
+
+## 8. Validación del usuario (2026-11-29)
+1. **Acento: cambiado a azul del sistema** `#0066D6` (claro) / `#409CFF` (oscuro) en lugar de índigo. Contraste AA verificado (§2.1). El rojo de "por encima del umbral" (`#D70015` / `#FF6961`) se mantiene.
+2. Disposición del medidor (franja superior en expandido; franja + barra inferior de controles en compacto): **aprobada**.
+3. Ajustes (hoja en compacto, panel lateral bajo la franja en expandido): **aprobado**. El tema solo se elige en Ajustes (sin acceso directo).
+4. Cejas fruncidas como reacción común de todos los temas: **aprobadas**.
+5. Arte de cada tema: aprobada la descripción; se revisa con capturas en los PR de HU-02 y HU-08/09 (DoD de esas HUs).
+6. Fuente del sistema en nativo y Roboto en web: **aprobada**.

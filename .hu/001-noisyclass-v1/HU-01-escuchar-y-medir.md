@@ -78,9 +78,13 @@ resto de HUs se construyan encima.
   no se corta ni se solapa nada.
 
 ### Plataformas (permisos nativos)
-- **Dado** Android, iOS o macOS, **cuando** se pide el micrófono, **entonces** el
-  diálogo del sistema muestra un texto de uso en ES/EN que explica que solo se mide
-  el nivel.
+- **Dado** iOS o macOS, **cuando** se pide el micrófono, **entonces** el diálogo del
+  sistema muestra un texto de uso en ES/EN que explica que solo se mide el nivel.
+- **Dado** Android, **cuando** se pide el micrófono, **entonces** la explicación es la
+  frase de la pantalla de inicio (que se lee antes de pulsar "Empezar a escuchar") y el
+  diálogo lo pone el sistema con su propio texto, que la app no puede cambiar.
+- **Dado** cualquier plataforma, **cuando** se instala o se abre la app, **entonces** se
+  ve el icono propio de NoisyClass (no el de Flutter).
 - **Dado** cada plataforma (web, macOS, Windows, Linux, Android, iOS), **cuando** se
   ejecuta el build local, **entonces** el flujo inicio → permiso → medidor funciona.
 
@@ -104,6 +108,10 @@ Bloqueada por: — · Bloquea a: HU-02, HU-11 (y, a través de ellas, al resto)
 - Textos en ES y EN; el idioma por defecto es el del sistema (inglés si no es ES ni EN). — fuente: usuario
 - Repositorio en GitHub, CI en GitHub Actions, lints estrictos y cobertura ≥ 80 %. — fuente: usuario
 - La referencia mide el volumen como la media del espectro de frecuencias (FFT 1024, suavizado 0,3). Es solo orientativo: el método lo decide el architect. — fuente: código de bouncyballs.org
+- Diálogo de permiso: el texto de uso ES/EN solo existe en iOS y macOS; en Android la explicación es la frase de la pantalla de inicio y el diálogo lo pone el sistema. — fuente: usuario (2026-11-29)
+- Icono propio sencillo (tres bolas sobre una barra de nivel, ver `specs/001-noisyclass-v1/design.md` §6), generado para las 6 plataformas en esta HU. — fuente: usuario (2026-11-29)
+- Identificador de la app: `io.github.fortizfe.noisyclass`. — fuente: usuario (2026-11-29)
+- Linux: las dependencias de audio (`pulseaudio-utils`, `ffmpeg`) se documentan en el README y, si faltan, la app lo indica en el mensaje de "No se ha encontrado ningún micrófono". — fuente: usuario (2026-11-29)
 
 ## Buenas prácticas exigidas
 - Tests: Test-First (`test-first`). La lógica de nivel se prueba con una fuente de audio falsa (unit). Las pantallas y estados de permiso, con widget tests. El flujo inicio → medidor, con integration_test.

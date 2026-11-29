@@ -23,6 +23,10 @@ no lo dispara.
 - **Dado** el control de umbral, **cuando** lo muevo con ratón, dedo o teclado
   (flechas), **entonces** el umbral cambia entre 0 y 100 en pasos de 1 y la marca
   se actualiza al momento. El lector de pantalla anuncia "Umbral: N".
+- **Dado** la alerta desactivada (interruptor de HU-06), **cuando** veo el medidor,
+  **entonces** la marca del umbral sigue visible pero atenuada, con la etiqueta "Aviso
+  desactivado" / "Alert off", y se puede seguir moviendo. El lector de pantalla anuncia
+  "Umbral: N, aviso desactivado".
 
 ### Disparo sostenido
 - **Dado** el umbral 60, un tiempo sostenido de 2 s y una pausa de 5 s,
@@ -74,6 +78,8 @@ Bloqueada por: HU-02 (bolas) · Bloquea a: HU-04, HU-05
 - Reacción de las bolas: cambian de aspecto, salto grande y temblor. — fuente: usuario
 - Accesibilidad: movimiento reducido, sin destellos peligrosos y aviso multimodal. — fuente: usuario
 - Referencia: el mensaje dura unos 2 s, igual que en bouncyballs.org. — fuente: código de bouncyballs.org
+- Con la alerta desactivada, la marca del umbral sigue visible, atenuada y movible, con la etiqueta "Aviso desactivado". — fuente: usuario (2026-11-29)
+- El control de umbral está en el medidor y también en Ajustes (HU-06); los dos editan el mismo valor. — fuente: architect (plan aprobado por el usuario, 2026-11-29)
 
 ## Buenas prácticas exigidas
 - Tests: Test-First (`test-first`). El detector de umbral sostenido y la pausa se prueban en unit tests con reloj y fuente de nivel falsos (sin esperas reales). El aviso y las semantics, con widget tests.
