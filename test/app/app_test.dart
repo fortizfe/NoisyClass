@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
@@ -42,5 +43,19 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
     expect(microphone.disposed, isTrue);
+  });
+
+  testWidgets('speaks the system language: Spanish', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('es', 'ES')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(App(microphone: FakeMicrophoneService()));
+    expect(find.text('Empezar a escuchar'), findsOneWidget);
+  });
+
+  testWidgets('falls back to English for any other language', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('fr', 'FR')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(App(microphone: FakeMicrophoneService()));
+    expect(find.text('Start listening'), findsOneWidget);
   });
 }
