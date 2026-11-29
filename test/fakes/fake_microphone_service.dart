@@ -34,7 +34,8 @@ class FakeMicrophoneService implements MicrophoneService {
   Future<void> loseMicrophone() async {
     final pcm = _pcm;
     _pcm = null;
-    await pcm?.close();
+    // Not awaited: close() only completes once someone has listened.
+    unawaited(pcm?.close());
     _lost.add(null);
   }
 
@@ -46,7 +47,7 @@ class FakeMicrophoneService implements MicrophoneService {
   @override
   Future<bool> requestPermission() async {
     permissionRequests++;
-    return pendingPermission?.future ?? permissionGranted;
+    return await pendingPermission?.future ?? permissionGranted;
   }
 
   @override
@@ -67,7 +68,7 @@ class FakeMicrophoneService implements MicrophoneService {
     stopCalls++;
     final pcm = _pcm;
     _pcm = null;
-    await pcm?.close();
+    unawaited(pcm?.close());
   }
 
   @override

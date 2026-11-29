@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:record/record.dart';
 
-/// Stands in for `record`'s [AudioRecorder] so [MicrophoneService] can be
+/// Stands in for `record`'s [AudioRecorder] so `MicrophoneService` can be
 /// tested without the platform plugin.
 class FakeAudioRecorder implements AudioRecorder {
   bool encoderSupported = true;
@@ -11,11 +11,11 @@ class FakeAudioRecorder implements AudioRecorder {
   List<InputDevice> devices = const [InputDevice(id: 'mic', label: 'Mic')];
 
   /// Thrown by the matching call when set.
-  Object? supportError;
-  Object? permissionError;
-  Object? devicesError;
-  Object? startError;
-  Object? stopError;
+  Exception? supportError;
+  Exception? permissionError;
+  Exception? devicesError;
+  Exception? startError;
+  Exception? stopError;
 
   RecordConfig? startedWith;
   AudioEncoder? askedEncoder;

@@ -46,7 +46,7 @@ double _feed(NoiseLevelMeter meter, Uint8List chunk, int times) {
 void main() {
   late NoiseLevelMeter meter;
 
-  setUp(() => meter = NoiseLevelMeter());
+  setUp(() => meter = NoiseLevelMeter(sampleRate: _sampleRate));
 
   test('starts at 0', () {
     expect(meter.level, 0);
@@ -84,7 +84,7 @@ void main() {
   });
 
   test('smoothing uses the chunk duration (two 50 ms = one 100 ms)', () {
-    final halves = NoiseLevelMeter();
+    final halves = NoiseLevelMeter(sampleRate: _sampleRate);
     final chunk = _square(0.1);
     final half = _square(0.1, _chunkSamples ~/ 2);
 
@@ -98,7 +98,7 @@ void main() {
 
   test('an odd-length chunk keeps the dangling byte for the next one', () {
     final whole = _square(0.1, 3200);
-    final split = NoiseLevelMeter();
+    final split = NoiseLevelMeter(sampleRate: _sampleRate);
 
     meter.add(whole);
     split
@@ -114,7 +114,7 @@ void main() {
     final odd = Uint8List.sublistView(backing, 1);
     expect(odd.offsetInBytes.isOdd, isTrue);
 
-    final reference = NoiseLevelMeter()..add(aligned);
+    final reference = NoiseLevelMeter(sampleRate: _sampleRate)..add(aligned);
     expect(meter.add(odd), closeTo(reference.level, 1e-9));
   });
 

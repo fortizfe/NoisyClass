@@ -9,7 +9,7 @@ import 'dart:typed_data';
 /// The PCM bytes are only read, never kept: the audio lives in memory just
 /// for the duration of [add].
 class NoiseLevelMeter {
-  NoiseLevelMeter({this.sampleRate = 16000});
+  new({required this.sampleRate});
 
   final int sampleRate;
 
@@ -50,8 +50,7 @@ class NoiseLevelMeter {
 
     final dt = samples / sampleRate;
     final tau = raw > _level ? riseSeconds : fallSeconds;
-    _level += (raw - _level) * (1 - math.exp(-dt / tau));
-    return _level;
+    return _level += (raw - _level) * (1 - math.exp(-dt / tau));
   }
 
   void reset() {
