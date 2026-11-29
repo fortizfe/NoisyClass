@@ -85,6 +85,9 @@ class _PressableState extends State<Pressable> {
             onTapCancel: () => _setPressed(false),
             onTap: _activate,
             child: Stack(
+              // The child gets the parent's constraints: a stretched
+              // button fills its row.
+              fit: StackFit.passthrough,
               clipBehavior: Clip.none,
               children: [
                 content,

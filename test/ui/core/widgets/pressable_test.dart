@@ -99,4 +99,26 @@ void main() {
     await tester.pump();
     expect(rings, findsOneWidget);
   });
+
+  testWidgets('passes its constraints through (a stretched button fills)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Pressable(
+              onPressed: () {},
+              borderRadius: BorderRadius.circular(8),
+              child: const SizedBox(height: 48, width: 10),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(Pressable)).width, 800);
+    expect(tester.getSize(find.byType(SizedBox).last).width, 800);
+  });
 }
