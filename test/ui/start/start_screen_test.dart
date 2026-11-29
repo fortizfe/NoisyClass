@@ -1,0 +1,267 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/models/listening_status.dart';
+import 'package:noisyclass/domain/models/microphone_exception.dart';
+import 'package:noisyclass/domain/models/microphone_failure.dart';
+import 'package:noisyclass/l10n/app_localizations_en.dart';
+import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/start/widgets/permission_instructions.dart';
+import 'package:noisyclass/ui/start/widgets/start_compact_layout.dart';
+import 'package:noisyclass/ui/start/widgets/start_expanded_layout.dart';
+import 'package:noisyclass/ui/start/widgets/start_screen.dart';
+
+import '../../fakes/fake_microphone_service.dart';
+import '../../helpers/pump_app.dart';
+
+void main() {
+  late FakeMicrophoneService microphone;
+  late ListeningViewModel listening;
+
+  setUp(() {
+    microphone = FakeMicrophoneService();
+    listening = listeningViewModel(microphone);
+  });
+
+  tearDown(() => listening.dispose());
+
+  Future<void> pumpStart(
+    WidgetTester tester, {
+    Size size = compactSize,
+    double textScale = 1,
+    Locale locale = const Locale('en'),
+    Brightness brightness = Brightness.light,
+  }) => pumpApp(
+    tester,
+    const StartScreen(),
+    listening: listening,
+    size: size,
+    textScale: textScale,
+    locale: locale,
+    brightness: brightness,
+  );
+
+  Future<void> failWith(WidgetTester tester, ListeningStatus expected) async {
+    await tester.tap(find.text('Start listening'));
+    await tester.pumpAndSettle();
+    expect(listening.status, expected);
+  }
+
+  SemanticsNode liveRegionNode(WidgetTester tester, String text) {
+    final node = tester.getSemantics(find.textContaining(text));
+    SemanticsNode? current = node;
+    while (current != null) {
+      if (current.flagsCollection.isLiveRegion) return current;
+      current = current.parent;
+    }
+    fail('"$text" is not inside a live region');
+  }
+
+  group('idle', () {
+    testWidgets('shows the name, the privacy sentence and the button (EN)', (
+      tester,
+    ) async {
+      await pumpStart(tester);
+      expect(find.text('NoisyClass'), findsOneWidget);
+      expect(
+        find.text(
+          'The microphone only measures the noise level. '
+          'Nothing is recorded or sent.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Start listening'), findsOneWidget);
+    });
+
+    testWidgets('speaks Spanish', (tester) async {
+      await pumpStart(tester, locale: const Locale('es'));
+      expect(find.text('Empezar a escuchar'), findsOneWidget);
+      expect(
+        find.text(
+          'El micrófono solo mide el nivel de ruido. '
+          'Nada se graba ni se envía.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the button asks for the microphone', (tester) async {
+      await pumpStart(tester);
+      await tester.tap(find.text('Start listening'));
+      await tester.pumpAndSettle();
+      expect(microphone.permissionRequests, 1);
+      expect(listening.status, ListeningStatus.listening);
+    });
+
+    testWidgets('Tab reaches the button and Enter activates it', (
+      tester,
+    ) async {
+      await pumpStart(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(microphone.permissionRequests, 1);
+    });
+
+    testWidgets('Space activates the focused button', (tester) async {
+      await pumpStart(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(microphone.permissionRequests, 1);
+    });
+
+    testWidgets('compact below 840, expanded from 840', (tester) async {
+      await pumpStart(tester, size: const Size(839, 800));
+      expect(find.byType(StartCompactLayout), findsOneWidget);
+      await pumpStart(tester, size: const Size(840, 800));
+      expect(find.byType(StartExpandedLayout), findsOneWidget);
+    });
+
+    for (final size in [compactSize, expandedSize]) {
+      for (final brightness in Brightness.values) {
+        testWidgets(
+          'meets the a11y guidelines at $size in ${brightness.name}',
+          (tester) async {
+            final handle = tester.ensureSemantics();
+            await pumpStart(tester, size: size, brightness: brightness);
+            await expectAccessibilityGuidelines(tester);
+            handle.dispose();
+          },
+        );
+      }
+
+      testWidgets('text at 200 % does not overflow at $size', (tester) async {
+        await pumpStart(tester, size: size, textScale: 2);
+        expect(tester.takeException(), isNull);
+        expect(find.text('Start listening'), findsOneWidget);
+      });
+    }
+  });
+
+  group('errors', () {
+    testWidgets('denied: explains, gives instructions and retries', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final handle = tester.ensureSemantics();
+      microphone.permissionGranted = false;
+      await pumpStart(tester);
+      await failWith(tester, ListeningStatus.denied);
+
+      expect(
+        find.text("NoisyClass can't measure without the microphone"),
+        findsOneWidget,
+      );
+      expect(
+        find.text('To turn it on: Settings > NoisyClass > Microphone.'),
+        findsOneWidget,
+      );
+      expect(find.text('Start listening'), findsNothing);
+      liveRegionNode(tester, "can't measure");
+
+      microphone.permissionGranted = true;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(listening.status, ListeningStatus.listening);
+
+      handle.dispose();
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('no microphone: message and retry', (tester) async {
+      final handle = tester.ensureSemantics();
+      microphone.deviceAvailable = false;
+      await pumpStart(tester);
+      await failWith(tester, ListeningStatus.noMicrophone);
+
+      expect(find.text('No microphone found'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.textContaining('sudo apt'), findsNothing);
+      liveRegionNode(tester, 'No microphone found');
+      handle.dispose();
+    });
+
+    testWidgets('no microphone on Linux: tells how to install the tools', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      microphone.startError = const MicrophoneException(
+        MicrophoneFailure.noMicrophone,
+      );
+      await pumpStart(tester);
+      await failWith(tester, ListeningStatus.noMicrophone);
+
+      expect(
+        find.text('sudo apt install pulseaudio-utils ffmpeg'),
+        findsOneWidget,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('unsupported browser: recommends a compatible one', (
+      tester,
+    ) async {
+      microphone.supported = false;
+      await pumpStart(tester, locale: const Locale('es'));
+      await tester.tap(find.text('Empezar a escuchar'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Este navegador no puede usar el micrófono'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Chrome, Edge, Firefox o Safari'),
+        findsOneWidget,
+      );
+      expect(find.text('Reintentar'), findsOneWidget);
+    });
+
+    testWidgets('Tab reaches Try again and Space activates it', (tester) async {
+      microphone.permissionGranted = false;
+      await pumpStart(tester);
+      await failWith(tester, ListeningStatus.denied);
+
+      microphone.permissionGranted = true;
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(listening.status, ListeningStatus.listening);
+    });
+
+    for (final size in [compactSize, expandedSize]) {
+      testWidgets('error at 200 % fits and meets the guidelines at $size', (
+        tester,
+      ) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        final handle = tester.ensureSemantics();
+        microphone.permissionGranted = false;
+        await pumpStart(tester, size: size, textScale: 2);
+        await failWith(tester, ListeningStatus.denied);
+        expect(tester.takeException(), isNull);
+        await expectAccessibilityGuidelines(tester);
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  });
+
+  group('permission instructions per platform', () {
+    final l10n = AppLocalizationsEn();
+
+    test('one text per platform, web first', () {
+      String on(TargetPlatform platform, {bool isWeb = false}) =>
+          permissionInstructions(l10n, platform: platform, isWeb: isWeb);
+
+      expect(on(TargetPlatform.iOS), l10n.deniedIos);
+      expect(on(TargetPlatform.android), l10n.deniedAndroid);
+      expect(on(TargetPlatform.macOS), l10n.deniedMacos);
+      expect(on(TargetPlatform.windows), l10n.deniedWindows);
+      expect(on(TargetPlatform.linux), l10n.deniedOther);
+      expect(on(TargetPlatform.fuchsia), l10n.deniedOther);
+      expect(on(TargetPlatform.iOS, isWeb: true), l10n.deniedWeb);
+    });
+  });
+}
