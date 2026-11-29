@@ -1,12 +1,12 @@
 {
-    "name": "noisyclass",
-    "short_name": "noisyclass",
+    "name": "NoisyClass",
+    "short_name": "NoisyClass",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0066D6",
     "theme_color": "#0066D6",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "description": "Shows the noise level of a classroom or any shared space and gives an animated alert when it stays too loud. The microphone is only used to measure the level: nothing is recorded or sent.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -1,0 +1,2 @@
+/* Texto del diálogo del sistema al pedir el micrófono (HU-01, D2). */
+"NSMicrophoneUsageDescription" = "NoisyClass usa el micrófono solo para medir el nivel de ruido. No graba ni envía ningún sonido.";

@@ -33,7 +33,7 @@ static void my_application_activate(GApplication* application) {
   // gtk_header_bar_set_show_close_button(header_bar, TRUE);
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
-  gtk_window_set_title(window, "noisyclass");
+  gtk_window_set_title(window, "NoisyClass");
 
   // App icon (D6): flutter_launcher_icons does not cover Linux, so the window
   // uses the PNG bundled as a Flutter asset next to the executable. A missing
