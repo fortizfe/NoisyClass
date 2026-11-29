@@ -30,6 +30,10 @@ flutter:
   uses-material-design: true
   generate: true
 
+  assets:
+    # Also used at runtime by the Linux runner as the window icon (D6).
+    - assets/icon/app_icon.png
+
   # Bundled so Flutter web never downloads Roboto from fonts.gstatic.com.
   # Native platforms use the system font (design.md 2.3). Licence: ASSETS_LICENSES.md.
   fonts:
@@ -43,3 +47,30 @@ flutter:
           weight: 600
         - asset: assets/fonts/Roboto-Bold.ttf
           weight: 700
+
+# App icon (D6, design.md 6). Source art: tool/generate_app_icon.dart.
+# Regenerate with: dart run tool/generate_app_icon.dart && dart run flutter_launcher_icons
+# (then check that ios/Runner.xcodeproj keeps
+# ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES: the
+# generator rewrites it by mistake).
+flutter_launcher_icons:
+  image_path: assets/icon/app_icon.png
+  android: true
+  adaptive_icon_background: "#0066D6"
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  ios: true
+  # iOS applies its own mask: the source must be an opaque, full-bleed square.
+  image_path_ios: assets/icon/app_icon_full_bleed.png
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    background_color: "#0066D6"
+    theme_color: "#0066D6"
+  windows:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: assets/icon/app_icon.png

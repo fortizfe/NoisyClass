@@ -35,6 +35,18 @@ static void my_application_activate(GApplication* application) {
 
   gtk_window_set_title(window, "noisyclass");
 
+  // App icon (D6): flutter_launcher_icons does not cover Linux, so the window
+  // uses the PNG bundled as a Flutter asset next to the executable. A missing
+  // file only leaves the default icon.
+  g_autofree gchar* exe_path = g_file_read_link("/proc/self/exe", nullptr);
+  if (exe_path != nullptr) {
+    g_autofree gchar* exe_dir = g_path_get_dirname(exe_path);
+    g_autofree gchar* icon_path =
+        g_build_filename(exe_dir, "data", "flutter_assets", "assets", "icon",
+                         "app_icon.png", nullptr);
+    gtk_window_set_icon_from_file(window, icon_path, nullptr);
+  }
+
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);

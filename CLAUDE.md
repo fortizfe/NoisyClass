@@ -18,4 +18,5 @@ accounts, no network.
 - Gates: dart format, flutter analyze (very_good_analysis), coverage ≥ 80 % (generated l10n excluded), build of 6 platforms.
 - i18n: ES + EN via gen-l10n (lib/l10n/*.arb); fallback EN.
 - CI: `.github/workflows/ci.yml` (jobs `test`, `integration`, `build` × 6). Release script: none (versions in `pubspec.yaml`, `x.y.z+build`).
+- App icon: art in `tool/generate_app_icon.dart` → `dart run tool/generate_app_icon.dart && dart run flutter_launcher_icons` (Linux window icon set in `linux/runner/my_application.cc`).
 - Asset licences: every font, sound or image goes in `ASSETS_LICENSES.md` (source, licence, date).

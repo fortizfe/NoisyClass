@@ -38,3 +38,12 @@ fonttools varLib.instancer 'web/split/Roboto[wdth,wght].ttf' wght=600 wdth=100 \
 
 Allowed by OFL 1.1 (modified versions may be redistributed under the same
 licence; Roboto declares no Reserved Font Name).
+
+## Images
+
+### App icon (`assets/icon/`)
+- Author: NoisyClass project (own work, design.md section 6), drawn in code by
+  [`tool/generate_app_icon.dart`](tool/generate_app_icon.dart). No third-party art.
+- Licence: same as the rest of the repository (no `LICENSE` file chosen yet).
+- Created: 2026-11-29. Platform icons are generated from it with
+  `flutter_launcher_icons` (dev dependency, MIT).
