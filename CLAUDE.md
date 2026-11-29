@@ -1,0 +1,21 @@
+# NoisyClass
+
+Flutter app that listens to ambient noise and shows its level (0–100) with
+bouncing balls and an alert over a threshold. Local only: no backend, no
+accounts, no network.
+
+- Plan and user stories: `.hu/001-noisyclass-v1/` · technical design:
+  `specs/001-noisyclass-v1/` (`plan.md`, `design.md`, `tasks.md`).
+- One PR per user story, CI green and `reviewer-agent` review before merging.
+
+## Project profile
+- App root: repo root (pubspec.yaml). Package: noisyclass. App id: io.github.fortizfe.noisyclass (iOS/macOS bundle id, Android applicationId). Platforms: web, macos, windows, linux, android, ios.
+- Architecture: flutter-architecture (provider + ChangeNotifier, no router). Physics/level/detector = pure Dart in lib/domain/.
+- Network rule: the app makes NO network calls. No INTERNET permission in android/app/src/main, no network.client in macOS Release, CSP connect-src 'self' on web. CI greps lib/ for HttpClient/package:http.
+- Privacy: audio only in memory; never written to disk. CI greps lib/ for File(/path_provider.
+- Breakpoint: compact < 840 ≤ expanded (window width).
+- Tokens: lib/ui/core/theme/ only. Web font: bundled Roboto; native: system font.
+- Gates: dart format, flutter analyze (very_good_analysis), coverage ≥ 80 % (generated l10n excluded), build of 6 platforms.
+- i18n: ES + EN via gen-l10n (lib/l10n/*.arb); fallback EN.
+- CI: `.github/workflows/ci.yml` (jobs `test`, `integration`, `build` × 6). Release script: none (versions in `pubspec.yaml`, `x.y.z+build`).
+- Asset licences: every font, sound or image goes in `ASSETS_LICENSES.md` (source, licence, date).

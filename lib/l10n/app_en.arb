@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "NoisyClass",
+  "@appTitle": {
+    "description": "App name. Not translated."
+  }
+}

@@ -1,0 +1,40 @@
+# Asset licences
+
+Every bundled font, sound and image, with its source, licence and the date it was
+obtained. Nothing is taken from bouncyballs.org.
+
+## Fonts
+
+### Roboto 400 / 500 / 600 / 700 (`assets/fonts/`)
+Bundled only so that Flutter web never requests fonts from Google (native
+platforms use the system font).
+
+- Author: The Roboto Project Authors (Google).
+- Licence: SIL Open Font License 1.1, no Reserved Font Name. Full text:
+  [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt) (copied from
+  https://github.com/googlefonts/roboto-3-classic/blob/main/OFL.txt).
+- Source: official release **Roboto v3.016** of the `googlefonts/roboto-3-classic`
+  repository, https://github.com/googlefonts/roboto-3-classic/releases/tag/v3.016 —
+  file https://github.com/googlefonts/roboto-3-classic/releases/download/v3.016/Roboto_v3.016.zip
+  (SHA-256 `1653dbe12f248da8fb0b9920db7b9496cd677ed3981154f6f15285c8bd4e334f`).
+- Downloaded: 2026-11-29.
+
+| File | Origin in the zip | Modified | SHA-256 |
+|---|---|---|---|
+| `Roboto-Regular.ttf` (400) | `web/static/Roboto-Regular.ttf` | no | `a6ec0ffaad7339c18c90c6a9728465e9003ae725a8769401af356a8afe523690` |
+| `Roboto-Medium.ttf` (500) | `web/static/Roboto-Medium.ttf` | no | `71f5e045584ffccfe28e89abc8b4d91841c824c9c9a8379009ef6711f22b462d` |
+| `Roboto-Bold.ttf` (700) | `web/static/Roboto-Bold.ttf` | no | `07ee011e62fd0dd0639f730fe20f6a49e325ecc1110134fadfb0062acdee3772` |
+| `Roboto-SemiBold.ttf` (600) | instance of `web/split/Roboto[wdth,wght].ttf` | yes (see below) | `bbd166cb21015b44da6ae48aef49bc0fc4e039036c5679ea39ceaf40d84a4bbe` |
+
+**Modification (SemiBold).** The release ships no static SemiBold (600), and
+Google Fonts only publishes Roboto as a variable font. The 600 weight is a static
+instance of the variable font from the same release (no outlines edited), made
+with fontTools 4.69.1:
+
+```bash
+fonttools varLib.instancer 'web/split/Roboto[wdth,wght].ttf' wght=600 wdth=100 \
+  --update-name-table --static -o Roboto-SemiBold.ttf
+```
+
+Allowed by OFL 1.1 (modified versions may be redistributed under the same
+licence; Roboto declares no Reserved Font Name).
