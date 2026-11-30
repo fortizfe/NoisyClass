@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
+import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
+import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
+import 'package:noisyclass/ui/main/widgets/missing_microphone_notice.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 import 'package:provider/provider.dart';
@@ -59,6 +62,22 @@ class _MainScreenState extends State<MainScreen> {
       children: [
         playground,
         AlertOverlay(viewModel: alert),
+        // HU-06: the saved microphone is gone and the default is in use.
+        if (listening.savedDeviceMissing && status == ListeningStatus.listening)
+          Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.screenCompact),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSpacing.startMaxWidth,
+                ),
+                child: MissingMicrophoneNotice(
+                  onDismiss: listening.dismissSavedDeviceMissing,
+                ),
+              ),
+            ),
+          ),
       ],
     );
 
