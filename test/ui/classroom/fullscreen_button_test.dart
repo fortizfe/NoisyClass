@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
-import 'package:noisyclass/ui/core/widgets/pressable.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 
@@ -105,11 +102,12 @@ void main() {
       await pumpMain(tester);
       tester.binding.focusManager.highlightStrategy =
           FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => tester.binding.focusManager.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
       final ring = find.descendant(
-        of: find.ancestor(
-          of: findTooltip('Full screen'),
-          matching: find.byType(Pressable),
-        ),
+        of: findTooltip('Full screen'),
         matching: find.byType(Positioned),
       );
 
@@ -241,11 +239,9 @@ void main() {
       await classroom!.toggleFullscreen();
       await tester.pumpAndSettle();
 
-      unawaited(
-        showDialog<void>(
-          context: tester.element(find.byType(MainScreen)),
-          builder: (context) => const AlertDialog(content: Text('Settings')),
-        ),
+      showDialog<void>(
+        context: tester.element(find.byType(MainScreen)),
+        builder: (context) => const AlertDialog(content: Text('Settings')),
       );
       await tester.pumpAndSettle();
       expect(find.text('Settings'), findsOneWidget);
