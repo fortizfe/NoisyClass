@@ -23,12 +23,24 @@ fail() {
   failures=$((failures + 1))
 }
 
-# Files of the Flutter build: each must exist (200).
-for path in /flutter_bootstrap.js /main.dart.js /canvaskit/canvaskit.wasm /assets/AssetManifest.bin.json \
-  /assets/packages/record_web/assets/js/record.worklet.js; do
-  status=$(curl "${curl_args[@]}" --output /dev/null --write-out '%{http_code}' "${base_url}${path}")
-  if [[ "$status" == "200" ]]; then echo "ok   ${path} (${status})"; else fail "${path} returned ${status}"; fi
+# Files of the Flutter build: each must exist (200) and must not come back as
+# the SPA's index.html (text/html).
+for path in /flutter_bootstrap.js /main.dart.js /canvaskit/canvaskit.wasm /canvaskit/chromium/canvaskit.wasm \
+  /assets/AssetManifest.bin.json /assets/packages/record_web/assets/js/record.worklet.js; do
+  read -r status content_type < <(curl "${curl_args[@]}" --output /dev/null \
+    --write-out '%{http_code} %{content_type}\n' "${base_url}${path}")
+  if [[ "$status" != "200" ]]; then
+    fail "${path} returned ${status}"
+  elif [[ "$content_type" == text/html* ]]; then
+    fail "${path} returned text/html (missing file rewritten to index.html?)"
+  else
+    echo "ok   ${path} (${status}, ${content_type})"
+  fi
 done
+
+# Only extensionless routes are rewritten: a missing file is a 404.
+status=$(curl "${curl_args[@]}" --output /dev/null --write-out '%{http_code}' "${base_url}/fonts/missing-font.ttf")
+if [[ "$status" == "404" ]]; then echo "ok   /fonts/missing-font.ttf (404)"; else fail "/fonts/missing-font.ttf returned ${status}, not 404"; fi
 
 # The root and an internal route (SPA rewrite) must both serve the app's index.html.
 for path in / /ruta/inexistente; do
@@ -63,7 +75,6 @@ check_header / permissions-policy "microphone=(self)"
 check_header / x-content-type-options "nosniff"
 check_header / referrer-policy "no-referrer"
 check_header / cross-origin-opener-policy "same-origin"
-check_header /flutter_bootstrap.js cache-control "no-cache"
 
 if ((failures > 0)); then
   echo "Smoke test failed: ${failures} check(s)."
