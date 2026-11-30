@@ -16,6 +16,7 @@ double hold(
   double z, {
   required bool landscape,
   double from = 0,
+  int? quarterTurns,
 }) {
   var t = from;
   for (var i = 0; i < 50; i++) {
@@ -23,10 +24,16 @@ double hold(
     tilt.add(
       AccelerationSample(x: x, y: y, z: z, seconds: t),
       landscape: landscape,
+      quarterTurns: quarterTurns,
     );
   }
   return t;
 }
+
+/// Reading of a device tilted so that [share] of g lies in the screen
+/// plane, towards its right edge (−x).
+(double, double, double) leaning(double share) =>
+    (-g * share, 0, g * math.sqrt(1 - share * share));
 
 /// Angle of the screen direction, in degrees: 0 right, 90 down.
 double degrees(TiltGravity tilt) {
@@ -102,6 +109,55 @@ void main() {
         from: 1,
       );
       expect(degrees(tilt), closeTo(60, 0.5));
+    });
+  });
+
+  group('flat, with hysteresis', () {
+    test('tilted at 0.35 g stays tilted down to 0.30 g', () {
+      var (x, y, z) = leaning(0.40);
+      var t = hold(tilt, x, y, z, landscape: false);
+      (x, y, z) = leaning(0.32);
+      t = hold(tilt, x, y, z, landscape: false, from: t);
+      expect(tilt.direction, isNotNull);
+      (x, y, z) = leaning(0.28);
+      hold(tilt, x, y, z, landscape: false, from: t);
+      expect(tilt.direction, isNull);
+    });
+
+    test('flat stays flat up to 0.35 g', () {
+      var (x, y, z) = leaning(0.10);
+      final t = hold(tilt, x, y, z, landscape: false);
+      (x, y, z) = leaning(0.33);
+      hold(tilt, x, y, z, landscape: false, from: t);
+      expect(tilt.direction, isNull);
+    });
+  });
+
+  group('the real rotation of the interface, when the platform gives it', () {
+    test('tablet whose natural orientation is landscape, held upright', () {
+      // Its y axis runs along the short side: in a landscape window with
+      // no rotation, y up means down on screen. Guessing from the window
+      // would read the x axis instead.
+      hold(tilt, 0, g, 0, landscape: true, quarterTurns: 0);
+      expect(degrees(tilt), closeTo(90, 0.5));
+    });
+
+    test('iPhone upside down with the interface not turned: balls go up', () {
+      hold(tilt, 0, -g, 0, landscape: false, quarterTurns: 0);
+      expect(degrees(tilt), closeTo(-90, 0.5));
+    });
+
+    test('each quarter turn maps the axes like the guess does', () {
+      for (final (turns, x, y) in [
+        (0, 0.0, g),
+        (1, g, 0.0),
+        (2, 0.0, -g),
+        (3, -g, 0.0),
+      ]) {
+        final fresh = TiltGravity();
+        hold(fresh, x, y, 0, landscape: turns.isOdd, quarterTurns: turns);
+        expect(degrees(fresh), closeTo(90, 0.5), reason: 'turns $turns');
+      }
     });
   });
 
