@@ -134,8 +134,8 @@ void main() {
 
   group('noise impulse', () {
     double jump(double level, double sensitivity) {
-      final w = restingBall();
-      w.advance(h, level: level, sensitivity: sensitivity);
+      final w = restingBall()
+        ..advance(h, level: level, sensitivity: sensitivity);
       return -w.vy[0];
     }
 
@@ -236,17 +236,20 @@ void main() {
   test('impulseAll adds the same velocity to every ball', () {
     final w = world(count: 20);
     run(w, 4);
-    w.impulseAll(0, -500);
+    final before = List.generate(w.count, (i) => (w.vx[i], w.vy[i]));
+    w.impulseAll(10, -500);
     for (var i = 0; i < w.count; i++) {
-      expect(w.vy[i], closeTo(-500, 30));
+      expect(w.vx[i], closeTo(before[i].$1 + 10, 1e-9));
+      expect(w.vy[i], closeTo(before[i].$2 - 500, 1e-9));
     }
     expect(w.isResting, isFalse);
   });
 
   group('rotation', () {
     test('rolling to the right turns clockwise; to the left, back', () {
-      final w = restingBall();
-      w.vx[0] = 200;
+      final w = restingBall()
+        ..x[0] = 200
+        ..vx[0] = 200;
       final angle = w.angle[0];
       run(w, 0.2);
       expect(w.angle[0], greaterThan(angle));
@@ -258,8 +261,9 @@ void main() {
     });
 
     test('the floor slows a rolling ball down', () {
-      final w = restingBall();
-      w.vx[0] = 200;
+      final w = restingBall()
+        ..x[0] = 100
+        ..vx[0] = 200;
       run(w, 0.5);
       expect(w.vx[0].abs(), lessThan(100));
     });
