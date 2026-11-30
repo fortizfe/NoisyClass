@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
@@ -6,6 +7,8 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart'
+    show GetPreferencesParameters;
 
 void main() {
   group('in memory', () {
@@ -67,6 +70,20 @@ void main() {
       expect(repository.settings, const AppSettings());
     });
 
+    test('a storage that cannot be read: the defaults, in memory', () async {
+      SharedPreferencesAsyncPlatform.instance = _UnreadableStore();
+      final errors = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = errors.add;
+      addTearDown(() => FlutterError.onError = previous);
+
+      final repository = await SettingsRepository.load();
+      await repository.update(repository.settings.copyWith(threshold: 45));
+
+      expect(repository.settings, const AppSettings(threshold: 45));
+      expect(errors, hasLength(1));
+    });
+
     test('loads every saved value', () async {
       const saved = AppSettings(
         threshold: 72,
@@ -81,8 +98,7 @@ void main() {
         language: AppLanguage.es,
       );
       useStore({
-        for (final MapEntry(:key, :value) in saved.toMap().entries)
-          if (value != null) key: value,
+        for (final MapEntry(:key, :value) in saved.toMap().entries) key: ?value,
       });
 
       final repository = await SettingsRepository.load();
@@ -168,6 +184,21 @@ void main() {
       },
     );
 
+    test('a storage that refuses to write keeps the change for the session '
+        'and reports it, without failing', () async {
+      SharedPreferencesAsyncPlatform.instance = _FullStore();
+      final errors = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = errors.add;
+      addTearDown(() => FlutterError.onError = previous);
+      final repository = await SettingsRepository.load();
+
+      await repository.update(repository.settings.copyWith(threshold: 45));
+
+      expect(repository.settings.threshold, 45);
+      expect(errors, hasLength(1));
+    });
+
     test('reset removes every saved value and notifies', () async {
       useStore({
         AppSettings.thresholdKey: 70,
@@ -186,4 +217,27 @@ void main() {
       expect(await stored(), {'flutter.other': 3});
     });
   });
+}
+
+/// Storage that cannot write (a browser in private mode, a full disk).
+final class _FullStore extends InMemorySharedPreferencesAsync {
+  new() : super.empty();
+
+  @override
+  Future<bool> setInt(
+    String key,
+    int value,
+    SharedPreferencesOptions options,
+  ) => throw StateError('quota exceeded');
+}
+
+/// Storage that cannot be read at all.
+final class _UnreadableStore extends InMemorySharedPreferencesAsync {
+  new() : super.empty();
+
+  @override
+  Future<Map<String, Object>> getPreferences(
+    GetPreferencesParameters parameters,
+    SharedPreferencesOptions options,
+  ) => throw StateError('storage unavailable');
 }
