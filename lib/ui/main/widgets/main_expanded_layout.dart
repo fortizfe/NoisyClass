@@ -13,6 +13,7 @@ import 'package:noisyclass/ui/main/widgets/meter_value_text.dart';
 import 'package:noisyclass/ui/main/widgets/mic_lost_banner.dart';
 import 'package:noisyclass/ui/main/widgets/mic_toggle_button.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
+import 'package:noisyclass/ui/main/widgets/play_area_scroll_view.dart';
 
 /// Board, desktop or tablet: a full-width glass strip with a huge number,
 /// a long bar and labelled controls, readable from the back of the room;
@@ -51,20 +52,19 @@ class MainExpandedLayout extends StatelessWidget {
       MediaQuery.sizeOf(context).height,
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenExpanded,
-            AppSpacing.screenExpanded,
-            AppSpacing.screenExpanded,
-            0,
-          ),
-          child: GlassSurface(
-            borderRadius: AppRadii.panel,
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Row(
+    return PlayAreaScrollView(
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenExpanded,
+          AppSpacing.screenExpanded,
+          AppSpacing.screenExpanded,
+          0,
+        ),
+        child: GlassSurface(
+          borderRadius: AppRadii.panel,
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: LayoutBuilder(
+            builder: (context, strip) => Row(
               children: [
                 Expanded(
                   child: NoiseMeter(
@@ -103,36 +103,41 @@ class MainExpandedLayout extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xl),
-                MicToggleButton(
-                  status: status,
-                  onPressed: onToggleMicrophone,
-                  showLabel: true,
+                // With large text the label wraps instead of pushing the
+                // meter out of the strip.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: strip.maxWidth * AppSpacing.stripControlsMaxShare,
+                  ),
+                  child: MicToggleButton(
+                    status: status,
+                    onPressed: onToggleMicrophone,
+                    showLabel: true,
+                  ),
                 ),
               ],
             ),
           ),
         ),
-        Expanded(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              playArea,
-              if (status == ListeningStatus.disconnected)
-                SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.screenExpanded),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: AppSpacing.startMaxWidth,
-                      ),
-                      child: MicLostBanner(attempt: attempt, onRetry: onRetry),
-                    ),
+      ),
+      playArea: Stack(
+        fit: StackFit.expand,
+        children: [
+          playArea,
+          if (status == ListeningStatus.disconnected)
+            SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.screenExpanded),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSpacing.startMaxWidth,
                   ),
+                  child: MicLostBanner(attempt: attempt, onRetry: onRetry),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

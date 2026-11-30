@@ -10,6 +10,7 @@ import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
+import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
@@ -297,12 +298,30 @@ void main() {
           },
         );
       }
+    }
 
+    // Phone, laptop, narrowest expanded window, phone in landscape
+    // (iPhone Pro Max, expanded) and a short wide window.
+    for (final size in [
+      compactSize,
+      expandedSize,
+      const Size(840, 800),
+      const Size(932, 430),
+      const Size(1194, 400),
+      const Size(667, 375),
+    ]) {
       testWidgets('text at 200 % does not overflow at $size', (tester) async {
         await pumpMain(tester, size: size, textScale: 2);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(PlaygroundView), findsOneWidget);
+
         await microphone.loseMicrophone();
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        // Reachable, scrolling if the window is short.
+        await tester.ensureVisible(find.text('Try again', skipOffstage: false));
+        await tester.pumpAndSettle();
         expect(find.text('Try again'), findsOneWidget);
       });
     }
