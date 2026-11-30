@@ -286,8 +286,9 @@ void main() {
 
     test('the angry look alone keeps frames coming, then they stop', () {
       // No jump (reduced motion at the alert), so nothing else moves.
-      final vm = resting(reduced: true)..react();
-      vm.reducedMotion = false;
+      final vm = resting(reduced: true)
+        ..react()
+        ..reducedMotion = false;
       run(vm, message - 0.1);
       expect(vm.isAwake, isTrue);
       run(vm, 2);
