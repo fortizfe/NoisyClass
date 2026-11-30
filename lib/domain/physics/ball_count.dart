@@ -6,6 +6,10 @@ const int minBallCount = 25;
 /// Most balls on any screen.
 const int maxBallCountCap = 250;
 
+/// Mean ball radius bounds (logical px), before the theme's size factor.
+const double minMeanBallRadius = 14;
+const double maxMeanBallRadius = 30;
+
 /// Fraction of the play area the balls cover at the maximum.
 const double _maxCoverage = 0.40;
 
@@ -18,7 +22,11 @@ const double _autoShare = 0.6;
 /// Mean ball radius for a [width] × [height] play area (logical px):
 /// √area / 45 between 14 and 30, times the theme's [sizeFactor].
 double meanBallRadius(double width, double height, {double sizeFactor = 1}) =>
-    (math.sqrt(_area(width, height)) / 45).clamp(14.0, 30.0) * sizeFactor;
+    (math.sqrt(_area(width, height)) / 45).clamp(
+      minMeanBallRadius,
+      maxMeanBallRadius,
+    ) *
+    sizeFactor;
 
 /// Most balls that fit the area: 40 % of it covered, between 25 and 250.
 int maxBallCount(double width, double height, {double sizeFactor = 1}) {

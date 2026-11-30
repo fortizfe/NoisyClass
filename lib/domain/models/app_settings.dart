@@ -87,12 +87,13 @@ class AppSettings {
   final AppLanguage language;
 
   /// The settings with the given fields changed. [ballCount] and
-  /// [inputDeviceId] accept null (automatic, default microphone).
+  /// [inputDeviceId] are functions so they can be set back to null
+  /// (automatic, default microphone): `copyWith(ballCount: () => null)`.
   AppSettings copyWith({
     int? threshold,
     double? sensitivity,
-    Object? ballCount = _keep,
-    Object? inputDeviceId = _keep,
+    int? Function()? ballCount,
+    String? Function()? inputDeviceId,
     bool? alertEnabled,
     AlertSound? alertSound,
     double? sustainSeconds,
@@ -103,10 +104,8 @@ class AppSettings {
   }) => AppSettings(
     threshold: threshold ?? this.threshold,
     sensitivity: sensitivity ?? this.sensitivity,
-    ballCount: identical(ballCount, _keep) ? this.ballCount : ballCount as int?,
-    inputDeviceId: identical(inputDeviceId, _keep)
-        ? this.inputDeviceId
-        : inputDeviceId as String?,
+    ballCount: ballCount == null ? this.ballCount : ballCount(),
+    inputDeviceId: inputDeviceId == null ? this.inputDeviceId : inputDeviceId(),
     alertEnabled: alertEnabled ?? this.alertEnabled,
     alertSound: alertSound ?? this.alertSound,
     sustainSeconds: sustainSeconds ?? this.sustainSeconds,
@@ -163,9 +162,6 @@ class AppSettings {
   @override
   String toString() => 'AppSettings(${toMap()})';
 }
-
-/// Marks a copyWith argument that was not given.
-const Object _keep = Object();
 
 int? _int(Object? value, int min, int max) => switch (value) {
   final int v when v >= min && v <= max => v,

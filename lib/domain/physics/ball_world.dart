@@ -35,8 +35,18 @@ class BallWorld {
   static const double _floorFriction = 0.985;
   static const double _positionCorrection = 0.8;
   static const int _iterations = 4;
+
+  /// Each ball is the mean radius × [0.7, [maxScale]].
+  static const double maxScale = 1.3;
   static const double _minScale = 0.7;
-  static const double _scaleRange = 0.6;
+  static const double _scaleRange = maxScale - _minScale;
+
+  /// [flags] bit: held by a pointer (HU-07). It does not move by itself,
+  /// keeps the velocity it is given and pushes the others (infinite mass).
+  static const int pinnedFlag = 1;
+
+  /// [flags] bit: being popped (HU-09); for the painter, no physics.
+  static const int poppingFlag = 2;
   static const double _minKick = 0.7;
 
   /// Contacts slower than this do not bounce (balls lie still instead of
@@ -75,6 +85,9 @@ class BallWorld {
   /// Which look of the theme (`variant % variantCount`).
   final Uint16List variant = Uint16List(capacity);
 
+  /// [pinnedFlag], [poppingFlag]; 0 for a new ball.
+  final Uint8List flags = Uint8List(capacity);
+
   final Float64List _scale = Float64List(capacity);
   final Float64List _inverseMass = Float64List(capacity);
   final Float64List _lastX = Float64List(capacity);
@@ -109,6 +122,10 @@ class BallWorld {
   bool reducedMotion = false;
 
   int get count => _count;
+
+  /// Unit vector gravity pulls along (theme, tilt).
+  double get gravityX => _gx;
+  double get gravityY => _gy;
   double get width => _width;
   double get height => _height;
 
@@ -206,12 +223,20 @@ class BallWorld {
     vy[i] = 0;
     angle[i] = 0;
     _supported[i] = 0;
+    flags[i] = 0;
   }
 
   void _step(double kick) {
     final ax = _gx * _gravity * timeStep;
     final ay = _gy * _gravity * timeStep;
     for (var i = 0; i < _count; i++) {
+      _lastX[i] = x[i];
+      _lastY[i] = y[i];
+      if (_isPinned(i)) {
+        _lastVx[i] = vx[i];
+        _lastVy[i] = vy[i];
+        continue;
+      }
       vx[i] += ax;
       vy[i] += ay;
       if (kick > 0 && _isSupported(i)) {
@@ -221,8 +246,6 @@ class BallWorld {
         vx[i] = along * _gy - _gx * speed;
         vy[i] = -along * _gx - _gy * speed;
       }
-      _lastX[i] = x[i];
-      _lastY[i] = y[i];
       _lastVx[i] = vx[i];
       _lastVy[i] = vy[i];
       x[i] += vx[i] * timeStep;
@@ -238,6 +261,7 @@ class BallWorld {
       _keepInside();
     }
     for (var i = 0; i < _count; i++) {
+      if (_isPinned(i)) continue;
       vx[i] = (x[i] - _lastX[i]) / timeStep;
       vy[i] = (y[i] - _lastY[i]) / timeStep;
     }
@@ -265,6 +289,11 @@ class BallWorld {
   /// Resting on the wall gravity points to, or on a pile that rests on it:
   /// the noise throws it. (Throwing only the balls on the wall would leave
   /// a pile still: the push is lost in it.)
+  bool _isPinned(int i) => flags[i] & pinnedFlag != 0;
+
+  /// Inverse mass in contacts: 0 (immovable) when pinned.
+  double _weight(int i) => _isPinned(i) ? 0 : _inverseMass[i];
+
   bool _isSupported(int i) => _supported[i] == 1 || _isOnFloor(i);
 
   /// Hardly moving along gravity (before this step's contacts).
@@ -322,11 +351,13 @@ class BallWorld {
     final distanceSquared = dx * dx + dy * dy;
     if (distanceSquared >= reach * reach) return;
 
+    final wi = _weight(i);
+    final wj = _weight(j);
+    // Two pinned balls: nobody can give way.
+    if (wi + wj == 0) return;
     final distance = math.sqrt(distanceSquared);
     final nx = distance > 1e-9 ? dx / distance : 1.0;
     final ny = distance > 1e-9 ? dy / distance : 0.0;
-    final wi = _inverseMass[i];
-    final wj = _inverseMass[j];
     final below = nx * _gx + ny * _gy;
     if (below > 0.5 && _supported[j] == 1 && _isStill(i)) {
       _supportedNext[i] = 1;
@@ -362,9 +393,10 @@ class BallWorld {
     final before =
         (_lastVx[j] - _lastVx[i]) * nx + (_lastVy[j] - _lastVy[i]) * ny;
     if (-before <= _restingContactSpeed) return;
+    final wi = _weight(i);
+    final wj = _weight(j);
+    if (wi + wj == 0) return;
     final now = (vx[j] - vx[i]) * nx + (vy[j] - vy[i]) * ny;
-    final wi = _inverseMass[i];
-    final wj = _inverseMass[j];
     final change = (-_restitution(_ballRestitution) * before - now) / (wi + wj);
     vx[i] -= change * wi * nx;
     vy[i] -= change * wi * ny;
@@ -377,6 +409,7 @@ class BallWorld {
   void _bounceWalls() {
     final restitution = _restitution(_wallRestitution);
     for (var i = 0; i < _count; i++) {
+      if (_isPinned(i)) continue;
       final r = radius[i];
       if (x[i] <= r + _contactSlop) {
         vx[i] = _wallBounce(_lastVx[i], vx[i], -1, restitution);
