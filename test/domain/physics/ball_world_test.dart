@@ -378,8 +378,7 @@ void main() {
     });
 
     test('a pinned ball stays put and pushes the others away', () {
-      final w = world(count: 2)..setGravityDirection(0, 1);
-      w
+      final w = world(count: 2)
         ..x[0] = 200
         ..y[0] = 200
         ..flags[0] = BallWorld.pinnedFlag
@@ -397,8 +396,7 @@ void main() {
     });
 
     test('two pinned balls on top of each other do not break the world', () {
-      final w = world(count: 3);
-      w
+      final w = world(count: 3)
         ..x[0] = 200
         ..y[0] = 200
         ..flags[0] = BallWorld.pinnedFlag

@@ -129,4 +129,12 @@ class _ManyVariantsSkin extends ColorBallSkin {
 
   @override
   BallPhysicsProfile get profile => const BallPhysicsProfile(sizeFactor: 1.15);
+
+  @override
+  void paintSprite(
+    Canvas canvas,
+    double radius,
+    int variant,
+    Brightness brightness,
+  ) => super.paintSprite(canvas, radius, variant % 10, brightness);
 }
