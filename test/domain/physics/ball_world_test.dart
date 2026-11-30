@@ -155,6 +155,34 @@ void main() {
       expect(soft, lessThan(loud));
     });
 
+    test('a pile of balls jumps too, higher the louder', () {
+      double highest(double level) {
+        final w = world(width: 390, height: 600, count: 88, meanRadius: 14);
+        run(w, 6);
+        var pile = double.infinity;
+        for (var i = 0; i < w.count; i++) {
+          pile = math.min(pile, w.y[i] - w.radius[i]);
+        }
+        var top = pile;
+        run(
+          w,
+          1,
+          level: level,
+          afterFrame: () {
+            for (var i = 0; i < w.count; i++) {
+              top = math.min(top, w.y[i] - w.radius[i]);
+            }
+          },
+        );
+        return pile - top;
+      }
+
+      final soft = highest(40);
+      final loud = highest(100);
+      expect(soft, greaterThan(20));
+      expect(loud, greaterThan(soft * 1.5));
+    });
+
     test('the jump speed reaches 85 % of the height', () {
       final w = restingBall();
       final g = 2.2 * w.height;

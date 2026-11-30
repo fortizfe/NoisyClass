@@ -12,8 +12,9 @@ import 'dart:typed_data';
 ///   then the walls, which keep every ball inside the area); velocities are
 ///   then taken from what really moved, plus a restitution pass. This keeps
 ///   piles of 250 balls still and without overlaps.
-/// - Noise: balls resting on the wall gravity points to are thrown back at
-///   level/100 × sensitivity × [jumpSpeed] × random[0.7, 1].
+/// - Noise: balls resting on the wall gravity points to, or on another
+///   ball, are thrown back at level/100 × sensitivity × [jumpSpeed] ×
+///   random[0.7, 1].
 class BallWorld {
   new({required this._random});
 
@@ -52,7 +53,7 @@ class BallWorld {
   static const double _groundSpeed = 30;
 
   /// No noise impulse at or below this level.
-  static const double _minLevel = 5;
+  static const double minLevel = 5;
 
   /// The world rests when no ball moves faster than this…
   static const double _restSpeed = 4;
@@ -81,6 +82,11 @@ class BallWorld {
   final Float64List _lastVx = Float64List(capacity);
   final Float64List _lastVy = Float64List(capacity);
   final Int32List _next = Int32List(capacity);
+
+  /// 1 when the ball rests on the floor or, through a chain of resting
+  /// balls, on it: as of the last step, and being found in this one.
+  Uint8List _supported = Uint8List(capacity);
+  Uint8List _supportedNext = Uint8List(capacity);
   Int32List _cells = Int32List(0);
   int _columns = 1;
   int _rows = 1;
@@ -105,6 +111,9 @@ class BallWorld {
   int get count => _count;
   double get width => _width;
   double get height => _height;
+
+  /// Radius of a ball of average size.
+  double get meanRadius => _meanRadius;
 
   /// Largest radius a ball can have at the current mean radius.
   double get maxRadius => _meanRadius * (_minScale + _scaleRange);
@@ -172,9 +181,7 @@ class BallWorld {
   /// [sensitivity] (1 = 100 %).
   void advance(double dt, {double level = 0, double sensitivity = 1}) {
     if (_count == 0) return;
-    final kick = level > _minLevel
-        ? level / 100 * sensitivity * jumpSpeed
-        : 0.0;
+    final kick = level > minLevel ? level / 100 * sensitivity * jumpSpeed : 0.0;
     _accumulator += dt;
     var steps = 0;
     // The tolerance absorbs rounding in dt sums like 1/60 = 2 × 1/120.
@@ -198,6 +205,7 @@ class BallWorld {
     vx[i] = 0;
     vy[i] = 0;
     angle[i] = 0;
+    _supported[i] = 0;
   }
 
   void _step(double kick) {
@@ -206,7 +214,7 @@ class BallWorld {
     for (var i = 0; i < _count; i++) {
       vx[i] += ax;
       vy[i] += ay;
-      if (kick > 0 && _isGrounded(i)) {
+      if (kick > 0 && _isSupported(i)) {
         final speed = kick * (_minKick + (1 - _minKick) * _random.nextDouble());
         // Keep the motion along the floor; replace the one across it.
         final along = vx[i] * _gy - vy[i] * _gx;
@@ -223,6 +231,7 @@ class BallWorld {
 
     // Contacts move positions; velocities then follow what really moved, so
     // piles stay still instead of building up speed.
+    _supportedNext.fillRange(0, _count, 0);
     _fillGrid();
     for (var iteration = 0; iteration < _iterations; iteration++) {
       _forEachNeighbour(_separatePair);
@@ -235,6 +244,13 @@ class BallWorld {
     _forEachNeighbour(_bouncePair);
     _bounceWalls();
 
+    for (var i = 0; i < _count; i++) {
+      if (_isOnFloor(i)) _supportedNext[i] = 1;
+    }
+    final supported = _supported;
+    _supported = _supportedNext;
+    _supportedNext = supported;
+
     var moving = false;
     const restStep = _restSpeed * timeStep;
     for (var i = 0; i < _count; i++) {
@@ -246,7 +262,16 @@ class BallWorld {
     _restTime = moving ? 0 : _restTime + timeStep;
   }
 
-  bool _isGrounded(int i) {
+  /// Resting on the wall gravity points to, or on a pile that rests on it:
+  /// the noise throws it. (Throwing only the balls on the wall would leave
+  /// a pile still: the push is lost in it.)
+  bool _isSupported(int i) => _supported[i] == 1 || _isOnFloor(i);
+
+  /// Hardly moving along gravity (before this step's contacts).
+  bool _isStill(int i) =>
+      (_lastVx[i] * _gx + _lastVy[i] * _gy).abs() <= _groundSpeed;
+
+  bool _isOnFloor(int i) {
     final r = radius[i];
     return (_gy > 0.5 && _height - (y[i] + r) < _groundGap) &&
             vy[i] <= _groundSpeed ||
@@ -302,6 +327,12 @@ class BallWorld {
     final ny = distance > 1e-9 ? dy / distance : 0.0;
     final wi = _inverseMass[i];
     final wj = _inverseMass[j];
+    final below = nx * _gx + ny * _gy;
+    if (below > 0.5 && _supported[j] == 1 && _isStill(i)) {
+      _supportedNext[i] = 1;
+    } else if (below < -0.5 && _supported[i] == 1 && _isStill(j)) {
+      _supportedNext[j] = 1;
+    }
     final push = (reach - distance) * _positionCorrection / (wi + wj);
     x[i] -= nx * push * wi;
     y[i] -= ny * push * wi;
