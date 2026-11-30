@@ -4,8 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Manual production deploy of the selected branch (full pipeline first):
-  # only for the project's first deployment or emergencies.
+  # Manual re-deploy of main to production (full pipeline first), for
+  # emergencies. deploy-web ignores runs on any other branch.
   workflow_dispatch:
 
 concurrency:
@@ -209,21 +209,20 @@ jobs:
 
   # Web on Vercel (HU-11, plan.md "HU-11 · Vercel"): the CLI deploys the
   # `build/web` artifact that CI already built and tested (`--prebuilt`), so
-  # Vercel neither builds nor deploys from Git. Pushes to main, and manual
-  # runs (workflow_dispatch), update production. PR previews come with HU-11.
+  # Vercel neither builds nor deploys from Git. Only main goes to production:
+  # on push, or re-deployed by hand (workflow_dispatch) in an emergency. PR
+  # previews come with HU-11.
   deploy-web:
     needs: [test, integration, build]
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       VERCEL_TELEMETRY_DISABLED: 1
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      TARGET: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Download web build
         uses: actions/download-artifact@v4
@@ -235,25 +234,45 @@ jobs:
         run: npm install --global vercel@latest
 
       - name: Build output for Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          prod_flag=()
-          if [[ "$TARGET" == "production" ]]; then prod_flag=(--prod); fi
-          vercel pull --yes --environment="$TARGET"
-          vercel build "${prod_flag[@]}"
+          vercel pull --yes --environment=production
+          vercel build --prod
 
       - name: Deploy
         id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          prod_flag=()
-          if [[ "$TARGET" == "production" ]]; then prod_flag=(--prod); fi
-          vercel deploy --prebuilt "${prod_flag[@]}" | tee deploy-output.txt
+          set -o pipefail
+          vercel deploy --prebuilt --prod | tee deploy-output.txt
           url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.vercel\.app' deploy-output.txt | head -n 1)
           test -n "$url" || { echo "::error::No deployment URL in the Vercel CLI output."; exit 1; }
+          # Production domains of the project (noisyclass.vercel.app and any
+          # custom one), without the ones that only redirect.
+          domains=$(vercel api "/v9/projects/${VERCEL_PROJECT_ID}/domains?teamId=${VERCEL_ORG_ID}&production=true" |
+            jq -r '.domains[] | select(.redirect == null) | .name' | tr '\n' ' ')
+          test -n "$domains" || { echo "::error::The project has no production domain."; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "Web ($TARGET): $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "domains=$domains" >> "$GITHUB_OUTPUT"
+          echo "Web (production): $url · domains: $domains" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Smoke test
+      - name: Smoke test (deployment URL, protected)
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
           URL: ${{ steps.deploy.outputs.url }}
         run: tool/smoke_test_web.sh "$URL"
+
+      # Production must be public: no bypass header here.
+      - name: Smoke test (production domains, public)
+        env:
+          DOMAINS: ${{ steps.deploy.outputs.domains }}
+        run: |
+          for domain in $DOMAINS; do
+            tool/smoke_test_web.sh "https://${domain}"
+          done
