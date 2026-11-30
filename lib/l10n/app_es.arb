@@ -29,5 +29,14 @@
   "micLostTitle": "Se ha desconectado el micrófono",
   "micLostBody": "Comprueba que está conectado y pulsa Reintentar.",
   "playgroundSemantics": "Animación decorativa: bolas que saltan con el ruido. El nivel se lee en el medidor.",
-  "themeColorBalls": "Bolas de colores"
+  "themeColorBalls": "Bolas de colores",
+  "alertMessageShh": "¡Shhh!",
+  "alertMessageTooNoisy": "¡Demasiado ruido!",
+  "alertMessageQuiet": "¡Bajad la voz!",
+  "thresholdLabel": "Umbral {value}",
+  "thresholdAlertOff": "Aviso desactivado",
+  "thresholdSemantics": "Umbral: {value}",
+  "thresholdOffSemantics": "Umbral: {value}, aviso desactivado",
+  "thresholdAbove": "Por encima del umbral",
+  "thresholdAboveSemantics": "Nivel de ruido: {level} de 100, por encima del umbral"
 }

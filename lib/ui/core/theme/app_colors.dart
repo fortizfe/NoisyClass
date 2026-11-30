@@ -19,6 +19,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.meterTrack,
     required this.meterTrackHighContrast,
     required this.shadow,
+    required this.shadowLarge,
+    required this.glassHighlight,
   });
 
   static const AppColors light = AppColors(
@@ -36,6 +38,8 @@ class AppColors extends ThemeExtension<AppColors> {
     meterTrack: Color(0x33787880),
     meterTrackHighContrast: Color(0x73787880),
     shadow: Color(0x14000000),
+    shadowLarge: Color(0x1F000000),
+    glassHighlight: Color(0x99FFFFFF),
   );
 
   static const AppColors dark = AppColors(
@@ -53,6 +57,8 @@ class AppColors extends ThemeExtension<AppColors> {
     meterTrack: Color(0x5C787880),
     meterTrackHighContrast: Color(0x73787880),
     shadow: Color(0x66000000),
+    shadowLarge: Color(0x66000000),
+    glassHighlight: Color(0x00FFFFFF),
   );
 
   /// A disabled control (busy while asking for the permission).
@@ -114,6 +120,12 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color meterTrackHighContrast;
   final Color shadow;
 
+  /// Shadow of big floating glass (the alert capsule).
+  final Color shadowLarge;
+
+  /// Light catching the top edge of floating glass (light mode only).
+  final Color glassHighlight;
+
   Color get focusRing => accent;
 
   @override
@@ -141,6 +153,8 @@ class AppColors extends ThemeExtension<AppColors> {
         other.meterTrackHighContrast,
       ),
       shadow: mix(shadow, other.shadow),
+      shadowLarge: mix(shadowLarge, other.shadowLarge),
+      glassHighlight: mix(glassHighlight, other.glassHighlight),
     );
   }
 }

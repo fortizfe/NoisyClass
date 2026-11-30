@@ -13,10 +13,14 @@ class AnnounceOnChange extends StatefulWidget {
     required this.message,
     required this.trigger,
     required this.child,
+    this.assertiveness = Assertiveness.polite,
     super.key,
   });
 
   final String message;
+
+  /// Assertive interrupts what the reader is saying (the noise alert).
+  final Assertiveness assertiveness;
 
   /// Anything that should announce again when it changes (e.g. status and
   /// number of failed attempts).
@@ -49,6 +53,7 @@ class _AnnounceOnChangeState extends State<AnnounceOnChange> {
           View.of(context),
           widget.message,
           Directionality.of(context),
+          assertiveness: widget.assertiveness,
         ),
       );
     });

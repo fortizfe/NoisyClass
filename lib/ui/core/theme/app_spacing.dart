@@ -36,6 +36,9 @@ abstract final class AppSpacing {
   /// beyond it their label wraps (large text in a narrow window).
   static const double stripControlsMaxShare = 0.35;
 
+  /// Widest the alert capsule gets, as a share of the play area (HU-03).
+  static const double alertWidthShare = 0.9;
+
   /// Focus ring: 2 px wide, 2 px away from the control.
   static const double focusRingWidth = 2;
   static const double focusRingGap = 2;
