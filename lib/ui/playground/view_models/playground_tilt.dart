@@ -25,6 +25,10 @@ class PlaygroundTilt {
   final TiltGravity _gravity = TiltGravity();
   AppLifecycleListener? _lifecycle;
   StreamSubscription<AccelerationSample>? _subscription;
+  StreamSubscription<int>? _rotationSubscription;
+
+  /// Real rotation of the interface, when the platform gives it.
+  int? _quarterTurns;
 
   bool _shown = false;
   bool _landscape = false;
@@ -62,24 +66,37 @@ class PlaygroundTilt {
     if (wanted && _subscription == null) {
       // A sensor that ends (none on this device) stays "open" until not
       // wanted: it is not reopened on every frame.
+      _rotationSubscription = _repository.screenRotations().listen(
+        (turns) => _quarterTurns = turns,
+      );
       _subscription = _repository.samples().listen(_onSample);
     } else if (!wanted && _subscription != null) {
-      unawaited(_subscription!.cancel());
-      _subscription = null;
+      _cancel();
       _gravity.reset();
       _onDirection(null);
     }
   }
 
   void _onSample(AccelerationSample sample) {
-    if (_gravity.add(sample, landscape: _landscape)) {
+    if (_gravity.add(
+      sample,
+      landscape: _landscape,
+      quarterTurns: _quarterTurns,
+    )) {
       _onDirection(_gravity.direction);
     }
   }
 
+  void _cancel() {
+    unawaited(_subscription?.cancel());
+    unawaited(_rotationSubscription?.cancel());
+    _subscription = null;
+    _rotationSubscription = null;
+    _quarterTurns = null;
+  }
+
   void dispose() {
     _lifecycle?.dispose();
-    unawaited(_subscription?.cancel());
-    _subscription = null;
+    _cancel();
   }
 }

@@ -14,10 +14,18 @@ class TiltRepository {
   bool get isSupported => _service.isSupported;
 
   /// Readings while listened to; empty where tilting is not supported.
-  Stream<AccelerationSample> samples() {
-    if (!isSupported) return const Stream<AccelerationSample>.empty();
-    return _service.samples().transform(
-      StreamTransformer<AccelerationSample, AccelerationSample>.fromHandlers(
+  Stream<AccelerationSample> samples() => _quiet(_service.samples);
+
+  /// Quarter turns of the interface from the device's natural orientation
+  /// while listened to; empty (and then the rotation is guessed) where the
+  /// platform does not give it.
+  Stream<int> screenRotations() => _quiet(_service.screenRotations);
+
+  /// [source], unless tilting is not supported; an error just ends it.
+  Stream<T> _quiet<T>(Stream<T> Function() source) {
+    if (!isSupported) return Stream<T>.empty();
+    return source().transform(
+      StreamTransformer<T, T>.fromHandlers(
         handleError: (error, stackTrace, sink) => sink.close(),
       ),
     );
