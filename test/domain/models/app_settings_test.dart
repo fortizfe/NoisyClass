@@ -91,7 +91,7 @@ void main() {
     };
     final defaults = const AppSettings().toMap();
 
-    for (final MapEntry(key: key, value: badValues) in cases.entries) {
+    for (final MapEntry(:key, value: badValues) in cases.entries) {
       for (final bad in badValues) {
         test('$key = $bad → default of $key only', () {
           final map = {...custom.toMap(), key: bad};
@@ -105,7 +105,7 @@ void main() {
     }
 
     test('whole numbers are read as decimals where a decimal is stored', () {
-      final read = AppSettings.fromMap({
+      final read = AppSettings.fromMap(const {
         'nc.sensitivity': 2,
         'nc.sustainSeconds': 4,
         'nc.cooldownSeconds': 0,
@@ -116,7 +116,7 @@ void main() {
     });
 
     test('the limits of each range are valid', () {
-      final low = AppSettings.fromMap({
+      final low = AppSettings.fromMap(const {
         'nc.threshold': 0,
         'nc.sensitivity': 0.1,
         'nc.ballCount': 25,
@@ -133,7 +133,7 @@ void main() {
         ],
         [0, 0.1, 25, 0.5, 0],
       );
-      final high = AppSettings.fromMap({
+      final high = AppSettings.fromMap(const {
         'nc.threshold': 100,
         'nc.sensitivity': 2.0,
         'nc.ballCount': 250,
