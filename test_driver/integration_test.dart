@@ -13,16 +13,7 @@ Future<void> main() => integrationDriver(
       Platform.environment['NOISYCLASS_REPORT_DIR'] ??
           'build/integration_reports',
     )..createSync(recursive: true);
-    final screenshots = data.remove('screenshots');
-    if (screenshots is Map<String, dynamic>) {
-      for (final MapEntry(:key, :value) in screenshots.entries) {
-        File('${directory.path}/$key.png')
-            .writeAsBytesSync(base64Decode(value as String));
-      }
-    }
-    if (data.isNotEmpty) {
-      File('${directory.path}/report.json')
-          .writeAsStringSync(const JsonEncoder.withIndent('  ').convert(data));
-    }
+    File('${directory.path}/report.json')
+        .writeAsStringSync(const JsonEncoder.withIndent('  ').convert(data));
   },
 );
