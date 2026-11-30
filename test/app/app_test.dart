@@ -109,6 +109,29 @@ void main() {
       expect(find.text('Start listening'), findsOneWidget);
     });
 
+    testWidgets('choosing Español in the panel changes the texts at once', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final settings = SettingsRepository();
+      await tester.pumpWidget(
+        App(microphone: FakeMicrophoneService(), settings: settings),
+      );
+      await tester.tap(find.text('Start listening'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Settings'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Español'));
+      await tester.tap(find.text('Español'));
+      await tester.pumpAndSettle();
+
+      expect(settings.settings.language, AppLanguage.es);
+      expect(find.text('Ajustes'), findsWidgets);
+      expect(find.text('Restablecer ajustes'), findsOneWidget);
+    });
+
     testWidgets('the own reduce motion switch acts as the system one', (
       tester,
     ) async {
