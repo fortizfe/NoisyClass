@@ -23,7 +23,8 @@ class PlaygroundPainter extends CustomPainter {
 
   final Float32List _transforms = Float32List(BallWorld.capacity * 4);
   final Float32List _rects = Float32List(BallWorld.capacity * 4);
-  final Paint _paint = Paint()..filterQuality = FilterQuality.low;
+  // Medium: mipmaps, the sprites shrink up to ~4× on a phone.
+  final Paint _paint = Paint()..filterQuality = FilterQuality.medium;
 
   // Views of the first `count` entries, made again only when it changes.
   int _viewCount = -1;

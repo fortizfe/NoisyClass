@@ -78,7 +78,6 @@ class _PlaygroundViewState extends State<PlaygroundView>
 
   bool _atlasFits(SpriteAtlas atlas) => atlas.matches(
     widget.viewModel.skin,
-    widget.viewModel.world.maxRadius,
     MediaQuery.devicePixelRatioOf(context),
     Theme.of(context).brightness,
   );
@@ -89,7 +88,6 @@ class _PlaygroundViewState extends State<PlaygroundView>
     atlas?.dispose();
     return _atlas = SpriteAtlas.build(
       skin: widget.viewModel.skin,
-      radius: widget.viewModel.world.maxRadius,
       devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
       brightness: Theme.of(context).brightness,
     );
