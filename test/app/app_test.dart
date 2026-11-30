@@ -12,6 +12,7 @@ import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../fakes/fake_microphone_service.dart';
+import '../fakes/fake_tilt_service.dart';
 
 void main() {
   testWidgets('opens on the start screen and moves to the meter when granted', (
@@ -19,7 +20,11 @@ void main() {
   ) async {
     final microphone = FakeMicrophoneService();
     await tester.pumpWidget(
-      App(microphone: microphone, settings: SettingsRepository()),
+      App(
+        microphone: microphone,
+        settings: SettingsRepository(),
+        tilt: FakeTiltService(),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -38,7 +43,11 @@ void main() {
   ) async {
     final microphone = FakeMicrophoneService()..permissionGranted = false;
     await tester.pumpWidget(
-      App(microphone: microphone, settings: SettingsRepository()),
+      App(
+        microphone: microphone,
+        settings: SettingsRepository(),
+        tilt: FakeTiltService(),
+      ),
     );
     await tester.tap(find.text('Start listening'));
     await tester.pumpAndSettle();
@@ -48,7 +57,11 @@ void main() {
   testWidgets('releases the microphone when the app goes away', (tester) async {
     final microphone = FakeMicrophoneService();
     await tester.pumpWidget(
-      App(microphone: microphone, settings: SettingsRepository()),
+      App(
+        microphone: microphone,
+        settings: SettingsRepository(),
+        tilt: FakeTiltService(),
+      ),
     );
     await tester.tap(find.text('Start listening'));
     await tester.pumpAndSettle();
@@ -62,7 +75,11 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('es', 'ES')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(
-      App(microphone: FakeMicrophoneService(), settings: SettingsRepository()),
+      App(
+        microphone: FakeMicrophoneService(),
+        settings: SettingsRepository(),
+        tilt: FakeTiltService(),
+      ),
     );
     expect(find.text('Empezar a escuchar'), findsOneWidget);
   });
@@ -71,7 +88,11 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('fr', 'FR')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(
-      App(microphone: FakeMicrophoneService(), settings: SettingsRepository()),
+      App(
+        microphone: FakeMicrophoneService(),
+        settings: SettingsRepository(),
+        tilt: FakeTiltService(),
+      ),
     );
     expect(find.text('Start listening'), findsOneWidget);
   });
@@ -183,7 +204,11 @@ void main() {
       initial: const AppSettings(ballCount: 40),
     );
     await tester.pumpWidget(
-      App(microphone: FakeMicrophoneService(), settings: settings),
+      App(
+        microphone: FakeMicrophoneService(),
+        settings: settings,
+        tilt: FakeTiltService(),
+      ),
     );
     await tester.tap(find.text('Start listening'));
     await tester.pumpAndSettle();
@@ -193,5 +218,27 @@ void main() {
       listen: false,
     );
     expect(playground.world.count, 40);
+  });
+
+  testWidgets('the tilt sensor given to the app moves the balls', (
+    tester,
+  ) async {
+    final sensor = FakeTiltService();
+    await tester.pumpWidget(
+      App(
+        microphone: FakeMicrophoneService(),
+        settings: SettingsRepository(),
+        tilt: sensor,
+      ),
+    );
+    expect(sensor.opens, 0, reason: 'not on the start screen');
+
+    await tester.tap(find.text('Start listening'));
+    await tester.pumpAndSettle();
+    expect(sensor.isListening, isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    expect(sensor.isListening, isFalse);
   });
 }
