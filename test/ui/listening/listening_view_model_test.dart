@@ -78,6 +78,22 @@ void main() {
       expect(viewModel.level.value, greaterThan(30));
     });
 
+    test('every sample is heard, even one equal to the last', () async {
+      // The alert (HU-03) counts time on each sample: a steady level
+      // (silence, or loud noise that settles at exactly 100) must not go
+      // quiet.
+      await startListening();
+      var heard = 0;
+      viewModel.level.addListener(() => heard++);
+      microphone
+        ..emit(silentPcm())
+        ..emit(silentPcm())
+        ..emit(silentPcm());
+      await pumpEventQueue();
+      expect(viewModel.level.value, 0);
+      expect(heard, 3);
+    });
+
     test('denied permission → denied', () async {
       microphone.permissionGranted = false;
       await viewModel.start();
