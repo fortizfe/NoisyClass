@@ -136,8 +136,8 @@ void main() {
         repository.settings.copyWith(
           threshold: 45,
           sensitivity: 0.5,
-          ballCount: 80,
-          inputDeviceId: 'mic-2',
+          ballCount: () => 80,
+          inputDeviceId: () => 'mic-2',
           language: AppLanguage.en,
         ),
       );
@@ -177,7 +177,10 @@ void main() {
         final repository = await SettingsRepository.load();
 
         await repository.update(
-          repository.settings.copyWith(ballCount: null, inputDeviceId: null),
+          repository.settings.copyWith(
+            ballCount: () => null,
+            inputDeviceId: () => null,
+          ),
         );
 
         expect(await stored(), isEmpty);

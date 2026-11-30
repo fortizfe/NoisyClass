@@ -373,7 +373,9 @@ void main() {
     setUp(() => microphone.devices = [FakeMicrophoneService.builtIn, usb]);
 
     Future<void> choose(String? id) async {
-      await settings.update(settings.settings.copyWith(inputDeviceId: id));
+      await settings.update(
+        settings.settings.copyWith(inputDeviceId: () => id),
+      );
       await pumpEventQueue();
     }
 

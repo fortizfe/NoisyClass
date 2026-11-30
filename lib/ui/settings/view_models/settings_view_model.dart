@@ -116,10 +116,10 @@ class SettingsViewModel extends ChangeNotifier {
 
   /// Off starts the manual count from the balls there are now.
   Future<void> setAutomaticBallCount(bool value) =>
-      _update(settings.copyWith(ballCount: value ? null : ballCount));
+      _update(settings.copyWith(ballCount: () => value ? null : ballCount));
 
   Future<void> setBallCount(int value) => _update(
-    settings.copyWith(ballCount: value.clamp(minBallCount, maxBallCount)),
+    settings.copyWith(ballCount: () => value.clamp(minBallCount, maxBallCount)),
   );
 
   // Microphone.
@@ -152,7 +152,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   /// Saves [id] (null = the system default); listening switches to it.
   Future<void> setInputDevice(String? id) =>
-      _update(settings.copyWith(inputDeviceId: id));
+      _update(settings.copyWith(inputDeviceId: () => id));
 
   /// Every setting back to its default.
   Future<void> reset() => _settings.reset();
