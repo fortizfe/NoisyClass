@@ -82,15 +82,21 @@ void main() {
       expect(window.listeners, isEmpty);
     });
 
-    test('no window (not a real desktop app): unsupported', () async {
+    test('no window found yet (Windows, before it is shown): the button '
+        'stays, entering fails and is retried later', () async {
+      Window? found;
       final service = FullscreenService(
         isWeb: false,
         platform: TargetPlatform.windows,
-        currentWindow: () => null,
+        currentWindow: () => found,
       );
-      expect(service.isSupported, isFalse);
+      expect(service.isSupported, isTrue);
       expect(service.isFullscreen, isFalse);
-      await expectLater(service.enter(), throwsUnsupportedError);
+      await expectLater(service.enter(), throwsStateError);
+
+      found = window;
+      await service.enter();
+      expect(window.isFullScreen, isTrue);
     });
   });
 
