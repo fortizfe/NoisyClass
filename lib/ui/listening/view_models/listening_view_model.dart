@@ -6,6 +6,7 @@ import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
 import 'package:noisyclass/domain/models/microphone_loss.dart';
+import 'package:noisyclass/ui/listening/view_models/level_notifier.dart';
 
 /// Microphone state of the app and its actions: start (and retry), on/off,
 /// pause while hidden or interrupted, and losing the microphone.
@@ -23,7 +24,7 @@ class ListeningViewModel extends ChangeNotifier {
   }
 
   final NoiseLevelRepository _repository;
-  final ValueNotifier<double> _level = ValueNotifier<double>(0);
+  final LevelNotifier _level = LevelNotifier();
   late final StreamSubscription<MicrophoneLoss> _lostSubscription;
   StreamSubscription<double>? _levels;
 
@@ -37,7 +38,8 @@ class ListeningViewModel extends ChangeNotifier {
 
   ListeningStatus get status => _status;
 
-  /// Smoothed noise level 0–100; 0 while not listening.
+  /// Smoothed noise level 0–100; 0 while not listening. Speaks on every
+  /// sample.
   ValueListenable<double> get level => _level;
 
   /// A start or retry is running: its buttons are disabled meanwhile.
