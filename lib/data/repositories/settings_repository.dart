@@ -1,19 +1,102 @@
 import 'package:flutter/foundation.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// Source of truth for [AppSettings]; listeners hear every change. In
-/// memory for now (HU-02); HU-06 keeps them on the device.
+/// Source of truth for [AppSettings]; listeners hear every change.
+///
+/// [load] keeps them on the device (NSUserDefaults, Android
+/// SharedPreferences, the browser's localStorage, a JSON file on Windows
+/// and Linux): each change is written at once, nothing goes over the
+/// network. Without [load] they live in memory only (tests).
 class SettingsRepository extends ChangeNotifier {
-  new({AppSettings initial = const AppSettings()}) : _settings = initial;
+  new({AppSettings initial = const AppSettings()})
+    : this._(initial, preferences: null);
 
+  new _(this._settings, {required this._preferences});
+
+  /// Opens the device storage and reads the saved settings. A value of the
+  /// wrong type or out of range gives that field its default; a storage
+  /// that cannot be opened gives the defaults, kept in memory.
+  static Future<SettingsRepository> load() async {
+    final SharedPreferencesWithCache preferences;
+    try {
+      preferences = await SharedPreferencesWithCache.create(
+        cacheOptions: SharedPreferencesWithCacheOptions(allowList: _keys),
+      );
+    } on Object catch (error, stack) {
+      _report(error, stack, 'while reading the settings');
+      return SettingsRepository();
+    }
+    final saved = AppSettings.fromMap({
+      for (final key in _keys) key: preferences.get(key),
+    });
+    return SettingsRepository._(saved, preferences: preferences);
+  }
+
+  /// NoisyClass' keys (`nc.*`): the only ones read, written or cleared.
+  static final Set<String> _keys = const AppSettings().toMap().keys.toSet();
+
+  final SharedPreferencesWithCache? _preferences;
   AppSettings _settings;
 
   AppSettings get settings => _settings;
 
   /// Replaces the settings; listeners are told only if something changed.
+  /// Completes once the changed values are written.
   Future<void> update(AppSettings next) async {
     if (next == _settings) return;
+    final before = _settings.toMap();
     _settings = next;
     notifyListeners();
+    await _write({
+      for (final MapEntry(:key, :value) in next.toMap().entries)
+        if (before[key] != value) key: value,
+    });
   }
+
+  /// Back to the defaults; the saved values are removed.
+  Future<void> reset() async {
+    if (_settings != const AppSettings()) {
+      _settings = const AppSettings();
+      notifyListeners();
+    }
+    await _guard(() => _preferences?.clear());
+  }
+
+  Future<void> _write(Map<String, Object?> changes) async {
+    final preferences = _preferences;
+    if (preferences == null) return;
+    for (final MapEntry(:key, :value) in changes.entries) {
+      await _guard(
+        () => switch (value) {
+          null => preferences.remove(key),
+          final bool flag => preferences.setBool(key, flag),
+          final int number => preferences.setInt(key, number),
+          final double number => preferences.setDouble(key, number),
+          final String text => preferences.setString(key, text),
+          _ => throw ArgumentError.value(value, key),
+        },
+      );
+    }
+  }
+
+  /// A storage that refuses to write (a browser in private mode, a full
+  /// disk) keeps the change for this session instead of breaking the app.
+  static Future<void> _guard(Future<void>? Function() write) async {
+    try {
+      await write();
+    } on Object catch (error, stack) {
+      _report(error, stack, 'while saving the settings');
+    }
+  }
+
+  static void _report(Object error, StackTrace stack, String context) =>
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'settings',
+          context: ErrorDescription(context),
+        ),
+      );
 }
