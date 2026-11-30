@@ -1,0 +1,125 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/alert/sustained_threshold_detector.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/listening_status.dart';
+import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+
+/// The noise alert (HU-03): feeds each level sample to the
+/// [SustainedThresholdDetector] while listening with the alert on, and when
+/// it fires picks a message and makes the balls react. Also the threshold
+/// control on the meter (the same value as in Settings, HU-06).
+///
+/// Listeners hear each alert ([alertSerial] grows) and every change of
+/// [threshold] or [alertEnabled]. (HU-04 adds the sound, HU-05 the counter.)
+class AlertViewModel extends ChangeNotifier {
+  /// [clock] gives the instant of each sample in seconds (by default, a
+  /// stopwatch started now).
+  new({
+    required ListeningViewModel listening,
+    required SettingsRepository settings,
+    required this._playground,
+    required this._random,
+    double Function()? clock,
+  }) : _listening = listening,
+       _settings = settings,
+       _clock = clock ?? _stopwatchClock() {
+    _shown = settings.settings;
+    listening.level.addListener(_onSample);
+    listening.addListener(_onListening);
+    settings.addListener(_onSettings);
+  }
+
+  /// "Shhh!", "Too noisy!", "Quiet, please!" (texts in the ARB files).
+  static const int messageCount = 3;
+
+  final ListeningViewModel _listening;
+  final SettingsRepository _settings;
+  final PlaygroundViewModel _playground;
+  final math.Random _random;
+  final double Function() _clock;
+  final SustainedThresholdDetector _detector = SustainedThresholdDetector();
+
+  /// The settings as last shown (to tell only about what changed).
+  late AppSettings _shown;
+  int _alertSerial = 0;
+  int _messageIndex = 0;
+
+  /// Grows by one with each alert; 0 before the first.
+  int get alertSerial => _alertSerial;
+
+  /// Which message the last alert shows, 0 to [messageCount] − 1. Never the
+  /// same twice in a row.
+  int get messageIndex => _messageIndex;
+
+  int get threshold => _settings.settings.threshold;
+  bool get alertEnabled => _settings.settings.alertEnabled;
+
+  /// The threshold control of the meter: saved in the settings (0–100).
+  void setThreshold(int value) {
+    final settings = _settings.settings;
+    unawaited(
+      _settings.update(settings.copyWith(threshold: value.clamp(0, 100))),
+    );
+  }
+
+  void _onSample() {
+    final settings = _settings.settings;
+    if (_listening.status != ListeningStatus.listening ||
+        !settings.alertEnabled) {
+      _detector.reset();
+      return;
+    }
+    final fired = _detector.update(
+      _listening.level.value,
+      _clock(),
+      threshold: settings.threshold,
+      sustainSeconds: settings.sustainSeconds,
+      cooldownSeconds: settings.cooldownSeconds,
+    );
+    if (fired) _fire();
+  }
+
+  void _fire() {
+    _messageIndex = _alertSerial == 0
+        ? _random.nextInt(messageCount)
+        : (_messageIndex + 1 + _random.nextInt(messageCount - 1)) %
+              messageCount;
+    _alertSerial++;
+    _playground.react();
+    notifyListeners();
+  }
+
+  /// Microphone off, paused or gone: no time over the threshold builds up.
+  void _onListening() {
+    if (_listening.status != ListeningStatus.listening) _detector.reset();
+  }
+
+  void _onSettings() {
+    final next = _settings.settings;
+    if (!next.alertEnabled) _detector.reset();
+    if (next.threshold == _shown.threshold &&
+        next.alertEnabled == _shown.alertEnabled) {
+      return;
+    }
+    _shown = next;
+    notifyListeners();
+  }
+
+  static double Function() _stopwatchClock() {
+    final stopwatch = Stopwatch()..start();
+    return () => stopwatch.elapsedMicroseconds / Duration.microsecondsPerSecond;
+  }
+
+  @override
+  void dispose() {
+    _listening.level.removeListener(_onSample);
+    _listening.removeListener(_onListening);
+    _settings.removeListener(_onSettings);
+    super.dispose();
+  }
+}
