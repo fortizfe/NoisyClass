@@ -1,0 +1,118 @@
+import 'dart:math' as math;
+
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:noisyclass/app/app.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/physics/ball_world.dart';
+import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
+import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:provider/provider.dart';
+
+import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/pcm.dart';
+
+/// Frame timing of the play area with the maximum of balls (HU-02: 60 fps
+/// in profile mode). Off unless asked for: it needs profile mode, a real
+/// window of at least ~1280×800 and 30 s.
+///
+/// ```sh
+/// NOISYCLASS_REPORT_DIR=build/perf flutter drive --profile -d macos \
+///   --driver=test_driver/integration_test.dart \
+///   --target=integration_test/playground_performance_test.dart \
+///   --dart-define=NOISYCLASS_PERF=true
+/// ```
+/// (enlarge the window while it waits; the report goes to
+/// `report.json` in that directory).
+const bool _enabled = bool.fromEnvironment('NOISYCLASS_PERF');
+
+const Duration _measured = Duration(seconds: 20);
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('250 balls bouncing: frame build and raster times', (
+    tester,
+  ) async {
+    binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+    final microphone = FakeMicrophoneService();
+    final settings = SettingsRepository(
+      initial: const AppSettings(ballCount: BallWorld.capacity),
+    );
+    await tester.pumpWidget(App(microphone: microphone, settings: settings));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byType(CapsuleButton));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final playground = Provider.of<PlaygroundViewModel>(
+      tester.element(find.byType(MainScreen)),
+      listen: false,
+    );
+    // Waits for a window big enough for 250 balls.
+    final waited = Stopwatch()..start();
+    while (playground.world.count < BallWorld.capacity &&
+        waited.elapsed < const Duration(seconds: 60)) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(playground.world.count, BallWorld.capacity);
+
+    final timings = <FrameTiming>[];
+    void collect(List<FrameTiming> frames) => timings.addAll(frames);
+    SchedulerBinding.instance.addTimingsCallback(collect);
+
+    // FrameTiming only: `watchPerformance` needs a socket to the VM
+    // service, which the macOS sandbox blocks (no network.client).
+    final clock = Stopwatch()..start();
+    var chunk = 0;
+    while (clock.elapsed < _measured) {
+      // Talking: a level going up and down between ~40 and ~100.
+      final rms = 0.02 + 0.28 * (0.5 + 0.5 * math.sin(chunk / 6));
+      microphone.emit(loudPcm(rms: rms));
+      chunk++;
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    SchedulerBinding.instance.removeTimingsCallback(collect);
+
+    final view = tester.view;
+    binding.reportData = <String, dynamic>{};
+    binding.reportData!['setup'] = {
+      'balls': playground.world.count,
+      'playAreaLogical': [playground.world.width, playground.world.height],
+      'windowLogical': [
+        view.physicalSize.width / view.devicePixelRatio,
+        view.physicalSize.height / view.devicePixelRatio,
+      ],
+      'devicePixelRatio': view.devicePixelRatio,
+      'seconds': _measured.inSeconds,
+      'reducedMotion': playground.reducedMotion,
+    };
+    binding.reportData!['percentiles_ms'] = _percentiles(timings);
+  }, skip: !_enabled);
+}
+
+Map<String, Object> _percentiles(List<FrameTiming> timings) {
+  double ms(Duration d) => d.inMicroseconds / 1000;
+  List<double> sorted(Iterable<double> values) => values.toList()..sort();
+  double at(List<double> values, double p) =>
+      values[((values.length - 1) * p).round()];
+  Map<String, double> summary(List<double> values) => {
+    'p50': at(values, 0.5),
+    'p90': at(values, 0.9),
+    'p99': at(values, 0.99),
+    'max': values.last,
+  };
+
+  final build = sorted(timings.map((t) => ms(t.buildDuration)));
+  final raster = sorted(timings.map((t) => ms(t.rasterDuration)));
+  final total = sorted(timings.map((t) => ms(t.totalSpan)));
+  return {
+    'frames': timings.length,
+    'build': summary(build),
+    'raster': summary(raster),
+    'total': summary(total),
+    'framesOver16.7ms': total.where((t) => t > 1000 / 60).length,
+  };
+}
