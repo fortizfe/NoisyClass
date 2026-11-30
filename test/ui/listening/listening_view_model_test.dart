@@ -102,7 +102,7 @@ void main() {
     });
 
     test('no microphone → noMicrophone', () async {
-      microphone.deviceAvailable = false;
+      microphone.devices = const [];
       await viewModel.start();
       expect(viewModel.status, ListeningStatus.noMicrophone);
     });
@@ -210,7 +210,7 @@ void main() {
     test('turning on fails with the microphone gone → disconnected', () async {
       await startListening();
       await viewModel.toggleMicrophone();
-      microphone.deviceAvailable = false;
+      microphone.devices = const [];
       await viewModel.toggleMicrophone();
       expect(viewModel.status, ListeningStatus.disconnected);
     });
@@ -328,7 +328,7 @@ void main() {
       await startListening();
       await microphone.loseMicrophone();
       await pumpEventQueue();
-      microphone.deviceAvailable = false;
+      microphone.devices = const [];
 
       await viewModel.start();
 

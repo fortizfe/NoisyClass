@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:noisyclass/data/services/microphone_service.dart';
+import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_loss.dart';
 
@@ -10,7 +11,18 @@ import 'package:noisyclass/domain/models/microphone_loss.dart';
 class FakeMicrophoneService implements MicrophoneService {
   bool supported = true;
   bool permissionGranted = true;
-  bool deviceAvailable = true;
+
+  /// The input devices the platform reports; empty = no microphone.
+  List<InputDeviceOption> devices = const [builtIn];
+  bool canChooseInputDevice = true;
+
+  static const InputDeviceOption builtIn = InputDeviceOption(
+    id: 'built-in',
+    label: 'Built-in Microphone',
+  );
+
+  /// The device of the last [start] (null = the system default).
+  InputDeviceOption? startedWith;
 
   /// Thrown by [start] when set.
   MicrophoneException? startError;
@@ -55,11 +67,12 @@ class FakeMicrophoneService implements MicrophoneService {
   }
 
   @override
-  Future<bool> hasInputDevice() async => deviceAvailable;
+  Future<List<InputDeviceOption>> listInputDevices() async => devices;
 
   @override
-  Future<Stream<Uint8List>> start() async {
+  Future<Stream<Uint8List>> start({InputDeviceOption? device}) async {
     startCalls++;
+    startedWith = device;
     final error = startError;
     if (error != null) throw error;
     final pcm = StreamController<Uint8List>();

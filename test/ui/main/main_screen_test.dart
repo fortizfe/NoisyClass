@@ -228,7 +228,7 @@ void main() {
       expect(first, hasLength(1));
       expect(first.single.message, contains('The microphone was disconnected'));
 
-      microphone.deviceAvailable = false;
+      microphone.devices = const [];
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(tester.takeAnnouncements(), hasLength(1));
