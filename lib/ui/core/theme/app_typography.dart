@@ -7,7 +7,7 @@ abstract final class AppTypography {
   static const FontWeight semibold = FontWeight.w600;
   static const FontWeight bold = FontWeight.w700;
 
-  /// Alert message (HU-03). PENDING with the user: w800 (design.md) or w700.
+  /// Alert message (HU-03): w800, confirmed by the user (design.md §2.3).
   static const FontWeight alert = FontWeight.w800;
 
   /// Big numbers already count as large text: they scale up to 130 % only,

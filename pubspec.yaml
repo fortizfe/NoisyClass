@@ -47,6 +47,8 @@ flutter:
           weight: 600
         - asset: assets/fonts/Roboto-Bold.ttf
           weight: 700
+        - asset: assets/fonts/Roboto-ExtraBold.ttf
+          weight: 800
 
 # App icon (D6, design.md 6). Source art: tool/generate_app_icon.dart.
 # Regenerate with: dart run tool/generate_app_icon.dart && dart run flutter_launcher_icons
