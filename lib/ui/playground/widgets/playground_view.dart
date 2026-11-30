@@ -4,6 +4,7 @@ import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/playground/skins/sprite_atlas.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:noisyclass/ui/playground/widgets/ball_pointer_layer.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_painter.dart';
 
 /// The play area: fills the space it is given with bouncing balls. Owns
@@ -40,6 +41,7 @@ class _PlaygroundViewState extends State<PlaygroundView>
   void _unlisten(PlaygroundViewModel viewModel) {
     viewModel.removeListener(_onSkin);
     viewModel.awake.removeListener(_syncTicker);
+    viewModel.hideTilt();
   }
 
   @override
@@ -104,7 +106,10 @@ class _PlaygroundViewState extends State<PlaygroundView>
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel
-      ..reducedMotion = isReducedMotion(context);
+      ..reducedMotion = isReducedMotion(context)
+      ..showTilt(
+        landscape: MediaQuery.orientationOf(context) == Orientation.landscape,
+      );
     return Semantics(
       container: true,
       label: AppLocalizations.of(context).playgroundSemantics,
@@ -112,16 +117,19 @@ class _PlaygroundViewState extends State<PlaygroundView>
         child: LayoutBuilder(
           builder: (context, constraints) {
             viewModel.resize(constraints.maxWidth, constraints.maxHeight);
-            return RepaintBoundary(
-              child: CustomPaint(
-                size: constraints.biggest,
-                painter: PlaygroundPainter(
-                  world: viewModel.world,
-                  atlas: _currentAtlas(),
-                  rolls: viewModel.skin.profile.rolls,
-                  mood: viewModel.mood,
-                  shake: viewModel.shake,
-                  repaint: viewModel.frame,
+            return BallPointerLayer(
+              viewModel: viewModel,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: constraints.biggest,
+                  painter: PlaygroundPainter(
+                    world: viewModel.world,
+                    atlas: _currentAtlas(),
+                    rolls: viewModel.skin.profile.rolls,
+                    mood: viewModel.mood,
+                    shake: viewModel.shake,
+                    repaint: viewModel.frame,
+                  ),
                 ),
               ),
             );
