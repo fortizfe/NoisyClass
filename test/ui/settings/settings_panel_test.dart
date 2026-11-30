@@ -163,19 +163,19 @@ void main() {
       await openSettings(tester);
       expect(
         tester.getSemantics(sliderOf('Sensitivity')),
-        containsSemantics(label: 'Sensitivity', value: '100%', isSlider: true),
+        isSemantics(label: 'Sensitivity', value: '100%', isSlider: true),
       );
       expect(
         tester.getSemantics(sliderOf('Threshold')),
-        containsSemantics(label: 'Threshold', value: '60 out of 100'),
+        isSemantics(label: 'Threshold', value: '60 out of 100'),
       );
       expect(
         tester.getSemantics(sliderOf('Time over the threshold')),
-        containsSemantics(value: '2 seconds'),
+        isSemantics(value: '2 seconds'),
       );
       expect(
         tester.getSemantics(sliderOf('Pause between alerts')),
-        containsSemantics(value: '5 seconds'),
+        isSemantics(value: '5 seconds'),
       );
     });
 
@@ -211,7 +211,7 @@ void main() {
     await openSettings(tester);
     expect(sliderOf('Pause between alerts'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Alert'));
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Alert'));
     await tester.pumpAndSettle();
 
     expect(settings.settings.alertEnabled, isFalse);
@@ -227,6 +227,7 @@ void main() {
       await openSettings(tester);
       expect(sliderOf('Number of balls'), findsNothing);
 
+      await tester.ensureVisible(find.bySemanticsLabel('Automatic'));
       await tester.tap(find.bySemanticsLabel('Automatic'));
       await tester.pumpAndSettle();
 
@@ -241,6 +242,7 @@ void main() {
   group('reduce motion', () {
     testWidgets('the app switch turns it on', (tester) async {
       await openSettings(tester);
+      await tester.ensureVisible(find.bySemanticsLabel('Reduce motion'));
       await tester.tap(find.bySemanticsLabel('Reduce motion'));
       await tester.pumpAndSettle();
       expect(settings.settings.reduceMotion, isTrue);
@@ -258,7 +260,7 @@ void main() {
       final semantics = tester.getSemantics(
         find.bySemanticsLabel(RegExp('^Reduce motion')),
       );
-      expect(semantics, containsSemantics(isToggled: true, isEnabled: false));
+      expect(semantics, isSemantics(isToggled: true, isEnabled: false));
       await tester.tap(find.bySemanticsLabel(RegExp('^Reduce motion')));
       await tester.pumpAndSettle();
       expect(settings.settings.reduceMotion, isFalse);
@@ -273,7 +275,7 @@ void main() {
       expect(colorBalls, findsOneWidget);
       expect(
         tester.getSemantics(colorBalls),
-        containsSemantics(isSelected: true, isButton: true),
+        isSemantics(isSelected: true, isButton: true),
       );
       expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
     });
@@ -305,6 +307,7 @@ void main() {
       expect(find.byType(DropdownButton<String>), findsOneWidget);
       expect(find.text('System default'), findsOneWidget);
 
+      await tester.ensureVisible(find.byType(DropdownButton<String>));
       await tester.tap(find.byType(DropdownButton<String>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('USB Microphone').last);
@@ -397,11 +400,11 @@ void main() {
       expect(find.text('Ajustes'), findsOneWidget);
       expect(
         tester.getSemantics(sliderOf('Sensibilidad')),
-        containsSemantics(value: '100 %'),
+        isSemantics(value: '100 %'),
       );
       expect(
         tester.getSemantics(sliderOf('Tiempo por encima')),
-        containsSemantics(value: '2 segundos'),
+        isSemantics(value: '2 segundos'),
       );
     });
   });

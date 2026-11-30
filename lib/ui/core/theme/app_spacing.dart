@@ -47,4 +47,12 @@ abstract final class AppSpacing {
   /// Focus ring: 2 px wide, 2 px away from the control.
   static const double focusRingWidth = 2;
   static const double focusRingGap = 2;
+
+  /// Settings: side panel width (expanded) and share of the screen height
+  /// the bottom sheet takes (compact).
+  static const double settingsPanelWidth = 400;
+  static const double settingsSheetHeightFactor = 0.92;
+
+  /// Height of a theme preview in the theme picker.
+  static const double themePreviewHeight = 64;
 }
