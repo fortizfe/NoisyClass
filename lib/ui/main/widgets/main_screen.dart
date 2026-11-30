@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
@@ -7,8 +9,9 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 import 'package:provider/provider.dart';
 
-/// The meter screen with the bouncing balls. Stops listening while the app,
-/// tab or window is hidden and listens again when it is shown.
+/// The meter screen with the bouncing balls, the threshold marker and the
+/// alert over the balls. Stops listening while the app, tab or window is
+/// hidden and listens again when it is shown.
 class MainScreen extends StatefulWidget {
   const new({super.key});
 
@@ -41,8 +44,22 @@ class _MainScreenState extends State<MainScreen> {
     void onToggleMicrophone() => listening.toggleMicrophone();
     final onRetry = listening.isStarting ? null : listening.start;
     // Read, not watched: the balls repaint by themselves, never the screen.
-    final playArea = PlaygroundView(
+    final playground = PlaygroundView(
       viewModel: context.read<PlaygroundViewModel>(),
+    );
+
+    // HU-03: the threshold marker and the alert message over the balls.
+    final alert = context.read<AlertViewModel>();
+    final threshold = context.select<AlertViewModel, int>((a) => a.threshold);
+    final alertEnabled = context.select<AlertViewModel, bool>(
+      (a) => a.alertEnabled,
+    );
+    final playArea = Stack(
+      fit: StackFit.expand,
+      children: [
+        playground,
+        AlertOverlay(viewModel: alert),
+      ],
     );
 
     return Scaffold(
@@ -55,6 +72,9 @@ class _MainScreenState extends State<MainScreen> {
                 attempt: listening.failedAttempts,
                 onRetry: onRetry,
                 playArea: playArea,
+                threshold: threshold,
+                alertEnabled: alertEnabled,
+                onThresholdChanged: alert.setThreshold,
               )
             : MainCompactLayout(
                 status: status,
@@ -63,6 +83,9 @@ class _MainScreenState extends State<MainScreen> {
                 attempt: listening.failedAttempts,
                 onRetry: onRetry,
                 playArea: playArea,
+                threshold: threshold,
+                alertEnabled: alertEnabled,
+                onThresholdChanged: alert.setThreshold,
               ),
       ),
     );

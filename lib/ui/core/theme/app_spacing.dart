@@ -39,6 +39,11 @@ abstract final class AppSpacing {
   /// Widest the alert capsule gets, as a share of the play area (HU-03).
   static const double alertWidthShare = 0.9;
 
+  /// Threshold marker on the meter (HU-03): a bar this wide, twice as tall
+  /// as the meter bar, with this outline in dark mode.
+  static const double thresholdMarkerWidth = 4;
+  static const double thresholdMarkerOutline = 1.5;
+
   /// Focus ring: 2 px wide, 2 px away from the control.
   static const double focusRingWidth = 2;
   static const double focusRingGap = 2;

@@ -21,6 +21,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.shadow,
     required this.shadowLarge,
     required this.glassHighlight,
+    required this.thresholdMarkerOutline,
   });
 
   static const AppColors light = AppColors(
@@ -40,6 +41,7 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0x14000000),
     shadowLarge: Color(0x1F000000),
     glassHighlight: Color(0x99FFFFFF),
+    thresholdMarkerOutline: Color(0x00000000),
   );
 
   static const AppColors dark = AppColors(
@@ -59,10 +61,14 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0x66000000),
     shadowLarge: Color(0x66000000),
     glassHighlight: Color(0x00FFFFFF),
+    thresholdMarkerOutline: Color(0xFF000000),
   );
 
   /// A disabled control (busy while asking for the permission).
   static const double disabledOpacity = 0.4;
+
+  /// The threshold marker with the alert off (D7): still ≥ 3:1.
+  static const double thresholdDimmedOpacity = 0.6;
 
   /// Ball tones of design.md §2.2 (decorative; same in both modes).
   static const List<Color> ballPalette = [
@@ -126,6 +132,13 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Light catching the top edge of floating glass (light mode only).
   final Color glassHighlight;
 
+  /// Outline of the threshold marker (dark mode: black, so the white
+  /// marker stands out against the accent fill, design.md §2.1).
+  final Color thresholdMarkerOutline;
+
+  /// The threshold marker on the meter (HU-03).
+  Color get thresholdMarker => labelPrimary;
+
   Color get focusRing => accent;
 
   @override
@@ -155,6 +168,10 @@ class AppColors extends ThemeExtension<AppColors> {
       shadow: mix(shadow, other.shadow),
       shadowLarge: mix(shadowLarge, other.shadowLarge),
       glassHighlight: mix(glassHighlight, other.glassHighlight),
+      thresholdMarkerOutline: mix(
+        thresholdMarkerOutline,
+        other.thresholdMarkerOutline,
+      ),
     );
   }
 }

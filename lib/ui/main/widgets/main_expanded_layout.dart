@@ -7,8 +7,9 @@ import 'package:noisyclass/ui/core/theme/app_radii.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/app_typography.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
-import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
+import 'package:noisyclass/ui/main/widgets/meter_caption.dart';
 import 'package:noisyclass/ui/main/widgets/meter_status_line.dart';
+import 'package:noisyclass/ui/main/widgets/meter_track.dart';
 import 'package:noisyclass/ui/main/widgets/meter_value_text.dart';
 import 'package:noisyclass/ui/main/widgets/mic_lost_banner.dart';
 import 'package:noisyclass/ui/main/widgets/mic_toggle_button.dart';
@@ -26,6 +27,9 @@ class MainExpandedLayout extends StatelessWidget {
     required this.attempt,
     required this.onRetry,
     required this.playArea,
+    required this.threshold,
+    required this.alertEnabled,
+    required this.onThresholdChanged,
     super.key,
   });
 
@@ -37,8 +41,13 @@ class MainExpandedLayout extends StatelessWidget {
   /// Null while a retry is running.
   final VoidCallback? onRetry;
 
-  /// The bouncing balls.
+  /// The bouncing balls (and the alert over them).
   final Widget playArea;
+
+  /// The threshold marker on the meter (HU-03).
+  final int threshold;
+  final bool alertEnabled;
+  final ValueChanged<int> onThresholdChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -66,40 +75,55 @@ class MainExpandedLayout extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, strip) => Row(
               children: [
+                NoiseMeter(
+                  status: status,
+                  level: level,
+                  threshold: threshold,
+                  alertEnabled: alertEnabled,
+                  builder: (context, value) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      MeterValueText(value: value, style: numberStyle),
+                      Text(l10n.meterOutOf, style: secondary),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xl),
+                // The meter's label (above) already says all this to
+                // screen readers; the marker is the control they reach.
                 Expanded(
-                  child: NoiseMeter(
-                    status: status,
-                    level: level,
-                    builder: (context, value) => Row(
-                      children: [
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            MeterValueText(value: value, style: numberStyle),
-                            Text(l10n.meterOutOf, style: secondary),
-                          ],
-                        ),
-                        const SizedBox(width: AppSpacing.xl),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(l10n.meterLabel, style: secondary),
-                              const SizedBox(height: AppSpacing.sm),
-                              MeterBar(
-                                value: value,
-                                thickness: AppSpacing.meterBarExpanded,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ExcludeSemantics(
+                        child: ValueListenableBuilder<double>(
+                          valueListenable: level,
+                          builder: (context, level, _) => Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: MeterCaption(
+                              over: NoiseMeter.isOver(
+                                NoiseMeter.valueOf(status, level),
+                                threshold: threshold,
+                                alertEnabled: alertEnabled,
                               ),
-                              if (value == null) ...[
-                                const SizedBox(height: AppSpacing.sm),
-                                MeterStatusLine(status: status),
-                              ],
-                            ],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      MeterTrack(
+                        status: status,
+                        level: level,
+                        thickness: AppSpacing.meterBarExpanded,
+                        threshold: threshold,
+                        alertEnabled: alertEnabled,
+                        onThresholdChanged: onThresholdChanged,
+                      ),
+                      if (status != ListeningStatus.listening)
+                        ExcludeSemantics(
+                          child: MeterStatusLine(status: status),
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xl),
