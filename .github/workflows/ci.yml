@@ -43,7 +43,7 @@ jobs:
       - name: Check network and disk-write rules
         run: |
           status=0
-          if grep -rnE "HttpClient|package:http/|WebSocket|Socket\.connect|File\(|path_provider|writeAs(Bytes|String)" lib; then
+          if grep -rnE "HttpClient|package:http/|WebSocket|Socket\.connect|XMLHttpRequest|HttpRequest|\.fetch\(|dart:html|EventSource|sendBeacon|File\(|path_provider|writeAs(Bytes|String)" lib; then
             echo "::error::lib/ must not use the network or write files (CLAUDE.md network and privacy rules)."
             status=1
           fi
