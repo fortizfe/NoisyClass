@@ -169,7 +169,7 @@ void main() {
     await tester.pump();
 
     expect(listening().status, ListeningStatus.micOff);
-    expect(fastestJump(), lessThan(50), reason: "nothing jumped");
+    expect(fastestJump(), lessThan(50), reason: 'nothing jumped');
     for (var i = 0; i < world().count; i++) {
       expect(pinned(i), isFalse);
     }
