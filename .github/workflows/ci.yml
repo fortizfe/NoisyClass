@@ -1,0 +1,205 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test integration_test tool
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      # Network rule and privacy (CLAUDE.md): no network calls, audio never
+      # written to disk, no INTERNET permission, no network.client in macOS
+      # Release.
+      - name: Check network and disk-write rules
+        run: |
+          status=0
+          if grep -rnE "HttpClient|package:http/|WebSocket|Socket\.connect|XMLHttpRequest|HttpRequest|\.fetch\(|dart:html|EventSource|sendBeacon|File\(|path_provider|writeAs(Bytes|String)" lib; then
+            echo "::error::lib/ must not use the network or write files (CLAUDE.md network and privacy rules)."
+            status=1
+          fi
+          if grep -n "android.permission.INTERNET" android/app/src/main/AndroidManifest.xml; then
+            echo "::error::INTERNET permission is not allowed in android/app/src/main."
+            status=1
+          fi
+          if grep -n "com.apple.security.network.client" macos/Runner/Release.entitlements; then
+            echo "::error::network.client is not allowed in macOS Release entitlements."
+            status=1
+          fi
+          exit "$status"
+
+      # `flutter test --coverage` only reports files that some test imports.
+      # This generated test imports every library so untested files count as
+      # 0 %. Web-only libraries (*_web.dart) cannot compile on the VM.
+      - name: Import every library for coverage
+        run: |
+          mkdir -p test
+          {
+            echo "// GENERATED in CI: imports every library for coverage."
+            echo "// ignore_for_file: unused_import, directives_ordering"
+            find lib -name '*.dart' ! -name '*_web.dart' ! -path 'lib/l10n/*' | sort | while read -r file; do
+              if ! grep -q '^part of' "$file"; then
+                echo "import 'package:noisyclass/${file#lib/}';"
+              fi
+            done
+            echo "void main() {}"
+          } > test/coverage_imports_test.dart
+
+      - name: Test
+        run: flutter test --coverage
+
+      - name: Coverage gate (80 %)
+        run: |
+          awk -F: '
+            /^SF:/ { skip = ($2 ~ /^lib\/l10n\// || $2 == "lib/main.dart") }
+            /^LF:/ && !skip { total += $2 }
+            /^LH:/ && !skip { hit += $2 }
+            END {
+              if (total == 0) { print "::error::No coverable lines in lib/."; exit 1 }
+              pct = 100 * hit / total
+              printf "Coverage: %.2f%% (%d of %d lines; lib/l10n/ and lib/main.dart excluded)\n", pct, hit, total
+              if (pct < 80) { print "::error::Coverage is below 80 %."; exit 1 }
+            }
+          ' coverage/lcov.info
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev xvfb
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Integration tests (Linux, fake services)
+        run: xvfb-run --auto-servernum flutter test integration_test -d linux
+
+  build:
+    name: build (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: web
+            os: ubuntu-latest
+          - platform: android
+            os: ubuntu-latest
+          - platform: linux
+            os: ubuntu-latest
+          - platform: windows
+            os: windows-latest
+          - platform: macos
+            os: macos-latest
+          - platform: ios
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build web
+        if: matrix.platform == 'web'
+        run: flutter build web --release --no-web-resources-cdn
+
+      - name: Upload web build
+        if: matrix.platform == 'web'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: build/web
+          retention-days: 7
+
+      # Release APK signed with the template's debug key: no store signing in v1.
+      - name: Build Android
+        if: matrix.platform == 'android'
+        run: flutter build apk --release
+
+      - name: Check Android release permissions
+        if: matrix.platform == 'android'
+        run: |
+          manifest=$(find build/app/intermediates -path '*merged_manifest*release*' -name AndroidManifest.xml | head -n 1)
+          test -n "$manifest" || { echo "::error::Release merged manifest not found."; exit 1; }
+          grep -q "android.permission.RECORD_AUDIO" "$manifest" || { echo "::error::RECORD_AUDIO missing."; exit 1; }
+          if grep -q "android.permission.INTERNET" "$manifest"; then
+            echo "::error::The release app must not request INTERNET."
+            exit 1
+          fi
+
+      - name: Build Linux
+        if: matrix.platform == 'linux'
+        run: flutter build linux --release
+
+      - name: Build Windows
+        if: matrix.platform == 'windows'
+        run: flutter build windows --release
+
+      - name: Build macOS
+        if: matrix.platform == 'macos'
+        run: flutter build macos --release
+
+      - name: Build iOS (unsigned)
+        if: matrix.platform == 'ios'
+        run: flutter build ios --release --no-codesign

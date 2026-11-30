@@ -1,0 +1,74 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Text styles of design.md §2.3 (Apple text styles). Font weights live here
+/// as tokens so a pending decision changes one line.
+abstract final class AppTypography {
+  static const FontWeight regular = FontWeight.w400;
+  static const FontWeight semibold = FontWeight.w600;
+  static const FontWeight bold = FontWeight.w700;
+
+  /// Alert message (HU-03): w800, confirmed by the user (design.md §2.3).
+  static const FontWeight alert = FontWeight.w800;
+
+  /// Big numbers already count as large text: they scale up to 130 % only,
+  /// so they never leave their box (design.md §2.3).
+  static const double numberMaxTextScale = 1.3;
+
+  static const TextStyle largeTitle = TextStyle(
+    fontSize: 34,
+    height: 41 / 34,
+    fontWeight: bold,
+    letterSpacing: -0.4,
+  );
+
+  static const TextStyle title3 = TextStyle(
+    fontSize: 20,
+    height: 25 / 20,
+    fontWeight: semibold,
+    letterSpacing: -0.2,
+  );
+
+  static const TextStyle headline = TextStyle(
+    fontSize: 17,
+    height: 22 / 17,
+    fontWeight: semibold,
+    letterSpacing: -0.2,
+  );
+
+  static const TextStyle body = TextStyle(
+    fontSize: 17,
+    height: 22 / 17,
+    fontWeight: regular,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle subheadline = TextStyle(
+    fontSize: 15,
+    height: 20 / 15,
+    fontWeight: regular,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle footnote = TextStyle(
+    fontSize: 13,
+    height: 18 / 13,
+    fontWeight: regular,
+    letterSpacing: 0.1,
+  );
+
+  static const TextStyle meterValueCompact = TextStyle(
+    fontSize: 56,
+    height: 1,
+    fontWeight: bold,
+    letterSpacing: -1.2,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  /// Readable from the back of the classroom: 12 % of the window height,
+  /// between 88 and 176.
+  static TextStyle meterValueExpanded(double windowHeight) =>
+      meterValueCompact.copyWith(
+        fontSize: (windowHeight * 0.12).clamp(88.0, 176.0),
+        letterSpacing: -2.5,
+      );
+}

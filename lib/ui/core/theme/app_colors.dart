@@ -1,0 +1,135 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Colour roles of design.md §2.1 (light / dark). The only place with colour
+/// values; read them with `context.appColors`.
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
+  const new({
+    required this.canvas,
+    required this.glass,
+    required this.glassSolid,
+    required this.glassEdge,
+    required this.highContrastEdge,
+    required this.labelPrimary,
+    required this.labelSecondary,
+    required this.accent,
+    required this.onAccent,
+    required this.over,
+    required this.onOver,
+    required this.meterTrack,
+    required this.meterTrackHighContrast,
+    required this.shadow,
+  });
+
+  static const AppColors light = AppColors(
+    canvas: Color(0xFFF2F2F7),
+    glass: Color(0xCCFFFFFF),
+    glassSolid: Color(0xFFFFFFFF),
+    glassEdge: Color(0x0F000000),
+    highContrastEdge: Color(0x80000000),
+    labelPrimary: Color(0xFF000000),
+    labelSecondary: Color(0xC73C3C43),
+    accent: Color(0xFF0066D6),
+    onAccent: Color(0xFFFFFFFF),
+    over: Color(0xFFD70015),
+    onOver: Color(0xFFFFFFFF),
+    meterTrack: Color(0x33787880),
+    meterTrackHighContrast: Color(0x73787880),
+    shadow: Color(0x14000000),
+  );
+
+  static const AppColors dark = AppColors(
+    canvas: Color(0xFF000000),
+    glass: Color(0xCC1C1C1E),
+    glassSolid: Color(0xFF1C1C1E),
+    glassEdge: Color(0x1AFFFFFF),
+    highContrastEdge: Color(0x80FFFFFF),
+    labelPrimary: Color(0xFFFFFFFF),
+    labelSecondary: Color(0xB3EBEBF5),
+    accent: Color(0xFF409CFF),
+    onAccent: Color(0xFF000000),
+    over: Color(0xFFFF6961),
+    onOver: Color(0xFF000000),
+    meterTrack: Color(0x5C787880),
+    meterTrackHighContrast: Color(0x73787880),
+    shadow: Color(0x66000000),
+  );
+
+  /// A disabled control (busy while asking for the permission).
+  static const double disabledOpacity = 0.4;
+
+  /// Ball tones of design.md §2.2 (decorative; same in both modes).
+  static const List<Color> ballPalette = [
+    Color(0xFFFF3B30),
+    Color(0xFFFF9500),
+    Color(0xFFFFCC00),
+    Color(0xFF34C759),
+    Color(0xFF00C7BE),
+    Color(0xFF32ADE6),
+    Color(0xFF0062CC),
+    Color(0xFF5856D6),
+    Color(0xFF8944AB),
+    Color(0xFFFF2D55),
+  ];
+
+  final Color canvas;
+
+  /// Translucent glass fill (80 %).
+  final Color glass;
+
+  /// Glass with high contrast on.
+  final Color glassSolid;
+
+  /// 0.5 px glass border.
+  final Color glassEdge;
+
+  /// 1 px border of solid glass with high contrast on.
+  final Color highContrastEdge;
+  final Color labelPrimary;
+  final Color labelSecondary;
+
+  /// Interactive elements, meter fill and focus ring.
+  final Color accent;
+  final Color onAccent;
+
+  /// Over the threshold (HU-03) and destructive actions.
+  final Color over;
+  final Color onOver;
+  final Color meterTrack;
+  final Color meterTrackHighContrast;
+  final Color shadow;
+
+  Color get focusRing => accent;
+
+  @override
+  AppColors copyWith() => this;
+
+  @override
+  AppColors lerp(AppColors? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    return AppColors(
+      canvas: mix(canvas, other.canvas),
+      glass: mix(glass, other.glass),
+      glassSolid: mix(glassSolid, other.glassSolid),
+      glassEdge: mix(glassEdge, other.glassEdge),
+      highContrastEdge: mix(highContrastEdge, other.highContrastEdge),
+      labelPrimary: mix(labelPrimary, other.labelPrimary),
+      labelSecondary: mix(labelSecondary, other.labelSecondary),
+      accent: mix(accent, other.accent),
+      onAccent: mix(onAccent, other.onAccent),
+      over: mix(over, other.over),
+      onOver: mix(onOver, other.onOver),
+      meterTrack: mix(meterTrack, other.meterTrack),
+      meterTrackHighContrast: mix(
+        meterTrackHighContrast,
+        other.meterTrackHighContrast,
+      ),
+      shadow: mix(shadow, other.shadow),
+    );
+  }
+}
+
+extension AppColorsContext on BuildContext {
+  AppColors get appColors => Theme.of(this).extension<AppColors>()!;
+}

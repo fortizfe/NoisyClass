@@ -1,0 +1,298 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/models/listening_status.dart';
+import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
+import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
+import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
+
+import '../../fakes/fake_microphone_service.dart';
+import '../../fakes/pcm.dart';
+import '../../helpers/pump_app.dart';
+
+void main() {
+  late FakeMicrophoneService microphone;
+  ListeningViewModel? created;
+
+  // Created on first use inside the test body, so its futures and streams
+  // live in the test's fake-async zone (not in setUp's real one).
+  ListeningViewModel listening() => created ??= listeningViewModel(microphone);
+
+  setUp(() {
+    microphone = FakeMicrophoneService();
+    created = null;
+  });
+
+  tearDown(() => created?.dispose());
+
+  Future<void> pumpMain(
+    WidgetTester tester, {
+    Size size = compactSize,
+    double textScale = 1,
+    Locale locale = const Locale('en'),
+    Brightness brightness = Brightness.light,
+  }) async {
+    await listening().start();
+    await pumpApp(
+      tester,
+      const MainScreen(),
+      listening: listening(),
+      size: size,
+      textScale: textScale,
+      locale: locale,
+      brightness: brightness,
+    );
+  }
+
+  Future<void> makeNoise(WidgetTester tester, {int chunks = 5}) async {
+    for (var i = 0; i < chunks; i++) {
+      microphone.emit(loudPcm());
+    }
+    await tester.pumpAndSettle();
+  }
+
+  int shownLevel() => listening().level.value.round();
+
+  MeterBar meterBar(WidgetTester tester) =>
+      tester.widget<MeterBar>(find.byType(MeterBar));
+
+  group('meter', () {
+    testWidgets('shows the level as a number and a proportional bar', (
+      tester,
+    ) async {
+      await pumpMain(tester);
+      expect(find.text('0'), findsOneWidget);
+      expect(meterBar(tester).value, 0);
+
+      await makeNoise(tester);
+
+      expect(shownLevel(), greaterThan(0));
+      expect(find.text('${shownLevel()}'), findsOneWidget);
+      expect(meterBar(tester).value, shownLevel());
+      expect(find.text('Noise level'), findsOneWidget);
+    });
+
+    testWidgets('the bar follows the level smoothly, not in jumps', (
+      tester,
+    ) async {
+      await pumpMain(tester);
+      microphone.emit(loudPcm(rms: 1));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      final fill = tester.widget<FractionallySizedBox>(
+        find.descendant(
+          of: find.byType(MeterBar),
+          matching: find.byType(FractionallySizedBox),
+        ),
+      );
+      expect(fill.widthFactor, inExclusiveRange(0, shownLevel() / 100));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('screen readers hear "Noise level: N out of 100", not live', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpMain(tester);
+      await makeNoise(tester);
+
+      final label = 'Noise level: ${shownLevel()} out of 100';
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+      final node = tester.getSemantics(find.bySemanticsLabel(label));
+      expect(node.flagsCollection.isLiveRegion, isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('speaks Spanish', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpMain(tester, locale: const Locale('es'));
+      expect(find.text('Nivel de ruido'), findsOneWidget);
+      expect(find.bySemanticsLabel('Nivel de ruido: 0 de 100'), findsOneWidget);
+      expect(findTooltip('Apagar micrófono'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
+  group('microphone switch', () {
+    testWidgets('off: releases the microphone and shows "Microphone off"', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpMain(tester);
+      await makeNoise(tester);
+
+      await tester.tap(findTooltip('Turn microphone off'));
+      await tester.pumpAndSettle();
+
+      expect(listening().status, ListeningStatus.micOff);
+      expect(microphone.isCapturing, isFalse);
+      expect(find.text('Microphone off'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
+      expect(meterBar(tester).value, isNull);
+      expect(
+        find.bySemanticsLabel('Noise level: Microphone off'),
+        findsOneWidget,
+      );
+
+      await tester.tap(findTooltip('Turn microphone on'));
+      await tester.pumpAndSettle();
+      expect(listening().status, ListeningStatus.listening);
+      handle.dispose();
+    });
+
+    testWidgets('Tab reaches the switch; Space and Enter toggle it', (
+      tester,
+    ) async {
+      await pumpMain(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(listening().status, ListeningStatus.micOff);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(listening().status, ListeningStatus.listening);
+    });
+
+    testWidgets('the expanded layout labels the switch with visible text', (
+      tester,
+    ) async {
+      await pumpMain(tester, size: expandedSize);
+      expect(find.text('Turn microphone off'), findsOneWidget);
+    });
+  });
+
+  group('lifecycle', () {
+    testWidgets('hidden stops listening; shown listens again', (tester) async {
+      await pumpMain(tester);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pumpAndSettle();
+      expect(listening().status, ListeningStatus.paused);
+      expect(microphone.isCapturing, isFalse);
+      expect(find.text('Paused'), findsOneWidget);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(listening().status, ListeningStatus.listening);
+    });
+  });
+
+  group('disconnection', () {
+    testWidgets('shows an accessible notice with Try again', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpMain(tester);
+
+      await microphone.loseMicrophone();
+      await tester.pumpAndSettle();
+
+      expect(find.text('The microphone was disconnected'), findsOneWidget);
+      final node = tester.getSemantics(
+        find.text('The microphone was disconnected'),
+      );
+      var inLiveRegion = false;
+      for (SemanticsNode? n = node; n != null; n = n.parent) {
+        if (n.flagsCollection.isLiveRegion) inLiveRegion = true;
+      }
+      expect(inLiveRegion, isTrue);
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(listening().status, ListeningStatus.listening);
+      expect(find.text('The microphone was disconnected'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('macOS: announced, and again when Try again fails', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      await pumpMain(tester);
+      await microphone.loseMicrophone();
+      await tester.pumpAndSettle();
+      final first = tester.takeAnnouncements();
+      expect(first, hasLength(1));
+      expect(first.single.message, contains('The microphone was disconnected'));
+
+      microphone.deviceAvailable = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(tester.takeAnnouncements(), hasLength(1));
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('the microphone switch also reconnects', (tester) async {
+      await pumpMain(tester);
+      await microphone.loseMicrophone();
+      await tester.pumpAndSettle();
+
+      await tester.tap(findTooltip('Turn microphone on'));
+      await tester.pumpAndSettle();
+      expect(listening().status, ListeningStatus.listening);
+    });
+  });
+
+  group('layouts', () {
+    testWidgets('compact below 840, expanded from 840', (tester) async {
+      await pumpMain(tester, size: const Size(839, 800));
+      expect(find.byType(MainCompactLayout), findsOneWidget);
+      await pumpMain(tester, size: const Size(840, 800));
+      expect(find.byType(MainExpandedLayout), findsOneWidget);
+    });
+
+    testWidgets('compact 390×844: meter and switch fit without scrolling', (
+      tester,
+    ) async {
+      await pumpMain(tester);
+      expect(find.byType(Scrollable), findsNothing);
+      final screen = tester.getRect(find.byType(MainScreen));
+      for (final finder in [
+        find.byType(MeterBar),
+        findTooltip('Turn microphone off'),
+      ]) {
+        expect(screen.contains(tester.getRect(finder).bottomRight), isTrue);
+      }
+      expect(
+        tester.getSize(findTooltip('Turn microphone off')),
+        const Size(48, 48),
+      );
+    });
+
+    testWidgets('expanded: the number is large enough to read from far away', (
+      tester,
+    ) async {
+      await pumpMain(tester, size: expandedSize);
+      final number = tester.widget<Text>(find.text('0'));
+      expect(number.style!.fontSize, greaterThanOrEqualTo(88));
+    });
+
+    for (final size in [compactSize, expandedSize]) {
+      for (final brightness in Brightness.values) {
+        testWidgets(
+          'meets the a11y guidelines at $size in ${brightness.name}',
+          (tester) async {
+            final handle = tester.ensureSemantics();
+            await pumpMain(tester, size: size, brightness: brightness);
+            await makeNoise(tester);
+            await expectAccessibilityGuidelines(tester);
+            handle.dispose();
+          },
+        );
+      }
+
+      testWidgets('text at 200 % does not overflow at $size', (tester) async {
+        await pumpMain(tester, size: size, textScale: 2);
+        await microphone.loseMicrophone();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Try again'), findsOneWidget);
+      });
+    }
+  });
+}

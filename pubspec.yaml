@@ -1,0 +1,79 @@
+name: noisyclass
+description: "NoisyClass listens to ambient noise and shows its level, with an animated alert when it stays over a threshold."
+publish_to: 'none'
+
+# x.y.z+build: build-name / build-number on every platform.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  material_ui: ^1.1.0
+  provider: ^6.1.5+1
+  record: ^7.2.0
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    # Also used at runtime by the Linux runner as the window icon (D6).
+    - assets/icon/app_icon.png
+
+  # Bundled so Flutter web never downloads Roboto from fonts.gstatic.com.
+  # Native platforms use the system font (design.md 2.3). Licence: ASSETS_LICENSES.md.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Roboto-ExtraBold.ttf
+          weight: 800
+
+# App icon (D6, design.md 6). Source art: tool/generate_app_icon.dart.
+# Regenerate with: dart run tool/generate_app_icon.dart && dart run flutter_launcher_icons
+# (then check that ios/Runner.xcodeproj keeps
+# ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES: the
+# generator rewrites it by mistake).
+flutter_launcher_icons:
+  image_path: assets/icon/app_icon.png
+  android: true
+  adaptive_icon_background: "#0066D6"
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+  ios: true
+  # iOS applies its own mask: the source must be an opaque, full-bleed square.
+  image_path_ios: assets/icon/app_icon_full_bleed.png
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    background_color: "#0066D6"
+    theme_color: "#0066D6"
+  windows:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    icon_size: 256
+  macos:
+    generate: true
+    image_path: assets/icon/app_icon.png

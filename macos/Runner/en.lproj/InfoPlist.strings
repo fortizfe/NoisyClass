@@ -1,0 +1,2 @@
+/* Shown by the system when NoisyClass asks for the microphone (HU-01, D2). */
+"NSMicrophoneUsageDescription" = "NoisyClass uses the microphone only to measure the noise level. It never records or sends any sound.";
