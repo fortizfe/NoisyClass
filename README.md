@@ -20,7 +20,7 @@ technical design: [`specs/001-noisyclass-v1/`](specs/001-noisyclass-v1/).
 | macOS / iOS | macOS with Xcode (and CocoaPods if Flutter asks for it); an iOS simulator or device |
 | Android | Android Studio or the Android SDK, JDK 21, an emulator or device |
 | Windows | Visual Studio 2022 with "Desktop development with C++" |
-| Linux | `sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev` to build; see [Linux runtime](#linux-runtime) to run |
+| Linux | `sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev` to build; see [Linux runtime](#linux-runtime) to run |
 
 Check your setup with `flutter doctor`.
 
