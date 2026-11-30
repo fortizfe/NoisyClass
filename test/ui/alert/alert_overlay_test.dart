@@ -167,6 +167,24 @@ void main() {
     expect(message(_english), findsNothing);
   });
 
+  testWidgets('the system "remove animations" setting: still ~2 s on screen', (
+    tester,
+  ) async {
+    // The platform flag makes Flutter run animations at 5 % of their time:
+    // the time the message stays is not an animation.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpOverlay(tester, disableAnimations: true);
+    await fireAlert(tester);
+    for (var i = 0; i < 19; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(message(_english), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(message(_english), findsNothing);
+  });
+
   testWidgets('another alert while it is shown: it stays, no exit and entry', (
     tester,
   ) async {

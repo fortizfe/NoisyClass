@@ -273,6 +273,18 @@ void main() {
       });
     }
 
+    for (final size in [compactSize, expandedSize]) {
+      testWidgets('crossing the threshold moves nothing at $size', (
+        tester,
+      ) async {
+        await pumpMain(tester, size: size);
+        final bar = tester.getRect(find.byType(MeterBar));
+        await makeNoise(tester);
+        expect(find.text('Above the threshold'), findsOneWidget);
+        expect(tester.getRect(find.byType(MeterBar)), bar);
+      });
+    }
+
     testWidgets('not with the alert off', (tester) async {
       await settings.update(const AppSettings(alertEnabled: false));
       await pumpMain(tester);
