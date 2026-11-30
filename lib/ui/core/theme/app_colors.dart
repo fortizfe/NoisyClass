@@ -83,6 +83,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// …and a subtle inner rim.
   static const Color ballRim = Color(0x1A000000);
 
+  /// Ink of the faces drawn on balls: the frowning brows of every theme's
+  /// angry look (HU-03, design.md §5), eyes and mouths.
+  static const Color ballInk = Color(0xFF1C1C1E);
+
   final Color canvas;
 
   /// Translucent glass fill (80 %).
