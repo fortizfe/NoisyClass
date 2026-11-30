@@ -54,8 +54,14 @@ void main() {
     await tester.ensureVisible(automatic);
     await tester.tap(automatic);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text(l10n.settingsLanguageEs));
-    await tester.tap(find.text(l10n.settingsLanguageEs));
+    // The language the system does not use, so the change shows.
+    final systemSpanish = l10n.localeName == 'es';
+    final chosen = systemSpanish ? AppLanguage.en : AppLanguage.es;
+    final chosenName = systemSpanish
+        ? l10n.settingsLanguageEn
+        : l10n.settingsLanguageEs;
+    await tester.ensureVisible(find.text(chosenName));
+    await tester.tap(find.text(chosenName));
     await tester.pumpAndSettle();
 
     // The app closes.
@@ -66,14 +72,17 @@ void main() {
     final reloaded = await SettingsRepository.load();
     expect(reloaded.settings.alertEnabled, isFalse);
     expect(reloaded.settings.ballCount, isNotNull);
-    expect(reloaded.settings.language, AppLanguage.es);
+    expect(reloaded.settings.language, chosen);
     expect(reloaded.settings.threshold, const AppSettings().threshold);
 
     await tester.pumpWidget(
       App(microphone: FakeMicrophoneService(), settings: reloaded),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Empezar a escuchar'), findsOneWidget);
+    expect(
+      find.text(systemSpanish ? 'Start listening' : 'Empezar a escuchar'),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox());
     if (!_keep) await reloaded.reset();
