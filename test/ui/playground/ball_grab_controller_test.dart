@@ -76,6 +76,8 @@ void main() {
     return at;
   }
 
+  bool pinned(int i) => world.flags[i] & BallWorld.pinnedFlag != 0;
+
   Offset centre(int i) => Offset(world.x[i], world.y[i]);
 
   /// A ball with nothing on top of it: the highest of the pile.
@@ -100,7 +102,7 @@ void main() {
       final grab = centre(ball) + const Offset(3, -4);
       down(1, grab);
 
-      expect(world.isPinned(ball), isTrue);
+      expect(pinned(ball), isTrue);
       expect(playground.isAwake, isTrue, reason: 'frames are needed');
 
       move(1, grab + const Offset(-60, -150), time: 16);
@@ -113,14 +115,14 @@ void main() {
       final ball = topBall();
       final r = world.radius[ball];
       down(1, centre(ball) - Offset(0, r + 6));
-      expect(world.isPinned(ball), isTrue);
+      expect(pinned(ball), isTrue);
     });
 
     check('a mouse grabs only on the ball itself', () {
       final ball = topBall();
       final r = world.radius[ball];
       down(1, centre(ball) - Offset(0, r + 6), kind: PointerDeviceKind.mouse);
-      expect(world.isPinned(ball), isFalse);
+      expect(pinned(ball), isFalse);
     });
 
     check('a secondary mouse button does nothing', () {
@@ -131,7 +133,7 @@ void main() {
         kind: PointerDeviceKind.mouse,
         buttons: kSecondaryMouseButton,
       );
-      expect(world.isPinned(ball), isFalse);
+      expect(pinned(ball), isFalse);
     });
 
     check('several fingers: one ball each, at the same time', () {
@@ -140,8 +142,8 @@ void main() {
       final second = first == 0 ? 1 : 0;
       down(2, centre(second));
 
-      expect(world.isPinned(first), isTrue);
-      expect(world.isPinned(second), isTrue);
+      expect(pinned(first), isTrue);
+      expect(pinned(second), isTrue);
       move(1, const Offset(100, 100), time: 16);
       move(2, const Offset(300, 100), time: 16);
       run(0.1);
@@ -168,7 +170,7 @@ void main() {
       final end = drag(1, start, const Offset(10, 0), 10);
       up(1, end, time: 100);
 
-      expect(world.isPinned(ball), isFalse);
+      expect(pinned(ball), isFalse);
       expect(world.vx[ball], closeTo(1000, 50));
       expect(world.vy[ball].abs(), lessThan(50));
     });
@@ -214,7 +216,7 @@ void main() {
       down(1, start);
       drag(1, start, const Offset(10, 0), 10);
       hands.cancel(const PointerCancelEvent(pointer: 1));
-      expect(world.isPinned(ball), isFalse);
+      expect(pinned(ball), isFalse);
       expect(world.vx[ball], 0);
     });
   });
@@ -263,13 +265,13 @@ void main() {
   check('a ball removed while held (smaller window) is forgotten', () {
     final ball = world.count - 1;
     down(1, centre(ball));
-    expect(world.isPinned(ball), isTrue);
+    expect(pinned(ball), isTrue);
     playground.resize(100, 100);
     expect(world.count, lessThanOrEqualTo(ball));
     move(1, const Offset(10, 10), time: 16);
     up(1, const Offset(10, 10), time: 32);
     playground.resize(400, 600);
-    expect(world.isPinned(ball), isFalse);
+    expect(pinned(ball), isFalse);
   });
 }
 
