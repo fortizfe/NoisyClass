@@ -1,5 +1,6 @@
 import 'dart:io' show pid;
 import 'dart:math' as math;
+import 'dart:ui' show Size;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +41,12 @@ import '../test/fakes/pcm.dart';
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_PERF');
 const bool _withAlert = bool.fromEnvironment('NOISYCLASS_PERF_ALERT');
 
+/// Unattended runs (no one to enlarge the window): lay the app out at
+/// 1440×900 logical px, scaled into the window, with
+/// `--dart-define=NOISYCLASS_PERF_VIEW=true`. Physics and painting work on
+/// all 250 balls; the raster has the window's pixels.
+const bool _forceView = bool.fromEnvironment('NOISYCLASS_PERF_VIEW');
+
 const Duration _measured = Duration(seconds: 20);
 
 /// HU-07: fingers dragging balls in circles while the noise goes on.
@@ -55,6 +62,11 @@ void main() {
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     // ignore: avoid_print, tells the host which window to enlarge.
     print('NOISYCLASS_PID=$pid');
+    if (_forceView) {
+      tester.view.physicalSize =
+          const Size(1440, 900) * tester.view.devicePixelRatio;
+      addTearDown(tester.view.reset);
+    }
     final microphone = FakeMicrophoneService();
     final settings = SettingsRepository(
       initial: _withAlert
@@ -165,6 +177,7 @@ void main() {
       'reducedMotion': playground.reducedMotion,
       'alertOnScreen': _withAlert,
       'alertsDuringMeasure': alert.alertSerial - alertsBefore,
+      'viewScaledIntoWindow': _forceView,
     };
     binding.reportData!['percentiles_ms'] = _percentiles(timings);
     binding.reportData!['dragging'] = {
