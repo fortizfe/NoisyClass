@@ -8,10 +8,16 @@ import 'package:noisyclass/ui/start/widgets/start_body.dart';
 /// Desktop, board or tablet: the same single action, centred at most 480
 /// wide with a bigger mark; the ball row spans the whole width.
 class StartExpandedLayout extends StatelessWidget {
-  const new({required this.status, required this.onStart, super.key});
+  const new({
+    required this.status,
+    required this.attempt,
+    required this.onStart,
+    super.key,
+  });
 
   final ListeningStatus status;
-  final VoidCallback onStart;
+  final int attempt;
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +34,7 @@ class StartExpandedLayout extends StatelessWidget {
               ),
               child: StartBody(
                 status: status,
+                attempt: attempt,
                 onStart: onStart,
                 brandWidth: 168,
               ),

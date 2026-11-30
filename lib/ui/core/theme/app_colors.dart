@@ -55,6 +55,9 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0x66000000),
   );
 
+  /// A disabled control (busy while asking for the permission).
+  static const double disabledOpacity = 0.4;
+
   /// Ball tones of design.md §2.2 (decorative; same in both modes).
   static const List<Color> ballPalette = [
     Color(0xFFFF3B30),

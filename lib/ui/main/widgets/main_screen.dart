@@ -37,7 +37,7 @@ class _MainScreenState extends State<MainScreen> {
     final listening = context.watch<ListeningViewModel>();
     final status = listening.status;
     void onToggleMicrophone() => listening.toggleMicrophone();
-    void onRetry() => listening.start();
+    final onRetry = listening.isStarting ? null : listening.start;
 
     return Scaffold(
       body: SafeArea(
@@ -46,12 +46,14 @@ class _MainScreenState extends State<MainScreen> {
                 status: status,
                 level: listening.level,
                 onToggleMicrophone: onToggleMicrophone,
+                attempt: listening.failedAttempts,
                 onRetry: onRetry,
               )
             : MainCompactLayout(
                 status: status,
                 level: listening.level,
                 onToggleMicrophone: onToggleMicrophone,
+                attempt: listening.failedAttempts,
                 onRetry: onRetry,
               ),
       ),

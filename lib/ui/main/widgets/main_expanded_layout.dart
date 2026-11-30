@@ -22,6 +22,7 @@ class MainExpandedLayout extends StatelessWidget {
     required this.status,
     required this.level,
     required this.onToggleMicrophone,
+    required this.attempt,
     required this.onRetry,
     super.key,
   });
@@ -29,7 +30,10 @@ class MainExpandedLayout extends StatelessWidget {
   final ListeningStatus status;
   final ValueListenable<double> level;
   final VoidCallback onToggleMicrophone;
-  final VoidCallback onRetry;
+  final int attempt;
+
+  /// Null while a retry is running.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +110,7 @@ class MainExpandedLayout extends StatelessWidget {
                   constraints: const BoxConstraints(
                     maxWidth: AppSpacing.startMaxWidth,
                   ),
-                  child: MicLostBanner(onRetry: onRetry),
+                  child: MicLostBanner(attempt: attempt, onRetry: onRetry),
                 ),
               ),
             ],

@@ -8,10 +8,16 @@ import 'package:noisyclass/ui/start/widgets/start_body.dart';
 /// Phone: one centred column, the button full width in the thumb zone.
 /// Scrolls only when large text needs it.
 class StartCompactLayout extends StatelessWidget {
-  const new({required this.status, required this.onStart, super.key});
+  const new({
+    required this.status,
+    required this.attempt,
+    required this.onStart,
+    super.key,
+  });
 
   final ListeningStatus status;
-  final VoidCallback onStart;
+  final int attempt;
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +31,12 @@ class StartCompactLayout extends StatelessWidget {
               horizontal: AppSpacing.screenCompact,
               vertical: AppSpacing.xl,
             ),
-            child: StartBody(status: status, onStart: onStart, brandWidth: 112),
+            child: StartBody(
+              status: status,
+              attempt: attempt,
+              onStart: onStart,
+              brandWidth: 112,
+            ),
           ),
           const DecorativeBallRow(),
         ],

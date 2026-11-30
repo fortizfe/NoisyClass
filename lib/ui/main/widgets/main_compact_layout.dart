@@ -21,6 +21,7 @@ class MainCompactLayout extends StatelessWidget {
     required this.status,
     required this.level,
     required this.onToggleMicrophone,
+    required this.attempt,
     required this.onRetry,
     super.key,
   });
@@ -28,7 +29,10 @@ class MainCompactLayout extends StatelessWidget {
   final ListeningStatus status;
   final ValueListenable<double> level;
   final VoidCallback onToggleMicrophone;
-  final VoidCallback onRetry;
+  final int attempt;
+
+  /// Null while a retry is running.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +85,7 @@ class MainCompactLayout extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.md,
                     ),
-                    child: MicLostBanner(onRetry: onRetry),
+                    child: MicLostBanner(attempt: attempt, onRetry: onRetry),
                   )
                 : const SizedBox.shrink(),
           ),

@@ -5,20 +5,31 @@ import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_radii.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/widgets/announce_on_change.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/start/widgets/permission_instructions.dart';
 
 /// Why the app cannot listen (denied, no microphone, unsupported browser),
-/// what to do about it, and "Try again". The message is a live region, so
-/// screen readers announce it when it appears.
+/// what to do about it, and "Try again". The message is a live region and
+/// is announced when it appears and after every failed attempt.
 class PermissionMessage extends StatelessWidget {
-  const new({required this.status, required this.onRetry, super.key});
+  const new({
+    required this.status,
+    required this.attempt,
+    required this.onRetry,
+    super.key,
+  });
 
   /// [ListeningStatus.denied], [ListeningStatus.noMicrophone] or
   /// [ListeningStatus.unsupported].
   final ListeningStatus status;
-  final VoidCallback onRetry;
+
+  /// Failed attempts so far: a new failure announces the message again.
+  final int attempt;
+
+  /// Null while a retry is running.
+  final VoidCallback? onRetry;
 
   static const String linuxAudioCommand =
       'sudo apt install pulseaudio-utils ffmpeg';
@@ -61,20 +72,24 @@ class PermissionMessage extends StatelessWidget {
         children: [
           Icon(icon, size: AppSpacing.xxl, color: colors.over),
           const SizedBox(height: AppSpacing.sm),
-          MergeSemantics(
-            child: Semantics(
-              liveRegion: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(title, style: textTheme.titleLarge),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(body, style: textTheme.bodyLarge),
-                  if (status == ListeningStatus.noMicrophone && onLinux) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(l10n.noMicrophoneLinux, style: textTheme.bodyLarge),
+          AnnounceOnChange(
+            message: '$title\n$body',
+            trigger: (status, attempt),
+            child: MergeSemantics(
+              child: Semantics(
+                liveRegion: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(title, style: textTheme.titleLarge),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(body, style: textTheme.bodyLarge),
+                    if (status == ListeningStatus.noMicrophone && onLinux) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(l10n.noMicrophoneLinux, style: textTheme.bodyLarge),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

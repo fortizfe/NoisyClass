@@ -297,7 +297,7 @@ void main() {
     ) async {
       microphone.supported = false;
       await pumpStart(tester, locale: const Locale('es'));
-      await tester.tap(find.text('Empezar a escuchar'));
+      // Shown on opening: no tap needed.
       await tester.pumpAndSettle();
 
       expect(

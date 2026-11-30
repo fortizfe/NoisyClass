@@ -12,6 +12,7 @@ import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 /// (dims instead with reduced motion), reachable with Tab and activated with
 /// Enter or Space, with a visible focus ring, a click cursor and a
 /// selection haptic on iOS. Semantics: a button labelled by its content.
+/// A null [onPressed] disables it: no taps, no focus, announced as disabled.
 class Pressable extends StatefulWidget {
   const new({
     required this.child,
@@ -21,7 +22,7 @@ class Pressable extends StatefulWidget {
   });
 
   final Widget child;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   /// Shape of [child], used for the focus ring.
   final BorderRadius borderRadius;
@@ -42,12 +43,13 @@ class _PressableState extends State<Pressable> {
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       unawaited(HapticFeedback.selectionClick());
     }
-    widget.onPressed();
+    widget.onPressed?.call();
   }
 
   @override
   Widget build(BuildContext context) {
     final reduced = isReducedMotion(context);
+    final enabled = widget.onPressed != null;
     const ringInset = -(AppSpacing.focusRingGap + AppSpacing.focusRingWidth);
 
     final content = reduced
@@ -67,8 +69,12 @@ class _PressableState extends State<Pressable> {
     return MergeSemantics(
       child: Semantics(
         button: true,
+        enabled: enabled,
         child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
+          enabled: enabled,
+          mouseCursor: enabled
+              ? SystemMouseCursors.click
+              : SystemMouseCursors.basic,
           onShowFocusHighlight: (value) => setState(() => _focused = value),
           actions: {
             ActivateIntent: CallbackAction<ActivateIntent>(
@@ -80,10 +86,10 @@ class _PressableState extends State<Pressable> {
           },
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => _setPressed(true),
-            onTapUp: (_) => _setPressed(false),
-            onTapCancel: () => _setPressed(false),
-            onTap: _activate,
+            onTapDown: enabled ? (_) => _setPressed(true) : null,
+            onTapUp: enabled ? (_) => _setPressed(false) : null,
+            onTapCancel: enabled ? () => _setPressed(false) : null,
+            onTap: enabled ? _activate : null,
             child: Stack(
               // The child gets the parent's constraints: a stretched
               // button fills its row.

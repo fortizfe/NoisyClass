@@ -12,13 +12,19 @@ import 'package:noisyclass/ui/start/widgets/permission_message.dart';
 class StartBody extends StatelessWidget {
   const new({
     required this.status,
+    required this.attempt,
     required this.onStart,
     required this.brandWidth,
     super.key,
   });
 
   final ListeningStatus status;
-  final VoidCallback onStart;
+
+  /// Failed attempts so far (announces the message again).
+  final int attempt;
+
+  /// Null while starting: the button is disabled meanwhile.
+  final VoidCallback? onStart;
   final double brandWidth;
 
   bool get _failed =>
@@ -48,7 +54,7 @@ class StartBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         if (_failed)
-          PermissionMessage(status: status, onRetry: onStart)
+          PermissionMessage(status: status, attempt: attempt, onRetry: onStart)
         else ...[
           Text(
             l10n.startTagline,
