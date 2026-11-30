@@ -15,6 +15,7 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 import 'package:provider/provider.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 
 /// Frame timing of the play area with the maximum of balls (HU-02: 60 fps
@@ -58,7 +59,9 @@ void main() {
             )
           : const AppSettings(ballCount: BallWorld.capacity),
     );
-    await tester.pumpWidget(App(microphone: microphone, settings: settings));
+    await tester.pumpWidget(
+      App(microphone: microphone, settings: settings, tilt: FakeTiltService()),
+    );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byType(CapsuleButton));
     await tester.pump(const Duration(milliseconds: 500));

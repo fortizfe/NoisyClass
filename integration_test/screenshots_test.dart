@@ -12,6 +12,7 @@ import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 
 /// Screenshots of the main screen with the balls (light/dark ×
@@ -83,7 +84,11 @@ void main() {
         await tester.pumpWidget(
           RepaintBoundary(
             key: key,
-            child: App(microphone: microphone, settings: SettingsRepository()),
+            child: App(
+              microphone: microphone,
+              settings: SettingsRepository(),
+              tilt: FakeTiltService(),
+            ),
           ),
         );
         await tester.pump();
