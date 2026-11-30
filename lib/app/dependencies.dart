@@ -10,9 +10,17 @@ import 'package:provider/provider.dart';
 
 /// Wires services → repositories → view models (the only place that does).
 class AppDependencies extends StatelessWidget {
-  const new({required this.microphone, required this.child, super.key});
+  const new({
+    required this.microphone,
+    required this.settings,
+    required this.child,
+    super.key,
+  });
 
   final MicrophoneService microphone;
+
+  /// Created (and, from HU-06, loaded) by `main()`.
+  final SettingsRepository settings;
   final Widget child;
 
   @override
@@ -28,9 +36,7 @@ class AppDependencies extends StatelessWidget {
             microphone: context.read<MicrophoneService>(),
           ),
         ),
-        ChangeNotifierProvider<SettingsRepository>(
-          create: (_) => SettingsRepository(),
-        ),
+        ChangeNotifierProvider<SettingsRepository>.value(value: settings),
         ChangeNotifierProvider<ListeningViewModel>(
           create: (context) => ListeningViewModel(
             repository: context.read<NoiseLevelRepository>(),

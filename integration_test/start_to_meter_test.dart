@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:noisyclass/app/app.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
@@ -17,7 +18,9 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     final microphone = FakeMicrophoneService();
-    await tester.pumpWidget(App(microphone: microphone));
+    await tester.pumpWidget(
+      App(microphone: microphone, settings: SettingsRepository()),
+    );
     await tester.pumpAndSettle();
 
     // The app follows the system language: read the texts from it.
@@ -31,7 +34,9 @@ void main() {
       microphone.emit(loudPcm());
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.pumpAndSettle();
+    // The balls keep bouncing while the level is up: wait for the meter's
+    // animation only.
+    await tester.pump(const Duration(milliseconds: 300));
 
     final value = tester.widget<MeterBar>(find.byType(MeterBar)).value;
     expect(value, isNotNull);
