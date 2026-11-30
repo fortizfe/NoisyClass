@@ -17,24 +17,24 @@ class MeterCaption extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final style = Theme.of(context).textTheme.bodyMedium!;
-    if (!over) {
-      return Text(
-        l10n.meterLabel,
-        style: style.copyWith(color: colors.labelSecondary),
-      );
-    }
+    // Same row in both states, as tall as the icon: nothing moves.
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          Icons.arrow_drop_up_rounded,
-          size: AppSpacing.xl,
-          color: colors.over,
-        ),
+        if (over)
+          Icon(
+            Icons.arrow_drop_up_rounded,
+            size: AppSpacing.xl,
+            color: colors.over,
+          )
+        else
+          const SizedBox(height: AppSpacing.xl),
         Flexible(
           child: Text(
-            l10n.thresholdAbove,
-            style: style.copyWith(color: colors.over),
+            over ? l10n.thresholdAbove : l10n.meterLabel,
+            style: style.copyWith(
+              color: over ? colors.over : colors.labelSecondary,
+            ),
           ),
         ),
       ],

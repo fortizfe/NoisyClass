@@ -40,12 +40,17 @@ class _AlertOverlayState extends State<AlertOverlay>
     vsync: this,
   );
 
-  /// Runs for the time the message stays; then the exit starts.
+  /// Runs for the time the message stays; then the exit starts. Not an
+  /// animation: the system's "remove animations" setting must not cut it
+  /// to 5 % (Flutter's behaviour for animations), so it is preserved.
   late final AnimationController _hold =
-      AnimationController(vsync: this, duration: MotionTokens.alertMessage)
-        ..addStatusListener((status) {
-          if (status == AnimationStatus.completed) _leave();
-        });
+      AnimationController(
+        vsync: this,
+        duration: MotionTokens.alertMessage,
+        animationBehavior: AnimationBehavior.preserve,
+      )..addStatusListener((status) {
+        if (status == AnimationStatus.completed) _leave();
+      });
 
   /// 0 → 1 on exit.
   late final AnimationController _exit = AnimationController(vsync: this)
