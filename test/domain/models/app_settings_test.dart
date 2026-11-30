@@ -115,6 +115,24 @@ void main() {
       expect(read.cooldownSeconds, 0.0);
     });
 
+    test(
+      'a value in range but off its step is rounded to the nearest step',
+      () {
+        final read = AppSettings.fromMap(const {
+          'nc.sustainSeconds': 2.3,
+          'nc.cooldownSeconds': 4.4,
+        });
+        expect(read.sustainSeconds, 2.5);
+        expect(read.cooldownSeconds, 4.0);
+        final other = AppSettings.fromMap(const {
+          'nc.sustainSeconds': 2.2,
+          'nc.cooldownSeconds': 29.6,
+        });
+        expect(other.sustainSeconds, 2.0);
+        expect(other.cooldownSeconds, 30.0);
+      },
+    );
+
     test('the limits of each range are valid', () {
       final low = AppSettings.fromMap(const {
         'nc.threshold': 0,
