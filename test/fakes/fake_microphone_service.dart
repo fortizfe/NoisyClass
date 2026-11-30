@@ -14,6 +14,7 @@ class FakeMicrophoneService implements MicrophoneService {
 
   /// The input devices the platform reports; empty = no microphone.
   List<InputDeviceOption> devices = const [builtIn];
+  @override
   bool canChooseInputDevice = true;
 
   static const InputDeviceOption builtIn = InputDeviceOption(

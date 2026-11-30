@@ -41,6 +41,7 @@ class AppDependencies extends StatelessWidget {
         ChangeNotifierProvider<ListeningViewModel>(
           create: (context) => ListeningViewModel(
             repository: context.read<NoiseLevelRepository>(),
+            settings: context.read<SettingsRepository>(),
           ),
         ),
         ChangeNotifierProvider<PlaygroundViewModel>(

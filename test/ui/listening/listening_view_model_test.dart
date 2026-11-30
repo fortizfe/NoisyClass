@@ -398,9 +398,9 @@ void main() {
       await choose('unplugged');
       await startListening();
       var notified = 0;
-      viewModel.addListener(() => notified++);
-
-      viewModel.dismissSavedDeviceMissing();
+      viewModel
+        ..addListener(() => notified++)
+        ..dismissSavedDeviceMissing();
 
       expect(viewModel.savedDeviceMissing, isFalse);
       expect(notified, 1);
