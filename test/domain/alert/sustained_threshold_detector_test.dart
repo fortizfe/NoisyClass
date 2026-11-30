@@ -109,7 +109,7 @@ void main() {
     });
 
     test('the threshold of each sample is the one used', () {
-      expect(feed(50, from: 0, to: 2.05, threshold: 60), isEmpty);
+      expect(feed(50, from: 0, to: 2.05), isEmpty);
       expect(feed(50, from: 2.1, to: 4.15, threshold: 40), hasLength(1));
     });
   });
