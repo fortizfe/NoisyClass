@@ -37,9 +37,11 @@ class AppSettings {
       alertSound:
           _enum(AlertSound.values, map[alertSoundKey]) ?? defaults.alertSound,
       sustainSeconds:
-          _double(map[sustainSecondsKey], 0.5, 10) ?? defaults.sustainSeconds,
+          _double(map[sustainSecondsKey], 0.5, 10, step: 0.5) ??
+          defaults.sustainSeconds,
       cooldownSeconds:
-          _double(map[cooldownSecondsKey], 0, 30) ?? defaults.cooldownSeconds,
+          _double(map[cooldownSecondsKey], 0, 30, step: 1) ??
+          defaults.cooldownSeconds,
       themeId: _enum(BallThemeId.values, map[themeIdKey]) ?? defaults.themeId,
       reduceMotion: _bool(map[reduceMotionKey]) ?? defaults.reduceMotion,
       language:
@@ -170,10 +172,14 @@ int? _int(Object? value, int min, int max) => switch (value) {
   _ => null,
 };
 
-double? _double(Object? value, double min, double max) => switch (value) {
-  final num v when v >= min && v <= max => v.toDouble(),
-  _ => null,
-};
+/// [value] if it is a number within [min]–[max], rounded to the nearest
+/// multiple of [step] when given.
+double? _double(Object? value, double min, double max, {double? step}) =>
+    switch (value) {
+      final num v when v >= min && v <= max =>
+        step == null ? v.toDouble() : (v / step).round() * step,
+      _ => null,
+    };
 
 bool? _bool(Object? value) => value is bool ? value : null;
 
