@@ -3,17 +3,21 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/localization_delegates.dart';
+import 'package:noisyclass/data/repositories/screen_repository.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:provider/provider.dart';
 
+import '../fakes/fake_fullscreen_service.dart';
 import '../fakes/fake_microphone_service.dart';
+import '../fakes/fake_screen_awake_service.dart';
 
 /// Phone in portrait.
 const compactSize = Size(390, 844);
@@ -66,13 +70,27 @@ SettingsViewModel settingsViewModel(
   maxBallCount: () => playground.maxBallCount,
 );
 
+/// Classroom mode over fake services (HU-10).
+ClassroomModeViewModel classroomViewModel(
+  ListeningViewModel listening, {
+  FakeScreenAwakeService? screenAwake,
+  FakeFullscreenService? fullscreen,
+}) => ClassroomModeViewModel(
+  listening: listening,
+  screen: ScreenRepository(
+    screenAwake: screenAwake ?? FakeScreenAwakeService(),
+    fullscreen: fullscreen ?? FakeFullscreenService(),
+  ),
+);
+
 /// Pumps [child] inside the app's theme and localizations, with
 /// [listening], [playground] and [alert] provided (by default, balls that
 /// follow [listening] and an alert that never fires), at [size],
 /// [devicePixelRatio] and [textScale]. [settings] (default: in memory,
 /// shared by the balls, the alert and the panel) and [settingsModel]
 /// (default: one over [settings] with a single fake microphone) are
-/// provided too.
+/// provided too, and [classroom] (default: a classroom mode over fake
+/// services).
 Future<void> pumpApp(
   WidgetTester tester,
   Widget child, {
@@ -81,6 +99,7 @@ Future<void> pumpApp(
   AlertViewModel? alert,
   SettingsRepository? settings,
   SettingsViewModel? settingsModel,
+  ClassroomModeViewModel? classroom,
   Size size = compactSize,
   double devicePixelRatio = 1,
   double textScale = 1,
@@ -102,6 +121,8 @@ Future<void> pumpApp(
       settingsModel ??
       settingsViewModel(repository, FakeMicrophoneService(), balls);
   if (settingsModel == null) addTearDown(panel.dispose);
+  final screen = classroom ?? classroomViewModel(listening);
+  if (classroom == null) addTearDown(screen.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -111,6 +132,7 @@ Future<void> pumpApp(
         ChangeNotifierProvider<AlertViewModel>.value(value: alerts),
         ChangeNotifierProvider<SettingsRepository>.value(value: repository),
         ChangeNotifierProvider<SettingsViewModel>.value(value: panel),
+        ChangeNotifierProvider<ClassroomModeViewModel>.value(value: screen),
       ],
       child: MaterialApp(
         theme: brightness == Brightness.light
