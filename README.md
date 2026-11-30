@@ -102,3 +102,9 @@ integration_test/  end-to-end flows with a fake microphone
 ```
 
 Licences of bundled fonts, sounds and art: [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md).
+
+## License
+
+NoisyClass is free software, licensed under the
+[GNU General Public License v3.0](LICENSE) (GPL-3.0).
+© 2026 NoisyClass contributors.

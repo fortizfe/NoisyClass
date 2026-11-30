@@ -11,4 +11,4 @@ PRODUCT_NAME = NoisyClass
 PRODUCT_BUNDLE_IDENTIFIER = io.github.fortizfe.noisyclass
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 io.github.fortizfe. All rights reserved.
+PRODUCT_COPYRIGHT = © 2026 NoisyClass contributors

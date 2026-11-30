@@ -3,6 +3,8 @@
 Every bundled font, sound and image, with its source, licence and the date it was
 obtained. Nothing is taken from bouncyballs.org.
 
+**GPL-3.0 compatibility (checked 2026-11-30):** the project is GPL-3.0 ([`LICENSE`](LICENSE)); every Dart/Flutter dependency in `pubspec.lock`, direct and transitive, is BSD-3, MIT or Apache-2.0 (all GPL-3.0 compatible), Roboto is OFL 1.1 (fonts may be bundled with software under any licence) and the planned sounds are CC0 1.0 (public domain).
+
 ## Fonts
 
 ### Roboto 400 / 500 / 600 / 700 (`assets/fonts/`)
@@ -44,6 +46,6 @@ licence; Roboto declares no Reserved Font Name).
 ### App icon (`assets/icon/`)
 - Author: NoisyClass project (own work, design.md section 6), drawn in code by
   [`tool/generate_app_icon.dart`](tool/generate_app_icon.dart). No third-party art.
-- Licence: same as the rest of the repository (no `LICENSE` file chosen yet).
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
 - Created: 2026-11-29. Platform icons are generated from it with
   `flutter_launcher_icons` (dev dependency, MIT).

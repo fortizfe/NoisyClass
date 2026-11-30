@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "io.github.fortizfe" "\0"
+            VALUE "CompanyName", "NoisyClass contributors" "\0"
             VALUE "FileDescription", "NoisyClass" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "noisyclass" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 io.github.fortizfe. All rights reserved." "\0"
+            VALUE "LegalCopyright", "© 2026 NoisyClass contributors" "\0"
             VALUE "OriginalFilename", "noisyclass.exe" "\0"
             VALUE "ProductName", "NoisyClass" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
