@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/physics/ball_count.dart';
+import 'package:noisyclass/domain/physics/ball_count.dart'
+    as counts
+    show maxBallCount;
 import 'package:noisyclass/domain/physics/ball_world.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
@@ -77,6 +80,16 @@ class PlaygroundViewModel extends ChangeNotifier {
     _reducedMotion = value;
     world.reducedMotion = value;
   }
+
+  /// Balls there are now.
+  int get ballCount => world.count;
+
+  /// Most balls this play area fits (the settings' slider goes up to it).
+  int get maxBallCount => counts.maxBallCount(
+    _width,
+    _height,
+    sizeFactor: _skin.profile.sizeFactor,
+  );
 
   /// The play area is [width] × [height] logical px.
   void resize(double width, double height) {

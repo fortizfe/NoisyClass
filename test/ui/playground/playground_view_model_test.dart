@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/domain/physics/ball_count.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
@@ -45,6 +46,12 @@ void main() {
     }
     return best;
   }
+
+  test('says how many balls fit the play area, for the settings (HU-06)', () {
+    playground.resize(390, 600);
+    expect(playground.maxBallCount, maxBallCount(390, 600));
+    expect(playground.ballCount, playground.world.count);
+  });
 
   group('before the first layout', () {
     test('there are no balls and nothing to animate', () {
