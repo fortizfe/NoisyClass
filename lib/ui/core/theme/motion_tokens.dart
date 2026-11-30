@@ -18,4 +18,30 @@ abstract final class MotionTokens {
   /// Meter bar between level samples.
   static const Duration meterFollow = Duration(milliseconds: 120);
   static const Curve meterFollowCurve = Curves.easeOut;
+
+  // Alert (HU-03, design.md §2.5 and §4.4).
+
+  /// How long the message stays on screen; the balls look angry meanwhile.
+  static const Duration alertMessage = Duration(seconds: 2);
+
+  /// The message appears with a playful spring (the bounce is justified:
+  /// it is the fun moment) from [alertInScale] to 1, fading in.
+  static final SpringDescription alertIn =
+      SpringDescription.withDurationAndBounce(
+        duration: const Duration(milliseconds: 450),
+        bounce: 0.35,
+      );
+  static const double alertInScale = 0.6;
+
+  /// It leaves shrinking slightly to [alertOutScale] while fading out.
+  static const Duration alertOut = Duration(milliseconds: 250);
+  static const Curve alertOutCurve = Curves.easeIn;
+  static const double alertOutScale = 0.96;
+
+  /// The play area shakes sideways: [alertShakeAmplitude] px fading
+  /// linearly to 0 at [alertShakeFrequency] Hz. Translation only: no change
+  /// of brightness (no flashes).
+  static const Duration alertShake = Duration(milliseconds: 500);
+  static const double alertShakeAmplitude = 6;
+  static const double alertShakeFrequency = 12;
 }
