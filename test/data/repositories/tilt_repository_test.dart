@@ -12,7 +12,40 @@ void main() {
 
     expect(repository.isSupported, isFalse);
     expect(await repository.samples().toList(), isEmpty);
+    expect(await repository.screenRotations().toList(), isEmpty);
     expect(service.opens, 0);
+  });
+
+  test('the screen rotation of the platform, while listened to', () async {
+    final service = FakeTiltService();
+    final rotations = <int>[];
+    final subscription = TiltRepository(service: service)
+        .screenRotations()
+        .listen(rotations.add);
+    await pumpEventQueue();
+
+    service.emitRotation(3);
+    await pumpEventQueue();
+
+    expect(rotations, [3]);
+    await subscription.cancel();
+    expect(service.isListeningToRotation, isFalse);
+  });
+
+  test('no rotation channel: the stream just ends, without errors', () async {
+    final service = FakeTiltService();
+    final errors = <Object>[];
+    var done = false;
+    TiltRepository(service: service)
+        .screenRotations()
+        .listen((_) {}, onError: errors.add, onDone: () => done = true);
+    await pumpEventQueue();
+
+    service.failRotation(MissingPluginException());
+    await pumpEventQueue();
+
+    expect(errors, isEmpty);
+    expect(done, isTrue);
   });
 
   test('Android, iOS: the readings of the sensor', () async {

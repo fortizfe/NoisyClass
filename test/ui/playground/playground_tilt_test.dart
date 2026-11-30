@@ -85,6 +85,28 @@ void main() {
     expect(playground().isAwake, isTrue, reason: 'balls start rolling');
   });
 
+  testWidgets('the real screen rotation wins: natural-landscape tablet', (
+    tester,
+  ) async {
+    playground().showTilt(landscape: true);
+    await tester.pump();
+    expect(sensor.isListeningToRotation, isTrue);
+    sensor.emitRotation(0);
+    // Upright in its natural landscape: y up. Guessing from the window
+    // would read x and roll the balls sideways.
+    await hold(tester, 0, g, 0);
+    expect(gravity().$1, closeTo(0, 1e-6));
+    expect(gravity().$2, closeTo(1, 1e-6));
+  });
+
+  testWidgets('tilting off closes the rotation channel too', (tester) async {
+    playground().showTilt(landscape: false);
+    await tester.pump();
+    playground().hideTilt();
+    await tester.pump();
+    expect(sensor.isListeningToRotation, isFalse);
+  });
+
   testWidgets('landscape: the interface rotation is taken into account', (
     tester,
   ) async {

@@ -17,6 +17,13 @@ void main() {
     }
   });
 
+  test('screenRotations: quarter turns 0–3 from the platform channel', () {
+    final service = TiltService(
+      rotationEvents: () => Stream<Object?>.fromIterable([0, 1, 7, 'x', 2, 3]),
+    );
+    expect(service.screenRotations(), emitsInOrder([0, 1, 2, 3, emitsDone]));
+  });
+
   test('samples: each accelerometer event in m/s² with its time', () async {
     final service = TiltService(
       events: () => Stream.fromIterable([
