@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/domain/audio/noise_level_meter.dart';
+import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
 import 'package:noisyclass/domain/models/microphone_loss.dart';
@@ -20,20 +21,42 @@ class NoiseLevelRepository {
   /// no permission).
   Future<bool> isSupported() => _microphone.isSupported();
 
-  /// Starts listening from level 0. Throws [MicrophoneException].
-  Future<Stream<double>> start() async {
+  /// Whether the user can pick the microphone (not on iOS).
+  bool get canChooseInputDevice => _microphone.canChooseInputDevice;
+
+  /// The microphones to pick from (empty when there are none).
+  Future<List<InputDeviceOption>> listInputDevices() =>
+      _microphone.listInputDevices();
+
+  /// Starts listening from level 0 with the saved [deviceId], or the system
+  /// default without one. A saved device that is not connected falls back
+  /// to the default and `savedDeviceMissing` says so (the id is not
+  /// forgotten: when it comes back it is used again). Throws
+  /// [MicrophoneException].
+  Future<({Stream<double> levels, bool savedDeviceMissing})> start({
+    String? deviceId,
+  }) async {
     if (!await _microphone.isSupported()) {
       throw const MicrophoneException(MicrophoneFailure.unsupported);
     }
     if (!await _microphone.requestPermission()) {
       throw const MicrophoneException(MicrophoneFailure.denied);
     }
-    if (!await _microphone.hasInputDevice()) {
+    // After the permission: browsers only give ids and labels then.
+    final devices = await _microphone.listInputDevices();
+    if (devices.isEmpty) {
       throw const MicrophoneException(MicrophoneFailure.noMicrophone);
     }
-    final pcm = await _microphone.start();
+    final choose = deviceId != null && canChooseInputDevice;
+    final device = choose
+        ? devices.where((device) => device.id == deviceId).firstOrNull
+        : null;
+    final pcm = await _microphone.start(device: device);
     _meter.reset();
-    return pcm.map(_meter.add);
+    return (
+      levels: pcm.map(_meter.add),
+      savedDeviceMissing: choose && device == null,
+    );
   }
 
   Future<void> stop() => _microphone.stop();

@@ -20,10 +20,13 @@ const compactSize = Size(390, 844);
 /// Laptop, desktop window or classroom board.
 const expandedSize = Size(1280, 800);
 
-ListeningViewModel listeningViewModel(FakeMicrophoneService microphone) =>
-    ListeningViewModel(
-      repository: NoiseLevelRepository(microphone: microphone),
-    );
+ListeningViewModel listeningViewModel(
+  FakeMicrophoneService microphone, {
+  SettingsRepository? settings,
+}) => ListeningViewModel(
+  repository: NoiseLevelRepository(microphone: microphone),
+  settings: settings ?? SettingsRepository(),
+);
 
 /// Balls that follow [listening]'s level, with a fixed seed.
 PlaygroundViewModel playgroundViewModel(

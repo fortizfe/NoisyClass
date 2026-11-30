@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:noisyclass/data/services/audio_capture_support.dart';
+import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
 import 'package:noisyclass/domain/models/microphone_loss.dart';
@@ -16,11 +17,15 @@ class MicrophoneService {
   new({
     AudioRecorder? recorder,
     bool? startFailureMeansDenied,
+    bool? canChooseInputDevice,
     this._captureAvailable = canCaptureAudio,
   }) : _recorder = recorder ?? AudioRecorder(),
        _startFailureMeansDenied =
            startFailureMeansDenied ??
-           (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows);
+           (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows),
+       canChooseInputDevice =
+           canChooseInputDevice ??
+           (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS);
 
   static const int sampleRate = 16000;
 
@@ -51,6 +56,10 @@ class MicrophoneService {
   /// fail, so there a failing start means "denied".
   final bool _startFailureMeansDenied;
 
+  /// Whether [start] can use a given device. Not on iOS: `record` takes
+  /// the input the system routes (built-in, headset, Bluetooth).
+  final bool canChooseInputDevice;
+
   Future<bool> isSupported() async =>
       _captureAvailable() &&
       await _answer(() => _recorder.isEncoderSupported(AudioEncoder.pcm16bits));
@@ -58,13 +67,33 @@ class MicrophoneService {
   /// Asks for the permission when needed.
   Future<bool> requestPermission() => _answer(_recorder.hasPermission);
 
-  Future<bool> hasInputDevice() =>
-      _answer(() async => (await _recorder.listInputDevices()).isNotEmpty);
-
-  /// Opens the microphone. Throws [MicrophoneException].
-  Future<Stream<Uint8List>> start() async {
+  /// The input devices (on the web, with labels once the permission is
+  /// given). Empty when there are none or they cannot be listed (Linux
+  /// without `pactl`).
+  Future<List<InputDeviceOption>> listInputDevices() async {
     try {
-      return await _recorder.startStream(config);
+      return [
+        for (final device in await _recorder.listInputDevices())
+          InputDeviceOption(id: device.id, label: device.label),
+      ];
+    } on Object {
+      return const [];
+    }
+  }
+
+  /// Opens [device], or the system default without one. Throws
+  /// [MicrophoneException].
+  Future<Stream<Uint8List>> start({InputDeviceOption? device}) async {
+    try {
+      return await _recorder.startStream(
+        device == null
+            ? config
+            : config.copyWith(
+                device: (
+                  value: InputDevice(id: device.id, label: device.label),
+                ),
+              ),
+      );
     } on Object {
       throw MicrophoneException(
         _startFailureMeansDenied
