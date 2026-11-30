@@ -35,6 +35,7 @@ class _SettingsSidePanelState extends State<SettingsSidePanel> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuilt when the window changes size, to follow the strip.
     MediaQuery.sizeOf(context);
     _top = widget.top();
     _followStrip();
