@@ -116,5 +116,109 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "HU-06 title of the settings panel and label of the button that opens it."
+  },
+  "settingsClose": "Close",
+  "settingsSectionAlert": "Alert",
+  "@settingsSectionAlert": {
+    "description": "HU-06 section header (shown in capitals)."
+  },
+  "settingsAlertEnabled": "Alert",
+  "@settingsAlertEnabled": {
+    "description": "HU-06 switch: show alerts over the threshold."
+  },
+  "settingsThreshold": "Threshold",
+  "settingsThresholdValue": "{value} out of 100",
+  "@settingsThresholdValue": {
+    "description": "HU-06 screen reader value of the threshold slider.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSustain": "Time over the threshold",
+  "settingsCooldown": "Pause between alerts",
+  "settingsSecondsShort": "{value} s",
+  "@settingsSecondsShort": {
+    "description": "HU-06 seconds, shown next to a slider.",
+    "placeholders": {
+      "value": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsSeconds": "{value, plural, =1{1 second} other{{value} seconds}}",
+  "@settingsSeconds": {
+    "description": "HU-06 screen reader value of a slider in seconds.",
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsSectionAnimation": "Animation",
+  "settingsTheme": "Theme",
+  "settingsSensitivity": "Sensitivity",
+  "settingsPercent": "{value}%",
+  "@settingsPercent": {
+    "description": "HU-06 sensitivity value.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBallCount": "Number of balls",
+  "settingsBallCountAutomatic": "Automatic",
+  "@settingsBallCountAutomatic": {
+    "description": "HU-06 switch: as many balls as suit the screen."
+  },
+  "settingsBallCountValue": "{value} balls",
+  "@settingsBallCountValue": {
+    "description": "HU-06 screen reader value of the ball count slider (25 or more).",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsReduceMotion": "Reduce motion",
+  "settingsReduceMotionBySystem": "Turned on by the system",
+  "@settingsReduceMotionBySystem": {
+    "description": "HU-06 why the reduce motion switch cannot be turned off."
+  },
+  "settingsSectionMicrophone": "Microphone",
+  "settingsMicrophone": "Microphone",
+  "settingsMicrophoneDefault": "System default",
+  "settingsMicrophoneSystem": "System microphone",
+  "@settingsMicrophoneSystem": {
+    "description": "HU-06 where the app cannot pick the microphone (iOS)."
+  },
+  "settingsMicrophoneSystemHelp": "On iPhone and iPad the system picks the microphone: the built-in one, or headphones or a Bluetooth device when connected.",
+  "settingsMicrophoneMissing": "The saved microphone is not connected. Using the system default.",
+  "@settingsMicrophoneMissing": {
+    "description": "HU-06 notice on the main screen when the saved microphone is gone."
+  },
+  "settingsMicrophoneMissingDismiss": "Dismiss",
+  "settingsSectionLanguage": "Language",
+  "settingsLanguageSystem": "System",
+  "settingsLanguageEs": "Español",
+  "@settingsLanguageEs": {
+    "description": "Always in Spanish."
+  },
+  "settingsLanguageEn": "English",
+  "@settingsLanguageEn": {
+    "description": "Always in English."
+  },
+  "settingsReset": "Reset settings",
+  "settingsResetTitle": "Reset settings?",
+  "settingsResetBody": "Every setting goes back to its default value.",
+  "settingsResetCancel": "Cancel",
+  "settingsResetConfirm": "Reset"
 }

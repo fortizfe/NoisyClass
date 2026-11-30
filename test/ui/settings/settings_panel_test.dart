@@ -1,0 +1,408 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/domain/models/input_device_option.dart';
+import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
+
+import '../../fakes/fake_microphone_service.dart';
+import '../../helpers/pump_app.dart';
+
+void main() {
+  late FakeMicrophoneService microphone;
+  late SettingsRepository settings;
+  late ListeningViewModel listening;
+  late PlaygroundViewModel playground;
+  late SettingsViewModel panel;
+  var created = false;
+
+  setUp(() {
+    microphone = FakeMicrophoneService();
+    settings = SettingsRepository();
+    created = false;
+  });
+
+  // Created inside the test body, so the view model's futures and streams
+  // live in the test's fake-async zone (not in setUp's real one).
+  void create() {
+    listening = listeningViewModel(microphone, settings: settings);
+    playground = playgroundViewModel(listening, settings: settings);
+    panel = settingsViewModel(settings, microphone, playground);
+    created = true;
+  }
+
+  tearDown(() {
+    if (!created) return;
+    panel.dispose();
+    playground.dispose();
+    listening.dispose();
+  });
+
+  /// The main screen, listening, at [size]; then the settings are opened
+  /// with their button.
+  Future<void> openSettings(
+    WidgetTester tester, {
+    Size size = compactSize,
+    double textScale = 1,
+    Brightness brightness = Brightness.light,
+    bool disableAnimations = false,
+  }) async {
+    create();
+    await listening.start();
+    await pumpApp(
+      tester,
+      const MainScreen(),
+      listening: listening,
+      playground: playground,
+      settings: settings,
+      settingsModel: panel,
+      size: size,
+      textScale: textScale,
+      brightness: brightness,
+      disableAnimations: disableAnimations,
+    );
+    await tester.tap(find.bySemanticsLabel('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPanel), findsOneWidget);
+  }
+
+  Finder sliderOf(String label) => find.descendant(
+    of: find.byWidgetPredicate(
+      (widget) => widget is SettingsSliderRow && widget.label == label,
+    ),
+    matching: find.byType(Slider),
+  );
+
+  /// Tabs through the panel until [target] (or a widget in it) has focus.
+  Future<void> tabTo(WidgetTester tester, Finder target) async {
+    final element = tester.element(target);
+    for (var i = 0; i < 40; i++) {
+      final focused = FocusManager.instance.primaryFocus?.context;
+      var inside = false;
+      focused?.visitAncestorElements((ancestor) {
+        inside = ancestor == element;
+        return !inside;
+      });
+      if (focused == element || inside) return;
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    fail('Could not reach $target with Tab');
+  }
+
+  group('opens and closes', () {
+    testWidgets('compact: a bottom sheet over the main screen', (tester) async {
+      await openSettings(tester);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+    });
+
+    testWidgets('expanded: a 400-wide side panel on the right, below the '
+        'meter strip', (tester) async {
+      await openSettings(tester, size: expandedSize);
+      expect(find.byType(BottomSheet), findsNothing);
+
+      final panelRect = tester.getRect(find.byType(SettingsPanel));
+      final meterRect = tester.getRect(find.byType(NoiseMeter));
+      expect(panelRect.width, 400);
+      expect(panelRect.right, lessThanOrEqualTo(expandedSize.width));
+      expect(panelRect.right, greaterThan(expandedSize.width - 40));
+      expect(panelRect.top, greaterThan(meterRect.bottom));
+    });
+
+    testWidgets('closes with its button', (tester) async {
+      await openSettings(tester);
+      await tester.tap(find.bySemanticsLabel('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SettingsPanel), findsNothing);
+    });
+
+    for (final (name, size) in [
+      ('compact', compactSize),
+      ('expanded', expandedSize),
+    ]) {
+      testWidgets('$name: closes with Esc and with back', (tester) async {
+        await openSettings(tester, size: size);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(SettingsPanel), findsNothing);
+
+        await tester.tap(find.bySemanticsLabel('Settings'));
+        await tester.pumpAndSettle();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(SettingsPanel), findsNothing);
+      });
+    }
+
+    testWidgets('focus starts at Close', (tester) async {
+      await openSettings(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      expect(
+        find.ancestor(
+          of: find.byElementPredicate((element) => element == focused),
+          matching: find.bySemanticsLabel('Close'),
+        ),
+        findsWidgets,
+      );
+    });
+  });
+
+  group('sliders', () {
+    testWidgets('announce name, value and unit', (tester) async {
+      await openSettings(tester);
+      expect(
+        tester.getSemantics(sliderOf('Sensitivity')),
+        containsSemantics(label: 'Sensitivity', value: '100%', isSlider: true),
+      );
+      expect(
+        tester.getSemantics(sliderOf('Threshold')),
+        containsSemantics(label: 'Threshold', value: '60 out of 100'),
+      );
+      expect(
+        tester.getSemantics(sliderOf('Time over the threshold')),
+        containsSemantics(value: '2 seconds'),
+      );
+      expect(
+        tester.getSemantics(sliderOf('Pause between alerts')),
+        containsSemantics(value: '5 seconds'),
+      );
+    });
+
+    testWidgets('move with the arrow keys, one step each', (tester) async {
+      await openSettings(tester);
+      await tabTo(tester, sliderOf('Sensitivity'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(settings.settings.sensitivity, closeTo(1.05, 1e-9));
+
+      await tabTo(tester, sliderOf('Time over the threshold'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect(settings.settings.sustainSeconds, 1.5);
+    });
+
+    testWidgets('the threshold here is the one of the meter', (tester) async {
+      await openSettings(tester);
+      await tabTo(tester, sliderOf('Threshold'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(settings.settings.threshold, 61);
+
+      await settings.update(settings.settings.copyWith(threshold: 30));
+      await tester.pump();
+      expect(tester.widget<Slider>(sliderOf('Threshold')).value, 30);
+    });
+  });
+
+  testWidgets('with the alert off, the times (and the sound) are hidden', (
+    tester,
+  ) async {
+    await openSettings(tester);
+    expect(sliderOf('Pause between alerts'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Alert'));
+    await tester.pumpAndSettle();
+
+    expect(settings.settings.alertEnabled, isFalse);
+    expect(sliderOf('Time over the threshold'), findsNothing);
+    expect(sliderOf('Pause between alerts'), findsNothing);
+    expect(sliderOf('Threshold'), findsOneWidget);
+  });
+
+  group('number of balls', () {
+    testWidgets('automatic hides the slider; manual shows 25 to the maximum', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      expect(sliderOf('Number of balls'), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel('Automatic'));
+      await tester.pumpAndSettle();
+
+      final slider = tester.widget<Slider>(sliderOf('Number of balls'));
+      expect(slider.min, 25);
+      expect(slider.max, playground.maxBallCount);
+      expect(slider.value, playground.ballCount);
+      expect(settings.settings.ballCount, playground.ballCount);
+    });
+  });
+
+  group('reduce motion', () {
+    testWidgets('the app switch turns it on', (tester) async {
+      await openSettings(tester);
+      await tester.tap(find.bySemanticsLabel('Reduce motion'));
+      await tester.pumpAndSettle();
+      expect(settings.settings.reduceMotion, isTrue);
+    });
+
+    testWidgets('on and locked when the system asks for it', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await openSettings(tester);
+
+      expect(find.text('Turned on by the system'), findsOneWidget);
+      final semantics = tester.getSemantics(
+        find.bySemanticsLabel(RegExp('^Reduce motion')),
+      );
+      expect(semantics, containsSemantics(isToggled: true, isEnabled: false));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Reduce motion')));
+      await tester.pumpAndSettle();
+      expect(settings.settings.reduceMotion, isFalse);
+    });
+  });
+
+  group('theme', () {
+    testWidgets('lists the available themes, the chosen one marked and '
+        'announced as selected', (tester) async {
+      await openSettings(tester);
+      final colorBalls = find.bySemanticsLabel('Colored balls');
+      expect(colorBalls, findsOneWidget);
+      expect(
+        tester.getSemantics(colorBalls),
+        containsSemantics(isSelected: true, isButton: true),
+      );
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    });
+
+    testWidgets('choosing one saves it', (tester) async {
+      await settings.update(const AppSettings(themeId: BallThemeId.eyes));
+      await openSettings(tester);
+      await tester.tap(find.bySemanticsLabel('Colored balls'));
+      await tester.pump();
+      expect(settings.settings.themeId, BallThemeId.colorBalls);
+    });
+  });
+
+  group('microphone', () {
+    const usb = InputDeviceOption(id: 'usb', label: 'USB Microphone');
+
+    testWidgets('a single microphone is shown without a choice', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      expect(find.text('Built-in Microphone'), findsOneWidget);
+      expect(find.byType(DropdownButton<String>), findsNothing);
+    });
+
+    testWidgets('several: a list with the system default; choosing one '
+        'saves it', (tester) async {
+      microphone.devices = [FakeMicrophoneService.builtIn, usb];
+      await openSettings(tester);
+      expect(find.byType(DropdownButton<String>), findsOneWidget);
+      expect(find.text('System default'), findsOneWidget);
+
+      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('USB Microphone').last);
+      await tester.pumpAndSettle();
+
+      expect(settings.settings.inputDeviceId, 'usb');
+      expect(microphone.startedWith, usb);
+    });
+
+    testWidgets('where the platform cannot choose: "System microphone" and '
+        'why', (tester) async {
+      microphone
+        ..devices = [FakeMicrophoneService.builtIn, usb]
+        ..canChooseInputDevice = false;
+      await openSettings(tester);
+      expect(find.text('System microphone'), findsOneWidget);
+      expect(find.textContaining('the system picks'), findsOneWidget);
+      expect(find.byType(DropdownButton<String>), findsNothing);
+    });
+  });
+
+  group('reset', () {
+    testWidgets('asks first; Cancel keeps everything', (tester) async {
+      await settings.update(const AppSettings(threshold: 20));
+      await openSettings(tester);
+      await tester.ensureVisible(find.text('Reset settings'));
+      await tester.tap(find.text('Reset settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reset settings?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(settings.settings.threshold, 20);
+      expect(find.byType(SettingsPanel), findsOneWidget);
+    });
+
+    testWidgets('confirmed: every setting back to its default', (tester) async {
+      await settings.update(
+        const AppSettings(threshold: 20, alertEnabled: false, ballCount: 40),
+      );
+      await openSettings(tester);
+      await tester.ensureVisible(find.text('Reset settings'));
+      await tester.tap(find.text('Reset settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+
+      expect(settings.settings, const AppSettings());
+    });
+  });
+
+  group('layouts and accessibility', () {
+    for (final (name, size) in [
+      ('compact', compactSize),
+      ('expanded', expandedSize),
+    ]) {
+      for (final brightness in Brightness.values) {
+        testWidgets('$name, ${brightness.name}: meets the guidelines', (
+          tester,
+        ) async {
+          await openSettings(tester, size: size, brightness: brightness);
+          await expectAccessibilityGuidelines(tester);
+        });
+      }
+
+      testWidgets('$name: nothing is cut at 200 % text', (tester) async {
+        await openSettings(tester, size: size, textScale: 2);
+        expect(tester.takeException(), isNull);
+        // Every control can still be reached by scrolling.
+        await tester.ensureVisible(find.text('Reset settings'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('Spanish texts', (tester) async {
+      create();
+      await listening.start();
+      await pumpApp(
+        tester,
+        const MainScreen(),
+        listening: listening,
+        playground: playground,
+        settings: settings,
+        settingsModel: panel,
+        locale: const Locale('es'),
+      );
+      await tester.tap(find.bySemanticsLabel('Ajustes'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ajustes'), findsOneWidget);
+      expect(
+        tester.getSemantics(sliderOf('Sensibilidad')),
+        containsSemantics(value: '100 %'),
+      );
+      expect(
+        tester.getSemantics(sliderOf('Tiempo por encima')),
+        containsSemantics(value: '2 segundos'),
+      );
+    });
+  });
+}
