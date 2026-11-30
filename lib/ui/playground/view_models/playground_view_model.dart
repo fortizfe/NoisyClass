@@ -91,6 +91,11 @@ class PlaygroundViewModel extends ChangeNotifier {
     sizeFactor: _skin.profile.sizeFactor,
   );
 
+  /// Something moved the balls (a hand, the tilt): frames are needed.
+  void wake() {
+    if (world.count > 0) _awake.value = true;
+  }
+
   /// The play area is [width] × [height] logical px.
   void resize(double width, double height) {
     if (width == _width && height == _height) return;
