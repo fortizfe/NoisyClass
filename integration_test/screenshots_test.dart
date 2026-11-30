@@ -13,7 +13,8 @@ import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/pcm.dart';
 
 /// Screenshots of the main screen with the balls (light/dark ×
-/// compact/expanded, resting and bouncing) for the art review of the PR.
+/// compact/expanded, resting, bouncing and with the alert of HU-03, also
+/// with reduced motion) for the art review of the PR.
 /// Off unless asked for:
 ///
 /// ```sh
@@ -28,6 +29,24 @@ const Map<String, Size> _sizes = {
   'compact': Size(390, 844),
   'expanded': Size(1280, 800),
 };
+
+/// Loud for 2 s (real time) until the alert fires, then 0.5 s more: the
+/// message is in and the balls are in the air.
+Future<void> shout(
+  WidgetTester tester,
+  FakeMicrophoneService microphone,
+) async {
+  final messages = find.byWidgetPredicate(
+    (widget) => widget is Text && widget.style?.fontWeight == FontWeight.w800,
+  );
+  for (var i = 0; i < 40 && messages.evaluate().isEmpty; i++) {
+    microphone.emit(loudPcm(rms: 0.3));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -81,6 +100,49 @@ void main() {
         }
         await capture(tester, key, '${layout}_${brightness.name}_bouncing');
 
+        await shout(tester, microphone);
+        await capture(tester, key, '${layout}_${brightness.name}_alert');
+
+        await tester.pumpWidget(const SizedBox());
+      }, skip: !_enabled);
+
+      // HU-03 with reduced motion: the message fades in, the balls only
+      // change their look (no jump, no shake).
+      testWidgets('alert with reduced motion, $layout, ${brightness.name}', (
+        tester,
+      ) async {
+        tester.platformDispatcher
+          ..platformBrightnessTestValue = brightness
+          ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+            disableAnimations: true,
+            reduceMotion: true,
+          );
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(() {
+          tester.platformDispatcher
+            ..clearPlatformBrightnessTestValue()
+            ..clearAccessibilityFeaturesTestValue();
+          tester.view.resetPhysicalSize();
+        });
+        final microphone = FakeMicrophoneService();
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: App(microphone: microphone, settings: SettingsRepository()),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byType(CapsuleButton));
+        for (var i = 0; i < 400; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await shout(tester, microphone);
+        await capture(
+          tester,
+          key,
+          '${layout}_${brightness.name}_alert_reduced',
+        );
         await tester.pumpWidget(const SizedBox());
       }, skip: !_enabled);
     }
