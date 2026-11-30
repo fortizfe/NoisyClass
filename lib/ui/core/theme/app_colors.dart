@@ -72,6 +72,17 @@ class AppColors extends ThemeExtension<AppColors> {
     Color(0xFFFF2D55),
   ];
 
+  /// Coloured balls art (design.md §5): the tone darkens towards the bottom
+  /// right by [ballShadeAmount] of [ballShade]…
+  static const Color ballShade = Color(0xFF000000);
+  static const double ballShadeAmount = 0.12;
+
+  /// …with a white specular highlight at 55 % top left…
+  static const Color ballHighlight = Color(0x8CFFFFFF);
+
+  /// …and a subtle inner rim.
+  static const Color ballRim = Color(0x1A000000);
+
   final Color canvas;
 
   /// Translucent glass fill (80 %).

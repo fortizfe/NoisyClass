@@ -52,5 +52,13 @@
   "micTurnOff": "Turn microphone off",
   "micTurnOn": "Turn microphone on",
   "micLostTitle": "The microphone was disconnected",
-  "micLostBody": "Check that it is connected and press Try again."
+  "micLostBody": "Check that it is connected and press Try again.",
+  "playgroundSemantics": "Decorative animation: balls bouncing with the noise. The level is on the meter.",
+  "@playgroundSemantics": {
+    "description": "HU-02 screen reader label of the play area: one decorative node; the meter gives the level."
+  },
+  "themeColorBalls": "Colored balls",
+  "@themeColorBalls": {
+    "description": "HU-02 name of the default theme (theme picker of HU-06)."
+  }
 }

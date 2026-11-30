@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,9 +63,7 @@ void main() {
     );
     addTearDown(atlas.dispose);
 
-    final bytes = (await tester.runAsync(
-      () => atlas.image.toByteData(format: ui.ImageByteFormat.rawRgba),
-    ))!;
+    final bytes = (await tester.runAsync(atlas.image.toByteData))!;
     final width = atlas.image.width;
     int alphaAt(int x, int y) => bytes.getUint8((y * width + x) * 4 + 3);
     final cell = atlas.cellSize.round();

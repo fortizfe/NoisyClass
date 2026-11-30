@@ -14,8 +14,9 @@ import 'package:noisyclass/ui/main/widgets/meter_value_text.dart';
 import 'package:noisyclass/ui/main/widgets/mic_lost_banner.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
 
-/// Phone: meter strip on top, play area in the middle (HU-02), control bar
-/// at the bottom. Everything fits without scrolling.
+/// Phone: meter strip on top, the play area with the balls in the middle
+/// (edge to edge, never under the strip or the bar), control bar at the
+/// bottom. Everything fits without scrolling.
 class MainCompactLayout extends StatelessWidget {
   const new({
     required this.status,
@@ -23,6 +24,7 @@ class MainCompactLayout extends StatelessWidget {
     required this.onToggleMicrophone,
     required this.attempt,
     required this.onRetry,
+    required this.playArea,
     super.key,
   });
 
@@ -34,18 +36,26 @@ class MainCompactLayout extends StatelessWidget {
   /// Null while a retry is running.
   final VoidCallback? onRetry;
 
+  /// The bouncing balls.
+  final Widget playArea;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
 
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.screenCompact),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          GlassSurface(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenCompact,
+            AppSpacing.screenCompact,
+            AppSpacing.screenCompact,
+            0,
+          ),
+          child: GlassSurface(
             borderRadius: AppRadii.panel,
             padding: const EdgeInsets.all(AppSpacing.md),
             child: NoiseMeter(
@@ -79,24 +89,35 @@ class MainCompactLayout extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(
-            child: status == ListeningStatus.disconnected
-                ? SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.md,
-                    ),
-                    child: MicLostBanner(attempt: attempt, onRetry: onRetry),
-                  )
-                : const SizedBox.shrink(),
+        ),
+        Expanded(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              playArea,
+              if (status == ListeningStatus.disconnected)
+                SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppSpacing.screenCompact),
+                  child: MicLostBanner(attempt: attempt, onRetry: onRetry),
+                ),
+            ],
           ),
-          Center(
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenCompact,
+            AppSpacing.xs,
+            AppSpacing.screenCompact,
+            AppSpacing.screenCompact,
+          ),
+          child: Center(
             child: MainControls(
               status: status,
               onToggleMicrophone: onToggleMicrophone,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

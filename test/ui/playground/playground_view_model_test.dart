@@ -90,6 +90,7 @@ void main() {
   group('noise', () {
     test('level × sensitivity reaches the balls', () async {
       double jumpWith(double sensitivity) {
+        level.value = 0;
         final vm = create(seed: 3)..resize(390, 600);
         addTearDown(vm.dispose);
         run(vm, 6);
@@ -108,7 +109,7 @@ void main() {
     test('silent: the balls settle and the animation stops', () {
       playground.resize(390, 600);
       var changes = 0;
-      playground.addListener(() => changes++);
+      playground.awake.addListener(() => changes++);
       run(playground, 12);
       expect(playground.isAwake, isFalse);
       expect(changes, 1);

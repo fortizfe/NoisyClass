@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
@@ -48,11 +49,14 @@ void main() {
     );
   }
 
+  /// Loud sound. Pumps the meter's animation to its end; the balls keep
+  /// bouncing while the level stays up, so it cannot "settle".
   Future<void> makeNoise(WidgetTester tester, {int chunks = 5}) async {
     for (var i = 0; i < chunks; i++) {
       microphone.emit(loudPcm());
     }
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(MotionTokens.meterFollow * 2);
   }
 
   int shownLevel() => listening().level.value.round();
@@ -90,7 +94,7 @@ void main() {
         ),
       );
       expect(fill.widthFactor, inExclusiveRange(0, shownLevel() / 100));
-      await tester.pumpAndSettle();
+      await tester.pump(MotionTokens.meterFollow);
     });
 
     testWidgets('screen readers hear "Noise level: N out of 100", not live', (
