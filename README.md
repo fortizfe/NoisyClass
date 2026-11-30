@@ -62,6 +62,24 @@ If you said no, turn it on here and press **Try again**:
 The web version needs a secure context: `https://` or `localhost` (what
 `flutter run -d chrome` uses).
 
+### Choosing the microphone
+
+**Settings > Microphone** lists the input devices when there are two or more
+(plus *System default*); with one it is shown without a choice. Listening
+switches to the chosen one at once. If the saved microphone is not
+connected when the app starts, NoisyClass uses the system default and says so
+(the choice is kept for when it comes back).
+
+| Platform | Choice |
+|---|---|
+| macOS, Windows, Linux, Android | List of input devices |
+| Web | List of input devices; their names appear once the microphone is allowed |
+| iOS | Not possible: the system picks the input (built-in, headphones or Bluetooth). Settings shows *System microphone* and explains it |
+
+Settings are kept on the device only (NSUserDefaults, Android
+SharedPreferences, the browser's localStorage, a file in the app's support
+folder on Windows and Linux) and survive restarts; nothing is sent anywhere.
+
 ### Linux runtime
 
 Audio capture uses PulseAudio's tools and FFmpeg; the alert sounds (HU-04)
