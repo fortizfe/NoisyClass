@@ -8,13 +8,9 @@ import 'package:noisyclass/data/services/screen_awake_service.dart';
 /// it (whoever changed it: the app, the browser's Esc, the green button of
 /// macOS) and the requests to keep it on.
 class ScreenRepository {
-  new({
-    required ScreenAwakeService screenAwake,
-    required FullscreenService fullscreen,
-  }) : _screenAwake = screenAwake,
-       _fullscreen = fullscreen,
-       _isFullscreen = ValueNotifier<bool>(fullscreen.isFullscreen) {
-    _changes = fullscreen.changes.listen(
+  new({required this._screenAwake, required this._fullscreen})
+    : _isFullscreen = ValueNotifier<bool>(_fullscreen.isFullscreen) {
+    _changes = _fullscreen.changes.listen(
       (value) => _isFullscreen.value = value,
     );
   }

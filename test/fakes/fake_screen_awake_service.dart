@@ -15,8 +15,7 @@ class FakeScreenAwakeService implements ScreenAwakeService {
   @override
   Future<bool> keepOn() async {
     keepOnCalls++;
-    held = await pendingAnswer?.future ?? canKeepOn;
-    return held;
+    return held = await pendingAnswer?.future ?? canKeepOn;
   }
 
   @override
