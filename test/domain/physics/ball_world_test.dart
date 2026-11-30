@@ -368,4 +368,63 @@ void main() {
       expect(bounce(reduced: true), lessThan(bounce(reduced: false)));
     });
   });
+
+  group('flags (for HU-07 grabbing and HU-09 popping)', () {
+    test('every ball starts with no flags', () {
+      final w = world(count: 10);
+      for (var i = 0; i < w.count; i++) {
+        expect(w.flags[i], 0);
+      }
+    });
+
+    test('a pinned ball stays put and pushes the others away', () {
+      final w = world(count: 2)..setGravityDirection(0, 1);
+      w
+        ..x[0] = 200
+        ..y[0] = 200
+        ..flags[0] = BallWorld.pinnedFlag
+        ..x[1] = 210
+        ..y[1] = 200;
+      run(w, 1, level: 100);
+      expect(w.x[0], 200);
+      expect(w.y[0], 200);
+      final dx = w.x[1] - w.x[0];
+      final dy = w.y[1] - w.y[0];
+      expect(
+        math.sqrt(dx * dx + dy * dy),
+        greaterThanOrEqualTo(w.radius[0] + w.radius[1] - 0.5),
+      );
+    });
+
+    test('two pinned balls on top of each other do not break the world', () {
+      final w = world(count: 3);
+      w
+        ..x[0] = 200
+        ..y[0] = 200
+        ..flags[0] = BallWorld.pinnedFlag
+        ..x[1] = 205
+        ..y[1] = 200
+        ..flags[1] = BallWorld.pinnedFlag;
+      run(w, 1);
+      for (var i = 0; i < w.count; i++) {
+        expect(w.x[i].isFinite && w.y[i].isFinite, isTrue);
+        expect(w.vx[i].isFinite && w.vy[i].isFinite, isTrue);
+      }
+    });
+
+    test('a ball removed by a resize loses its flags', () {
+      final w = world(count: 30);
+      w.flags[29] = BallWorld.pinnedFlag;
+      w
+        ..resize(400, 600, count: 25, meanRadius: 20)
+        ..resize(400, 600, count: 30, meanRadius: 20);
+      expect(w.flags[29], 0);
+    });
+  });
+
+  test('the gravity direction can be read back, normalised', () {
+    final w = world()..setGravityDirection(3, 4);
+    expect(w.gravityX, closeTo(0.6, 1e-12));
+    expect(w.gravityY, closeTo(0.8, 1e-12));
+  });
 }

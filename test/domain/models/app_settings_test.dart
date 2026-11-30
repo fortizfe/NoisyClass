@@ -186,10 +186,18 @@ void main() {
     });
 
     test('can set the optional fields back to automatic / default', () {
-      final cleared = custom.copyWith(ballCount: null, inputDeviceId: null);
+      final cleared = custom.copyWith(
+        ballCount: () => null,
+        inputDeviceId: () => null,
+      );
       expect(cleared.ballCount, isNull);
       expect(cleared.inputDeviceId, isNull);
       expect(custom.copyWith().ballCount, 120);
+      expect(custom.copyWith(ballCount: () => 60).ballCount, 60);
+      expect(
+        custom.copyWith(inputDeviceId: () => 'usb-2').inputDeviceId,
+        'usb-2',
+      );
     });
   });
 

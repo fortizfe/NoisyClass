@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/domain/physics/ball_physics_profile.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
@@ -27,29 +28,57 @@ void main() {
     }
   });
 
-  testWidgets('one sprite per variant, sized for the radius and pixel ratio', (
+  testWidgets('drawn once at the largest ball of the theme, × pixel ratio', (
     tester,
   ) async {
     final atlas = SpriteAtlas.build(
       skin: skin,
-      radius: 20,
       devicePixelRatio: 2,
       brightness: Brightness.light,
     );
     addTearDown(atlas.dispose);
 
-    expect(atlas.spriteRadius, 40);
-    expect(atlas.image.height, atlas.cellSize.round());
-    expect(atlas.image.width, (atlas.cellSize * 10).round());
-    expect(atlas.cellSize, greaterThanOrEqualTo(80));
+    // Largest mean radius 30 × largest size 1.3 × size factor 1 × ratio 2.
+    expect(atlas.spriteRadius, closeTo(78, 1e-9));
+    expect(atlas.cellSize, greaterThanOrEqualTo(156));
+    // Its key: skin, pixel ratio and brightness only (not the window size).
+    expect(atlas.matches(skin, 2, Brightness.light), isTrue);
+    expect(atlas.matches(skin, 3, Brightness.light), isFalse);
+    expect(atlas.matches(skin, 2, Brightness.dark), isFalse);
+  });
 
-    final rects = Float32List(4);
-    atlas.writeRect(rects, 0, variant: 13);
-    expect(rects, [atlas.cellSize * 3, 0, atlas.cellSize * 4, atlas.cellSize]);
-    expect(atlas.matches(skin, 20, 2, Brightness.light), isTrue);
-    expect(atlas.matches(skin, 20, 3, Brightness.light), isFalse);
-    expect(atlas.matches(skin, 21, 2, Brightness.light), isFalse);
-    expect(atlas.matches(skin, 20, 2, Brightness.dark), isFalse);
+  testWidgets('the sprites are laid out in a square grid', (tester) async {
+    final atlas = SpriteAtlas.build(
+      skin: skin,
+      devicePixelRatio: 1,
+      brightness: Brightness.light,
+    );
+    addTearDown(atlas.dispose);
+
+    // 10 variants → 4 columns × 3 rows.
+    final cell = atlas.cellSize;
+    expect(atlas.image.width, (cell * 4).round());
+    expect(atlas.image.height, (cell * 3).round());
+
+    final rects = Float32List(8);
+    atlas
+      ..writeRect(rects, 0, variant: 13) // 13 % 10 = 3: column 3, row 0
+      ..writeRect(rects, 1, variant: 6); // column 2, row 1
+    expect(rects.sublist(0, 4), [cell * 3, 0, cell * 4, cell]);
+    expect(rects.sublist(4), [cell * 2, cell, cell * 3, cell * 2]);
+  });
+
+  testWidgets('36 variants at ×3 stay a square image (HU-08 faces)', (
+    tester,
+  ) async {
+    final atlas = SpriteAtlas.build(
+      skin: const _ManyVariantsSkin(),
+      devicePixelRatio: 3,
+      brightness: Brightness.light,
+    );
+    addTearDown(atlas.dispose);
+    expect(atlas.image.width, atlas.image.height);
+    expect(atlas.image.width, (atlas.cellSize * 6).round());
   });
 
   testWidgets('each sprite is a coloured disc on a transparent cell', (
@@ -57,7 +86,6 @@ void main() {
   ) async {
     final atlas = SpriteAtlas.build(
       skin: skin,
-      radius: 20,
       devicePixelRatio: 1,
       brightness: Brightness.dark,
     );
@@ -66,18 +94,18 @@ void main() {
     final bytes = (await tester.runAsync(atlas.image.toByteData))!;
     final width = atlas.image.width;
     int alphaAt(int x, int y) => bytes.getUint8((y * width + x) * 4 + 3);
-    final cell = atlas.cellSize.round();
-    for (var v = 0; v < 10; v++) {
-      final centre = v * cell + cell ~/ 2;
-      expect(alphaAt(centre, cell ~/ 2), 255, reason: 'centre of $v');
-      expect(alphaAt(v * cell, 0), 0, reason: 'corner of $v');
-    }
-    // Two different variants have different colours at the centre.
     int rgbAt(int x, int y) => bytes.getUint32((y * width + x) * 4) >> 8;
-    expect(
-      rgbAt(cell ~/ 2, cell ~/ 2),
-      isNot(rgbAt(cell + cell ~/ 2, cell ~/ 2)),
-    );
+    final cell = atlas.cellSize.round();
+    final centres = <int>{};
+    for (var v = 0; v < 10; v++) {
+      final left = (v % 4) * cell;
+      final top = (v ~/ 4) * cell;
+      expect(alphaAt(left + cell ~/ 2, top + cell ~/ 2), 255, reason: '$v');
+      expect(alphaAt(left, top), 0, reason: 'corner of $v');
+      centres.add(rgbAt(left + cell ~/ 2, top + cell ~/ 2));
+    }
+    // Every variant has its own colour.
+    expect(centres.length, 10);
   });
 
   test('the theme has a name in both languages', () {
@@ -90,4 +118,15 @@ void main() {
       'Colored balls',
     );
   });
+}
+
+/// A theme with as many looks as HU-08 faces (6 expressions × 6 colours).
+class _ManyVariantsSkin extends ColorBallSkin {
+  const new();
+
+  @override
+  int get variantCount => 36;
+
+  @override
+  BallPhysicsProfile get profile => const BallPhysicsProfile(sizeFactor: 1.15);
 }
