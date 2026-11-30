@@ -6,10 +6,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 ///
 /// Plugin errors become plain answers: callers never see platform errors.
 class ScreenAwakeService {
-  new({
-    this._toggle = WakelockPlus.toggle,
-    this._isEnabled = _wakelockEnabled,
-  });
+  new({this._toggle = WakelockPlus.toggle, this._isEnabled = _wakelockEnabled});
 
   final Future<void> Function({required bool enable}) _toggle;
   final Future<bool> Function() _isEnabled;

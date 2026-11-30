@@ -6,7 +6,10 @@ void main() {
   late List<bool> toggles;
   late bool platformHoldsIt;
 
-  ScreenAwakeService service({Object? toggleError, Object? enabledError}) {
+  ScreenAwakeService service({
+    Exception? toggleError,
+    Exception? enabledError,
+  }) {
     Future<void> toggle({required bool enable}) async {
       if (toggleError != null) throw toggleError;
       toggles.add(enable);
@@ -38,7 +41,7 @@ void main() {
   test('keepOn says no instead of throwing when the plugin fails', () async {
     final failing = service(toggleError: PlatformException(code: 'x'));
     expect(await failing.keepOn(), isFalse);
-    final unknown = service(enabledError: UnsupportedError('x'));
+    final unknown = service(enabledError: MissingPluginException());
     expect(await unknown.keepOn(), isFalse);
   });
 
