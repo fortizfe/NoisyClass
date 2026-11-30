@@ -7,7 +7,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/pcm.dart';
@@ -143,6 +145,59 @@ void main() {
           key,
           '${layout}_${brightness.name}_alert_reduced',
         );
+        await tester.pumpWidget(const SizedBox());
+      }, skip: !_enabled);
+    }
+  }
+
+  // HU-06: the settings panel over the main screen (sheet in compact, side
+  // panel below the strip in expanded), with two microphones to choose.
+  for (final MapEntry(key: layout, value: size) in _sizes.entries) {
+    for (final brightness in Brightness.values) {
+      testWidgets('settings, $layout, ${brightness.name}', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        tester.platformDispatcher.localesTestValue = const [Locale('es')];
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(() {
+          tester.platformDispatcher
+            ..clearPlatformBrightnessTestValue()
+            ..clearLocalesTestValue();
+          tester.view.resetPhysicalSize();
+        });
+        final microphone = FakeMicrophoneService()
+          ..devices = const [
+            FakeMicrophoneService.builtIn,
+            InputDeviceOption(id: 'usb', label: 'Micrófono USB'),
+          ];
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: App(microphone: microphone, settings: SettingsRepository()),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byType(CapsuleButton));
+        for (var i = 0; i < 300; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await tester.tap(find.bySemanticsLabel('Ajustes').first);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capture(tester, key, 'settings_${layout}_${brightness.name}');
+
+        // Further down: microphone, language and reset.
+        await tester.drag(find.byType(SettingsPanel), Offset(0, -size.height));
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capture(
+          tester,
+          key,
+          'settings_${layout}_${brightness.name}_bottom',
+        );
+
         await tester.pumpWidget(const SizedBox());
       }, skip: !_enabled);
     }

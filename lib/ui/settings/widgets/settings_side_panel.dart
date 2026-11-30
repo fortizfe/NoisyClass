@@ -45,7 +45,11 @@ class _SettingsSidePanelState extends State<SettingsSidePanel> {
     );
     const panel = GlassSurface(
       borderRadius: AppRadii.panel,
-      child: SettingsPanel(),
+      // The scrolled rows stop at the rounded corners.
+      child: ClipRRect(
+        borderRadius: BorderRadius.all(Radius.circular(AppRadii.panel)),
+        child: SettingsPanel(),
+      ),
     );
 
     return Stack(
