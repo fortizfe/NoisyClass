@@ -8,6 +8,14 @@ import 'dart:typed_data';
 ///
 /// The PCM bytes are only read, never kept: the audio lives in memory just
 /// for the duration of [add].
+///
+/// ponytail: no per-device calibration. Ceiling: microphones with very
+/// different gains give different levels for the same noise. Upgrade: a dB
+/// offset in Settings.
+///
+/// ponytail: runs on the main isolate (~1 600 samples per 100 ms chunk,
+/// microseconds). Ceiling: jank if profiling ever shows the calculation in
+/// the frame budget. Upgrade: move it to `Isolate.run`.
 class NoiseLevelMeter {
   new({required this.sampleRate});
 

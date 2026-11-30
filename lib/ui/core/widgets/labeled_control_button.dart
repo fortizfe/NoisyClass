@@ -22,30 +22,26 @@ class LabeledControlButton extends StatelessWidget {
     final colors = context.appColors;
     const radius = BorderRadius.all(Radius.circular(AppSpacing.minTarget / 2));
 
-    return Tooltip(
-      message: label,
-      excludeFromSemantics: true,
-      child: Pressable(
-        onPressed: onPressed,
-        borderRadius: radius,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSpacing.minTarget),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: AppSpacing.controlIcon, color: colors.accent),
-                const SizedBox(width: AppSpacing.xs),
-                Flexible(
-                  child: Text(
-                    label,
-                    style: Theme.of(context).textTheme.titleMedium!
-                        .copyWith(color: colors.accent),
-                  ),
+    return Pressable(
+      onPressed: onPressed,
+      borderRadius: radius,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSpacing.minTarget),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: AppSpacing.controlIcon, color: colors.accent),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.titleMedium!
+                      .copyWith(color: colors.accent),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
