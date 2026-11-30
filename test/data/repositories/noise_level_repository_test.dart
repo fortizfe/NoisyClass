@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
+import 'package:noisyclass/domain/models/microphone_loss.dart';
 
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
@@ -91,12 +92,18 @@ void main() {
     expect(microphone.stopCalls, 1);
   });
 
-  test('onLost forwards the platform ending the capture', () async {
-    var lost = 0;
-    repository.onLost.listen((_) => lost++);
+  test('onLost forwards why the platform ended the capture', () async {
+    final lost = <MicrophoneLoss>[];
+    repository.onLost.listen(lost.add);
     await repository.start();
-    await microphone.loseMicrophone();
+    await microphone.loseMicrophone(loss: MicrophoneLoss.interrupted);
     await pumpEventQueue();
-    expect(lost, 1);
+    expect(lost, [MicrophoneLoss.interrupted]);
+  });
+
+  test('isSupported asks without requesting the permission', () async {
+    microphone.supported = false;
+    expect(await repository.isSupported(), isFalse);
+    expect(microphone.permissionRequests, 0);
   });
 }

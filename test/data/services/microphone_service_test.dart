@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
+import 'package:noisyclass/domain/models/microphone_loss.dart';
 import 'package:record/record.dart';
 
 import '../../fakes/fake_audio_recorder.dart';
@@ -22,6 +23,16 @@ void main() {
     test('asks for the PCM16 encoder', () async {
       expect(await service.isSupported(), isTrue);
       expect(recorder.askedEncoder, AudioEncoder.pcm16bits);
+    });
+
+    test('false without touching the recorder when the browser cannot '
+        'capture (no secure context, mediaDevices or AudioWorklet)', () async {
+      service = MicrophoneService(
+        recorder: recorder,
+        captureAvailable: () => false,
+      );
+      expect(await service.isSupported(), isFalse);
+      expect(recorder.askedEncoder, isNull);
     });
 
     test('false when the encoder is missing or the check throws', () async {
@@ -124,9 +135,9 @@ void main() {
     expect(recorder.stopCalls, 2);
   });
 
-  test('onLost fires for platform stops, not for the app stopping', () async {
-    var lost = 0;
-    service.onLost.listen((_) => lost++);
+  test('onLost tells platform stops apart, ignores the app stopping', () async {
+    final lost = <MicrophoneLoss>[];
+    service.onLost.listen(lost.add);
 
     recorder.stops
       ..add(const RecordStop(reason: RecordStopReason.stop))
@@ -135,7 +146,11 @@ void main() {
       ..add(const RecordStop(reason: RecordStopReason.error));
     await pumpEventQueue();
 
-    expect(lost, 3);
+    expect(lost, [
+      MicrophoneLoss.disconnected,
+      MicrophoneLoss.interrupted,
+      MicrophoneLoss.disconnected,
+    ]);
   });
 
   test('dispose disposes the recorder', () async {

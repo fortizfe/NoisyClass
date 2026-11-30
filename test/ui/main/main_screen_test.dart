@@ -208,6 +208,24 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('macOS: announced, and again when Try again fails', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      await pumpMain(tester);
+      await microphone.loseMicrophone();
+      await tester.pumpAndSettle();
+      final first = tester.takeAnnouncements();
+      expect(first, hasLength(1));
+      expect(first.single.message, contains('The microphone was disconnected'));
+
+      microphone.deviceAvailable = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(tester.takeAnnouncements(), hasLength(1));
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('the microphone switch also reconnects', (tester) async {
       await pumpMain(tester);
       await microphone.loseMicrophone();

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
+import 'package:noisyclass/domain/models/microphone_loss.dart';
 
 /// In-memory microphone: the test decides support, permission and devices,
 /// then pushes PCM chunks with [emit].
@@ -23,20 +24,23 @@ class FakeMicrophoneService implements MicrophoneService {
   bool disposed = false;
 
   StreamController<Uint8List>? _pcm;
-  final StreamController<void> _lost = StreamController<void>.broadcast();
+  final StreamController<MicrophoneLoss> _lost =
+      StreamController<MicrophoneLoss>.broadcast();
 
   bool get isCapturing => _pcm != null;
 
   void emit(Uint8List chunk) => _pcm!.add(chunk);
 
-  /// The platform ends the take (unplugged, interruption): the stream closes
-  /// and [onLost] fires, as `record` does.
-  Future<void> loseMicrophone() async {
+  /// The platform ends the take (unplugged, or [loss] says why): the stream
+  /// closes and [onLost] fires, as `record` does.
+  Future<void> loseMicrophone({
+    MicrophoneLoss loss = MicrophoneLoss.disconnected,
+  }) async {
     final pcm = _pcm;
     _pcm = null;
     // Not awaited: close() only completes once someone has listened.
     unawaited(pcm?.close());
-    _lost.add(null);
+    _lost.add(loss);
   }
 
   void failStream(Object error) => _pcm!.addError(error);
@@ -72,7 +76,7 @@ class FakeMicrophoneService implements MicrophoneService {
   }
 
   @override
-  Stream<void> get onLost => _lost.stream;
+  Stream<MicrophoneLoss> get onLost => _lost.stream;
 
   @override
   Future<void> dispose() async {

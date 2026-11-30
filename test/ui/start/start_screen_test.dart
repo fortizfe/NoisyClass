@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -143,6 +145,91 @@ void main() {
         expect(find.text('Start listening'), findsOneWidget);
       });
     }
+  });
+
+  List<String> announcements(WidgetTester tester) =>
+      tester.takeAnnouncements().map((a) => a.message).toList();
+
+  group('busy and repeated attempts', () {
+    testWidgets('an unsupported browser shows its message on opening', (
+      tester,
+    ) async {
+      microphone.supported = false;
+      await pumpStart(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.text("This browser can't use the microphone"),
+        findsOneWidget,
+      );
+      expect(microphone.permissionRequests, 0);
+    });
+
+    testWidgets('the button does nothing while the permission is asked', (
+      tester,
+    ) async {
+      microphone.pendingPermission = Completer<bool>();
+      await pumpStart(tester);
+      await tester.tap(find.text('Start listening'));
+      await tester.pump();
+      await tester.tap(find.text('Start listening'));
+      await tester.pump();
+      expect(microphone.permissionRequests, 1);
+
+      microphone.pendingPermission!.complete(true);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Try again keeps the message on screen (no flicker)', (
+      tester,
+    ) async {
+      microphone.permissionGranted = false;
+      await pumpStart(tester);
+      await failWith(tester, ListeningStatus.denied);
+
+      microphone.pendingPermission = Completer<bool>();
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      expect(
+        find.text("NoisyClass can't measure without the microphone"),
+        findsOneWidget,
+      );
+      expect(find.text('Start listening'), findsNothing);
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      expect(microphone.permissionRequests, 2);
+
+      microphone.pendingPermission!.complete(false);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('iOS: the message is announced, and again on every failure', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      microphone.permissionGranted = false;
+      await pumpStart(tester);
+      await failWith(tester, ListeningStatus.denied);
+      final first = announcements(tester);
+      expect(first, hasLength(1));
+      expect(first.single, contains("can't measure without the microphone"));
+      expect(first.single, contains('Settings > NoisyClass > Microphone'));
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(announcements(tester), hasLength(1));
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('Android relies on the live region: no extra announcement', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      microphone.permissionGranted = false;
+      await pumpStart(tester);
+      await failWith(tester, ListeningStatus.denied);
+      expect(announcements(tester), isEmpty);
+      debugDefaultTargetPlatformOverride = null;
+    });
   });
 
   group('errors', () {

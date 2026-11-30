@@ -5,6 +5,7 @@ import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
+import 'package:noisyclass/domain/models/microphone_loss.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 
 import '../../fakes/fake_microphone_service.dart';
@@ -31,6 +32,17 @@ void main() {
   test('starts idle at level 0 without touching the microphone', () {
     expect(viewModel.status, ListeningStatus.idle);
     expect(viewModel.level.value, 0);
+    expect(microphone.permissionRequests, 0);
+  });
+
+  test('unsupported capture shows up on opening, without a tap', () async {
+    microphone.supported = false;
+    final local = ListeningViewModel(
+      repository: NoiseLevelRepository(microphone: microphone),
+    );
+    addTearDown(local.dispose);
+    await pumpEventQueue();
+    expect(local.status, ListeningStatus.unsupported);
     expect(microphone.permissionRequests, 0);
   });
 
@@ -91,6 +103,57 @@ void main() {
       microphone.permissionGranted = true;
       await startListening();
     });
+
+    test('is busy while starting and ignores more starts', () async {
+      microphone.pendingPermission = Completer<bool>();
+      final first = viewModel.start();
+      await pumpEventQueue();
+      expect(viewModel.isStarting, isTrue);
+
+      final second = viewModel.start();
+      microphone.pendingPermission!.complete(false);
+      await Future.wait([first, second]);
+
+      expect(viewModel.status, ListeningStatus.denied);
+      expect(viewModel.isStarting, isFalse);
+      expect(microphone.permissionRequests, 1);
+    });
+
+    test(
+      'retrying from an error keeps the error on screen meanwhile',
+      () async {
+        microphone.permissionGranted = false;
+        await viewModel.start();
+        microphone.pendingPermission = Completer<bool>();
+
+        final retry = viewModel.start();
+        await pumpEventQueue();
+        expect(viewModel.status, ListeningStatus.denied);
+        expect(viewModel.isStarting, isTrue);
+
+        microphone.pendingPermission!.complete(true);
+        await retry;
+        expect(viewModel.status, ListeningStatus.listening);
+      },
+    );
+
+    test(
+      'every failed attempt is counted and notified, same status or not',
+      () async {
+        microphone.permissionGranted = false;
+        var notifications = 0;
+        viewModel.addListener(() => notifications++);
+
+        await viewModel.start();
+        expect(viewModel.failedAttempts, 1);
+        final afterFirst = notifications;
+
+        await viewModel.start();
+        expect(viewModel.status, ListeningStatus.denied);
+        expect(viewModel.failedAttempts, 2);
+        expect(notifications, greaterThan(afterFirst));
+      },
+    );
 
     test('a second tap while starting opens the microphone once', () async {
       await Future.wait([viewModel.start(), viewModel.start()]);
@@ -197,6 +260,26 @@ void main() {
     });
   });
 
+  group('interruption (a phone call)', () {
+    test('pauses, and listens again when the app is shown', () async {
+      await startListening();
+      await microphone.loseMicrophone(loss: MicrophoneLoss.interrupted);
+      await pumpEventQueue();
+      expect(viewModel.status, ListeningStatus.paused);
+
+      await viewModel.resume();
+      expect(viewModel.status, ListeningStatus.listening);
+    });
+
+    test('the microphone switch also resumes it', () async {
+      await startListening();
+      await microphone.loseMicrophone(loss: MicrophoneLoss.interrupted);
+      await pumpEventQueue();
+      await viewModel.toggleMicrophone();
+      expect(viewModel.status, ListeningStatus.listening);
+    });
+  });
+
   group('disconnection', () {
     test('losing the microphone mid-session → disconnected, level 0', () async {
       await startListening();
@@ -215,6 +298,18 @@ void main() {
       microphone.failStream(Exception('device error'));
       await pumpEventQueue();
       expect(viewModel.status, ListeningStatus.disconnected);
+    });
+
+    test('a failed retry from the banner is counted', () async {
+      await startListening();
+      await microphone.loseMicrophone();
+      await pumpEventQueue();
+      microphone.deviceAvailable = false;
+
+      await viewModel.start();
+
+      expect(viewModel.status, ListeningStatus.disconnected);
+      expect(viewModel.failedAttempts, 1);
     });
 
     test('a lost signal while off is ignored', () async {
