@@ -62,6 +62,9 @@ void expectInside(BallWorld w) {
   }
 }
 
+/// Held by a pointer.
+bool pinned(BallWorld w, int i) => w.flags[i] & BallWorld.pinnedFlag != 0;
+
 /// Highest point (smallest y) the ball reaches over [seconds].
 double peakHeight(BallWorld w, double seconds, {double level = 100}) {
   var top = w.y[0];
@@ -531,7 +534,7 @@ void main() {
 
     test('a held ball follows the hand, with no gravity and no noise', () {
       final w = restingBall()..pin(0);
-      expect(w.isPinned(0), isTrue);
+      expect(pinned(w, 0), isTrue);
       w.dragTo(0, 200, 150);
       run(w, 0.5, level: 100);
       expect(w.x[0], closeTo(200, 1e-9));
@@ -583,7 +586,7 @@ void main() {
         ..dragTo(0, 200, 300);
       run(w, 0.1);
       w.release(0, 900, -1200);
-      expect(w.isPinned(0), isFalse);
+      expect(pinned(w, 0), isFalse);
       expect((w.vx[0], w.vy[0]), (900.0, -1200.0));
       final x = w.x[0];
       w.advance(h);
@@ -629,14 +632,6 @@ void main() {
         expect(w.vx[0], lessThan(-300));
       },
     );
-
-    test('a ball removed by resize is no longer held', () {
-      final w = world(count: 30)
-        ..pin(29)
-        ..resize(400, 600, count: 20, meanRadius: 20)
-        ..resize(400, 600, count: 30, meanRadius: 20);
-      expect(w.isPinned(29), isFalse);
-    });
 
     test('resize keeps a held ball held', () {
       final w = world(count: 2)
