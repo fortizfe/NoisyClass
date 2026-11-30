@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
@@ -16,6 +15,7 @@ void main() {
   testWidgets('start → permission → the meter rises with sound', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     final microphone = FakeMicrophoneService();
     await tester.pumpWidget(App(microphone: microphone));
     await tester.pumpAndSettle();
@@ -38,13 +38,12 @@ void main() {
     expect(value, greaterThan(0));
     expect(find.text('$value'), findsOneWidget);
 
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) => widget is Tooltip && widget.message == l10n.micTurnOff,
-      ),
-    );
+    // By its accessible label: same in the compact (icon) and expanded
+    // (icon + text) layouts, whatever the window size of the runner.
+    await tester.tap(find.bySemanticsLabel(l10n.micTurnOff));
     await tester.pumpAndSettle();
     expect(microphone.isCapturing, isFalse);
     expect(find.text(l10n.meterMicOff), findsOneWidget);
+    semantics.dispose();
   });
 }
