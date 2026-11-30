@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -17,11 +17,11 @@ import '../test/fakes/pcm.dart';
 /// Off unless asked for:
 ///
 /// ```sh
-/// NOISYCLASS_REPORT_DIR=build/screenshots flutter drive -d macos \
-///   --driver=test_driver/integration_test.dart \
-///   --target=integration_test/screenshots_test.dart \
+/// flutter test integration_test/screenshots_test.dart -d macos \
 ///   --dart-define=NOISYCLASS_SCREENSHOTS=true
 /// ```
+/// The PNGs go to the app's temporary directory (inside its sandbox
+/// container on macOS); the test prints where.
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_SCREENSHOTS');
 
 const Map<String, Size> _sizes = {
@@ -30,8 +30,10 @@ const Map<String, Size> _sizes = {
 };
 
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  final screenshots = <String, String>{};
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final output = Directory(
+    '${Directory.systemTemp.path}/noisyclass_screenshots',
+  );
 
   Future<void> capture(WidgetTester tester, GlobalKey key, String name) async {
     final boundary =
@@ -41,7 +43,9 @@ void main() {
     );
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
-    screenshots[name] = base64Encode(png!.buffer.asUint8List());
+    output.createSync(recursive: true);
+    File('${output.path}/$name.png')
+        .writeAsBytesSync(png!.buffer.asUint8List());
   }
 
   for (final MapEntry(key: layout, value: size) in _sizes.entries) {
@@ -70,7 +74,8 @@ void main() {
         await capture(tester, key, '${layout}_${brightness.name}_rest');
 
         // Someone talks loudly: the balls jump.
-        for (var i = 0; i < 40; i++) {
+        // Captured mid-jump, ~0.4 s after the noise starts.
+        for (var i = 0; i < 25; i++) {
           if (i % 6 == 0) microphone.emit(loudPcm(rms: 0.12));
           await tester.pump(const Duration(milliseconds: 16));
         }
@@ -82,6 +87,7 @@ void main() {
   }
 
   tearDownAll(() {
-    if (_enabled) binding.reportData = {'screenshots': screenshots};
+    // ignore: avoid_print, the only way to tell the host where they are.
+    if (_enabled) print('NOISYCLASS_SCREENSHOTS=${output.path}');
   });
 }
