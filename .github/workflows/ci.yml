@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Manual production deploy of the selected branch (full pipeline first):
+  # only for the project's first deployment or emergencies.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -203,3 +206,54 @@ jobs:
       - name: Build iOS (unsigned)
         if: matrix.platform == 'ios'
         run: flutter build ios --release --no-codesign
+
+  # Web on Vercel (HU-11, plan.md "HU-11 · Vercel"): the CLI deploys the
+  # `build/web` artifact that CI already built and tested (`--prebuilt`), so
+  # Vercel neither builds nor deploys from Git. Pushes to main, and manual
+  # runs (workflow_dispatch), update production. PR previews come with HU-11.
+  deploy-web:
+    needs: [test, integration, build]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_TELEMETRY_DISABLED: 1
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      TARGET: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: build/web
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Build output for Vercel
+        run: |
+          prod_flag=()
+          if [[ "$TARGET" == "production" ]]; then prod_flag=(--prod); fi
+          vercel pull --yes --environment="$TARGET"
+          vercel build "${prod_flag[@]}"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          prod_flag=()
+          if [[ "$TARGET" == "production" ]]; then prod_flag=(--prod); fi
+          vercel deploy --prebuilt "${prod_flag[@]}" | tee deploy-output.txt
+          url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.vercel\.app' deploy-output.txt | head -n 1)
+          test -n "$url" || { echo "::error::No deployment URL in the Vercel CLI output."; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Web ($TARGET): $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: tool/smoke_test_web.sh "$URL"
