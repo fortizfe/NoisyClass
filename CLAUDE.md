@@ -11,7 +11,7 @@ accounts, no network.
 ## Project profile
 - App root: repo root (pubspec.yaml). Package: noisyclass. App id: io.github.fortizfe.noisyclass (iOS/macOS bundle id, Android applicationId). Platforms: web, macos, windows, linux, android, ios.
 - Architecture: flutter-architecture (provider + ChangeNotifier, no router). Physics/level/detector = pure Dart in lib/domain/.
-- Network rule: the app makes NO network calls. No INTERNET permission in android/app/src/main, no network.client in macOS Release, CSP connect-src 'self' on web. CI greps lib/ for HttpClient/package:http.
+- Network rule: the app makes NO network calls. No INTERNET permission in android/app/src/main, no network.client in macOS Release, CSP connect-src 'self' on web, sent as an HTTP header from vercel.json (not a <meta> in web/index.html: it breaks `flutter run -d chrome` debug/hot reload). CI greps lib/ for network APIs (dart:io HttpClient, package:http, XMLHttpRequest/HttpRequest, fetch, dart:html, EventSource, sendBeacon).
 - Privacy: audio only in memory; never written to disk. CI greps lib/ for File(/path_provider.
 - Breakpoint: compact < 840 ≤ expanded (window width).
 - Tokens: lib/ui/core/theme/ only. Web font: bundled Roboto; native: system font.
