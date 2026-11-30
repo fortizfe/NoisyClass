@@ -6,6 +6,7 @@ import 'package:noisyclass/ui/main/widgets/main_controls.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
 import 'package:noisyclass/ui/main/widgets/mic_toggle_button.dart';
+import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 
@@ -196,6 +197,42 @@ void main() {
     ) async {
       await pumpMain(tester, disableAnimations: true);
       expect(playground().world.reducedMotion, isTrue);
+    });
+  });
+
+  group('alert reaction (HU-03)', () {
+    testWidgets('wakes the resting balls and paints them angry and shaking', (
+      tester,
+    ) async {
+      await pumpMain(tester);
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      playground().react();
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(playground().mood.value, BallMood.angry);
+      expect(playground().shake.value, isNot(0));
+      expect(tester.takeException(), isNull);
+
+      // Back to calm and at rest once the message is gone.
+      await tester.pumpAndSettle();
+      expect(playground().mood.value, BallMood.calm);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('reduced motion from the system: angry look, no shake', (
+      tester,
+    ) async {
+      await pumpMain(tester, disableAnimations: true);
+      playground().react();
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(playground().shake.value, 0);
+      }
+      expect(playground().mood.value, BallMood.angry);
     });
   });
 
