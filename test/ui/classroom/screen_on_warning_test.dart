@@ -46,7 +46,10 @@ void main() {
       locale: locale,
       brightness: brightness,
     );
-    await tester.pumpAndSettle();
+    // The snack bar's entrance only: settling would wait for the balls to
+    // rest, past the time the notice stays.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   testWidgets('says so once, in a live region', (tester) async {

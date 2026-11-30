@@ -3,6 +3,7 @@ import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
 import 'package:noisyclass/ui/classroom/widgets/fullscreen_shortcuts.dart';
+import 'package:noisyclass/ui/classroom/widgets/screen_on_warning.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
@@ -109,7 +110,7 @@ class _MainScreenState extends State<MainScreen> {
               ),
       ),
     );
-    // HU-10: full-screen keys.
-    return FullscreenShortcuts(child: screen);
+    // HU-10: full-screen keys and the screen-on notice.
+    return FullscreenShortcuts(child: ScreenOnWarning(child: screen));
   }
 }
