@@ -494,10 +494,10 @@ ball_skins.dart                          const lista [ColorBallSkin(), FaceBallS
 
 **Integración elegida: CLI con `--prebuilt` desde GitHub Actions**, con despliegues Git de Vercel desactivados (`"git": {"deploymentEnabled": false}`).
 - Rechazada la integración Git de Vercel: su imagen de build no trae Flutter (habría que instalarlo en cada build, ~3 min) y desplegaría antes de que pase la CI, incumpliendo "cuando la CI pasa".
-- Job `deploy-web` (needs: `test`, `integration`, `build`): descarga el artefacto `build/web`, `npm i -g vercel@latest`, `vercel pull --yes --environment=preview|production`, `vercel build [--prod]` (proyecto "Other", `outputDirectory: build/web`, sin comando de build), `vercel deploy --prebuilt [--prod]`. En PR publica la URL con `gh pr comment --edit-last || gh pr comment` (un único comentario que se actualiza). En `push` a `main` → `--prod`.
+- Job `deploy-web` (needs: `test`, `integration`, `build`): descarga el artefacto `build/web`, `npm i -g vercel@latest`, `vercel pull --yes --environment=preview|production`, `vercel build [--prod]` (proyecto "Other", `outputDirectory: build/web`, sin comando de build), `vercel deploy --prebuilt [--prod]`. En PR publica la URL con `gh pr comment --edit-last --create-if-none` (un único comentario que se actualiza). Producción (`--prod`) solo desde `main`: `push` a `main` o `workflow_dispatch` sobre `main` para redesplegar en una emergencia (`if: github.ref == 'refs/heads/main'`; un dispatch sobre otra rama no despliega). `VERCEL_TOKEN`/`ORG_ID`/`PROJECT_ID` solo en el `env` de los pasos de build y deploy; `checkout` con `persist-credentials: false`; `set -o pipefail` en el deploy (revisión del PR #2).
 - PRs de forks: no hay secretos → el job se salta (`if: github.event.pull_request.head.repo.full_name == github.repository`).
 - Secretos (solo en GitHub, nunca en el repo): `VERCEL_TOKEN` (token con alcance solo al equipo del proyecto), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, y `VERCEL_AUTOMATION_BYPASS_SECRET` (D4). Los crea el usuario. `permissions:` mínimos por job (`contents: read`; `pull-requests: write` solo en `deploy-web`).
-- **Smoke test** (paso tras el deploy, con cabecera `x-vercel-protection-bypass`, D4): `curl -f` de `/`, `/ruta/inexistente` (debe devolver el `index.html`, reescritura SPA), `/flutter_bootstrap.js`, `/main.dart.js`, `/canvaskit/canvaskit.wasm`, `/assets/AssetManifest.bin.json`; y comprobar que la respuesta de `/` incluye la cabecera CSP. La verificación de red en navegador (DevTools → Network, sin dominios de terceros) se documenta a mano en el PR (DoD).
+- **Smoke test** (paso tras el deploy, con cabecera `x-vercel-protection-bypass`, D4): `tool/smoke_test_web.sh <url>`: `/` y `/ruta/inexistente` devuelven el `index.html` (reescritura SPA); `/flutter_bootstrap.js`, `/main.dart.js`, `/canvaskit/canvaskit.wasm`, `/canvaskit/chromium/canvaskit.wasm`, `/assets/AssetManifest.bin.json` y el worklet de `record` dan 200 y no `text/html`; un fichero inexistente (`/fonts/…`) da 404; y `/` lleva CSP, Permissions-Policy, Referrer-Policy, nosniff y COOP. En producción hay una segunda pasada **sin** bypass contra los dominios de producción del proyecto (API de Vercel), que deben ser públicos. La verificación de red en navegador (DevTools → Network, sin dominios de terceros) se documenta a mano en el PR (DoD).
 
 `vercel.json` (raíz):
 ```json
@@ -507,7 +507,8 @@ ball_skins.dart                          const lista [ColorBallSkin(), FaceBallS
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "build/web",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "installCommand": "",
+  "rewrites": [{ "source": "/((?!.*\\.).*)", "destination": "/index.html" }],
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'" },
@@ -515,13 +516,11 @@ ball_skins.dart                          const lista [ColorBallSkin(), FaceBallS
       { "key": "Referrer-Policy", "value": "no-referrer" },
       { "key": "X-Content-Type-Options", "value": "nosniff" },
       { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" }
-    ]},
-    { "source": "/(index.html|flutter_bootstrap.js|flutter_service_worker.js)", "headers": [
-      { "key": "Cache-Control", "value": "no-cache" } ]}
+    ]}
   ]
 }
 ```
-Notas: `'wasm-unsafe-eval'` lo necesita CanvasKit; `'unsafe-inline'` en estilos lo necesita el motor web (inserta `<style>`); el worklet de captura de `record` se carga desde `assets/packages/record_web/...` (mismo origen); `no_sleep.js` de `wakelock_plus` también es local. Las reescrituras de Vercel no afectan a ficheros que existen. HSTS lo añade Vercel.
+Notas: `'wasm-unsafe-eval'` lo necesita CanvasKit; `'unsafe-inline'` en estilos lo necesita el motor web (inserta `<style>`); el worklet de captura de `record` se carga desde `assets/packages/record_web/...` (mismo origen); `no_sleep.js` de `wakelock_plus` también es local. Las reescrituras de Vercel no afectan a ficheros que existen, y solo se reescriben rutas sin extensión: un fichero que falta da 404 (no `index.html`). Sin regla de `Cache-Control`: Vercel ya sirve los estáticos con `max-age=0, must-revalidate`. HSTS lo añade Vercel.
 El implementador verifica en la preview que no hay violaciones CSP en la consola; si una aparece, se documenta y se ajusta la directiva mínima.
 
 **Sin peticiones a terceros desde Flutter web** (además de la CSP):

@@ -87,6 +87,63 @@ greps `lib/` for network and disk-write APIs, requires ≥ 80 % line coverage
 (generated `lib/l10n/` and `lib/main.dart` excluded) and builds the six
 platforms.
 
+## Deployment (web on Vercel)
+
+The web version is hosted on Vercel (project `noisyclass`). GitHub Actions
+deploys it; Vercel never builds the app and Git deployments are off
+(`vercel.json`: `"git": { "deploymentEnabled": false }`).
+
+| Event | Result |
+|---|---|
+| Pull request from this repository | Preview deployment; its URL is posted (and updated) in one PR comment |
+| Push to `main` (merge) | Production deployment |
+| Manual run on `main` (*Actions → CI → Run workflow*) | Production re-deploy of `main`, after the same checks |
+| Pull request from a fork | No deployment (forks get no secrets) |
+
+The manual run (`workflow_dispatch`) is for emergencies only, to re-deploy
+`main`. On any other branch it runs the checks but deploys nothing:
+production only ever serves `main`.
+
+The `deploy-web` job in `.github/workflows/ci.yml` runs only after `test`,
+`integration` and every `build` pass. It downloads the `build/web` artifact
+(`flutter build web --release --no-web-resources-cdn`), then runs
+`vercel pull` → `vercel build` → `vercel deploy --prebuilt` (`--prod` on
+`main`) and `tool/smoke_test_web.sh <url>`, which checks:
+
+- the Flutter files (`flutter_bootstrap.js`, `main.dart.js`, both CanvasKit
+  builds, the asset manifest, the `record` audio worklet) are served, and not
+  as `text/html`; a missing file is a 404;
+- `/` and an internal route (`/ruta/inexistente`) both serve `index.html`
+  (only extensionless routes are rewritten, so reloading a route never 404s);
+- the security headers from `vercel.json`: `Content-Security-Policy`
+  (`connect-src 'self'`, so the page can only talk to its own origin),
+  `Permissions-Policy` (microphone for this origin only), `Referrer-Policy`,
+  `X-Content-Type-Options` and `Cross-Origin-Opener-Policy`.
+
+On production the smoke test runs a second time, without the bypass header,
+against the project's production domains (`noisyclass.vercel.app`): they
+must be public. Previews and per-deployment URLs are protected by Vercel
+Authentication: open them signed in to a Vercel account of the team. The
+smoke test gets through with the `x-vercel-protection-bypass` header.
+
+**Secrets** live only in the GitHub repository settings, never in the code:
+`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` and
+`VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel → project → Settings → Deployment
+Protection → Protection Bypass for Automation). Only the Vercel build and
+deploy steps receive the token.
+
+Check a deployment by hand (local CLI signed in to the team):
+
+```sh
+flutter build web --release --no-web-resources-cdn
+vercel link --project noisyclass        # once; writes .vercel/ (ignored by Git)
+vercel build && vercel deploy --prebuilt # preview only: production comes from CI
+tool/smoke_test_web.sh <url>             # with VERCEL_AUTOMATION_BYPASS_SECRET set for protected URLs
+```
+
+To test `vercel.json` without deploying, `vercel dev` serves `build/web` with
+the same rewrites and headers.
+
 ## Project layout
 
 ```
