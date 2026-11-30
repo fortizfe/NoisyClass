@@ -2,11 +2,15 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
+import 'package:noisyclass/data/repositories/screen_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/data/repositories/tilt_repository.dart';
+import 'package:noisyclass/data/services/fullscreen_service.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
+import 'package:noisyclass/data/services/screen_awake_service.dart';
 import 'package:noisyclass/data/services/tilt_service.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
@@ -19,6 +23,8 @@ class AppDependencies extends StatelessWidget {
     required this.settings,
     required this.tilt,
     required this.child,
+    this.screenAwake,
+    this.fullscreen,
     super.key,
   });
 
@@ -29,6 +35,10 @@ class AppDependencies extends StatelessWidget {
 
   /// The accelerometer (HU-07).
   final TiltService tilt;
+
+  /// HU-10. Null: the real one.
+  final ScreenAwakeService? screenAwake;
+  final FullscreenService? fullscreen;
   final Widget child;
 
   @override
@@ -80,6 +90,20 @@ class AppDependencies extends StatelessWidget {
               maxBallCount: () => playground.maxBallCount,
             );
           },
+        ),
+        // HU-10
+        Provider<ScreenRepository>(
+          create: (_) => ScreenRepository(
+            screenAwake: screenAwake ?? ScreenAwakeService(),
+            fullscreen: fullscreen ?? FullscreenService(),
+          ),
+          dispose: (_, screen) => screen.dispose(),
+        ),
+        ChangeNotifierProvider<ClassroomModeViewModel>(
+          create: (context) => ClassroomModeViewModel(
+            listening: context.read<ListeningViewModel>(),
+            screen: context.read<ScreenRepository>(),
+          ),
         ),
       ],
       child: child,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
+import 'package:noisyclass/ui/classroom/widgets/fullscreen_button.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/main/widgets/mic_toggle_button.dart';
@@ -27,6 +28,8 @@ class MainControls extends StatelessWidget {
         children: [
           MicToggleButton(status: status, onPressed: onToggleMicrophone),
           const SettingsButton(),
+          // HU-10
+          const FullscreenButton(),
         ],
       ),
     );
