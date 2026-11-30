@@ -6,18 +6,25 @@ import 'package:noisyclass/domain/models/acceleration_sample.dart';
 /// screen (plan.md, HU-07), for the balls to fall where the device leans.
 ///
 /// - Low-pass filter with a time constant of [smoothingSeconds].
-/// - Interface rotation (0/90/180/270°): the system turned the interface
-///   with this same sensor, so the axis along the screen's height is y in
-///   portrait and x in landscape, and its sign says which end is down. The
-///   sign is only trusted when clear; nearly flat, the last one is kept.
-/// - Less than [flatShare] g in the screen plane (lying on a table): no
-///   direction, the theme's gravity stays.
+/// - Interface rotation (0/90/180/270°): the real one when the platform
+///   gives it (quarter turns from the device's natural orientation, as
+///   Android's `Display.getRotation`). Otherwise it is guessed: the system
+///   turned the interface with this same sensor, so the axis along the
+///   screen's height is y in portrait and x in landscape (natural portrait
+///   devices), and its sign says which end is down. The sign is only
+///   trusted when clear; nearly flat, the last one is kept.
+/// - Flat (lying on a table): no direction, the theme's gravity stays. It
+///   tilts from [flatShare] g in the screen plane and goes flat again
+///   below [unflatShare] g (no flicker at the edge).
 /// - Only the direction: the strength of gravity does not change.
 class TiltGravity {
   new();
 
   /// Share of gravity in the screen plane below which the device is flat.
   static const double flatShare = 0.35;
+
+  /// Share below which a tilted device is flat again.
+  static const double unflatShare = 0.30;
 
   /// Time constant of the low-pass filter.
   static const double smoothingSeconds = 0.15;
@@ -39,15 +46,22 @@ class TiltGravity {
   /// Unit vector on screen (x right, y down), or null: keep the theme's.
   ({double x, double y})? get direction => _direction;
 
-  /// Adds [sample] for an interface in [landscape] or portrait. Returns
-  /// whether [direction] changed.
-  bool add(AccelerationSample sample, {required bool landscape}) {
+  /// Adds [sample] for an interface in [landscape] or portrait, turned
+  /// [quarterTurns] (0–3) when known. Returns whether [direction] changed.
+  bool add(
+    AccelerationSample sample, {
+    required bool landscape,
+    int? quarterTurns,
+  }) {
     _filter(sample);
     final norm = math.sqrt(_x * _x + _y * _y + _z * _z);
     final inPlane = math.sqrt(_x * _x + _y * _y);
-    if (norm == 0 || inPlane < flatShare * norm) return _set(null);
+    final threshold = _direction == null ? flatShare : unflatShare;
+    if (norm == 0 || inPlane < threshold * norm) return _set(null);
 
-    final turns = _rotation(landscape: landscape, clear: flatShare * norm);
+    final turns =
+        quarterTurns ??
+        _rotation(landscape: landscape, clear: flatShare * norm);
     // Screen vector of gravity (the reading is its reaction: −a).
     final (gx, gy) = switch (turns) {
       0 => (-_x, _y),
