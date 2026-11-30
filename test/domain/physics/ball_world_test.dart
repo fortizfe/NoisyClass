@@ -500,4 +500,151 @@ void main() {
     expect(w.gravityX, closeTo(0.6, 1e-12));
     expect(w.gravityY, closeTo(0.8, 1e-12));
   });
+
+  group('hands (HU-07)', () {
+    test('hitTest finds the ball under a point, -1 on empty space', () {
+      final w = restingBall();
+      expect(w.hitTest(w.x[0], w.y[0]), 0);
+      expect(w.hitTest(w.x[0] + w.radius[0] - 1, w.y[0]), 0);
+      expect(w.hitTest(w.x[0] + w.radius[0] + 1, w.y[0]), -1);
+      expect(w.hitTest(w.x[0], 10), -1);
+    });
+
+    test('hitTest with a minimum radius: small balls are easy to touch', () {
+      final w = restingBall();
+      final outside = w.x[0] + w.radius[0] + 5;
+      expect(w.hitTest(outside, w.y[0]), -1);
+      expect(w.hitTest(outside, w.y[0], minRadius: w.radius[0] + 6), 0);
+    });
+
+    test('hitTest picks the nearest centre and skips held balls', () {
+      final w = world(count: 2)
+        ..x[0] = 100
+        ..y[0] = 100
+        ..x[1] = 130
+        ..y[1] = 100;
+      expect(w.hitTest(120, 100, minRadius: 40), 1);
+      expect(w.hitTest(110, 100, minRadius: 40), 0);
+      w.pin(1);
+      expect(w.hitTest(120, 100, minRadius: 40), 0);
+    });
+
+    test('a held ball follows the hand, with no gravity and no noise', () {
+      final w = restingBall()..pin(0);
+      expect(w.isPinned(0), isTrue);
+      w.dragTo(0, 200, 150);
+      run(w, 0.5, level: 100);
+      expect(w.x[0], closeTo(200, 1e-9));
+      expect(w.y[0], closeTo(150, 1e-9));
+    });
+
+    test('a held ball stays inside the area', () {
+      final w = restingBall()
+        ..pin(0)
+        ..dragTo(0, -50, 9000);
+      run(w, 0.1);
+      expectInside(w);
+    });
+
+    test('a held ball pushes the others away and is not pushed', () {
+      final w = world(count: 2);
+      run(w, 4);
+      w
+        ..x[0] = 100
+        ..y[0] = w.height - w.radius[0]
+        ..x[1] = 200
+        ..y[1] = w.height - w.radius[1]
+        ..pin(0);
+      for (var x = 100.0; x <= 300; x += 5) {
+        w
+          ..dragTo(0, x, w.height - w.radius[0])
+          ..advance(1 / 60);
+      }
+      expect(w.x[0], closeTo(300, 1e-9));
+      expect(w.x[1], greaterThan(300));
+      expect(maxOverlap(w), lessThan(0.2));
+    });
+
+    test('two held balls pressed together do not break the solver', () {
+      final w = world(count: 2)
+        ..pin(0)
+        ..pin(1)
+        ..dragTo(0, 200, 300)
+        ..dragTo(1, 200, 300);
+      run(w, 0.2);
+      expect(w.x[0].isFinite && w.x[1].isFinite, isTrue);
+      expect(w.x[0], closeTo(200, 1e-9));
+      expect(w.x[1], closeTo(200, 1e-9));
+    });
+
+    test('release throws the ball with the hand velocity', () {
+      final w = restingBall()
+        ..pin(0)
+        ..dragTo(0, 200, 300);
+      run(w, 0.1);
+      w.release(0, 900, -1200);
+      expect(w.isPinned(0), isFalse);
+      expect((w.vx[0], w.vy[0]), (900.0, -1200.0));
+      final x = w.x[0];
+      w.advance(h);
+      expect(w.x[0], closeTo(x + 900 * h, 1e-6));
+      expect(w.vy[0], lessThan(-1100), reason: 'flies up, gravity slows it');
+      expect(w.isResting, isFalse);
+    });
+
+    test('released balls fall and collide again', () {
+      final w = restingBall()
+        ..pin(0)
+        ..dragTo(0, 200, 100);
+      run(w, 0.1);
+      w.release(0, 0, 0);
+      run(w, 3);
+      expect(w.y[0], closeTo(w.height - w.radius[0], 0.5));
+    });
+
+    test('kickGrounded makes only the balls on the floor jump', () {
+      final w = world(count: 3);
+      run(w, 4);
+      w
+        ..x[1] = 300
+        ..y[1] = 100
+        ..vy[1] = 0
+        ..advance(h)
+        ..pin(2);
+      final falling = w.vy[1];
+      final speed = 0.6 * w.jumpSpeed;
+      w.kickGrounded(speed);
+      expect(-w.vy[0], inInclusiveRange(0.7 * speed, speed));
+      expect(w.vy[1], falling, reason: 'in the air');
+      expect(w.vy[2], 0, reason: 'held');
+      expect(w.isResting, isFalse);
+    });
+
+    test(
+      'kickGrounded follows gravity: sideways it pushes away from the wall',
+      () {
+        final w = world()..setGravityDirection(1, 0);
+        run(w, 4);
+        w.kickGrounded(500);
+        expect(w.vx[0], lessThan(-300));
+      },
+    );
+
+    test('a ball removed by resize is no longer held', () {
+      final w = world(count: 30)
+        ..pin(29)
+        ..resize(400, 600, count: 20, meanRadius: 20)
+        ..resize(400, 600, count: 30, meanRadius: 20);
+      expect(w.isPinned(29), isFalse);
+    });
+
+    test('resize keeps a held ball held', () {
+      final w = world(count: 2)
+        ..pin(0)
+        ..resize(500, 600, count: 2, meanRadius: 20)
+        ..dragTo(0, 250, 250);
+      run(w, 1);
+      expect(w.y[0], closeTo(250, 1e-9));
+    });
+  });
 }
