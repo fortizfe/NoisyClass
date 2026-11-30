@@ -45,6 +45,7 @@ class PlaygroundTilt {
     _sync();
   }
 
+  bool get reducedMotion => _reducedMotion;
   set reducedMotion(bool value) {
     _reducedMotion = value;
     _sync();

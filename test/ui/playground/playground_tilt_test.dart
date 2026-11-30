@@ -49,10 +49,11 @@ void main() {
 
   /// Puts the app in the background (or back with [visible]).
   void appHidden(WidgetTester tester, {bool visible = false}) {
-    final states = visible
-        ? [AppLifecycleState.inactive, AppLifecycleState.resumed]
-        : [AppLifecycleState.inactive, AppLifecycleState.hidden];
-    states.forEach(tester.binding.handleAppLifecycleStateChanged);
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(
+        visible ? AppLifecycleState.resumed : AppLifecycleState.hidden,
+      );
   }
 
   testWidgets('web and desktop: the sensor is never opened', (tester) async {
