@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:noisyclass/data/services/app_window.dart';
 import 'package:noisyclass/data/services/web_fullscreen.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -17,7 +18,7 @@ class FullscreenService {
   new({
     this._isWeb = kIsWeb,
     TargetPlatform? platform,
-    this._currentWindow = _appWindow,
+    this._currentWindow = currentAppWindow,
   }) : _platform = platform ?? defaultTargetPlatform;
 
   final bool _isWeb;
@@ -41,13 +42,14 @@ class FullscreenService {
     _ => false,
   };
 
+  /// Looked up until found (Windows finds it only once shown and active).
   Window? get _appWindowOrNull => _window ??= _currentWindow();
 
-  /// False hides the full-screen button (e.g. Safari on iPhone).
+  /// False hides the full-screen button (e.g. Safari on iPhone). Every
+  /// desktop window can go full screen, even before it is found.
   bool get isSupported {
     if (_isWeb) return isWebFullscreenSupported();
-    if (_desktop) return _appWindowOrNull != null;
-    return _mobile;
+    return _desktop || _mobile;
   }
 
   bool get isFullscreen {
@@ -69,7 +71,7 @@ class FullscreenService {
     }
     if (_desktop) {
       final window = _appWindowOrNull;
-      if (window == null) throw UnsupportedError('No app window');
+      if (window == null) throw StateError('The app window is not found yet');
       window.isFullScreen = fullscreen;
       return;
     }
@@ -108,14 +110,5 @@ class FullscreenService {
     final listener = _listener;
     if (listener != null) _window!.removeListener(listener);
     _listener = null;
-  }
-}
-
-/// The app's own window, or null outside a desktop app (e.g. in tests).
-Window? _appWindow() {
-  try {
-    return WindowManager.instance.getCurrent();
-  } on Object {
-    return null;
   }
 }
