@@ -49,8 +49,12 @@ void main() {
   group('start', () {
     test('is requesting while the permission dialog is open', () async {
       microphone.pendingPermission = Completer<bool>();
-      final statuses = <ListeningStatus>[];
-      viewModel.addListener(() => statuses.add(viewModel.status));
+      final statuses = <ListeningStatus>[viewModel.status];
+      viewModel.addListener(() {
+        if (statuses.lastOrNull != viewModel.status) {
+          statuses.add(viewModel.status);
+        }
+      });
 
       final starting = viewModel.start();
       await pumpEventQueue();
@@ -58,7 +62,11 @@ void main() {
 
       microphone.pendingPermission!.complete(true);
       await starting;
-      expect(statuses, [ListeningStatus.requesting, ListeningStatus.listening]);
+      expect(statuses, [
+        ListeningStatus.idle,
+        ListeningStatus.requesting,
+        ListeningStatus.listening,
+      ]);
     });
 
     test('granted: listens and the level rises with sound', () async {

@@ -4,6 +4,7 @@ import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/domain/audio/noise_level_meter.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
+import 'package:noisyclass/domain/models/microphone_loss.dart';
 
 /// The noise level 0–100 of the microphone: checks that it can listen, then
 /// turns each PCM chunk into a level with [NoiseLevelMeter].
@@ -14,6 +15,10 @@ class NoiseLevelRepository {
   final NoiseLevelMeter _meter = NoiseLevelMeter(
     sampleRate: MicrophoneService.sampleRate,
   );
+
+  /// Whether this platform or browser can capture audio at all (asks for
+  /// no permission).
+  Future<bool> isSupported() => _microphone.isSupported();
 
   /// Starts listening from level 0. Throws [MicrophoneException].
   Future<Stream<double>> start() async {
@@ -33,6 +38,6 @@ class NoiseLevelRepository {
 
   Future<void> stop() => _microphone.stop();
 
-  /// The microphone went away while listening.
-  Stream<void> get onLost => _microphone.onLost;
+  /// The microphone went away while listening, and why.
+  Stream<MicrophoneLoss> get onLost => _microphone.onLost;
 }

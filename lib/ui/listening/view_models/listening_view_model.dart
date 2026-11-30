@@ -5,26 +5,34 @@ import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
+import 'package:noisyclass/domain/models/microphone_loss.dart';
 
 /// Microphone state of the app and its actions: start (and retry), on/off,
-/// pause while hidden, and losing the microphone mid-session.
+/// pause while hidden or interrupted, and losing the microphone.
 ///
 /// The level lives in its own [ValueListenable] so ~10 updates per second
 /// only rebuild the meter, not the screen.
 class ListeningViewModel extends ChangeNotifier {
+  /// Checks at once (no permission asked) whether this platform or browser
+  /// can capture audio, so an unsupported browser says so on opening.
   new({required NoiseLevelRepository repository}) : _repository = repository {
-    _lostSubscription = repository.onLost.listen((_) => _enqueue(_lose));
+    _lostSubscription = repository.onLost.listen(
+      (loss) => _enqueue(() => _lose(loss)),
+    );
+    unawaited(_enqueue(_checkSupport));
   }
 
   final NoiseLevelRepository _repository;
   final ValueNotifier<double> _level = ValueNotifier<double>(0);
-  late final StreamSubscription<void> _lostSubscription;
+  late final StreamSubscription<MicrophoneLoss> _lostSubscription;
   StreamSubscription<double>? _levels;
 
   /// Actions run one after another, so a quick tap or a lifecycle change
   /// never races an open or a close of the microphone.
   Future<void> _queue = Future<void>.value();
   ListeningStatus _status = ListeningStatus.idle;
+  bool _starting = false;
+  int _failedAttempts = 0;
   bool _disposed = false;
 
   ListeningStatus get status => _status;
@@ -32,27 +40,48 @@ class ListeningViewModel extends ChangeNotifier {
   /// Smoothed noise level 0–100; 0 while not listening.
   ValueListenable<double> get level => _level;
 
-  /// "Start listening" and every "Try again".
-  Future<void> start() => _enqueue(() async {
-    switch (_status) {
-      case ListeningStatus.listening:
-        return;
-      case ListeningStatus.micOff ||
-          ListeningStatus.paused ||
-          ListeningStatus.disconnected:
-        await _open(inSession: true);
-      case _:
-        _setStatus(ListeningStatus.requesting);
-        await _open(inSession: false);
-    }
-  });
+  /// A start or retry is running: its buttons are disabled meanwhile.
+  bool get isStarting => _starting;
 
-  /// The microphone switch of the main screen (it also reconnects).
+  /// Grows on every failed start or retry, even when the status stays the
+  /// same, so the screen can announce the message again.
+  int get failedAttempts => _failedAttempts;
+
+  /// "Start listening" and every "Try again". Ignored while one is running.
+  Future<void> start() {
+    if (_starting || _status == ListeningStatus.listening) {
+      return Future<void>.value();
+    }
+    _setStarting(true);
+    return _enqueue(() async {
+      switch (_status) {
+        case ListeningStatus.listening:
+          return;
+        case ListeningStatus.micOff ||
+            ListeningStatus.paused ||
+            ListeningStatus.disconnected:
+          await _open(inSession: true);
+        case ListeningStatus.idle || ListeningStatus.requesting:
+          _setStatus(ListeningStatus.requesting);
+          await _open(inSession: false);
+        // An error stays on screen while retrying (no flicker).
+        case ListeningStatus.denied ||
+            ListeningStatus.noMicrophone ||
+            ListeningStatus.unsupported:
+          await _open(inSession: false);
+      }
+    }).whenComplete(() => _setStarting(false));
+  }
+
+  /// The microphone switch of the main screen (it also reconnects and
+  /// resumes after an interruption).
   Future<void> toggleMicrophone() => _enqueue(() async {
     switch (_status) {
       case ListeningStatus.listening:
         await _close(ListeningStatus.micOff);
-      case ListeningStatus.micOff || ListeningStatus.disconnected:
+      case ListeningStatus.micOff ||
+          ListeningStatus.disconnected ||
+          ListeningStatus.paused:
         await _open(inSession: true);
       case _:
         return;
@@ -71,10 +100,18 @@ class ListeningViewModel extends ChangeNotifier {
     if (_status == ListeningStatus.paused) await _open(inSession: true);
   });
 
-  Future<void> _lose() async {
-    if (_status == ListeningStatus.listening) {
-      await _close(ListeningStatus.disconnected);
+  Future<void> _checkSupport() async {
+    if (_status == ListeningStatus.idle && !await _repository.isSupported()) {
+      _setStatus(ListeningStatus.unsupported);
     }
+  }
+
+  Future<void> _lose(MicrophoneLoss loss) async {
+    if (_status != ListeningStatus.listening) return;
+    await _close(switch (loss) {
+      MicrophoneLoss.interrupted => ListeningStatus.paused,
+      MicrophoneLoss.disconnected => ListeningStatus.disconnected,
+    });
   }
 
   /// [inSession]: reopening from the main screen. There a missing microphone
@@ -83,19 +120,22 @@ class ListeningViewModel extends ChangeNotifier {
   Future<void> _open({required bool inSession}) async {
     try {
       final levels = await _repository.start();
+      // The end of a take comes through onLost, with its reason.
       _levels = levels.listen(
         _setLevel,
-        onError: (Object _) => _enqueue(_lose),
-        onDone: () => _enqueue(_lose),
+        onError: (Object _) =>
+            _enqueue(() => _lose(MicrophoneLoss.disconnected)),
       );
       _setStatus(ListeningStatus.listening);
     } on MicrophoneException catch (error) {
+      _failedAttempts++;
       _setStatus(switch (error.failure) {
         MicrophoneFailure.denied => ListeningStatus.denied,
         _ when inSession => ListeningStatus.disconnected,
         MicrophoneFailure.unsupported => ListeningStatus.unsupported,
         MicrophoneFailure.noMicrophone => ListeningStatus.noMicrophone,
       });
+      _notify();
     }
   }
 
@@ -121,10 +161,19 @@ class ListeningViewModel extends ChangeNotifier {
     if (!_disposed) _level.value = value;
   }
 
+  void _setStarting(bool value) {
+    _starting = value;
+    _notify();
+  }
+
   void _setStatus(ListeningStatus value) {
-    if (_disposed || value == _status) return;
+    if (value == _status) return;
     _status = value;
-    notifyListeners();
+    _notify();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
   }
 
   @override
