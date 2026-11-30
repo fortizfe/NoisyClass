@@ -268,6 +268,14 @@ void main() {
       );
     });
 
+    testWidgets('expanded: the empty track spans the strip at level 0', (
+      tester,
+    ) async {
+      await pumpMain(tester, size: expandedSize);
+      final track = tester.getSize(find.byType(MeterBar));
+      expect(track.width, greaterThan(300));
+    });
+
     testWidgets('expanded: the number is large enough to read from far away', (
       tester,
     ) async {

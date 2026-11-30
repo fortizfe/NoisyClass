@@ -83,7 +83,7 @@ class MainExpandedLayout extends StatelessWidget {
                         const SizedBox(width: AppSpacing.xl),
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(l10n.meterLabel, style: secondary),
                               const SizedBox(height: AppSpacing.sm),
