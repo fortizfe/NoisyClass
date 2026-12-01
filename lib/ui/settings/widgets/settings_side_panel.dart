@@ -7,8 +7,9 @@ import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 
 /// Expanded: the settings as a glass panel on the right, below the meter
-/// strip (it never covers the meter), sliding in and out from the right
-/// (fading with reduced motion). No dimming: the balls stay in view.
+/// strip (it never covers the meter), blurring the balls behind it. It
+/// slides in and out from the right (fades with reduced motion). No
+/// dimming: the balls stay in view.
 class SettingsSidePanel extends StatefulWidget {
   const new({required this.animation, required this.top, super.key});
 
@@ -46,6 +47,8 @@ class _SettingsSidePanelState extends State<SettingsSidePanel> {
     );
     const panel = GlassSurface(
       borderRadius: AppRadii.panel,
+      // Over the balls: blurred, like the alert capsule (HU-03).
+      floating: true,
       // The scrolled rows stop at the rounded corners.
       child: ClipRRect(
         borderRadius: BorderRadius.all(Radius.circular(AppRadii.panel)),

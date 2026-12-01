@@ -53,6 +53,10 @@ abstract final class AppSpacing {
   static const double settingsPanelWidth = 400;
   static const double settingsSheetHeightFactor = 0.92;
 
+  /// The handle on top of the settings sheet.
+  static const double sheetHandleWidth = 36;
+  static const double sheetHandleHeight = 5;
+
   /// Height of a theme preview in the theme picker.
   static const double themePreviewHeight = 64;
 }
