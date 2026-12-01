@@ -21,6 +21,8 @@ import 'package:provider/provider.dart';
 /// it in a [Flexible]) the label fades out first and the number never
 /// shrinks.
 ///
+/// Reset is disabled while the count is 0.
+///
 /// Screen readers hear "Alerts this session: N" when they reach it; it is
 /// not a live region and never announces itself when it grows (the alert
 /// message already speaks).
@@ -47,7 +49,8 @@ class AlertCounter extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final count = context.select<AlertViewModel, int>((a) => a.count);
-    void onReset() => unawaited(_confirmReset(context));
+    // Nothing to reset at 0: the button is off until the first alert.
+    final onReset = count == 0 ? null : () => unawaited(_confirmReset(context));
     final numberStyle =
         (showLabel
                 ? AppTypography.counterExpanded

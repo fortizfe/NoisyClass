@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/widgets/pressable.dart';
 
 /// Expanded-layout control: icon and visible label in a capsule, at least
@@ -17,7 +18,9 @@ class LabeledControlButton extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final VoidCallback onPressed;
+
+  /// Null disables it: dimmed, no taps, no focus, announced as disabled.
+  final VoidCallback? onPressed;
 
   /// Accessible name instead of [label] (HU-05: "Reset" → "Reset counter").
   final String? semanticLabel;
@@ -30,24 +33,29 @@ class LabeledControlButton extends StatelessWidget {
     return Pressable(
       onPressed: onPressed,
       borderRadius: radius,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSpacing.minTarget),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: AppSpacing.controlIcon, color: colors.accent),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(
-                child: Text(
-                  label,
-                  semanticsLabel: semanticLabel,
-                  style: Theme.of(context).textTheme.titleMedium!
-                      .copyWith(color: colors.accent),
+      child: AnimatedOpacity(
+        opacity: onPressed == null ? AppColors.disabledOpacity : 1,
+        duration: MotionTokens.fade,
+        curve: MotionTokens.fadeCurve,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSpacing.minTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: AppSpacing.controlIcon, color: colors.accent),
+                const SizedBox(width: AppSpacing.xs),
+                Flexible(
+                  child: Text(
+                    label,
+                    semanticsLabel: semanticLabel,
+                    style: Theme.of(context).textTheme.titleMedium!
+                        .copyWith(color: colors.accent),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
