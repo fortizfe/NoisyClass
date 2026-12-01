@@ -46,4 +46,9 @@ abstract final class MotionTokens {
   static const Duration alertShake = Duration(milliseconds: 500);
   static const double alertShakeAmplitude = 6;
   static const double alertShakeFrequency = 12;
+
+  /// Settings sheet and side panel: in and out the same side, no bounce
+  /// (a critically damped 0.35 s spring, as a curve).
+  static const Duration sheet = Duration(milliseconds: 350);
+  static const Curve sheetCurve = Cubic(0.32, 0.72, 0, 1);
 }

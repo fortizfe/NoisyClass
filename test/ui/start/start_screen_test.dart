@@ -264,7 +264,7 @@ void main() {
 
     testWidgets('no microphone: message and retry', (tester) async {
       final handle = tester.ensureSemantics();
-      microphone.deviceAvailable = false;
+      microphone.devices = const [];
       await pumpStart(tester);
       await failWith(tester, ListeningStatus.noMicrophone);
 

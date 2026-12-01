@@ -2,7 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
+import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
@@ -71,6 +74,108 @@ void main() {
       App(microphone: FakeMicrophoneService(), settings: SettingsRepository()),
     );
     expect(find.text('Start listening'), findsOneWidget);
+  });
+
+  group('settings (HU-06)', () {
+    testWidgets('a chosen language beats the system one', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await tester.pumpWidget(
+        App(
+          microphone: FakeMicrophoneService(),
+          settings: SettingsRepository(
+            initial: const AppSettings(language: AppLanguage.es),
+          ),
+        ),
+      );
+      expect(find.text('Empezar a escuchar'), findsOneWidget);
+    });
+
+    testWidgets('changing the language changes every text at once; System '
+        'goes back to the system one (English for others)', (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('fr', 'FR')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final settings = SettingsRepository();
+      await tester.pumpWidget(
+        App(microphone: FakeMicrophoneService(), settings: settings),
+      );
+      expect(find.text('Start listening'), findsOneWidget);
+
+      await settings.update(const AppSettings(language: AppLanguage.es));
+      await tester.pumpAndSettle();
+      expect(find.text('Empezar a escuchar'), findsOneWidget);
+
+      await settings.update(const AppSettings());
+      await tester.pumpAndSettle();
+      expect(find.text('Start listening'), findsOneWidget);
+    });
+
+    testWidgets('choosing Español in the panel changes the texts at once', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final settings = SettingsRepository();
+      await tester.pumpWidget(
+        App(microphone: FakeMicrophoneService(), settings: settings),
+      );
+      await tester.tap(find.text('Start listening'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Settings'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Español'));
+      await tester.tap(find.text('Español'));
+      await tester.pumpAndSettle();
+
+      expect(settings.settings.language, AppLanguage.es);
+      expect(find.text('Ajustes'), findsWidgets);
+      expect(find.text('Restablecer ajustes'), findsOneWidget);
+    });
+
+    testWidgets('the own reduce motion switch acts as the system one', (
+      tester,
+    ) async {
+      final settings = SettingsRepository();
+      await tester.pumpWidget(
+        App(microphone: FakeMicrophoneService(), settings: settings),
+      );
+      bool reduced() =>
+          isReducedMotion(tester.element(find.byType(StartScreen)));
+      expect(reduced(), isFalse);
+
+      await settings.update(const AppSettings(reduceMotion: true));
+      await tester.pump();
+      expect(reduced(), isTrue);
+      expect(
+        MediaQuery.disableAnimationsOf(
+          tester.element(find.byType(StartScreen)),
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  testWidgets('the own reduce motion switch reaches the alert (HU-03) and '
+      'the balls on the main screen', (tester) async {
+    final settings = SettingsRepository();
+    await tester.pumpWidget(
+      App(microphone: FakeMicrophoneService(), settings: settings),
+    );
+    await tester.tap(find.text('Start listening'));
+    await tester.pumpAndSettle();
+    final playground = Provider.of<PlaygroundViewModel>(
+      tester.element(find.byType(MainScreen)),
+      listen: false,
+    );
+    expect(isReducedMotion(tester.element(find.byType(AlertOverlay))), isFalse);
+    expect(playground.reducedMotion, isFalse);
+
+    await settings.update(const AppSettings(reduceMotion: true));
+    await tester.pump();
+
+    expect(isReducedMotion(tester.element(find.byType(AlertOverlay))), isTrue);
+    expect(playground.reducedMotion, isTrue);
   });
 
   testWidgets('the balls follow the settings given to the app', (tester) async {

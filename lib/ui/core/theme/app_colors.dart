@@ -22,6 +22,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.shadowLarge,
     required this.glassHighlight,
     required this.thresholdMarkerOutline,
+    required this.groupFill,
+    required this.scrim,
   });
 
   static const AppColors light = AppColors(
@@ -42,6 +44,8 @@ class AppColors extends ThemeExtension<AppColors> {
     shadowLarge: Color(0x1F000000),
     glassHighlight: Color(0x99FFFFFF),
     thresholdMarkerOutline: Color(0xFFFFFFFF),
+    groupFill: Color(0x1F767680),
+    scrim: Color(0x33000000),
   );
 
   static const AppColors dark = AppColors(
@@ -62,6 +66,8 @@ class AppColors extends ThemeExtension<AppColors> {
     shadowLarge: Color(0x66000000),
     glassHighlight: Color(0x00FFFFFF),
     thresholdMarkerOutline: Color(0xFF000000),
+    groupFill: Color(0x3D767680),
+    scrim: Color(0x33000000),
   );
 
   /// A disabled control (busy while asking for the permission).
@@ -139,6 +145,12 @@ class AppColors extends ThemeExtension<AppColors> {
   /// The threshold marker on the meter (HU-03).
   Color get thresholdMarker => labelPrimary;
 
+  /// Grouped rows over glass (settings sections).
+  final Color groupFill;
+
+  /// Dims the screen behind the compact settings sheet (α 0.2).
+  final Color scrim;
+
   Color get focusRing => accent;
 
   @override
@@ -172,6 +184,8 @@ class AppColors extends ThemeExtension<AppColors> {
         thresholdMarkerOutline,
         other.thresholdMarkerOutline,
       ),
+      groupFill: mix(groupFill, other.groupFill),
+      scrim: mix(scrim, other.scrim),
     );
   }
 }

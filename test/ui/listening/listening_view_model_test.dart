@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
@@ -13,12 +15,15 @@ import '../../fakes/pcm.dart';
 
 void main() {
   late FakeMicrophoneService microphone;
+  late SettingsRepository settings;
   late ListeningViewModel viewModel;
 
   setUp(() {
     microphone = FakeMicrophoneService();
+    settings = SettingsRepository();
     viewModel = ListeningViewModel(
       repository: NoiseLevelRepository(microphone: microphone),
+      settings: settings,
     );
   });
 
@@ -39,6 +44,7 @@ void main() {
     microphone.supported = false;
     final local = ListeningViewModel(
       repository: NoiseLevelRepository(microphone: microphone),
+      settings: settings,
     );
     addTearDown(local.dispose);
     await pumpEventQueue();
@@ -102,7 +108,7 @@ void main() {
     });
 
     test('no microphone → noMicrophone', () async {
-      microphone.deviceAvailable = false;
+      microphone.devices = const [];
       await viewModel.start();
       expect(viewModel.status, ListeningStatus.noMicrophone);
     });
@@ -210,7 +216,7 @@ void main() {
     test('turning on fails with the microphone gone → disconnected', () async {
       await startListening();
       await viewModel.toggleMicrophone();
-      microphone.deviceAvailable = false;
+      microphone.devices = const [];
       await viewModel.toggleMicrophone();
       expect(viewModel.status, ListeningStatus.disconnected);
     });
@@ -328,7 +334,7 @@ void main() {
       await startListening();
       await microphone.loseMicrophone();
       await pumpEventQueue();
-      microphone.deviceAvailable = false;
+      microphone.devices = const [];
 
       await viewModel.start();
 
@@ -361,9 +367,115 @@ void main() {
     });
   });
 
+  group('input device (HU-06)', () {
+    const usb = InputDeviceOption(id: 'usb', label: 'USB Microphone');
+
+    setUp(() => microphone.devices = [FakeMicrophoneService.builtIn, usb]);
+
+    Future<void> choose(String? id) async {
+      await settings.update(
+        settings.settings.copyWith(inputDeviceId: () => id),
+      );
+      await pumpEventQueue();
+    }
+
+    test('listens to the saved microphone', () async {
+      await choose('usb');
+      await startListening();
+      expect(microphone.startedWith, usb);
+      expect(viewModel.savedDeviceMissing, isFalse);
+    });
+
+    test('a saved microphone that is gone: the default, a notice, and the '
+        'setting is kept', () async {
+      await choose('unplugged');
+      await startListening();
+
+      expect(microphone.startedWith, isNull);
+      expect(viewModel.savedDeviceMissing, isTrue);
+      expect(settings.settings.inputDeviceId, 'unplugged');
+    });
+
+    test('the notice can be dismissed', () async {
+      await choose('unplugged');
+      await startListening();
+      var notified = 0;
+      viewModel
+        ..addListener(() => notified++)
+        ..dismissSavedDeviceMissing();
+
+      expect(viewModel.savedDeviceMissing, isFalse);
+      expect(notified, 1);
+    });
+
+    test('choosing another microphone while listening switches to it at '
+        'once, without leaving the screen', () async {
+      await startListening();
+      final statuses = <ListeningStatus>[];
+      viewModel.addListener(() => statuses.add(viewModel.status));
+
+      await choose('usb');
+
+      expect(microphone.startCalls, 2);
+      expect(microphone.startedWith, usb);
+      expect(viewModel.status, ListeningStatus.listening);
+      expect(statuses, everyElement(ListeningStatus.listening));
+      microphone.emit(loudPcm());
+      await pumpEventQueue();
+      expect(viewModel.level.value, greaterThan(0));
+    });
+
+    test('choosing an available microphone clears the notice', () async {
+      await choose('unplugged');
+      await startListening();
+      await choose('usb');
+      expect(viewModel.savedDeviceMissing, isFalse);
+    });
+
+    test('back to the default (or a reset) switches to it', () async {
+      await choose('usb');
+      await startListening();
+      await settings.reset();
+      await pumpEventQueue();
+      expect(microphone.startCalls, 2);
+      expect(microphone.startedWith, isNull);
+    });
+
+    test('a chosen microphone that fails to open → disconnected, with '
+        'retry', () async {
+      await startListening();
+      microphone.startError = const MicrophoneException(
+        MicrophoneFailure.noMicrophone,
+      );
+      await choose('usb');
+      expect(viewModel.status, ListeningStatus.disconnected);
+    });
+
+    test(
+      'while off nothing opens; turning it on uses the chosen one',
+      () async {
+        await startListening();
+        await viewModel.toggleMicrophone();
+        await choose('usb');
+        expect(microphone.startCalls, 1);
+
+        await viewModel.toggleMicrophone();
+        expect(microphone.startedWith, usb);
+      },
+    );
+
+    test('other settings do not touch the microphone', () async {
+      await startListening();
+      await settings.update(settings.settings.copyWith(threshold: 20));
+      await pumpEventQueue();
+      expect(microphone.startCalls, 1);
+    });
+  });
+
   test('dispose releases the microphone', () async {
     final local = ListeningViewModel(
       repository: NoiseLevelRepository(microphone: microphone),
+      settings: settings,
     );
     await local.start();
     local.dispose();
