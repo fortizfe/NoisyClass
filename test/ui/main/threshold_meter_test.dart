@@ -124,11 +124,13 @@ void main() {
         expect(sliderWidget(tester).max, 100);
         expect(sliderWidget(tester).divisions, 100);
         expect(find.text('Threshold 60'), findsOneWidget);
-        // The control spans exactly the bar, so the marker sits at 60 %.
+        // The control reaches half a touch target past each end of the
+        // bar (so the marker can be grabbed at 0 and 100); value N sits at
+        // N % of the bar.
         final bar = tester.getRect(find.byType(MeterBar));
         final control = tester.getRect(slider());
-        expect(control.left, bar.left);
-        expect(control.right, bar.right);
+        expect(control.left, bar.left - 24);
+        expect(control.right, bar.right + 24);
         expect(control.height, greaterThanOrEqualTo(48));
         // A dark vertical bar: distinguishable by its shape.
         final shape = marker(tester);
@@ -143,6 +145,31 @@ void main() {
         await tester.pumpAndSettle();
         expect(settings.settings.threshold, 80);
         expect(find.text('Threshold 80'), findsOneWidget);
+      });
+
+      testWidgets('at 0 and 100 the whole 48 px grab area works', (
+        tester,
+      ) async {
+        await settings.update(const AppSettings(threshold: 0));
+        await pumpMain(tester, size: size);
+        final bar = tester.getRect(find.byType(MeterBar));
+        // 20 px outside the bar, still within the marker's 48 px.
+        await tester.dragFrom(
+          markerAt(tester, 0) - const Offset(20, 0),
+          Offset(bar.width * 0.1, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(settings.settings.threshold, 10);
+
+        await settings.update(const AppSettings(threshold: 100));
+        // The marker glides to its new place.
+        await tester.pumpAndSettle();
+        await tester.dragFrom(
+          markerAt(tester, 100) + const Offset(20, 0),
+          Offset(-bar.width * 0.1, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(settings.settings.threshold, 90);
       });
 
       testWidgets('a tap elsewhere on the bar does not move it', (
@@ -220,6 +247,20 @@ void main() {
   });
 
   group('alert off (D7)', () {
+    for (final brightness in Brightness.values) {
+      testWidgets('${brightness.name}: an opaque contour keeps it ≥ 3:1 over '
+          'the fill', (tester) async {
+        await settings.update(const AppSettings(alertEnabled: false));
+        await pumpMain(tester, brightness: brightness);
+        final contour = brightness == Brightness.light
+            ? const Color(0xFFFFFFFF)
+            : const Color(0xFF000000);
+        expect(marker(tester).outline, contour);
+        // Drawn opaque even though the marker is dimmed to 60 %.
+        expect(tester.renderObject(slider()), paints..rrect(color: contour));
+      });
+    }
+
     testWidgets('the marker stays, dimmed to 60 %, says "Alert off"', (
       tester,
     ) async {
