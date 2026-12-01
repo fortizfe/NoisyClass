@@ -286,24 +286,50 @@ void main() {
   });
 
   testWidgets('expanded: the threshold of the panel and the one of the '
-      'meter (HU-03) are the same, both ways', (tester) async {
+      'meter (HU-03) are the same, both ways, with real gestures', (
+    tester,
+  ) async {
     await openSettings(tester, size: expandedSize);
-    Slider meterSlider() => tester.widget<Slider>(
-      find.descendant(
-        of: find.byType(ThresholdSlider),
-        matching: find.byType(Slider),
-      ),
+    final meter = find.descendant(
+      of: find.byType(ThresholdSlider),
+      matching: find.byType(Slider),
     );
-    expect(meterSlider().value, 60);
+    double meterValue() => tester.widget<Slider>(meter).value;
 
+    // In the panel: one step up with the keyboard, then close it.
     await tabTo(tester, sliderOf('Threshold'));
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pump();
-    expect(meterSlider().value, 61);
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await tester.pumpAndSettle();
+    expect(meterValue(), 61);
 
-    meterSlider().onChanged!(40);
-    await tester.pump();
-    expect(tester.widget<Slider>(sliderOf('Threshold')).value, 40);
+    // On the meter: drag the marker, then open the panel again.
+    // The marker moves by its thumb only (HU-03): start the drag on it.
+    final track = tester.getRect(meter);
+    const inset = ThresholdSlider.inset;
+    final marker = Offset(
+      track.left + inset + (track.width - 2 * inset) * meterValue() / 100,
+      track.center.dy,
+    );
+    await tester.dragFrom(marker, const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    final dragged = meterValue();
+    expect(dragged, lessThan(61));
+    expect(settings.settings.threshold, dragged);
+
+    await tester.tap(find.bySemanticsLabel('Settings'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Slider>(sliderOf('Threshold')).value, dragged);
+  });
+
+  testWidgets('expanded: the panel is modal — a tap outside it (on the '
+      'meter too) closes it', (tester) async {
+    await openSettings(tester, size: expandedSize);
+    await tester.tapAt(tester.getCenter(find.byType(NoiseMeter)));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPanel), findsNothing);
+    expect(settings.settings.threshold, 60);
   });
 
   testWidgets('with the alert off, the times (and the sound) are hidden', (
