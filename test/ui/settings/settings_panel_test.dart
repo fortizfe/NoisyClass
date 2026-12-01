@@ -205,7 +205,9 @@ void main() {
         'Pause': sliderOf('Pause between alerts'),
         // The sounds are one stop too (HU-04).
         'Sound': find.widgetWithText(RadioListTile<AlertSound>, 'Shh'),
-        'Theme': find.byType(ThemeCard),
+        // One stop per theme, in picker order (HU-08).
+        for (final name in ['Colored balls', 'Faces', 'Numbers', 'Eyes'])
+          'Theme $name': find.widgetWithText(ThemeCard, name),
         'Sensitivity': sliderOf('Sensitivity'),
         'Automatic': find.widgetWithText(SwitchListTile, 'Automatic'),
         'Reduce motion': find.widgetWithText(SwitchListTile, 'Reduce motion'),
