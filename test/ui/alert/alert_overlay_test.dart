@@ -225,6 +225,28 @@ void main() {
     expect(message(_english), findsOneWidget);
   });
 
+  testWidgets('an alert in the frame the exit starts keeps the message', (
+    tester,
+  ) async {
+    // No pause and 2 s sustained: with steady noise the next alert comes
+    // exactly when the message starts to leave.
+    await settings.update(const AppSettings(cooldownSeconds: 0));
+    await pumpOverlay(tester);
+    await fireAlert(tester);
+    await tester.pump(MotionTokens.alertMessage);
+    // The hold ends in this frame and the exit starts (still at 0).
+    await tester.pump(const Duration(milliseconds: 1));
+    final serial = alert().alertSerial;
+    clock.advance(2);
+    microphone.emit(loudPcm(rms: 0.3));
+    await tester.pump();
+    expect(alert().alertSerial, serial + 1);
+
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(message(_english), findsOneWidget);
+  });
+
   group('screen readers', () {
     testWidgets('the message is in a live region', (tester) async {
       final handle = tester.ensureSemantics();
