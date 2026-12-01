@@ -1,0 +1,398 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoAlertDialog;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
+import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+
+import '../../fakes/fake_clock.dart';
+import '../../fakes/fake_microphone_service.dart';
+import '../../fakes/pcm.dart';
+import '../../helpers/pump_app.dart';
+
+/// The session's alert counter and its confirmed reset (HU-05).
+void main() {
+  late FakeMicrophoneService microphone;
+  late FakeClock clock;
+  late SettingsRepository settings;
+  ListeningViewModel? listeningCreated;
+  PlaygroundViewModel? playgroundCreated;
+  AlertViewModel? alertCreated;
+
+  // Created on first use inside the test body (its fake-async zone).
+  ListeningViewModel listening() =>
+      listeningCreated ??= listeningViewModel(microphone);
+  PlaygroundViewModel playground() => playgroundCreated ??= playgroundViewModel(
+    listening(),
+    settings: settings,
+  );
+  AlertViewModel alert() => alertCreated ??= alertViewModel(
+    listening(),
+    playground(),
+    settings,
+    clock: clock.call,
+  );
+
+  setUp(() {
+    microphone = FakeMicrophoneService();
+    clock = FakeClock();
+    // An alert every 0.5 s of noise, no pause: quick to count.
+    settings = SettingsRepository(
+      initial: const AppSettings(sustainSeconds: 0.5, cooldownSeconds: 0),
+    );
+    listeningCreated = null;
+    playgroundCreated = null;
+    alertCreated = null;
+  });
+
+  tearDown(() {
+    alertCreated?.dispose();
+    playgroundCreated?.dispose();
+    listeningCreated?.dispose();
+  });
+
+  Future<void> pumpCounter(
+    WidgetTester tester, {
+    bool showLabel = false,
+    Size size = compactSize,
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+    Brightness brightness = Brightness.light,
+  }) async {
+    await listening().start();
+    await pumpApp(
+      tester,
+      Scaffold(
+        body: Center(child: AlertCounter(showLabel: showLabel)),
+      ),
+      listening: listening(),
+      playground: playground(),
+      alert: alert(),
+      size: size,
+      locale: locale,
+      textScale: textScale,
+      brightness: brightness,
+    );
+  }
+
+  /// Noise until [count] alerts have fired.
+  Future<void> alerts(WidgetTester tester, int count) async {
+    while (alert().count < count) {
+      clock.advance(0.1);
+      microphone.emit(loudPcm(rms: 0.3));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+  }
+
+  Finder resetButton() => findTooltip('Reset counter');
+
+  /// Whether the keyboard focus is on [finder] or inside it.
+  bool focusIsOn(WidgetTester tester, Finder finder) {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null) return false;
+    final target = tester.element(finder);
+    var found = identical(focused, target);
+    focused.visitAncestorElements((element) {
+      if (identical(element, target)) found = true;
+      return !found;
+    });
+    return found;
+  }
+
+  group('compact', () {
+    testWidgets('starts at 0 and shows each alert that fires', (tester) async {
+      await pumpCounter(tester);
+      expect(find.text('Alerts'), findsOneWidget);
+      expect(find.text('0'), findsOneWidget);
+
+      await alerts(tester, 2);
+      expect(find.text('2'), findsOneWidget);
+    });
+
+    testWidgets('screen readers hear "Alerts this session: N" when they '
+        'focus it, never as a live region', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpCounter(tester);
+      await alerts(tester, 3);
+      expect(find.semantics.byLabel('Alerts this session: 3'), findsOne);
+      expect(
+        tester.getSemantics(find.text('3')),
+        containsSemantics(label: 'Alerts this session: 3', isLiveRegion: false),
+      );
+      handle.dispose();
+    });
+
+    testWidgets(
+      'no announcement of its own when it grows (the alert already speaks)',
+      (tester) async {
+        await pumpCounter(tester);
+        tester.takeAnnouncements();
+        await alerts(tester, 2);
+        await tester.pumpAndSettle();
+        expect(tester.takeAnnouncements(), isEmpty);
+      },
+      variant: TargetPlatformVariant.all(),
+    );
+
+    testWidgets('speaks Spanish', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpCounter(tester, locale: const Locale('es'));
+      await alerts(tester, 1);
+      expect(find.text('Avisos'), findsOneWidget);
+      expect(find.semantics.byLabel('Avisos en esta sesión: 1'), findsOne);
+      expect(findTooltip('Reiniciar contador'), findsOneWidget);
+
+      await tester.tap(findTooltip('Reiniciar contador'));
+      await tester.pumpAndSettle();
+      expect(find.text('¿Reiniciar contador?'), findsOneWidget);
+      expect(find.text('Cancelar'), findsOneWidget);
+      expect(find.text('Reiniciar'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('the reset button is 48×48 and labelled', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpCounter(tester);
+      expect(tester.getSize(resetButton()), const Size(48, 48));
+      expect(
+        tester.getSemantics(resetButton()),
+        containsSemantics(label: 'Reset counter', isButton: true),
+      );
+      handle.dispose();
+    });
+  });
+
+  group('expanded', () {
+    testWidgets('a visible label, the number and a labelled Reset', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpCounter(tester, showLabel: true, size: expandedSize);
+      await alerts(tester, 2);
+      expect(find.text('Alerts this session'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('Reset'), findsOneWidget);
+      expect(find.semantics.byLabel('Alerts this session: 2'), findsOne);
+      // The visible word starts its accessible name (WCAG 2.5.3).
+      expect(
+        tester.getSemantics(find.text('Reset')),
+        containsSemantics(label: 'Reset counter', isButton: true),
+      );
+      expect(
+        tester.getSize(_pressableOf(find.text('Reset'))).height,
+        greaterThanOrEqualTo(48),
+      );
+      handle.dispose();
+    });
+  });
+
+  group('reset, confirmed in a dialog', () {
+    testWidgets('Cancel keeps the count; Reset puts it back to 0', (
+      tester,
+    ) async {
+      await pumpCounter(tester);
+      await alerts(tester, 2);
+
+      await tester.tap(resetButton());
+      await tester.pumpAndSettle();
+      expect(find.text('Reset counter?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reset counter?'), findsNothing);
+      expect(alert().count, 2);
+      expect(find.text('2'), findsOneWidget);
+
+      await tester.tap(resetButton());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reset counter?'), findsNothing);
+      expect(alert().count, 0);
+      expect(find.text('0'), findsOneWidget);
+    }, variant: TargetPlatformVariant.all());
+
+    testWidgets('the platform dialog: Cupertino on iOS and macOS', (
+      tester,
+    ) async {
+      await pumpCounter(tester);
+      await tester.tap(resetButton());
+      await tester.pumpAndSettle();
+      final apple = switch (defaultTargetPlatform) {
+        TargetPlatform.iOS || TargetPlatform.macOS => true,
+        _ => false,
+      };
+      expect(
+        find.byType(CupertinoAlertDialog),
+        apple ? findsOneWidget : findsNothing,
+      );
+      expect(find.byType(AlertDialog), apple ? findsNothing : findsOneWidget);
+    }, variant: TargetPlatformVariant.all());
+
+    testWidgets(
+      'keyboard: Tab and Enter open it, Esc cancels and focus returns to '
+      'the button',
+      (tester) async {
+        await pumpCounter(tester);
+        await alerts(tester, 1);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(focusIsOn(tester, resetButton()), isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.text('Reset counter?'), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.text('Reset counter?'), findsNothing);
+        expect(alert().count, 1);
+        expect(focusIsOn(tester, resetButton()), isTrue);
+      },
+      variant: TargetPlatformVariant.all(),
+    );
+
+    testWidgets(
+      'keyboard on Android, Windows and Linux: Tab to Reset, Enter',
+      (tester) async {
+        await pumpCounter(tester);
+        await alerts(tester, 1);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+
+        // Cancel first, then Reset.
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(focusIsOn(tester, find.text('Cancel')), isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(focusIsOn(tester, find.text('Reset')), isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.text('Reset counter?'), findsNothing);
+        expect(alert().count, 0);
+        expect(focusIsOn(tester, resetButton()), isTrue);
+      },
+      variant: TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      }),
+    );
+
+    testWidgets(
+      'keyboard on iOS and macOS: Return resets (the default action), '
+      'as in a native alert',
+      (tester) async {
+        await pumpCounter(tester);
+        await alerts(tester, 1);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.text('Reset counter?'), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.text('Reset counter?'), findsNothing);
+        expect(alert().count, 0);
+        expect(focusIsOn(tester, resetButton()), isTrue);
+      },
+      variant: TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }),
+    );
+
+    testWidgets(
+      'screen readers: a titled dialog with two buttons; tapping Reset '
+      'resets',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpCounter(tester);
+        await alerts(tester, 2);
+        tester.semantics.tap(find.semantics.byLabel('Reset counter'));
+        await tester.pumpAndSettle();
+        expect(find.semantics.byLabel('Reset counter?'), findsOne);
+        expect(
+          find.semantics.byPredicate(
+            (node) => node.flagsCollection.isButton && node.label == 'Cancel',
+          ),
+          findsOne,
+        );
+        final confirm = find.semantics.byPredicate(
+          (node) => node.flagsCollection.isButton && node.label == 'Reset',
+        );
+        expect(confirm, findsOne);
+        tester.semantics.tap(confirm);
+        await tester.pumpAndSettle();
+        expect(alert().count, 0);
+        handle.dispose();
+      },
+      variant: TargetPlatformVariant.all(),
+    );
+
+    testWidgets('a reset brings no alert message back', (tester) async {
+      await pumpCounter(tester);
+      await alerts(tester, 1);
+      final serial = alert().alertSerial;
+      await tester.tap(resetButton());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(alert().alertSerial, serial);
+    });
+  });
+
+  for (final brightness in Brightness.values) {
+    for (final showLabel in [false, true]) {
+      testWidgets('a11y guidelines, ${showLabel ? 'expanded' : 'compact'}, '
+          '${brightness.name}, also with the dialog open', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpCounter(
+          tester,
+          showLabel: showLabel,
+          size: showLabel ? expandedSize : compactSize,
+          brightness: brightness,
+        );
+        await alerts(tester, 2);
+        await expectAccessibilityGuidelines(tester);
+        await tester.tap(
+          resetButton().evaluate().isEmpty ? find.text('Reset') : resetButton(),
+        );
+        await tester.pumpAndSettle();
+        await expectAccessibilityGuidelines(tester);
+        handle.dispose();
+      });
+    }
+  }
+
+  testWidgets('text at 200 %: nothing overflows, dialog included', (
+    tester,
+  ) async {
+    for (final showLabel in [false, true]) {
+      await pumpCounter(
+        tester,
+        showLabel: showLabel,
+        size: showLabel ? expandedSize : compactSize,
+        textScale: 2,
+      );
+      await alerts(tester, 1);
+      expect(tester.takeException(), isNull);
+      await tester.tap(
+        resetButton().evaluate().isEmpty ? find.text('Reset') : resetButton(),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+    }
+  });
+}
+
+Finder _pressableOf(Finder child) =>
+    find.ancestor(of: child, matching: find.byType(GestureDetector)).first;
