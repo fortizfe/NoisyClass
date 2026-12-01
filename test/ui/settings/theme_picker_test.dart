@@ -8,7 +8,6 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
-import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -201,7 +200,10 @@ void main() {
   testWidgets('choosing a theme saves it and the balls change', (tester) async {
     await openThemes(tester);
     for (final (i, skin) in BallSkins.all.reversed.indexed) {
-      await tester.tap(card(english[english.length - 1 - i]));
+      final target = card(english[english.length - 1 - i]);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
       await tester.pumpAndSettle();
       expect(settings.settings.themeId, skin.id);
       expect(playground.skin, same(skin));

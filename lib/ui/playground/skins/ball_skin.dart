@@ -27,6 +27,9 @@ abstract class BallSkin {
     Brightness brightness,
   );
 
+  /// The three looks the theme picker shows (HU-06/HU-08).
+  List<int> get previewVariants => const [0, 1, 2];
+
   /// Name of the theme for the theme picker.
   String label(AppLocalizations l10n);
 }

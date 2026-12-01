@@ -31,6 +31,10 @@ class FaceBallSkin extends BallSkin {
   @override
   int get variantCount => BallArtColors.faceTones.length * _expressions;
 
+  /// Smiling yellow, laughing pink, winking cyan.
+  @override
+  List<int> get previewVariants => const [0, 13, 26];
+
   @override
   void paintSprite(
     Canvas canvas,
