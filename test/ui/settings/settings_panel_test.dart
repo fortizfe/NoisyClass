@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/ui/core/widgets/confirm_dialog.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
@@ -535,6 +536,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(settings.settings.threshold, 20);
       expect(find.byType(SettingsPanel), findsOneWidget);
+    });
+
+    testWidgets('asks in the shared ConfirmDialog, destructive, with its '
+        'message', (tester) async {
+      await openSettings(tester);
+      await tester.ensureVisible(find.text('Reset settings'));
+      await tester.tap(find.text('Reset settings'));
+      await tester.pumpAndSettle();
+      final dialog = tester.widget<ConfirmDialog>(find.byType(ConfirmDialog));
+      expect(dialog.destructive, isTrue);
+      expect(
+        find.text('Every setting goes back to its default value.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('confirmed: every setting back to its default', (tester) async {

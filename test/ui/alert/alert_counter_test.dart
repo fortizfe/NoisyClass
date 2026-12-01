@@ -273,10 +273,7 @@ void main() {
     // counter stays one row.
     expect(find.text('Reset'), findsNothing);
     expect(tester.getSize(resetButton()), const Size(48, 48));
-    expect(
-      tester.getSize(find.byType(AlertCounter)).height,
-      lessThan(2 * 48),
-    );
+    expect(tester.getSize(find.byType(AlertCounter)).height, lessThan(2 * 48));
   });
 
   for (final brightness in Brightness.values) {
