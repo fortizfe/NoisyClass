@@ -98,8 +98,9 @@ class _AlertOverlayState extends State<AlertOverlay>
       } else {
         _enter.animateWith(SpringSimulation(MotionTokens.alertIn, 0, 1, 0));
       }
-    } else if (_exit.value > 0) {
-      // Leaving: come back from where it is, without entering again.
+    } else if (_exit.status != AnimationStatus.dismissed) {
+      // Leaving (even if it has only just started): come back from where
+      // it is, without entering again.
       _exit.reverse();
     }
     _hold.forward(from: 0);
