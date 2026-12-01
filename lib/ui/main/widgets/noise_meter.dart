@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/alert/over_threshold.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/main/widgets/meter_status_line.dart';
@@ -27,14 +28,18 @@ class NoiseMeter extends StatelessWidget {
 
   /// The level shown: null when not listening.
   static int? valueOf(ListeningStatus status, double level) =>
-      status == ListeningStatus.listening ? level.round() : null;
+      status == ListeningStatus.listening ? shownLevel(level) : null;
 
   /// Past the threshold, with the alert on (a dimmed threshold is not one).
+  /// The same rule as the alert ([isOverThreshold]).
   static bool isOver(
     int? value, {
     required int threshold,
     required bool alertEnabled,
-  }) => alertEnabled && value != null && value > threshold;
+  }) =>
+      alertEnabled &&
+      value != null &&
+      isOverThreshold(value.toDouble(), threshold);
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,5 @@
+import 'package:noisyclass/domain/alert/over_threshold.dart';
+
 /// Decides when the noise alert fires (plan.md, HU-03): the level has to be
 /// over the threshold for `sustainSeconds` in a row, and at least
 /// `cooldownSeconds` must have passed since the last alert.
@@ -5,7 +7,8 @@
 /// Pure state machine with no timers: every sample brings its own instant,
 /// in seconds of any monotonic clock, so tests need no real waiting.
 ///
-/// - "Over" is strict: a level equal to the threshold does not count.
+/// - "Over" is [isOverThreshold]: the level as shown (a whole number) above
+///   the threshold, the same rule as the meter. 60.4 shows "60": not over.
 /// - Seconds over the threshold during the pause count, but the alert never
 ///   fires before the pause ends.
 /// - After an alert, the next one needs `sustainSeconds` more over the
@@ -27,7 +30,7 @@ class SustainedThresholdDetector {
     required double sustainSeconds,
     required double cooldownSeconds,
   }) {
-    if (now < _suppressedUntil || level <= threshold) {
+    if (now < _suppressedUntil || !isOverThreshold(level, threshold)) {
       _overSince = null;
       return false;
     }
