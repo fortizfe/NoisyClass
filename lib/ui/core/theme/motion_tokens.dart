@@ -51,4 +51,14 @@ abstract final class MotionTokens {
   /// (a critically damped 0.35 s spring, as a curve).
   static const Duration sheet = Duration(milliseconds: 350);
   static const Curve sheetCurve = Cubic(0.32, 0.72, 0, 1);
+
+  // Theme change (HU-08, design.md §2.5 `themeSwap`).
+
+  /// The balls fade out with the old theme, the new one is put in while
+  /// they are invisible and they fade back in: 250 ms in all. Opacity of
+  /// the balls only (the background never changes, so it never goes
+  /// through white or black); the same with reduced motion (design.md §7).
+  static const Duration themeSwapOut = Duration(milliseconds: 120);
+  static const Duration themeSwapIn = Duration(milliseconds: 130);
+  static const Curve themeSwapCurve = Curves.easeInOut;
 }
