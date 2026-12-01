@@ -15,6 +15,7 @@ import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
+import 'package:noisyclass/ui/settings/widgets/theme_picker.dart';
 
 import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
@@ -205,10 +206,14 @@ void main() {
           RepaintBoundary(
             key: key,
             child: App(
-              tilt: FakeTiltService(),
               sounds: FakeAlertSoundPlayer(),
               microphone: microphone,
-              settings: SettingsRepository(),
+              settings: SettingsRepository(
+                initial: AppSettings(
+                  themeId: BallThemeId.values.byName(_themeName),
+                ),
+              ),
+              tilt: FakeTiltService(),
             ),
           ),
         );
@@ -222,6 +227,20 @@ void main() {
           await tester.pump(const Duration(milliseconds: 16));
         }
         await capture(tester, key, 'settings_${layout}_${brightness.name}');
+
+        // The theme picker (HU-08): the four themes, the chosen one marked.
+        // Its title at the top of the panel, so both rows show.
+        await Scrollable.ensureVisible(
+          tester.element(find.byType(ThemePicker)),
+        );
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capture(
+          tester,
+          key,
+          'settings_${layout}_${brightness.name}_themes',
+        );
 
         // Further down: microphone, language and reset.
         await tester.drag(find.byType(SettingsPanel), Offset(0, -size.height));
