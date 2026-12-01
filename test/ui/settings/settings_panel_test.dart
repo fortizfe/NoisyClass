@@ -7,6 +7,7 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_kind.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/models/microphone_position.dart';
+import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
@@ -119,6 +120,30 @@ void main() {
       expect(panelRect.right, greaterThan(expandedSize.width - 40));
       expect(panelRect.top, greaterThan(meterRect.bottom));
     });
+
+    for (final (name, size) in [
+      ('compact', compactSize),
+      ('expanded', expandedSize),
+    ]) {
+      testWidgets('$name: floating glass that blurs the balls behind it', (
+        tester,
+      ) async {
+        await openSettings(tester, size: size);
+        final glass = find.ancestor(
+          of: find.byType(SettingsPanel),
+          matching: find.byType(GlassSurface),
+        );
+        expect(glass, findsOneWidget);
+        expect(tester.widget<GlassSurface>(glass).floating, isTrue);
+        expect(
+          find.ancestor(
+            of: find.byType(SettingsPanel),
+            matching: find.byType(BackdropFilter),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
 
     testWidgets('closes with its button', (tester) async {
       await openSettings(tester);
