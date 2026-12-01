@@ -88,7 +88,7 @@ Crea la base. FP primero (T01.1–T01.4), FA después (T01.5–T01.12), FP cierr
 Acciones del usuario antes (D4): crear el token de Vercel y el secreto de "Protection Bypass for Automation"; guardar `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `VERCEL_AUTOMATION_BYPASS_SECRET` como secretos del repo.
 - [x] **T11.1** `vercel link` / crear proyecto `noisyclass` (framework Other, sin conexión Git) en el equipo verificado; no se sube `.vercel/` (añadir a `.gitignore`).
 - [x] **T11.2** `vercel.json` del plan.
-- [ ] **T11.3** Job `deploy-web` en `.github/workflows/ci.yml` (needs test/integration/build; preview en PR propio, prod en `main`; comentario único con URL; permisos mínimos). Se marca cuando una run verde haya publicado el comentario (PR #4 review).
+- [x] **T11.3** Job `deploy-web` en `.github/workflows/ci.yml` (needs test/integration/build; preview en PR propio, prod en `main`; comentario único con URL; permisos mínimos). Verificado: run 46593054549 en verde publicó el comentario con la URL.
 - [ ] **T11.4** Paso de smoke test (curl de rutas + cabecera CSP, con la cabecera `x-vercel-protection-bypass`; previews protegidas, D4). Primero se ejecuta contra una preview que debe fallar si falta `vercel.json` (rojo) y luego pasa (verde).
 - [ ] **T11.5** Verificación manual en Chrome y Safari: flujo de HU-01, consola sin violaciones CSP, pestaña Red sin dominios externos; documentado en el PR. Sección "Despliegue" en `README.md`.
 
