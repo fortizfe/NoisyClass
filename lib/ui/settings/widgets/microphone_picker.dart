@@ -6,6 +6,7 @@ import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
+import 'package:noisyclass/ui/settings/widgets/microphone_names.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_value_row.dart';
 
@@ -66,7 +67,13 @@ class MicrophonePicker extends StatelessWidget {
   Widget _list(BuildContext context, List<InputDeviceOption> devices) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    // A browser may list one id twice.
     final ids = <String>{};
+    final unique = [
+      for (final device in devices)
+        if (ids.add(device.id)) device,
+    ];
+    final names = microphoneNames(unique, l10n);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Semantics(
@@ -82,10 +89,8 @@ class MicrophonePicker extends StatelessWidget {
                 value: _systemDefault,
                 child: Text(l10n.settingsMicrophoneDefault),
               ),
-              for (final device in devices)
-                // A browser may list one id twice.
-                if (ids.add(device.id))
-                  DropdownMenuItem(value: device.id, child: Text(device.label)),
+              for (final (i, device) in unique.indexed)
+                DropdownMenuItem(value: device.id, child: Text(names[i])),
             ],
             onChanged: (id) => unawaited(
               viewModel.setInputDevice(id == _systemDefault ? null : id),

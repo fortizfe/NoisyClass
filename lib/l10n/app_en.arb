@@ -220,5 +220,42 @@
   "settingsResetTitle": "Reset settings?",
   "settingsResetBody": "Every setting goes back to its default value.",
   "settingsResetCancel": "Cancel",
-  "settingsResetConfirm": "Reset"
+  "settingsResetConfirm": "Reset",
+  "settingsMicrophoneNumbered": "Microphone {number}",
+  "@settingsMicrophoneNumbered": {
+    "description": "HU-06 microphones with the same name and nothing else to tell them apart.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMicrophoneAt": "{kind} ({position})",
+  "@settingsMicrophoneAt": {
+    "description": "HU-06 a microphone kind and where it sits, e.g. 'Built-in (bottom)'.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMicrophoneBuiltIn": "Built-in",
+  "settingsMicrophoneWiredHeadset": "Wired headset",
+  "settingsMicrophoneLineIn": "Line in",
+  "settingsMicrophoneBluetooth": "Bluetooth",
+  "settingsMicrophoneUsb": "USB",
+  "settingsMicrophoneHdmi": "HDMI",
+  "settingsMicrophoneAirPlay": "AirPlay",
+  "settingsMicrophoneThunderbolt": "Thunderbolt",
+  "settingsMicrophoneDisplayPort": "DisplayPort",
+  "settingsMicrophoneBottom": "bottom",
+  "@settingsMicrophoneBottom": {
+    "description": "HU-06 where a built-in microphone sits (lower case, in brackets)."
+  },
+  "settingsMicrophoneBack": "back",
+  "settingsMicrophoneFront": "front",
+  "settingsMicrophoneTop": "top"
 }

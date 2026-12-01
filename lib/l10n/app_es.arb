@@ -73,5 +73,20 @@
   "settingsResetTitle": "¿Restablecer ajustes?",
   "settingsResetBody": "Todos los ajustes vuelven a sus valores por defecto.",
   "settingsResetCancel": "Cancelar",
-  "settingsResetConfirm": "Restablecer"
+  "settingsResetConfirm": "Restablecer",
+  "settingsMicrophoneNumbered": "Micrófono {number}",
+  "settingsMicrophoneAt": "{kind} ({position})",
+  "settingsMicrophoneBuiltIn": "Integrado",
+  "settingsMicrophoneWiredHeadset": "Auriculares con cable",
+  "settingsMicrophoneLineIn": "Entrada de línea",
+  "settingsMicrophoneBluetooth": "Bluetooth",
+  "settingsMicrophoneUsb": "USB",
+  "settingsMicrophoneHdmi": "HDMI",
+  "settingsMicrophoneAirPlay": "AirPlay",
+  "settingsMicrophoneThunderbolt": "Thunderbolt",
+  "settingsMicrophoneDisplayPort": "DisplayPort",
+  "settingsMicrophoneBottom": "inferior",
+  "settingsMicrophoneBack": "trasero",
+  "settingsMicrophoneFront": "frontal",
+  "settingsMicrophoneTop": "superior"
 }

@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:noisyclass/data/services/audio_capture_support.dart';
+import 'package:noisyclass/domain/models/input_device_kind.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
 import 'package:noisyclass/domain/models/microphone_loss.dart';
+import 'package:noisyclass/domain/models/microphone_position.dart';
 import 'package:record/record.dart';
 
 /// The device microphone through `record`, as a stream of mono PCM16 chunks.
@@ -74,7 +76,12 @@ class MicrophoneService {
     try {
       return [
         for (final device in await _recorder.listInputDevices())
-          InputDeviceOption(id: device.id, label: device.label),
+          InputDeviceOption(
+            id: device.id,
+            label: device.label,
+            kind: kindOf(device.type),
+            position: _positionOf(device.id),
+          ),
       ];
     } on Object {
       return const [];
@@ -101,6 +108,33 @@ class MicrophoneService {
             : MicrophoneFailure.noMicrophone,
       );
     }
+  }
+
+  /// The kind of a `record` input device.
+  static InputDeviceKind kindOf(InputDeviceType type) => switch (type) {
+    InputDeviceType.builtIn => InputDeviceKind.builtIn,
+    InputDeviceType.wiredHeadset => InputDeviceKind.wiredHeadset,
+    InputDeviceType.lineIn => InputDeviceKind.lineIn,
+    InputDeviceType.bluetoothSco ||
+    InputDeviceType.bluetoothA2dp ||
+    InputDeviceType.bluetoothLe => InputDeviceKind.bluetooth,
+    InputDeviceType.usb => InputDeviceKind.usb,
+    InputDeviceType.hdmi => InputDeviceKind.hdmi,
+    InputDeviceType.airPlay => InputDeviceKind.airPlay,
+    InputDeviceType.thunderbolt => InputDeviceKind.thunderbolt,
+    InputDeviceType.displayPort => InputDeviceKind.displayPort,
+    InputDeviceType.unknown => InputDeviceKind.unknown,
+  };
+
+  /// `record` on Android gives "type:address" ids; a built-in microphone's
+  /// address says where it sits ("15:bottom").
+  static final RegExp _androidAddress = RegExp(r'^\d+:(\w+)$');
+
+  static MicrophonePosition? _positionOf(String id) {
+    final address = _androidAddress.firstMatch(id)?.group(1);
+    return MicrophonePosition.values
+        .where((position) => position.name == address)
+        .firstOrNull;
   }
 
   /// Releases the microphone (the system indicator turns off).

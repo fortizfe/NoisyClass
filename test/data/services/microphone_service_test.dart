@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/domain/models/input_device_kind.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
-import 'package:noisyclass/domain/models/microphone_position.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
 import 'package:noisyclass/domain/models/microphone_loss.dart';
+import 'package:noisyclass/domain/models/microphone_position.dart';
 import 'package:record/record.dart';
 
 import '../../fakes/fake_audio_recorder.dart';
