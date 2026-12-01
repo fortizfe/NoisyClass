@@ -146,19 +146,33 @@ class _AlertOverlayState extends State<AlertOverlay>
           liveRegion: true,
           container: true,
           child: LayoutBuilder(
-            builder: (context, constraints) => Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: constraints.maxWidth * AppSpacing.alertWidthShare,
-                  maxHeight: constraints.maxHeight * AppSpacing.alertWidthShare,
+            builder: (context, constraints) {
+              // Measured once per layout, not on every animation frame.
+              final lineWidth = twoLineWidth(
+                message,
+                style,
+                maxWidth:
+                    constraints.maxWidth * AppSpacing.alertWidthShare -
+                    2 * AppSpacing.xl,
+                textScaler: MediaQuery.textScalerOf(context)
+                    .clamp(maxScaleFactor: AppTypography.alertMaxTextScale),
+                textDirection: Directionality.of(context),
+              );
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * AppSpacing.alertWidthShare,
+                    maxHeight:
+                        constraints.maxHeight * AppSpacing.alertWidthShare,
+                  ),
+                  child: AnimatedBuilder(
+                    animation: Listenable.merge([_enter, _exit]),
+                    builder: (context, _) =>
+                        _capsule(message, style, lineWidth),
+                  ),
                 ),
-                child: AnimatedBuilder(
-                  animation: Listenable.merge([_enter, _exit]),
-                  builder: (context, _) =>
-                      _capsule(message, style, constraints.maxWidth),
-                ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),
@@ -166,7 +180,7 @@ class _AlertOverlayState extends State<AlertOverlay>
   }
 
   /// The capsule at the current point of its entry or exit.
-  Widget _capsule(String message, TextStyle style, double areaWidth) {
+  Widget _capsule(String message, TextStyle style, double lineWidth) {
     final entered = _enter.value;
     final exitCurve = _reducedMotion
         ? MotionTokens.fadeCurve
@@ -192,39 +206,27 @@ class _AlertOverlayState extends State<AlertOverlay>
         child: _text(
           message,
           style.copyWith(color: style.color!.withValues(alpha: presence)),
-          areaWidth,
+          lineWidth,
         ),
       ),
     );
   }
 
-  /// At most two lines within the capsule, broken only between words,
-  /// shrunk if still too big (text scale is limited to 130 %: it is already
-  /// large text).
-  Widget _text(String message, TextStyle style, double areaWidth) {
-    final maxTextWidth =
-        areaWidth * AppSpacing.alertWidthShare - 2 * AppSpacing.xl;
+  /// At most two lines of [lineWidth] (see `twoLineWidth`: broken only
+  /// between words), shrunk if still too big. Text scale is limited to
+  /// 130 %: it is already large text.
+  Widget _text(String message, TextStyle style, double lineWidth) {
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: AppTypography.alertMaxTextScale,
-      child: Builder(
-        builder: (context) => FittedBox(
-          fit: BoxFit.scaleDown,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: twoLineWidth(
-                message,
-                style,
-                maxWidth: maxTextWidth,
-                textScaler: MediaQuery.textScalerOf(context),
-                textDirection: Directionality.of(context),
-              ),
-            ),
-            child: Text(
-              message,
-              style: style,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-            ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: lineWidth),
+          child: Text(
+            message,
+            style: style,
+            textAlign: TextAlign.center,
+            maxLines: 2,
           ),
         ),
       ),
