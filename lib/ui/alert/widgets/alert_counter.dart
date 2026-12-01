@@ -16,9 +16,13 @@ import 'package:provider/provider.dart';
 ///
 /// Compact (control bar): "Alerts 2" and a round reset button. Expanded
 /// (meter strip, [showLabel]): "Alerts this session 2" and a labelled
-/// "Reset". Screen readers hear "Alerts this session: N" when they reach it;
-/// it is not a live region and never announces itself when it grows (the
-/// alert message already speaks).
+/// "Reset". One row, as tall as a control: in a crowded bar or strip (put
+/// it in a [Flexible]) the label fades out first and the number never
+/// shrinks.
+///
+/// Screen readers hear "Alerts this session: N" when they reach it; it is
+/// not a live region and never announces itself when it grows (the alert
+/// message already speaks).
 class AlertCounter extends StatelessWidget {
   const new({this.showLabel = false, super.key});
 
@@ -53,9 +57,14 @@ class AlertCounter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
+          // One line that fades when short of room (narrow window, large
+          // text): the number never shrinks and the strip keeps its height.
           Flexible(
             child: Text(
               showLabel ? l10n.alertCounterLabelLong : l10n.alertCounterLabel,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.fade,
               style: Theme.of(context).textTheme.bodyMedium!
                   .copyWith(color: colors.labelSecondary),
             ),
@@ -63,6 +72,12 @@ class AlertCounter extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Text(
             '$count',
+            // Already large text in the strip: up to 130 %, like the
+            // meter's number (design.md §2.3).
+            textScaler: showLabel
+                ? MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: AppTypography.numberMaxTextScale)
+                : null,
             style:
                 (showLabel
                         ? AppTypography.counterExpanded
@@ -73,37 +88,36 @@ class AlertCounter extends StatelessWidget {
       ),
     );
 
-    if (!showLabel) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
+    // The label gives way first: the reset button stays next to the
+    // number, so the counter is never taller than one control.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Padding(
             padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
             child: reading,
           ),
+        ),
+        if (showLabel) ...[
+          const SizedBox(width: AppSpacing.xs),
+          // In the narrowest strip with large text its label wraps, like
+          // the microphone's, instead of pushing the meter out.
+          Flexible(
+            flex: 2,
+            child: LabeledControlButton(
+              icon: Icons.restart_alt_rounded,
+              label: l10n.alertCounterReset,
+              semanticLabel: l10n.alertCounterResetLabel,
+              onPressed: onReset,
+            ),
+          ),
+        ] else
           ControlButton(
             icon: Icons.restart_alt_rounded,
             label: l10n.alertCounterResetLabel,
             onPressed: onReset,
           ),
-        ],
-      );
-    }
-    // With large text the button goes under the number instead of pushing
-    // the meter out of the strip.
-    return Wrap(
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: [
-        reading,
-        LabeledControlButton(
-          icon: Icons.restart_alt_rounded,
-          label: l10n.alertCounterReset,
-          semanticLabel: l10n.alertCounterResetLabel,
-          onPressed: onReset,
-        ),
       ],
     );
   }
