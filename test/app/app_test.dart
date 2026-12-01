@@ -4,6 +4,7 @@ import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -153,6 +154,28 @@ void main() {
         isTrue,
       );
     });
+  });
+
+  testWidgets('the own reduce motion switch reaches the alert (HU-03) and '
+      'the balls on the main screen', (tester) async {
+    final settings = SettingsRepository();
+    await tester.pumpWidget(
+      App(microphone: FakeMicrophoneService(), settings: settings),
+    );
+    await tester.tap(find.text('Start listening'));
+    await tester.pumpAndSettle();
+    final playground = Provider.of<PlaygroundViewModel>(
+      tester.element(find.byType(MainScreen)),
+      listen: false,
+    );
+    expect(isReducedMotion(tester.element(find.byType(AlertOverlay))), isFalse);
+    expect(playground.reducedMotion, isFalse);
+
+    await settings.update(const AppSettings(reduceMotion: true));
+    await tester.pump();
+
+    expect(isReducedMotion(tester.element(find.byType(AlertOverlay))), isTrue);
+    expect(playground.reducedMotion, isTrue);
   });
 
   testWidgets('the balls follow the settings given to the app', (tester) async {
