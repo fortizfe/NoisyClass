@@ -23,17 +23,20 @@ void main() {
   late SettingsViewModel viewModel;
   var currentBalls = 90;
   var maxBalls = 150;
+  late List<AlertSound> previewed;
 
   setUp(() {
     microphone = FakeMicrophoneService();
     settings = SettingsRepository();
     currentBalls = 90;
     maxBalls = 150;
+    previewed = [];
     viewModel = SettingsViewModel(
       settings: settings,
       microphones: NoiseLevelRepository(microphone: microphone),
       currentBallCount: () => currentBalls,
       maxBallCount: () => maxBalls,
+      previewSound: previewed.add,
     );
   });
 
@@ -94,6 +97,7 @@ void main() {
         microphones: NoiseLevelRepository(microphone: microphone),
         currentBallCount: () => currentBalls,
         maxBallCount: () => maxBalls,
+        previewSound: (_) {},
       );
       addTearDown(local.dispose);
 
@@ -125,6 +129,23 @@ void main() {
           language: AppLanguage.es,
         ),
       );
+    });
+  });
+
+  group('alert sound (HU-04)', () {
+    test('choosing one saves it and plays a short preview', () async {
+      await viewModel.setAlertSound(AlertSound.beep);
+      expect(settings.settings.alertSound, AlertSound.beep);
+      expect(previewed, [AlertSound.beep]);
+
+      await viewModel.setAlertSound(AlertSound.shh);
+      expect(previewed, [AlertSound.beep, AlertSound.shh]);
+    });
+
+    test('"No sound" is saved with no preview', () async {
+      await viewModel.setAlertSound(AlertSound.none);
+      expect(settings.settings.alertSound, AlertSound.none);
+      expect(previewed, isEmpty);
     });
   });
 
@@ -199,6 +220,7 @@ void main() {
         ),
         currentBallCount: () => currentBalls,
         maxBallCount: () => maxBalls,
+        previewSound: (_) {},
       );
       addTearDown(web.dispose);
       await web.loadDevices();

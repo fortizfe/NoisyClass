@@ -63,16 +63,19 @@ AlertViewModel alertViewModel(
 );
 
 /// The settings panel's view model over [settings], listing [microphone]'s
-/// devices, with the ball counts of [playground].
+/// devices, with the ball counts of [playground]; sound previews go to
+/// [alert] (HU-04; without one, nowhere).
 SettingsViewModel settingsViewModel(
   SettingsRepository settings,
   FakeMicrophoneService microphone,
-  PlaygroundViewModel playground,
-) => SettingsViewModel(
+  PlaygroundViewModel playground, {
+  AlertViewModel? alert,
+}) => SettingsViewModel(
   settings: settings,
   microphones: NoiseLevelRepository(microphone: microphone),
   currentBallCount: () => playground.ballCount,
   maxBallCount: () => playground.maxBallCount,
+  previewSound: alert?.previewSound ?? (_) {},
 );
 
 /// Classroom mode over fake services (HU-10).
@@ -124,7 +127,12 @@ Future<void> pumpApp(
   if (alert == null) addTearDown(alerts.dispose);
   final panel =
       settingsModel ??
-      settingsViewModel(repository, FakeMicrophoneService(), balls);
+      settingsViewModel(
+        repository,
+        FakeMicrophoneService(),
+        balls,
+        alert: alerts,
+      );
   if (settingsModel == null) addTearDown(panel.dispose);
   final screen = classroom ?? classroomViewModel(listening);
   if (classroom == null) addTearDown(screen.dispose);

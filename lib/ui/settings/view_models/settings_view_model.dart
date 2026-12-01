@@ -17,11 +17,13 @@ import 'package:noisyclass/domain/physics/ball_count.dart';
 class SettingsViewModel extends ChangeNotifier {
   /// `currentBallCount` and `maxBallCount` come from the play area: how
   /// many balls there are now and how many fit this screen.
+  /// `previewSound` plays a sound as an alert would (HU-04).
   new({
     required this._settings,
     required this._microphones,
     required this._currentBallCount,
     required this._maxBallCount,
+    required this._previewSound,
   }) {
     _settings.addListener(notifyListeners);
   }
@@ -30,6 +32,7 @@ class SettingsViewModel extends ChangeNotifier {
   final NoiseLevelRepository _microphones;
   final int Function() _currentBallCount;
   final int Function() _maxBallCount;
+  final void Function(AlertSound sound) _previewSound;
   List<InputDeviceOption>? _devices;
   bool _disposed = false;
 
@@ -60,8 +63,11 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> setAlertEnabled(bool value) =>
       _update(settings.copyWith(alertEnabled: value));
 
-  Future<void> setAlertSound(AlertSound value) =>
-      _update(settings.copyWith(alertSound: value));
+  /// Saves [value] and plays a short preview of it (none for "No sound").
+  Future<void> setAlertSound(AlertSound value) {
+    if (value != AlertSound.none) _previewSound(value);
+    return _update(settings.copyWith(alertSound: value));
+  }
 
   Future<void> setSustainSeconds(double value, {bool save = true}) => _update(
     settings.copyWith(

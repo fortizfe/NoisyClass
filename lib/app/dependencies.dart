@@ -110,11 +110,17 @@ class AppDependencies extends StatelessWidget {
         ChangeNotifierProvider<SettingsViewModel>(
           create: (context) {
             final playground = context.read<PlaygroundViewModel>();
+            // HU-04
+            final alert = context.read<AlertViewModel>();
+            // /HU-04
             return SettingsViewModel(
               settings: context.read<SettingsRepository>(),
               microphones: context.read<NoiseLevelRepository>(),
               currentBallCount: () => playground.ballCount,
               maxBallCount: () => playground.maxBallCount,
+              // HU-04
+              previewSound: alert.previewSound,
+              // /HU-04
             );
           },
         ),
