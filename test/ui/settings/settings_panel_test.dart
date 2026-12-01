@@ -3,20 +3,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_kind.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/models/microphone_position.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
+import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_slider.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
+import 'package:noisyclass/ui/settings/widgets/reset_settings_button.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
+import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
 
 import '../../fakes/fake_microphone_service.dart';
 import '../../helpers/pump_app.dart';
@@ -171,6 +175,53 @@ void main() {
         expect(find.byType(SettingsPanel), findsNothing);
       });
     }
+
+    testWidgets('Tab goes through every control in reading order, twice '
+        'round, also after scrolling', (tester) async {
+      microphone.devices = const [
+        FakeMicrophoneService.builtIn,
+        InputDeviceOption(id: 'usb', label: 'USB Microphone'),
+      ];
+      await openSettings(tester);
+      final stops = <String, Finder>{
+        'Close': find.widgetWithText(LabeledControlButton, 'Close'),
+        'Alert': find.widgetWithText(SwitchListTile, 'Alert'),
+        'Threshold': sliderOf('Threshold'),
+        'Time': sliderOf('Time over the threshold'),
+        'Pause': sliderOf('Pause between alerts'),
+        'Theme': find.byType(ThemeCard),
+        'Sensitivity': sliderOf('Sensitivity'),
+        'Automatic': find.widgetWithText(SwitchListTile, 'Automatic'),
+        'Reduce motion': find.widgetWithText(SwitchListTile, 'Reduce motion'),
+        'Microphone': find.byType(DropdownButton<String>),
+        // The languages are one stop: the arrow keys move within them.
+        'Language': find.widgetWithText(RadioListTile<AppLanguage>, 'System'),
+        'Reset': find.byType(ResetSettingsButton),
+      };
+      String? focused() {
+        final element = FocusManager.instance.primaryFocus?.context;
+        if (element == null) return null;
+        for (final MapEntry(:key, :value) in stops.entries) {
+          for (final candidate in value.evaluate()) {
+            var inside = element == candidate;
+            element.visitAncestorElements((ancestor) {
+              inside = inside || ancestor == candidate;
+              return !inside;
+            });
+            if (inside) return key;
+          }
+        }
+        return '?';
+      }
+
+      final visited = <String?>[];
+      for (var i = 0; i < 2 * stops.length; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        visited.add(focused());
+      }
+      expect(visited, [...stops.keys, ...stops.keys]);
+    });
 
     testWidgets('focus starts at Close', (tester) async {
       await openSettings(tester);
