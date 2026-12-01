@@ -1,6 +1,7 @@
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/color_ball_skin.dart';
+import 'package:noisyclass/ui/playground/skins/eye_ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/number_ball_skin.dart';
 
@@ -10,6 +11,7 @@ abstract final class BallSkins {
     ColorBallSkin(),
     FaceBallSkin(),
     NumberBallSkin(),
+    EyeBallSkin(),
   ];
 
   /// The skin of [id]; a theme without its skin yet is drawn as coloured

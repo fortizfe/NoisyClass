@@ -249,12 +249,14 @@ void main() {
         // Oblique: lower on one side than on the other.
         expect(cells.rgb(v, BallMood.angry, 0.75, -0.4), closeToRgb(0x3A3A3C));
         expect(cells.rgb(v, BallMood.angry, -0.75, -0.25), white);
-        // Edge of the calm pupil: iris when angry.
-        expect(cells.rgb(v, BallMood.calm, 0.385, 0), black);
+        // A smaller pupil: well under the black of the calm one.
+        const pupil = Color(0xFF000000);
+        final calmPupil = cells.count(v, BallMood.calm, pupil);
+        expect(calmPupil, greaterThan(0));
         expect(
-          cells.rgb(v, BallMood.angry, 0.385, 0),
-          cells.rgb(v, BallMood.calm, -0.08, 0),
-          reason: 'iris of $v',
+          cells.count(v, BallMood.angry, pupil),
+          inExclusiveRange(0, 0.6 * calmPupil),
+          reason: 'pupil of $v',
         );
       }
     });

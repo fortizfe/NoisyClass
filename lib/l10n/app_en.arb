@@ -324,5 +324,9 @@
   "themeNumbers": "Numbers",
   "@themeNumbers": {
     "description": "HU-08 name of the theme \"Numbers\" (balls with the numbers 1 to 10)."
+  },
+  "themeEyes": "Eyes",
+  "@themeEyes": {
+    "description": "HU-08 name of the theme \"Eyes\". End of the HU-08 block."
   }
 }
