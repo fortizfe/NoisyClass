@@ -192,6 +192,15 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isFalse);
     });
 
+    testWidgets('reduced motion: in silence the ticker stops too', (
+      tester,
+    ) async {
+      await pumpMain(tester, disableAnimations: true);
+      await tester.pumpAndSettle();
+      expect(playground().isAwake, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
     testWidgets('reduced motion from the system reaches the balls', (
       tester,
     ) async {

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noisyclass/domain/physics/ball_count.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
 
 /// Fixed step of the world.
@@ -354,6 +355,32 @@ void main() {
       final peak = peakHeight(w, 3);
       expect(peak, lessThanOrEqualTo(0.30 * 600 * 1.02));
       expect(peak, greaterThan(0));
+    });
+
+    test('the balls also come to rest (no endless jitter)', () {
+      // A phone's play area with the automatic number of balls: falling
+      // from where they appear, one pile ends jammed and a ball shakes
+      // 0.16 px back and forth for ever. Nothing visibly moves: it rests.
+      final w = world(
+        width: 390,
+        height: 600,
+        count: effectiveBallCount(390, 600),
+        meanRadius: meanBallRadius(390, 600),
+      )..reducedMotion = true;
+      run(w, 12);
+      expect(w.isResting, isTrue);
+
+      run(w, 2, level: 90);
+      run(w, 12);
+      expect(w.isResting, isTrue, reason: 'after noise too');
+    });
+
+    test('a ball creeping 3 px in half a second is not at rest', () {
+      final w = restingBall();
+      expect(w.isResting, isTrue);
+      w.impulseAll(12, 0);
+      run(w, 0.25);
+      expect(w.isResting, isFalse);
     });
 
     test('balls bounce less', () {
