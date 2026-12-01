@@ -1,0 +1,210 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/l10n/app_localizations.dart';
+import 'package:noisyclass/ui/core/theme/app_colors.dart';
+import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
+import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
+import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
+import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
+import 'package:noisyclass/ui/playground/skins/sprite_atlas.dart';
+
+/// The themes of HU-08 (design.md §5, plan.md theme table).
+void main() {
+  group('Faces', () {
+    const skin = FaceBallSkin();
+
+    test('6 expressions × 6 colours, bigger, falls and rolls', () {
+      expect(skin.id, BallThemeId.faces);
+      expect(skin.variantCount, 36);
+      expect(skin.profile.sizeFactor, 1.15);
+      expect(skin.profile.gravityDirection, 1);
+      expect(skin.profile.rolls, isTrue);
+      expect(skin.profile.popsOnTouch, isFalse);
+      expect(BallSkins.of(BallThemeId.faces), same(skin));
+    });
+
+    paintsEverything(skin);
+
+    testWidgets('every calm face is different: each colour has 6 faces', (
+      tester,
+    ) async {
+      final cells = await rasterise(tester, skin);
+      final looks = {for (var v = 0; v < 36; v++) cells.hash(v, BallMood.calm)};
+      expect(looks, hasLength(36));
+    });
+
+    testWidgets('flat discs in the six tones of design.md', (tester) async {
+      final cells = await rasterise(tester, skin);
+      // Bottom left of the face: only the body there.
+      final tones = {
+        for (var v = 0; v < 36; v++) cells.rgb(v, BallMood.calm, -0.6, 0.45),
+      };
+      expect(tones, {
+        0xFFCC00, // yellow
+        0xFF9500, // orange
+        0xFF2D55, // pink
+        0x34C759, // green
+        0x32ADE6, // cyan
+        0x8944AB, // purple
+      });
+    });
+
+    testWidgets('angry: every face frowns, with red cheeks', (tester) async {
+      final cells = await rasterise(tester, skin);
+      final ink = rgbOf(AppColors.ballInk);
+      for (var v = 0; v < 36; v++) {
+        // Middle of the left frowning brow.
+        expect(cells.rgb(v, BallMood.angry, -0.32, -0.31), ink, reason: '$v');
+        expect(
+          cells.rgb(v, BallMood.calm, -0.32, -0.31),
+          isNot(ink),
+          reason: 'calm face $v has no brow',
+        );
+        // Red cheek (α 0.25) over the tone of the face.
+        final tone = Color(
+          0xFF000000 | cells.rgb(v, BallMood.calm, -0.6, 0.45),
+        );
+        final cheek = Color.alphaBlend(const Color(0x40FF3B30), tone);
+        expect(
+          cells.rgb(v, BallMood.angry, -0.55, 0.22),
+          closeToRgb(rgbOf(cheek)),
+          reason: 'cheek of $v',
+        );
+      }
+      // All the expressions of a colour become the same angry face.
+      final angry = {
+        for (var v = 0; v < 36; v++) cells.hash(v, BallMood.angry),
+      };
+      expect(angry, hasLength(6));
+    });
+
+    test('named in both languages', () {
+      expectNames(skin, es: 'Caras', en: 'Faces');
+    });
+  });
+}
+
+/// Paints every variant in every mood at a tiny, a normal and a huge
+/// radius, in light and dark, and builds its atlas at ×1 and ×3.
+void paintsEverything(BallSkin skin) {
+  testWidgets('paints every variant and mood at 3 radii, light and dark', (
+    tester,
+  ) async {
+    for (final brightness in Brightness.values) {
+      for (final radius in const [6.0, 30.0, 120.0]) {
+        for (final mood in BallMood.values) {
+          for (var v = 0; v < skin.variantCount; v++) {
+            final recorder = ui.PictureRecorder();
+            skin.paintSprite(Canvas(recorder), radius, v, mood, brightness);
+            recorder.endRecording().dispose();
+          }
+        }
+      }
+      for (final ratio in const [1.0, 3.0]) {
+        SpriteAtlas.build(
+          skin: skin,
+          devicePixelRatio: ratio,
+          brightness: brightness,
+        ).dispose();
+      }
+    }
+    expect(tester.takeException(), isNull);
+  });
+}
+
+void expectNames(BallSkin skin, {required String es, required String en}) {
+  expect(skin.label(lookupAppLocalizations(const Locale('es'))), es);
+  expect(skin.label(lookupAppLocalizations(const Locale('en'))), en);
+}
+
+int rgbOf(Color color) => color.toARGB32() & 0xFFFFFF;
+
+/// Same colour, give or take [tolerance] per channel (blending rounds).
+Matcher closeToRgb(int expected, {int tolerance = 2}) => predicate<int>(
+  (actual) => [16, 8, 0].every(
+    (shift) =>
+        (((actual >> shift) & 0xFF) - ((expected >> shift) & 0xFF)).abs() <=
+        tolerance,
+  ),
+  'within $tolerance of #${expected.toRadixString(16).padLeft(6, '0')}',
+);
+
+/// WCAG 2.x contrast ratio, computed here (not with the app's code).
+double contrast(Color a, Color b) {
+  double channel(double c) =>
+      c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
+  double luminance(Color c) =>
+      0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
+  final la = luminance(a);
+  final lb = luminance(b);
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+/// [skin]'s atlas at ×1, read back as pixels.
+Future<AtlasCells> rasterise(
+  WidgetTester tester,
+  BallSkin skin, {
+  Brightness brightness = Brightness.light,
+}) async {
+  final atlas = SpriteAtlas.build(
+    skin: skin,
+    devicePixelRatio: 1,
+    brightness: brightness,
+  );
+  addTearDown(atlas.dispose);
+  final bytes = (await tester.runAsync(atlas.image.toByteData))!;
+  return AtlasCells(atlas, bytes);
+}
+
+/// Pixels of the cells of an atlas.
+class AtlasCells {
+  AtlasCells(this.atlas, this.bytes);
+
+  final SpriteAtlas atlas;
+  final ByteData bytes;
+
+  int get _columns => (atlas.image.width / atlas.cellSize).round();
+  int get _cell => atlas.cellSize.round();
+
+  ({int left, int top}) _origin(int variant, BallMood mood) {
+    final index = mood.index * atlas.skin.variantCount + variant;
+    return (left: (index % _columns) * _cell, top: (index ~/ _columns) * _cell);
+  }
+
+  /// RGB (0xRRGGBB) at ([dx], [dy]) radii from the centre of the sprite.
+  int rgb(int variant, BallMood mood, double dx, double dy) {
+    final o = _origin(variant, mood);
+    final r = atlas.spriteRadius;
+    final x = (o.left + atlas.cellSize / 2 + dx * r).round();
+    final y = (o.top + atlas.cellSize / 2 + dy * r).round();
+    return bytes.getUint32((y * atlas.image.width + x) * 4) >> 8;
+  }
+
+  /// How many pixels of the cell are exactly [color].
+  int count(int variant, BallMood mood, Color color) {
+    final o = _origin(variant, mood);
+    final target = (color.toARGB32() & 0xFFFFFF) << 8 | 0xFF;
+    var n = 0;
+    for (var y = o.top; y < o.top + _cell; y++) {
+      for (var x = o.left; x < o.left + _cell; x++) {
+        if (bytes.getUint32((y * atlas.image.width + x) * 4) == target) n++;
+      }
+    }
+    return n;
+  }
+
+  /// A fingerprint of the whole cell: equal cells, equal hashes.
+  int hash(int variant, BallMood mood) {
+    final o = _origin(variant, mood);
+    return Object.hashAll([
+      for (var y = o.top; y < o.top + _cell; y++)
+        for (var x = o.left; x < o.left + _cell; x++)
+          bytes.getUint32((y * atlas.image.width + x) * 4),
+    ]);
+  }
+}
