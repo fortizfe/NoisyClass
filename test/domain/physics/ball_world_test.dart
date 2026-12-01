@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noisyclass/domain/physics/ball_count.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
 
 /// Fixed step of the world.
@@ -354,6 +355,80 @@ void main() {
       final peak = peakHeight(w, 3);
       expect(peak, lessThanOrEqualTo(0.30 * 600 * 1.02));
       expect(peak, greaterThan(0));
+    });
+
+    test('the balls also come to rest (no endless jitter)', () {
+      // A phone's play area with the automatic number of balls: falling
+      // from where they appear, one pile ends jammed and a ball shakes
+      // 0.16 px back and forth for ever. Nothing visibly moves: it rests.
+      final w = world(
+        width: 390,
+        height: 600,
+        count: effectiveBallCount(390, 600),
+        meanRadius: meanBallRadius(390, 600),
+      )..reducedMotion = true;
+      run(w, 12);
+      expect(w.isResting, isTrue);
+
+      run(w, 2, level: 90);
+      run(w, 12);
+      expect(w.isResting, isTrue, reason: 'after noise too');
+    });
+
+    test('a ball drifting ~3 px every half second is not at rest', () {
+      final w = restingBall();
+      expect(w.isResting, isTrue);
+      // Held at 7 px/s along the floor: ≈ 3.5 px per half second, but only
+      // 0.06 px per step (the old per-step check missed slow drifts).
+      void drift(double seconds) {
+        for (var i = 0; i < (seconds * 60).round(); i++) {
+          w
+            ..vx[0] = 7
+            ..advance(1 / 60);
+        }
+      }
+
+      drift(0.6);
+      expect(w.isResting, isFalse);
+      for (var i = 0; i < 60; i++) {
+        drift(1 / 60);
+        expect(w.isResting, isFalse, reason: 'frame $i');
+      }
+    });
+
+    test('a ball drifting under 2 px per half second rests', () {
+      final w = restingBall();
+      for (var i = 0; i < 90; i++) {
+        w
+          ..vx[0] = 2
+          ..advance(1 / 60);
+      }
+      expect(w.isResting, isTrue);
+    });
+
+    group('every pile comes to rest', () {
+      for (final reduced in [false, true]) {
+        for (final (width, height) in [
+          (390.0, 600.0),
+          (1280.0, 640.0),
+          (800.0, 1000.0),
+        ]) {
+          for (final seed in [1, 2, 3]) {
+            final motion = reduced ? 'reduced' : 'normal';
+            test('$motion motion, ${width}x$height, seed $seed', () {
+              final w = world(
+                width: width,
+                height: height,
+                count: effectiveBallCount(width, height),
+                meanRadius: meanBallRadius(width, height),
+                seed: seed,
+              )..reducedMotion = reduced;
+              run(w, 12);
+              expect(w.isResting, isTrue);
+            });
+          }
+        }
+      }
     });
 
     test('balls bounce less', () {

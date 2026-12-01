@@ -5,9 +5,11 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/physics/ball_count.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
+import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
 
-/// Every variant of a skin rasterised once, in a square grid in one image
+/// Every variant of a skin, in every [BallMood] (all the calm cells, then
+/// all the angry ones), rasterised once, in a square grid in one image
 /// (it stays within GPU texture limits with many variants), so all the
 /// balls are drawn with a single `drawRawAtlas`. Drawn at the largest ball
 /// the theme can have on any screen, so resizing the window never redraws
@@ -34,21 +36,27 @@ class SpriteAtlas {
         BallWorld.maxScale *
         skin.profile.sizeFactor *
         devicePixelRatio;
-    final count = skin.variantCount;
+    final count = skin.variantCount * BallMood.values.length;
     final columns = math.sqrt(count).ceil();
     final rows = (count / columns).ceil();
     // Room around each sprite so smoothing never picks up a neighbour.
     final cell = (2 * spriteRadius + 2 * _padding).ceil();
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
-    for (var variant = 0; variant < count; variant++) {
+    for (var index = 0; index < count; index++) {
       canvas
         ..save()
         ..translate(
-          (variant % columns) * cell + cell / 2,
-          (variant ~/ columns) * cell + cell / 2,
+          (index % columns) * cell + cell / 2,
+          (index ~/ columns) * cell + cell / 2,
         );
-      skin.paintSprite(canvas, spriteRadius, variant, brightness);
+      skin.paintSprite(
+        canvas,
+        spriteRadius,
+        index % skin.variantCount,
+        BallMood.values[index ~/ skin.variantCount],
+        brightness,
+      );
       canvas.restore();
     }
     final picture = recorder.endRecording();
@@ -87,10 +95,15 @@ class SpriteAtlas {
       devicePixelRatio == _devicePixelRatio &&
       brightness == _brightness;
 
-  /// Writes the cell of [variant] (`variant % variantCount`) at entry
-  /// [index] of [rects] (left, top, right, bottom).
-  void writeRect(Float32List rects, int index, {required int variant}) {
-    final cell = variant % skin.variantCount;
+  /// Writes the cell of [variant] (`variant % variantCount`) in [mood] at
+  /// entry [index] of [rects] (left, top, right, bottom).
+  void writeRect(
+    Float32List rects,
+    int index, {
+    required int variant,
+    required BallMood mood,
+  }) {
+    final cell = mood.index * skin.variantCount + variant % skin.variantCount;
     final left = (cell % _columns) * cellSize;
     final top = (cell ~/ _columns) * cellSize;
     rects

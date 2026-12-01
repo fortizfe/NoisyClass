@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/physics/ball_count.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
+import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 
@@ -14,8 +16,8 @@ import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 /// [resize], so it has its own listenable that rebuilds nothing.)
 ///
 /// It sleeps when the balls rest and the level is 5 or less (silence,
-/// microphone off, app hidden): no frames, no CPU. Noise, a new size or a
-/// new ball count wakes it up.
+/// microphone off, app hidden): no frames, no CPU. Noise, a new size, a
+/// new ball count or an alert ([react]) wakes it up.
 class PlaygroundViewModel extends ChangeNotifier {
   new({
     required ValueListenable<double> level,
@@ -38,12 +40,18 @@ class PlaygroundViewModel extends ChangeNotifier {
   final BallWorld world;
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
   final ValueNotifier<bool> _awake = ValueNotifier<bool>(false);
+  final ValueNotifier<BallMood> _mood = ValueNotifier<BallMood>(BallMood.calm);
+  final ValueNotifier<double> _shake = ValueNotifier<double>(0);
 
   late BallSkin _skin;
   bool _reducedMotion = false;
   double _drive = 0;
   double _width = 0;
   double _height = 0;
+
+  /// Seconds left of the angry look and of the shake (HU-03).
+  double _angryLeft = 0;
+  double _shakeLeft = 0;
 
   /// The look of the balls (theme from the settings).
   BallSkin get skin => _skin;
@@ -54,6 +62,14 @@ class PlaygroundViewModel extends ChangeNotifier {
 
   /// Counts simulated frames: the painter repaints on each.
   ValueListenable<int> get frame => _frame;
+
+  /// Calm, or angry while an alert message is on screen. Read by the
+  /// painter on each frame.
+  ValueListenable<BallMood> get mood => _mood;
+
+  /// Sideways offset (logical px) of the play area while it shakes after an
+  /// alert; 0 otherwise. Read by the painter on each frame.
+  ValueListenable<double> get shake => _shake;
 
   /// Reduced motion (system or app setting): lower, smoother jumps.
   bool get reducedMotion => _reducedMotion;
@@ -70,9 +86,24 @@ class PlaygroundViewModel extends ChangeNotifier {
     _layOut();
   }
 
+  /// An alert fired (HU-03): the balls look angry for the life of the
+  /// message, jump against gravity at full speed and the area shakes.
+  /// With reduced motion, only the angry look.
+  void react() {
+    _angryLeft = _seconds(MotionTokens.alertMessage);
+    _mood.value = BallMood.angry;
+    if (!_reducedMotion) {
+      final speed = world.jumpSpeed;
+      world.impulseAll(-world.gravityX * speed, -world.gravityY * speed);
+      _shakeLeft = _seconds(MotionTokens.alertShake);
+    }
+    _awake.value = world.count > 0;
+  }
+
   /// Simulates [dt] seconds (one frame of the view's ticker).
   void advance(double dt) {
     if (!_awake.value) return;
+    _advanceReaction(dt);
     final target = _level.value;
     _drive = _reducedMotion && target > _drive
         ? _drive + (target - _drive) * (1 - math.exp(-dt / _reducedRiseSeconds))
@@ -83,8 +114,30 @@ class PlaygroundViewModel extends ChangeNotifier {
       sensitivity: _settings.settings.sensitivity,
     );
     _frame.value++;
-    if (world.isResting && _drive <= BallWorld.minLevel) _awake.value = false;
+    if (world.isResting && _drive <= BallWorld.minLevel && _angryLeft <= 0) {
+      _awake.value = false;
+    }
   }
+
+  void _advanceReaction(double dt) {
+    if (_angryLeft > 0) {
+      _angryLeft -= dt;
+      if (_angryLeft <= 0) _mood.value = BallMood.calm;
+    }
+    if (_shakeLeft > 0) {
+      _shakeLeft = math.max(0, _shakeLeft - dt);
+      final total = _seconds(MotionTokens.alertShake);
+      final t = total - _shakeLeft;
+      _shake.value = _shakeLeft == 0
+          ? 0
+          : MotionTokens.alertShakeAmplitude *
+                (_shakeLeft / total) *
+                math.sin(2 * math.pi * MotionTokens.alertShakeFrequency * t);
+    }
+  }
+
+  static double _seconds(Duration duration) =>
+      duration.inMicroseconds / Duration.microsecondsPerSecond;
 
   void _layOut() {
     if (_width <= 0 || _height <= 0) return;
@@ -128,6 +181,8 @@ class PlaygroundViewModel extends ChangeNotifier {
     _settings.removeListener(_onSettings);
     _frame.dispose();
     _awake.dispose();
+    _mood.dispose();
+    _shake.dispose();
     super.dispose();
   }
 }

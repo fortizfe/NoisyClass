@@ -60,5 +60,61 @@
   "themeColorBalls": "Colored balls",
   "@themeColorBalls": {
     "description": "HU-02 name of the default theme (theme picker of HU-06)."
+  },
+  "alertMessageShh": "Shhh!",
+  "@alertMessageShh": {
+    "description": "HU-03 block. Alert message, chosen at random among the three; big text shown for about 2 s and announced to screen readers."
+  },
+  "alertMessageTooNoisy": "Too noisy!",
+  "@alertMessageTooNoisy": {
+    "description": "HU-03 alert message."
+  },
+  "alertMessageQuiet": "Quiet, please!",
+  "@alertMessageQuiet": {
+    "description": "HU-03 alert message."
+  },
+  "thresholdLabel": "Threshold {value}",
+  "@thresholdLabel": {
+    "description": "HU-03 visible label under the threshold marker of the meter.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "thresholdAlertOff": "Alert off",
+  "@thresholdAlertOff": {
+    "description": "HU-03 visible label next to the dimmed threshold marker when the alert is turned off (D7)."
+  },
+  "thresholdSemantics": "Threshold: {value}",
+  "@thresholdSemantics": {
+    "description": "HU-03 screen reader value of the threshold control.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "thresholdOffSemantics": "Threshold: {value}, alert off",
+  "@thresholdOffSemantics": {
+    "description": "HU-03 screen reader value of the threshold control with the alert turned off (D7).",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "thresholdAbove": "Above the threshold",
+  "@thresholdAbove": {
+    "description": "HU-03 text next to the ▲ of the meter while the level is over the threshold (never colour alone)."
+  },
+  "thresholdAboveSemantics": "Noise level: {level} out of 100, above the threshold",
+  "@thresholdAboveSemantics": {
+    "description": "HU-03 screen reader label of the meter while the level is over the threshold.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
   }
 }

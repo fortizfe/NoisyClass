@@ -6,6 +6,7 @@ import 'package:noisyclass/app/localization_delegates.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -34,14 +35,30 @@ PlaygroundViewModel playgroundViewModel(
   random: math.Random(1),
 );
 
+/// The alert of [listening]'s level (HU-03), timed by [clock] (seconds).
+AlertViewModel alertViewModel(
+  ListeningViewModel listening,
+  PlaygroundViewModel playground,
+  SettingsRepository settings, {
+  double Function()? clock,
+}) => AlertViewModel(
+  listening: listening,
+  settings: settings,
+  playground: playground,
+  random: math.Random(1),
+  clock: clock ?? () => 0,
+);
+
 /// Pumps [child] inside the app's theme and localizations, with
-/// [listening] and [playground] provided (by default, balls that follow
-/// [listening]), at [size], [devicePixelRatio] and [textScale].
+/// [listening], [playground] and [alert] provided (by default, balls that
+/// follow [listening] and an alert that never fires), at [size],
+/// [devicePixelRatio] and [textScale].
 Future<void> pumpApp(
   WidgetTester tester,
   Widget child, {
   required ListeningViewModel listening,
   PlaygroundViewModel? playground,
+  AlertViewModel? alert,
   Size size = compactSize,
   double devicePixelRatio = 1,
   double textScale = 1,
@@ -55,12 +72,16 @@ Future<void> pumpApp(
   addTearDown(tester.view.reset);
   final balls = playground ?? playgroundViewModel(listening);
   if (playground == null) addTearDown(balls.dispose);
+  final alerts =
+      alert ?? alertViewModel(listening, balls, SettingsRepository());
+  if (alert == null) addTearDown(alerts.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<ListeningViewModel>.value(value: listening),
         ChangeNotifierProvider<PlaygroundViewModel>.value(value: balls),
+        ChangeNotifierProvider<AlertViewModel>.value(value: alerts),
       ],
       child: MaterialApp(
         theme: brightness == Brightness.light

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:provider/provider.dart';
@@ -46,6 +47,15 @@ class AppDependencies extends StatelessWidget {
           create: (context) => PlaygroundViewModel(
             level: context.read<ListeningViewModel>().level,
             settings: context.read<SettingsRepository>(),
+            random: math.Random(),
+          ),
+        ),
+        // HU-03: the noise alert and the threshold control.
+        ChangeNotifierProvider<AlertViewModel>(
+          create: (context) => AlertViewModel(
+            listening: context.read<ListeningViewModel>(),
+            settings: context.read<SettingsRepository>(),
+            playground: context.read<PlaygroundViewModel>(),
             random: math.Random(),
           ),
         ),

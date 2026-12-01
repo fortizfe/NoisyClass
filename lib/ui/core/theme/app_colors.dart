@@ -19,6 +19,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.meterTrack,
     required this.meterTrackHighContrast,
     required this.shadow,
+    required this.shadowLarge,
+    required this.glassHighlight,
+    required this.thresholdMarkerOutline,
   });
 
   static const AppColors light = AppColors(
@@ -36,6 +39,9 @@ class AppColors extends ThemeExtension<AppColors> {
     meterTrack: Color(0x33787880),
     meterTrackHighContrast: Color(0x73787880),
     shadow: Color(0x14000000),
+    shadowLarge: Color(0x1F000000),
+    glassHighlight: Color(0x99FFFFFF),
+    thresholdMarkerOutline: Color(0xFFFFFFFF),
   );
 
   static const AppColors dark = AppColors(
@@ -53,10 +59,16 @@ class AppColors extends ThemeExtension<AppColors> {
     meterTrack: Color(0x5C787880),
     meterTrackHighContrast: Color(0x73787880),
     shadow: Color(0x66000000),
+    shadowLarge: Color(0x66000000),
+    glassHighlight: Color(0x00FFFFFF),
+    thresholdMarkerOutline: Color(0xFF000000),
   );
 
   /// A disabled control (busy while asking for the permission).
   static const double disabledOpacity = 0.4;
+
+  /// The threshold marker with the alert off (D7): still ≥ 3:1.
+  static const double thresholdDimmedOpacity = 0.6;
 
   /// Ball tones of design.md §2.2 (decorative; same in both modes).
   static const List<Color> ballPalette = [
@@ -82,6 +94,10 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// …and a subtle inner rim.
   static const Color ballRim = Color(0x1A000000);
+
+  /// Ink of the faces drawn on balls: the frowning brows of every theme's
+  /// angry look (HU-03, design.md §5), eyes and mouths.
+  static const Color ballInk = Color(0xFF1C1C1E);
 
   final Color canvas;
 
@@ -110,6 +126,19 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color meterTrackHighContrast;
   final Color shadow;
 
+  /// Shadow of big floating glass (the alert capsule).
+  final Color shadowLarge;
+
+  /// Light catching the top edge of floating glass (light mode only).
+  final Color glassHighlight;
+
+  /// Opaque contour of the threshold marker: white in light mode, black in
+  /// dark, so it stands out against the fill even dimmed (design.md §2.1).
+  final Color thresholdMarkerOutline;
+
+  /// The threshold marker on the meter (HU-03).
+  Color get thresholdMarker => labelPrimary;
+
   Color get focusRing => accent;
 
   @override
@@ -137,6 +166,12 @@ class AppColors extends ThemeExtension<AppColors> {
         other.meterTrackHighContrast,
       ),
       shadow: mix(shadow, other.shadow),
+      shadowLarge: mix(shadowLarge, other.shadowLarge),
+      glassHighlight: mix(glassHighlight, other.glassHighlight),
+      thresholdMarkerOutline: mix(
+        thresholdMarkerOutline,
+        other.thresholdMarkerOutline,
+      ),
     );
   }
 }

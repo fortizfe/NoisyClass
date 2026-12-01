@@ -6,6 +6,8 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
+import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/color_ball_skin.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
@@ -185,6 +187,142 @@ void main() {
         highestTop(reduced: true),
         greaterThan(highestTop(reduced: false) + 100),
       );
+    });
+  });
+
+  group('alert reaction (HU-03)', () {
+    final message = MotionTokens.alertMessage.inMicroseconds / 1e6;
+    final shake = MotionTokens.alertShake.inMicroseconds / 1e6;
+
+    /// Balls resting on the floor of a phone's play area. [reduced] is set
+    /// once they rest.
+    PlaygroundViewModel resting({bool reduced = false}) {
+      final vm = create()..resize(390, 600);
+      addTearDown(vm.dispose);
+      run(vm, 12);
+      expect(vm.isAwake, isFalse);
+      vm.reducedMotion = reduced;
+      return vm;
+    }
+
+    test('calm until an alert', () {
+      expect(playground.mood.value, BallMood.calm);
+      expect(playground.shake.value, 0);
+    });
+
+    test('the balls look angry for the life of the message', () {
+      final vm = resting()..react();
+      expect(vm.mood.value, BallMood.angry);
+      run(vm, message - 0.1);
+      expect(vm.mood.value, BallMood.angry);
+      run(vm, 0.2);
+      expect(vm.mood.value, BallMood.calm);
+    });
+
+    /// Every ball leaves along [direction] (+1 down, −1 up), on average at
+    /// nearly full jump speed.
+    void expectJump(PlaygroundViewModel vm, double direction) {
+      var sum = 0.0;
+      for (var i = 0; i < vm.world.count; i++) {
+        final speed = vm.world.vy[i] * direction;
+        expect(speed, greaterThan(vm.world.jumpSpeed * 0.5));
+        sum += speed;
+      }
+      expect(sum / vm.world.count, greaterThan(vm.world.jumpSpeed * 0.8));
+    }
+
+    test('they jump against gravity at full speed, all together', () {
+      final vm = resting()..react();
+      expect(vm.isAwake, isTrue);
+      vm.advance(BallWorld.timeStep);
+      expectJump(vm, -1);
+    });
+
+    test('bubbles (gravity up) jump down', () {
+      final vm = create();
+      addTearDown(vm.dispose);
+      vm.world.setGravityDirection(0, -1);
+      vm.resize(390, 600);
+      run(vm, 12);
+      expect(vm.isAwake, isFalse);
+      vm
+        ..react()
+        ..advance(BallWorld.timeStep);
+      expectJump(vm, 1);
+    });
+
+    test('the play area shakes sideways for 500 ms, at most 6 px, fading', () {
+      final vm = resting()..react();
+      var peakEarly = 0.0;
+      var peakLate = 0.0;
+      final frames = (shake * 60).round();
+      for (var i = 0; i < frames; i++) {
+        vm.advance(1 / 60);
+        final offset = vm.shake.value.abs();
+        expect(offset, lessThanOrEqualTo(MotionTokens.alertShakeAmplitude));
+        if (i < frames / 3) peakEarly = math.max(peakEarly, offset);
+        if (i > frames * 2 / 3) peakLate = math.max(peakLate, offset);
+      }
+      expect(peakEarly, greaterThan(3));
+      expect(peakLate, lessThan(peakEarly / 2));
+      run(vm, 0.1);
+      expect(vm.shake.value, 0);
+    });
+
+    test('it changes direction at 12 Hz (no faster)', () {
+      final vm = resting()..react();
+      var signChanges = 0;
+      var last = 0.0;
+      // 1 ms steps: every crossing is seen.
+      for (var i = 0; i < (shake * 1000).round(); i++) {
+        vm.advance(0.001);
+        final now = vm.shake.value;
+        if (now != 0 && last != 0 && now.sign != last.sign) signChanges++;
+        if (now != 0) last = now;
+      }
+      // 12 cycles per second = 24 crossings per second → 12 in 500 ms.
+      expect(signChanges, inInclusiveRange(10, 12));
+    });
+
+    test('the angry look alone keeps frames coming, then they stop', () {
+      // No jump (reduced motion at the alert), so nothing else moves.
+      final vm = resting(reduced: true)
+        ..react()
+        ..reducedMotion = false;
+      run(vm, message - 0.1);
+      expect(vm.isAwake, isTrue);
+      run(vm, 2);
+      expect(vm.mood.value, BallMood.calm);
+      expect(vm.isAwake, isFalse);
+    });
+
+    test('another alert while angry starts the 2 s again', () {
+      final vm = resting()..react();
+      run(vm, message - 0.5);
+      vm.react();
+      run(vm, 1);
+      expect(vm.mood.value, BallMood.angry);
+    });
+
+    test('reduced motion: only the angry look, no jump and no shake', () {
+      final vm = resting(reduced: true);
+      final before = List.generate(vm.world.count, (i) => vm.world.y[i]);
+      vm.react();
+      expect(vm.mood.value, BallMood.angry);
+      for (var i = 0; i < 30; i++) {
+        vm.advance(1 / 60);
+        expect(vm.shake.value, 0);
+      }
+      for (var i = 0; i < vm.world.count; i++) {
+        expect(vm.world.y[i], closeTo(before[i], 1));
+      }
+    });
+
+    test('each change of look is drawn', () {
+      final vm = resting()..react();
+      final before = vm.frame.value;
+      vm.advance(1 / 60);
+      expect(vm.frame.value, before + 1);
     });
   });
 

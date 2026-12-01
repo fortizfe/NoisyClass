@@ -72,13 +72,13 @@ void main() {
       await pumpMain(tester);
       expect(find.text('0'), findsOneWidget);
       expect(meterBar(tester).value, 0);
+      expect(find.text('Noise level'), findsOneWidget);
 
       await makeNoise(tester);
 
       expect(shownLevel(), greaterThan(0));
       expect(find.text('${shownLevel()}'), findsOneWidget);
       expect(meterBar(tester).value, shownLevel());
-      expect(find.text('Noise level'), findsOneWidget);
     });
 
     testWidgets('the bar follows the level smoothly, not in jumps', (
@@ -105,7 +105,8 @@ void main() {
       await pumpMain(tester);
       await makeNoise(tester);
 
-      final label = 'Noise level: ${shownLevel()} out of 100';
+      // (Over the default threshold it adds ", above the threshold".)
+      final label = RegExp('^Noise level: ${shownLevel()} out of 100');
       expect(find.bySemanticsLabel(label), findsOneWidget);
       final node = tester.getSemantics(find.bySemanticsLabel(label));
       expect(node.flagsCollection.isLiveRegion, isFalse);
@@ -153,6 +154,8 @@ void main() {
       tester,
     ) async {
       await pumpMain(tester);
+      // Top to bottom: the threshold marker (HU-03), then the switch.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pumpAndSettle();
@@ -255,7 +258,12 @@ void main() {
       tester,
     ) async {
       await pumpMain(tester);
-      expect(find.byType(Scrollable), findsNothing);
+      // Nothing to scroll (the view only scrolls with large text).
+      for (final scrollable in tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      )) {
+        expect(scrollable.position.maxScrollExtent, 0);
+      }
       final screen = tester.getRect(find.byType(MainScreen));
       for (final finder in [
         find.byType(MeterBar),

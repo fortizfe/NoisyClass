@@ -30,7 +30,7 @@ Vidrio = relleno translúcido sobre el fondo. Los ratios se calculan con el colo
 | `over` (por encima del umbral) | `#D70015` | `#FF6961` | sobre vidrio 5,25 / 6,41 · acuático 4,94 / 5,55 |
 | `onOver` | `#FFFFFF` | `#000000` | 5,38 / 7,45 |
 | `meterTrack` | `#787880` α 0,20 | `#787880` α 0,36 | decorativo: la información la dan el relleno y el número |
-| `thresholdMarker` | `labelPrimary` | `labelPrimary` + contorno 1,5 px `#000000` | contra relleno `accent`: 3,87 (negro) / 7,42 (contorno negro; el blanco solo daría 2,83) · contra vidrio 20,5 / 18,1 · atenuada al 60 % (alerta desactivada): 5,69 / 7,09 (≥ 3:1 UI) |
+| `thresholdMarker` | `labelPrimary` + contorno opaco 1,5 px `#FFFFFF` | `labelPrimary` + contorno opaco 1,5 px `#000000` | el contorno da el contraste contra el relleno: 5,42 sobre `accent` y 5,38 sobre `over` (claro) / 7,42 y 7,45 (oscuro); contra vidrio 20,5 / 18,1. Atenuada al 60 % (alerta desactivada) solo se atenúa la barra: el contorno sigue opaco, así que sobre el relleno se mantiene ≥ 3:1 (revisión del PR #5, 2026-12-01; antes en claro no había contorno y quedaba a 2,67:1) |
 | `focusRing` (2 px, separación 2 px) | `accent` | `accent` | contra `canvas`: 4,86 / 7,42 |
 
 - Todo texto que se usa para leer cumple ≥ 4,5:1; todo componente de UI ≥ 3:1, en ambos modos y sobre el fondo acuático.
@@ -90,7 +90,7 @@ Las bolas son decorativas (no transmiten información por sí mismas): no se les
 | `meterFollow` | 120 ms ease-out | Barra del nivel entre muestras |
 | `sheet` | muelle 0,35 s, rebote 0 | Hoja y panel de ajustes (entra y sale por el mismo lado) |
 | `alertIn` | muelle 0,45 s, rebote 0,35; escala 0,6→1 + opacidad | Aparición del mensaje (rebote justificado: es el momento lúdico) |
-| `alertOut` | 250 ms ease-in; escala 1→0,96 + opacidad | Salida del mensaje |
+| `alertOut` | 250 ms ease-out fuerte `Cubic(0.23, 1, 0.32, 1)` (la curva de `press`); escala 1→0,96 + opacidad. Decisión del usuario 2026-11-30: ease-out en lugar de ease-in | Salida del mensaje |
 | `alertShake` | 500 ms, 6 px con caída lineal, 12 Hz, solo traslación | Temblor de las bolas |
 | `themeSwap` | 250 ms: 120 ms fundido a 0 → cambio → 130 ms a 1 | Cambio de tema |
 | `bubblePop` | 180 ms: anillo 1→1,35 + opacidad a 0 | Reventar burbuja |
