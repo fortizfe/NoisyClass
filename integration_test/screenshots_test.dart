@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
@@ -30,8 +31,14 @@ import '../test/fakes/pcm.dart';
 ///   --dart-define=NOISYCLASS_SCREENSHOTS=true
 /// ```
 /// The PNGs go to the app's temporary directory (inside its sandbox
-/// container on macOS); the test prints where.
+/// container on macOS); the test prints where. Another theme (HU-08):
+/// `--dart-define=NOISYCLASS_SCREENSHOTS_THEME=faces` (a `BallThemeId`
+/// name; coloured balls by default); its name prefixes the files.
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_SCREENSHOTS');
+const String _themeName = String.fromEnvironment(
+  'NOISYCLASS_SCREENSHOTS_THEME',
+  defaultValue: 'colorBalls',
+);
 
 const Map<String, Size> _sizes = {
   'compact': Size(390, 844),
@@ -71,7 +78,7 @@ void main() {
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     output.createSync(recursive: true);
-    File('${output.path}/$name.png')
+    File('${output.path}/${_themeName}_$name.png')
         .writeAsBytesSync(png!.buffer.asUint8List());
   }
 
@@ -91,7 +98,11 @@ void main() {
             key: key,
             child: App(
               microphone: microphone,
-              settings: SettingsRepository(),
+              settings: SettingsRepository(
+                initial: AppSettings(
+                  themeId: BallThemeId.values.byName(_themeName),
+                ),
+              ),
               tilt: FakeTiltService(),
               sounds: FakeAlertSoundPlayer(),
             ),
@@ -143,10 +154,14 @@ void main() {
           RepaintBoundary(
             key: key,
             child: App(
-              tilt: FakeTiltService(),
               sounds: FakeAlertSoundPlayer(),
               microphone: microphone,
-              settings: SettingsRepository(),
+              settings: SettingsRepository(
+                initial: AppSettings(
+                  themeId: BallThemeId.values.byName(_themeName),
+                ),
+              ),
+              tilt: FakeTiltService(),
             ),
           ),
         );
