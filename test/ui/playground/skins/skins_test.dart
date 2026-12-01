@@ -11,6 +11,7 @@ import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
+import 'package:noisyclass/ui/playground/skins/number_ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/sprite_atlas.dart';
 
 /// The themes of HU-08 (design.md §5, plan.md theme table).
@@ -102,7 +103,99 @@ void main() {
       expectNames(skin, es: 'Caras', en: 'Faces');
     });
   });
+
+  group('Numbers', () {
+    const skin = NumberBallSkin();
+    const ink = Color(0xFF1C1C1E);
+    const white = Color(0xFFFFFFFF);
+
+    test('1 to 10, bigger, falls and never turns (always upright)', () {
+      expect(skin.id, BallThemeId.numbers);
+      expect(skin.variantCount, 10);
+      expect(
+        [for (var v = 0; v < 10; v++) skin.numeralOf(v)],
+        [for (var n = 1; n <= 10; n++) '$n'],
+      );
+      expect(skin.numeralOf(13), '4', reason: 'variant % 10');
+      expect(skin.profile.sizeFactor, 1.15);
+      expect(skin.profile.gravityDirection, 1);
+      expect(skin.profile.rolls, isFalse);
+      expect(skin.profile.popsOnTouch, isFalse);
+      expect(BallSkins.of(BallThemeId.numbers), same(skin));
+    });
+
+    test('the numeral is legible on its ball: contrast ≥ 4.5:1 (AA)', () {
+      for (var v = 0; v < 10; v++) {
+        final ball = AppColors.ballPalette[v];
+        expect(
+          contrast(skin.inkOf(v), ball),
+          greaterThanOrEqualTo(4.5),
+          reason: 'number ${v + 1}',
+        );
+        // The table of design.md §2.2: white on blue, indigo and purple.
+        expect(skin.inkOf(v), [6, 7, 8].contains(v) ? white : ink);
+      }
+    });
+
+    paintsEverything(skin);
+
+    testWidgets('discs of the palette with the numeral in its ink', (
+      tester,
+    ) async {
+      final cells = await rasterise(tester, skin);
+      for (var v = 0; v < 10; v++) {
+        // Left of the numeral, inside the ring: the ball's colour.
+        expect(
+          cells.rgb(v, BallMood.calm, -0.75, 0),
+          rgbOf(AppColors.ballPalette[v]),
+          reason: 'number ${v + 1}',
+        );
+        final cell = atlasCellArea(cells);
+        expect(
+          cells.count(v, BallMood.calm, skin.inkOf(v)),
+          greaterThan(0.03 * cell),
+          reason: 'numeral ${v + 1} in its ink',
+        );
+      }
+      for (var a = 0; a < 10; a++) {
+        for (var b = a + 1; b < 10; b++) {
+          expect(cells.difference(a, b, BallMood.calm), greaterThan(0.01));
+        }
+      }
+    });
+
+    testWidgets('angry: frowning brows over the numeral, in its ink', (
+      tester,
+    ) async {
+      final cells = await rasterise(tester, skin);
+      for (var v = 0; v < 10; v++) {
+        // Outer half of the left brow, above the numeral.
+        expect(
+          cells.rgb(v, BallMood.angry, -0.41, -0.605),
+          rgbOf(skin.inkOf(v)),
+          reason: 'brow of ${v + 1}',
+        );
+        expect(
+          cells.rgb(v, BallMood.calm, -0.41, -0.605),
+          rgbOf(AppColors.ballPalette[v]),
+          reason: 'calm ${v + 1} has no brow',
+        );
+        // The numeral is still there.
+        expect(
+          cells.count(v, BallMood.angry, skin.inkOf(v)),
+          greaterThan(0.03 * atlasCellArea(cells)),
+        );
+      }
+    });
+
+    test('named in both languages', () {
+      expectNames(skin, es: 'Números', en: 'Numbers');
+    });
+  });
 }
+
+double atlasCellArea(AtlasCells cells) =>
+    cells.atlas.cellSize * cells.atlas.cellSize;
 
 /// Paints every variant in every mood at a tiny, a normal and a huge
 /// radius, in light and dark, and builds its atlas at ×1 and ×3.
