@@ -25,8 +25,12 @@ void main() {
   testWidgets('settings changed in the panel survive a restart', (
     tester,
   ) async {
-    // A clean device.
+    // A clean device, and clean again at the end even if the test fails.
+    // (It shares the installed app's storage: same bundle id.)
     await (await SettingsRepository.load()).reset();
+    if (!_keep) {
+      addTearDown(() async => (await SettingsRepository.load()).reset());
+    }
 
     // First run: the defaults, changed in the panel.
     await tester.pumpWidget(
@@ -85,6 +89,5 @@ void main() {
     );
 
     await tester.pumpWidget(const SizedBox());
-    if (!_keep) await reloaded.reset();
   });
 }

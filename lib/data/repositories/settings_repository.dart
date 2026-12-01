@@ -25,6 +25,12 @@ class SettingsRepository extends ChangeNotifier {
         cacheOptions: SharedPreferencesWithCacheOptions(allowList: _keys),
       );
     } on Object catch (error, stack) {
+      // ponytail: on Linux and Windows the settings are a JSON file that
+      // the plugin does not write atomically; a truncated one makes this
+      // throw on every start, and the app keeps its defaults without saving.
+      // It cannot be repaired from here (no file access in lib/): the README
+      // says which file to delete. Upgrade path: a shared_preferences
+      // version with atomic writes, or a recovery in the plugin.
       _report(error, stack, 'while reading the settings');
       return SettingsRepository();
     }

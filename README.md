@@ -80,6 +80,13 @@ Settings are kept on the device only (NSUserDefaults, Android
 SharedPreferences, the browser's localStorage, a file in the app's support
 folder on Windows and Linux) and survive restarts; nothing is sent anywhere.
 
+If NoisyClass on Windows or Linux starts with the default settings every
+time and no longer keeps changes, its settings file may be damaged (for
+example after a power cut while saving). Close the app and delete it:
+
+- Linux: `~/.local/share/io.github.fortizfe.noisyclass/shared_preferences.json`
+- Windows: `%APPDATA%\NoisyClass contributors\NoisyClass\shared_preferences.json`
+
 ### Linux runtime
 
 Audio capture uses PulseAudio's tools and FFmpeg; the alert sounds (HU-04)
@@ -99,6 +106,11 @@ flutter analyze --fatal-infos --fatal-warnings
 flutter test --coverage                  # unit + widget tests
 flutter test integration_test -d macos   # or -d linux / -d windows / a device
 ```
+
+The integration tests run the real app on the device: they use the same
+settings storage as an installed NoisyClass with the same id. The settings
+test resets it before and after running, so an installed copy on that
+device loses its saved settings.
 
 CI (`.github/workflows/ci.yml`) runs the same checks on every pull request,
 greps `lib/` for network and disk-write APIs, requires ≥ 80 % line coverage
