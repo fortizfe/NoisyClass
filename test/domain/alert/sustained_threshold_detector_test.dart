@@ -57,7 +57,13 @@ void main() {
 
     test('equal to the threshold is not over it', () {
       expect(feed(60, from: 0, to: 10), isEmpty);
-      expect(feed(60.4, from: 10.1, to: 20), isNotEmpty);
+      expect(feed(61, from: 10.1, to: 20), isNotEmpty);
+    });
+
+    test('60.4 with threshold 60 shows "60": not over, no alert', () {
+      expect(feed(60.4, from: 0, to: 10), isEmpty);
+      // 60.5 shows "61": over.
+      expect(feed(60.5, from: 10.1, to: 12.1), hasLength(1));
     });
   });
 
