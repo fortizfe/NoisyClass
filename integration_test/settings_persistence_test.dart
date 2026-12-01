@@ -29,7 +29,7 @@ void main() {
     // (It shares the installed app's storage: same bundle id.)
     await (await SettingsRepository.load()).reset();
     if (!_keep) {
-      addTearDown(() async => (await SettingsRepository.load()).reset());
+      addTearDown(() async => await (await SettingsRepository.load()).reset());
     }
 
     // First run: the defaults, changed in the panel.
