@@ -5,14 +5,16 @@ import 'package:material_ui/material_ui.dart';
 /// numerals, whose ink is chosen for ≥ 4.5:1 (design.md §2.2).
 abstract final class BallArtColors {
   /// Faces: flat discs in six system tones (yellow, orange, pink, green,
-  /// cyan, purple; the same values as `AppColors.ballPalette`).
+  /// cyan, purple). The first five are those of `AppColors.ballPalette`;
+  /// the purple is the lighter system purple, so the ink of the face reads
+  /// better on it (user decision 2026-12-01; faces only).
   static const List<Color> faceTones = [
     Color(0xFFFFCC00),
     Color(0xFFFF9500),
     Color(0xFFFF2D55),
     Color(0xFF34C759),
     Color(0xFF32ADE6),
-    Color(0xFF8944AB),
+    Color(0xFFAF52DE),
   ];
 
   /// Angry faces blush: red at 25 %.
