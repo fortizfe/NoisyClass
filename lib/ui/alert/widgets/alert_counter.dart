@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
@@ -47,6 +48,17 @@ class AlertCounter extends StatelessWidget {
     final colors = context.appColors;
     final count = context.select<AlertViewModel, int>((a) => a.count);
     void onReset() => unawaited(_confirmReset(context));
+    final numberStyle =
+        (showLabel
+                ? AppTypography.counterExpanded
+                : AppTypography.counterCompact)
+            .copyWith(color: colors.labelPrimary);
+    // Already large text in the strip: up to 130 %, like the meter's
+    // number (design.md §2.3).
+    final numberScaler = showLabel
+        ? MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: AppTypography.numberMaxTextScale)
+        : MediaQuery.textScalerOf(context);
 
     final reading = Semantics(
       container: true,
@@ -70,41 +82,40 @@ class AlertCounter extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            '$count',
-            // Already large text in the strip: up to 130 %, like the
-            // meter's number (design.md §2.3).
-            textScaler: showLabel
-                ? MediaQuery.textScalerOf(context)
-                      .clamp(maxScaleFactor: AppTypography.numberMaxTextScale)
-                : null,
-            style:
-                (showLabel
-                        ? AppTypography.counterExpanded
-                        : AppTypography.counterCompact)
-                    .copyWith(color: colors.labelPrimary),
-          ),
+          Text('$count', textScaler: numberScaler, style: numberStyle),
         ],
       ),
     );
 
-    // The label gives way first: the reset button stays next to the
-    // number, so the counter is never taller than one control.
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
-            child: reading,
+    if (!showLabel) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: _padded(reading)),
+          ControlButton(
+            icon: Icons.restart_alt_rounded,
+            label: l10n.alertCounterResetLabel,
+            onPressed: onReset,
           ),
-        ),
-        if (showLabel) ...[
+        ],
+      );
+    }
+    // Room goes to the number first, then the button (its label wraps only
+    // if it must, like the microphone's), then the label, which fades.
+    final numberWidth = _widthOf(context, '$count', numberStyle, numberScaler);
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: _padded(reading)),
           const SizedBox(width: AppSpacing.xs),
-          // In the narrowest strip with large text its label wraps, like
-          // the microphone's, instead of pushing the meter out.
-          Flexible(
-            flex: 2,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.max(
+                AppSpacing.minTarget,
+                constraints.maxWidth - numberWidth - 3 * AppSpacing.xs,
+              ),
+            ),
             child: LabeledControlButton(
               icon: Icons.restart_alt_rounded,
               label: l10n.alertCounterReset,
@@ -112,13 +123,34 @@ class AlertCounter extends StatelessWidget {
               onPressed: onReset,
             ),
           ),
-        ] else
-          ControlButton(
-            icon: Icons.restart_alt_rounded,
-            label: l10n.alertCounterResetLabel,
-            onPressed: onReset,
-          ),
-      ],
+        ],
+      ),
     );
+  }
+
+  static Widget _padded(Widget reading) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
+    child: reading,
+  );
+
+  /// Width of [text] as the number shows it.
+  static double _widthOf(
+    BuildContext context,
+    String text,
+    TextStyle style,
+    TextScaler scaler,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 }
