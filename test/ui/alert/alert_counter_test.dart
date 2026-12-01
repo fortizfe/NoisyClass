@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoAlertDialog;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
+import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
@@ -209,6 +211,86 @@ void main() {
       );
       await alerts(tester, 12);
       expect(tester.getSize(find.byType(AlertCounter)).height, 48);
+    });
+  }
+
+  testWidgets('expanded with room: the whole label shows (it only fades '
+      'when short of room)', (tester) async {
+    await listening().start();
+    await pumpApp(
+      tester,
+      const Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 560,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AlertCounter(showLabel: true),
+            ),
+          ),
+        ),
+      ),
+      listening: listening(),
+      playground: playground(),
+      alert: alert(),
+      size: expandedSize,
+    );
+    await alerts(tester, 12);
+    final label = tester.renderObject<RenderParagraph>(
+      find.text('Alerts this session'),
+    );
+    expect(label.debugHasOverflowShader, isFalse);
+    expect(find.text('Reset'), findsOneWidget);
+  });
+
+  testWidgets('expanded, narrow and at 200 %: the number stays whole, the '
+      'label fades, nothing overflows', (tester) async {
+    await listening().start();
+    await pumpApp(
+      tester,
+      const Scaffold(
+        body: Center(
+          child: SizedBox(width: 260, child: AlertCounter(showLabel: true)),
+        ),
+      ),
+      listening: listening(),
+      playground: playground(),
+      alert: alert(),
+      size: expandedSize,
+      textScale: 2,
+    );
+    await alerts(tester, 12);
+    expect(tester.takeException(), isNull);
+    final number = tester.renderObject<RenderParagraph>(find.text('12'));
+    expect(number.debugHasOverflowShader, isFalse);
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text('Alerts this session'))
+          .debugHasOverflowShader,
+      isTrue,
+    );
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('Material dialog on the elevated surface, '
+        '${brightness.name} (never black on black)', (tester) async {
+      await pumpCounter(tester, brightness: brightness);
+      await tester.tap(resetButton());
+      await tester.pumpAndSettle();
+      final surface = tester
+          .widget<Material>(
+            find
+                .descendant(
+                  of: find.byType(Dialog),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color;
+      final colors = brightness == Brightness.light
+          ? AppColors.light
+          : AppColors.dark;
+      expect(surface, colors.glassSolid);
     });
   }
 
