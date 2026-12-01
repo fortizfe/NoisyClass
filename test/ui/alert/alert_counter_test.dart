@@ -275,6 +275,7 @@ void main() {
     testWidgets('Material dialog on the elevated surface, '
         '${brightness.name} (never black on black)', (tester) async {
       await pumpCounter(tester, brightness: brightness);
+      await alerts(tester, 1);
       await tester.tap(resetButton());
       await tester.pumpAndSettle();
       final surface = tester
@@ -291,6 +292,47 @@ void main() {
           ? AppColors.light
           : AppColors.dark;
       expect(surface, colors.glassSolid);
+    });
+  }
+
+  // Nothing to reset at 0: the button is off until the first alert.
+  for (final showLabel in [false, true]) {
+    testWidgets('${showLabel ? 'expanded' : 'compact'}: Reset is disabled at '
+        '0 (no tap, no focus, announced as disabled) and on after an alert', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpCounter(
+        tester,
+        showLabel: showLabel,
+        size: showLabel ? expandedSize : compactSize,
+      );
+      final button = find.semantics.byLabel('Reset counter');
+      expect(
+        button,
+        isSemantics(isButton: true, isEnabled: false, hasTapAction: false),
+      );
+      final target = showLabel ? find.text('Reset') : resetButton();
+      await tester.tap(target, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Reset counter?'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(focusIsOn(tester, target), isFalse);
+
+      await alerts(tester, 1);
+      expect(
+        button,
+        isSemantics(isButton: true, isEnabled: true, hasTapAction: true),
+      );
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      expect(find.text('Reset counter?'), findsOneWidget);
+      await tester.tap(find.text('Reset').last);
+      await tester.pumpAndSettle();
+      expect(alert().count, 0);
+      expect(button, isSemantics(isButton: true, isEnabled: false));
+      handle.dispose();
     });
   }
 
@@ -323,6 +365,7 @@ void main() {
       tester,
     ) async {
       await pumpCounter(tester);
+      await alerts(tester, 1);
       await tester.tap(resetButton());
       await tester.pumpAndSettle();
       final apple = switch (defaultTargetPlatform) {
