@@ -12,6 +12,7 @@ import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
+import 'package:noisyclass/ui/main/widgets/meter_value_text.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 
 import '../../fakes/fake_microphone_service.dart';
@@ -64,6 +65,13 @@ void main() {
 
   int shownLevel() => listening().level.value.round();
 
+  /// [text] in the meter's number (the alert counter of HU-05 shows a
+  /// number too).
+  Finder meterNumber(String text) => find.descendant(
+    of: find.byType(MeterValueText),
+    matching: find.text(text),
+  );
+
   MeterBar meterBar(WidgetTester tester) =>
       tester.widget<MeterBar>(find.byType(MeterBar));
 
@@ -72,14 +80,14 @@ void main() {
       tester,
     ) async {
       await pumpMain(tester);
-      expect(find.text('0'), findsOneWidget);
+      expect(meterNumber('0'), findsOneWidget);
       expect(meterBar(tester).value, 0);
       expect(find.text('Noise level'), findsOneWidget);
 
       await makeNoise(tester);
 
       expect(shownLevel(), greaterThan(0));
-      expect(find.text('${shownLevel()}'), findsOneWidget);
+      expect(meterNumber('${shownLevel()}'), findsOneWidget);
       expect(meterBar(tester).value, shownLevel());
     });
 
@@ -353,7 +361,7 @@ void main() {
       tester,
     ) async {
       await pumpMain(tester, size: expandedSize);
-      final number = tester.widget<Text>(find.text('0'));
+      final number = tester.widget<Text>(meterNumber('0'));
       expect(number.style!.fontSize, greaterThanOrEqualTo(88));
     });
 

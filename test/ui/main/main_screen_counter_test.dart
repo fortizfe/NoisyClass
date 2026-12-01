@@ -1,0 +1,237 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
+import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
+import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/main/widgets/main_controls.dart';
+import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
+
+import '../../fakes/fake_clock.dart';
+import '../../fakes/fake_microphone_service.dart';
+import '../../fakes/pcm.dart';
+import '../../helpers/pump_app.dart';
+
+/// The alert counter on the real main screen (HU-05).
+void main() {
+  late FakeMicrophoneService microphone;
+  late FakeClock clock;
+  late SettingsRepository settings;
+  ListeningViewModel? listeningCreated;
+  PlaygroundViewModel? playgroundCreated;
+  AlertViewModel? alertCreated;
+
+  ListeningViewModel listening() =>
+      listeningCreated ??= listeningViewModel(microphone);
+  PlaygroundViewModel playground() => playgroundCreated ??= playgroundViewModel(
+    listening(),
+    settings: settings,
+  );
+  AlertViewModel alert() => alertCreated ??= alertViewModel(
+    listening(),
+    playground(),
+    settings,
+    clock: clock.call,
+  );
+
+  setUp(() {
+    microphone = FakeMicrophoneService();
+    clock = FakeClock();
+    settings = SettingsRepository();
+    listeningCreated = null;
+    playgroundCreated = null;
+    alertCreated = null;
+  });
+
+  tearDown(() {
+    alertCreated?.dispose();
+    playgroundCreated?.dispose();
+    listeningCreated?.dispose();
+  });
+
+  Future<void> pumpMain(
+    WidgetTester tester, {
+    Size size = compactSize,
+    Brightness brightness = Brightness.light,
+  }) async {
+    await listening().start();
+    await pumpApp(
+      tester,
+      const MainScreen(),
+      listening: listening(),
+      playground: playground(),
+      alert: alert(),
+      size: size,
+      brightness: brightness,
+    );
+  }
+
+  /// Loud for 2 s (fake clock): the alert fires and settles on screen.
+  Future<void> shout(WidgetTester tester) async {
+    final before = alert().count;
+    while (alert().count == before) {
+      clock.advance(0.1);
+      microphone.emit(loudPcm(rms: 0.3));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+  }
+
+  /// The dialog's entry or exit (the balls never settle).
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+  }
+
+  Finder inCounter(String text) =>
+      find.descendant(of: find.byType(AlertCounter), matching: find.text(text));
+
+  Finder strip() => find
+      .ancestor(of: find.byType(MeterBar), matching: find.byType(GlassSurface))
+      .last;
+
+  testWidgets('compact: in the control bar, at 0 when the screen opens', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpMain(tester);
+    expect(
+      find.descendant(
+        of: find.byType(MainControls),
+        matching: find.byType(AlertCounter),
+      ),
+      findsOneWidget,
+    );
+    expect(find.semantics.byLabel('Alerts this session: 0'), findsOne);
+    expect(tester.getSize(findTooltip('Reset counter')), const Size(48, 48));
+    handle.dispose();
+  });
+
+  testWidgets('expanded: in the meter strip, with its labels', (tester) async {
+    await pumpMain(tester, size: expandedSize);
+    expect(
+      find.descendant(of: strip(), matching: find.byType(AlertCounter)),
+      findsOneWidget,
+    );
+    expect(find.text('Alerts this session'), findsOneWidget);
+    expect(find.text('Reset'), findsOneWidget);
+  });
+
+  for (final size in [compactSize, expandedSize]) {
+    testWidgets('at $size it never covers the balls or the alert, and the '
+        'strip keeps its height', (tester) async {
+      await pumpMain(tester, size: size);
+      final stripHeight = tester.getSize(strip()).height;
+      final area = tester.getRect(find.byType(PlaygroundView));
+      final counter = tester.getRect(find.byType(AlertCounter));
+      expect(counter.overlaps(area), isFalse);
+
+      await shout(tester);
+      expect(inCounter('1'), findsOneWidget);
+      expect(tester.getSize(strip()).height, stripHeight);
+    });
+  }
+
+  testWidgets(
+    'when an alert fires, screen readers hear the message only once and '
+    'nothing about the counter',
+    (tester) async {
+      await pumpMain(tester);
+      tester.takeAnnouncements();
+      await shout(tester);
+      final announcements = tester.takeAnnouncements();
+      expect(announcements, hasLength(1));
+      expect(announcements.single.assertiveness, Assertiveness.assertive);
+      expect(announcements.single.message, isNot(contains('Alerts')));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    }),
+  );
+
+  testWidgets('Android: the alert is the only live region', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpMain(tester);
+    await shout(tester);
+    expect(
+      find.semantics.byPredicate((node) => node.flagsCollection.isLiveRegion),
+      findsOne,
+    );
+    expect(defaultTargetPlatform, TargetPlatform.android);
+    handle.dispose();
+  });
+
+  testWidgets(
+    'small phone 320×640, text at 200 %, with two more buttons in the bar '
+    '(HU-06, HU-10): the number and Reset stay whole, nothing overflows',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await listening().start();
+      await pumpApp(
+        tester,
+        // The bar as it will be: microphone, counter, full screen and
+        // settings (stand-ins), between the screen margins.
+        const Scaffold(
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(dimension: 48),
+                  Flexible(child: AlertCounter()),
+                  SizedBox.square(dimension: 48),
+                  SizedBox.square(dimension: 48),
+                ],
+              ),
+            ),
+          ),
+        ),
+        listening: listening(),
+        playground: playground(),
+        alert: alert(),
+        size: const Size(320, 640),
+        textScale: 2,
+        locale: const Locale('es'),
+      );
+      await shout(tester);
+      expect(tester.takeException(), isNull);
+      final screen = Offset.zero & const Size(320, 640);
+      final number = tester.getRect(inCounter('1'));
+      expect(screen.contains(number.topLeft), isTrue);
+      expect(screen.contains(number.bottomRight), isTrue);
+      final reset = tester.getRect(findTooltip('Reiniciar contador'));
+      expect(reset.size, const Size(48, 48));
+      expect(screen.contains(reset.bottomRight), isTrue);
+      // The full text stays with screen readers.
+      expect(find.semantics.byLabel('Avisos en esta sesión: 1'), findsOne);
+      handle.dispose();
+    },
+  );
+
+  testWidgets('reset from the main screen, after confirming', (tester) async {
+    await pumpMain(tester);
+    await shout(tester);
+    await shout(tester);
+    expect(alert().count, 2);
+    expect(inCounter('2'), findsOneWidget);
+    await tester.tap(findTooltip('Reset counter'));
+    await settle(tester);
+    await tester.tap(find.text('Reset'));
+    await settle(tester);
+    expect(alert().count, 0);
+    expect(inCounter('0'), findsOneWidget);
+  });
+}

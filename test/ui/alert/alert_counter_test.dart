@@ -199,6 +199,19 @@ void main() {
     });
   });
 
+  for (final showLabel in [false, true]) {
+    testWidgets('${showLabel ? 'expanded' : 'compact'}: one row, as tall as a '
+        'control (it never makes the bar or the strip taller)', (tester) async {
+      await pumpCounter(
+        tester,
+        showLabel: showLabel,
+        size: showLabel ? expandedSize : compactSize,
+      );
+      await alerts(tester, 12);
+      expect(tester.getSize(find.byType(AlertCounter)).height, 48);
+    });
+  }
+
   group('reset, confirmed in a dialog', () {
     testWidgets('Cancel keeps the count; Reset puts it back to 0', (
       tester,
