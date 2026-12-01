@@ -60,5 +60,202 @@
   "themeColorBalls": "Colored balls",
   "@themeColorBalls": {
     "description": "HU-02 name of the default theme (theme picker of HU-06)."
-  }
+  },
+  "alertMessageShh": "Shhh!",
+  "@alertMessageShh": {
+    "description": "HU-03 block. Alert message, chosen at random among the three; big text shown for about 2 s and announced to screen readers."
+  },
+  "alertMessageTooNoisy": "Too noisy!",
+  "@alertMessageTooNoisy": {
+    "description": "HU-03 alert message."
+  },
+  "alertMessageQuiet": "Quiet, please!",
+  "@alertMessageQuiet": {
+    "description": "HU-03 alert message."
+  },
+  "thresholdLabel": "Threshold {value}",
+  "@thresholdLabel": {
+    "description": "HU-03 visible label under the threshold marker of the meter.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "thresholdAlertOff": "Alert off",
+  "@thresholdAlertOff": {
+    "description": "HU-03 visible label next to the dimmed threshold marker when the alert is turned off (D7)."
+  },
+  "thresholdSemantics": "Threshold: {value}",
+  "@thresholdSemantics": {
+    "description": "HU-03 screen reader value of the threshold control.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "thresholdOffSemantics": "Threshold: {value}, alert off",
+  "@thresholdOffSemantics": {
+    "description": "HU-03 screen reader value of the threshold control with the alert turned off (D7).",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "thresholdAbove": "Above the threshold",
+  "@thresholdAbove": {
+    "description": "HU-03 text next to the ▲ of the meter while the level is over the threshold (never colour alone)."
+  },
+  "thresholdAboveSemantics": "Noise level: {level} out of 100, above the threshold",
+  "@thresholdAboveSemantics": {
+    "description": "HU-03 screen reader label of the meter while the level is over the threshold.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "HU-06 title of the settings panel and label of the button that opens it."
+  },
+  "settingsClose": "Close",
+  "settingsSectionAlert": "Alert",
+  "@settingsSectionAlert": {
+    "description": "HU-06 section header (shown in capitals)."
+  },
+  "settingsAlertEnabled": "Alert",
+  "@settingsAlertEnabled": {
+    "description": "HU-06 switch: show alerts over the threshold."
+  },
+  "settingsThreshold": "Threshold",
+  "settingsThresholdValue": "{value} out of 100",
+  "@settingsThresholdValue": {
+    "description": "HU-06 screen reader value of the threshold slider.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSustain": "Time over the threshold",
+  "settingsCooldown": "Pause between alerts",
+  "settingsSecondsShort": "{value} s",
+  "@settingsSecondsShort": {
+    "description": "HU-06 seconds, shown next to a slider.",
+    "placeholders": {
+      "value": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsSeconds": "{value, plural, =1{1 second} other{{value} seconds}}",
+  "@settingsSeconds": {
+    "description": "HU-06 screen reader value of a slider in seconds.",
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsSectionAnimation": "Animation",
+  "settingsTheme": "Theme",
+  "settingsSensitivity": "Sensitivity",
+  "settingsPercent": "{value}%",
+  "@settingsPercent": {
+    "description": "HU-06 sensitivity value.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsBallCount": "Number of balls",
+  "settingsBallCountAutomatic": "Automatic",
+  "@settingsBallCountAutomatic": {
+    "description": "HU-06 switch: as many balls as suit the screen."
+  },
+  "settingsBallCountValue": "{value} balls",
+  "@settingsBallCountValue": {
+    "description": "HU-06 screen reader value of the ball count slider (25 or more).",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsReduceMotion": "Reduce motion",
+  "settingsReduceMotionBySystem": "Turned on by the system",
+  "@settingsReduceMotionBySystem": {
+    "description": "HU-06 why the reduce motion switch cannot be turned off."
+  },
+  "settingsSectionMicrophone": "Microphone",
+  "settingsMicrophone": "Microphone",
+  "settingsMicrophoneDefault": "System default",
+  "settingsMicrophoneSystem": "System microphone",
+  "@settingsMicrophoneSystem": {
+    "description": "HU-06 where the app cannot pick the microphone (iOS)."
+  },
+  "settingsMicrophoneSystemHelp": "On iPhone and iPad the system picks the microphone: the built-in one, or headphones or a Bluetooth device when connected.",
+  "settingsMicrophoneMissing": "The saved microphone is not connected. Using the system default.",
+  "@settingsMicrophoneMissing": {
+    "description": "HU-06 notice on the main screen when the saved microphone is gone."
+  },
+  "settingsMicrophoneMissingDismiss": "Dismiss",
+  "settingsSectionLanguage": "Language",
+  "settingsLanguageSystem": "System",
+  "settingsLanguageEs": "Español",
+  "@settingsLanguageEs": {
+    "description": "Always in Spanish."
+  },
+  "settingsLanguageEn": "English",
+  "@settingsLanguageEn": {
+    "description": "Always in English."
+  },
+  "settingsReset": "Reset settings",
+  "settingsResetTitle": "Reset settings?",
+  "settingsResetBody": "Every setting goes back to its default value.",
+  "settingsResetCancel": "Cancel",
+  "settingsResetConfirm": "Reset",
+  "settingsMicrophoneNumbered": "Microphone {number}",
+  "@settingsMicrophoneNumbered": {
+    "description": "HU-06 microphones with the same name and nothing else to tell them apart.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMicrophoneAt": "{kind} ({position})",
+  "@settingsMicrophoneAt": {
+    "description": "HU-06 a microphone kind and where it sits, e.g. 'Built-in (bottom)'.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMicrophoneBuiltIn": "Built-in",
+  "settingsMicrophoneWiredHeadset": "Wired headset",
+  "settingsMicrophoneLineIn": "Line in",
+  "settingsMicrophoneBluetooth": "Bluetooth",
+  "settingsMicrophoneUsb": "USB",
+  "settingsMicrophoneHdmi": "HDMI",
+  "settingsMicrophoneAirPlay": "AirPlay",
+  "settingsMicrophoneThunderbolt": "Thunderbolt",
+  "settingsMicrophoneDisplayPort": "DisplayPort",
+  "settingsMicrophoneBottom": "bottom",
+  "@settingsMicrophoneBottom": {
+    "description": "HU-06 where a built-in microphone sits (lower case, in brackets)."
+  },
+  "settingsMicrophoneBack": "back",
+  "settingsMicrophoneFront": "front",
+  "settingsMicrophoneTop": "top"
 }

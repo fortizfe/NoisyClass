@@ -6,6 +6,7 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/physics/ball_physics_profile.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
+import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 import 'package:noisyclass/ui/playground/skins/color_ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/sprite_atlas.dart';
@@ -47,7 +48,7 @@ void main() {
     expect(atlas.matches(skin, 2, Brightness.dark), isFalse);
   });
 
-  testWidgets('the sprites are laid out in a square grid', (tester) async {
+  testWidgets('every variant in every mood, in a square grid', (tester) async {
     final atlas = SpriteAtlas.build(
       skin: skin,
       devicePixelRatio: 1,
@@ -55,20 +56,25 @@ void main() {
     );
     addTearDown(atlas.dispose);
 
-    // 10 variants → 4 columns × 3 rows.
+    // 10 variants × 2 moods (calm, then angry) → 5 columns × 4 rows.
     final cell = atlas.cellSize;
-    expect(atlas.image.width, (cell * 4).round());
-    expect(atlas.image.height, (cell * 3).round());
+    expect(atlas.image.width, (cell * 5).round());
+    expect(atlas.image.height, (cell * 4).round());
 
-    final rects = Float32List(8);
+    final rects = Float32List(12);
     atlas
-      ..writeRect(rects, 0, variant: 13) // 13 % 10 = 3: column 3, row 0
-      ..writeRect(rects, 1, variant: 6); // column 2, row 1
+      // 13 % 10 = 3: column 3, row 0
+      ..writeRect(rects, 0, variant: 13, mood: BallMood.calm)
+      // cell 6: column 1, row 1
+      ..writeRect(rects, 1, variant: 6, mood: BallMood.calm)
+      // angry cells follow the calm ones: 10 + 3 = 13 → column 3, row 2
+      ..writeRect(rects, 2, variant: 13, mood: BallMood.angry);
     expect(rects.sublist(0, 4), [cell * 3, 0, cell * 4, cell]);
-    expect(rects.sublist(4), [cell * 2, cell, cell * 3, cell * 2]);
+    expect(rects.sublist(4, 8), [cell, cell, cell * 2, cell * 2]);
+    expect(rects.sublist(8), [cell * 3, cell * 2, cell * 4, cell * 3]);
   });
 
-  testWidgets('36 variants at ×3 stay a square image (HU-08 faces)', (
+  testWidgets('36 variants × 2 moods at ×3 stay a squarish image (HU-08)', (
     tester,
   ) async {
     final atlas = SpriteAtlas.build(
@@ -77,8 +83,10 @@ void main() {
       brightness: Brightness.light,
     );
     addTearDown(atlas.dispose);
-    expect(atlas.image.width, atlas.image.height);
-    expect(atlas.image.width, (atlas.cellSize * 6).round());
+    // 72 cells → 9 columns × 8 rows, within the 4096 px every GPU takes.
+    expect(atlas.image.width, (atlas.cellSize * 9).round());
+    expect(atlas.image.height, (atlas.cellSize * 8).round());
+    expect(atlas.image.width, lessThanOrEqualTo(4096));
   });
 
   testWidgets('each sprite is a coloured disc on a transparent cell', (
@@ -98,14 +106,49 @@ void main() {
     final cell = atlas.cellSize.round();
     final centres = <int>{};
     for (var v = 0; v < 10; v++) {
-      final left = (v % 4) * cell;
-      final top = (v ~/ 4) * cell;
+      final left = (v % 5) * cell;
+      final top = (v ~/ 5) * cell;
       expect(alphaAt(left + cell ~/ 2, top + cell ~/ 2), 255, reason: '$v');
       expect(alphaAt(left, top), 0, reason: 'corner of $v');
       centres.add(rgbAt(left + cell ~/ 2, top + cell ~/ 2));
     }
     // Every variant has its own colour.
     expect(centres.length, 10);
+  });
+
+  testWidgets('angry: frowning brows in ink, on every variant', (tester) async {
+    final atlas = SpriteAtlas.build(
+      skin: skin,
+      devicePixelRatio: 1,
+      brightness: Brightness.light,
+    );
+    addTearDown(atlas.dispose);
+
+    final bytes = (await tester.runAsync(atlas.image.toByteData))!;
+    final width = atlas.image.width;
+    final cell = atlas.cellSize.round();
+    final r = atlas.spriteRadius;
+    int rgbAt(int x, int y) => bytes.getUint32((y * width + x) * 4) >> 8;
+    final ink = AppColors.ballInk.toARGB32() & 0xFFFFFF;
+    // Inner end of the left brow: low and close to the middle (frowning).
+    Offset brow(int cellIndex) => Offset(
+      (cellIndex % 5) * cell + cell / 2 - 0.2 * r,
+      (cellIndex ~/ 5) * cell + cell / 2 - 0.22 * r,
+    );
+    for (var v = 0; v < 10; v++) {
+      final angry = brow(10 + v);
+      final calm = brow(v);
+      expect(
+        rgbAt(angry.dx.round(), angry.dy.round()),
+        ink,
+        reason: 'angry brow of $v',
+      );
+      expect(
+        rgbAt(calm.dx.round(), calm.dy.round()),
+        isNot(ink),
+        reason: 'calm ball $v has no brow',
+      );
+    }
   });
 
   test('the theme has a name in both languages', () {
@@ -135,6 +178,7 @@ class _ManyVariantsSkin extends ColorBallSkin {
     Canvas canvas,
     double radius,
     int variant,
+    BallMood mood,
     Brightness brightness,
-  ) => super.paintSprite(canvas, radius, variant % 10, brightness);
+  ) => super.paintSprite(canvas, radius, variant % 10, mood, brightness);
 }

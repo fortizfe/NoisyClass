@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/domain/physics/ball_count.dart';
 
 /// Every setting of the app (plan.md, HU-06 table), with its default.
 /// Complete from HU-02 so the stories that use it do not edit it at once.
@@ -26,9 +27,13 @@ class AppSettings {
   factory fromMap(Map<String, Object?> map) {
     const defaults = AppSettings();
     return AppSettings(
-      threshold: _int(map[thresholdKey], 0, 100) ?? defaults.threshold,
-      sensitivity: _double(map[sensitivityKey], 0.1, 2) ?? defaults.sensitivity,
-      ballCount: _int(map[ballCountKey], 25, 250),
+      threshold:
+          _int(map[thresholdKey], minThreshold, maxThreshold) ??
+          defaults.threshold,
+      sensitivity:
+          _double(map[sensitivityKey], minSensitivity, maxSensitivity) ??
+          defaults.sensitivity,
+      ballCount: _int(map[ballCountKey], minBallCount, maxBallCountCap),
       inputDeviceId: switch (map[inputDeviceIdKey]) {
         final String id => id,
         _ => null,
@@ -37,10 +42,20 @@ class AppSettings {
       alertSound:
           _enum(AlertSound.values, map[alertSoundKey]) ?? defaults.alertSound,
       sustainSeconds:
-          _double(map[sustainSecondsKey], 0.5, 10, step: 0.5) ??
+          _double(
+            map[sustainSecondsKey],
+            minSustainSeconds,
+            maxSustainSeconds,
+            step: sustainStep,
+          ) ??
           defaults.sustainSeconds,
       cooldownSeconds:
-          _double(map[cooldownSecondsKey], 0, 30, step: 1) ??
+          _double(
+            map[cooldownSecondsKey],
+            minCooldownSeconds,
+            maxCooldownSeconds,
+            step: cooldownStep,
+          ) ??
           defaults.cooldownSeconds,
       themeId: _enum(BallThemeId.values, map[themeIdKey]) ?? defaults.themeId,
       reduceMotion: _bool(map[reduceMotionKey]) ?? defaults.reduceMotion,
@@ -48,6 +63,20 @@ class AppSettings {
           _enum(AppLanguage.values, map[languageKey]) ?? defaults.language,
     );
   }
+
+  // Ranges and steps of every setting: the only place they are written
+  // (stored values, the settings panel and the meter's threshold read them).
+  static const int minThreshold = 0;
+  static const int maxThreshold = 100;
+  static const double minSensitivity = 0.1;
+  static const double maxSensitivity = 2;
+  static const double sensitivityStep = 0.05;
+  static const double minSustainSeconds = 0.5;
+  static const double maxSustainSeconds = 10;
+  static const double sustainStep = 0.5;
+  static const double minCooldownSeconds = 0;
+  static const double maxCooldownSeconds = 30;
+  static const double cooldownStep = 1;
 
   static const String thresholdKey = 'nc.threshold';
   static const String sensitivityKey = 'nc.sensitivity';

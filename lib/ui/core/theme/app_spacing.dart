@@ -36,7 +36,31 @@ abstract final class AppSpacing {
   /// beyond it their label wraps (large text in a narrow window).
   static const double stripControlsMaxShare = 0.35;
 
+  /// Widest the alert capsule gets, as a share of the play area (HU-03).
+  static const double alertWidthShare = 0.9;
+
+  /// Threshold marker on the meter (HU-03): a bar this wide, twice as tall
+  /// as the meter bar, with this outline in dark mode.
+  static const double thresholdMarkerWidth = 4;
+  static const double thresholdMarkerOutline = 1.5;
+
   /// Focus ring: 2 px wide, 2 px away from the control.
   static const double focusRingWidth = 2;
   static const double focusRingGap = 2;
+
+  /// Settings: side panel width (expanded) and share of the screen height
+  /// the bottom sheet takes (compact).
+  static const double settingsPanelWidth = 400;
+  static const double settingsSheetHeightFactor = 0.92;
+
+  /// Shortest the side panel gets; in a short window it rises over the
+  /// meter strip rather than shrink below this.
+  static const double settingsPanelMinHeight = 360;
+
+  /// The handle on top of the settings sheet.
+  static const double sheetHandleWidth = 36;
+  static const double sheetHandleHeight = 5;
+
+  /// Height of a theme preview in the theme picker.
+  static const double themePreviewHeight = 64;
 }

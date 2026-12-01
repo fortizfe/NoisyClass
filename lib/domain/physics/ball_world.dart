@@ -65,10 +65,13 @@ class BallWorld {
   /// No noise impulse at or below this level.
   static const double minLevel = 5;
 
-  /// The world rests when no ball moves faster than this…
+  /// The world rests when no ball moves faster than this on average…
   static const double _restSpeed = 4;
 
-  /// …for this long.
+  /// …over this long: no ball ends up further than [_restSpeed] ×
+  /// [_restDuration] (2 px) from where it was. Measured as a distance, not
+  /// per step: a jammed pile can shake a ball a fraction of a pixel back
+  /// and forth for ever, which nobody sees.
   static const double _restDuration = 0.5;
 
   final math.Random _random;
@@ -95,6 +98,11 @@ class BallWorld {
   final Float64List _lastVx = Float64List(capacity);
   final Float64List _lastVy = Float64List(capacity);
   final Int32List _next = Int32List(capacity);
+
+  /// Where every ball was when the current rest count started.
+  final Float64List _restX = Float64List(capacity);
+  final Float64List _restY = Float64List(capacity);
+  bool _restAnchored = false;
 
   /// 1 when the ball rests on the floor or, through a chain of resting
   /// balls, on it: as of the last step, and being found in this one.
@@ -173,7 +181,7 @@ class BallWorld {
     if (_cells.length != _columns * _rows) {
       _cells = Int32List(_columns * _rows);
     }
-    _restTime = 0;
+    _restartRest();
   }
 
   /// Direction gravity pulls to; any length (it is normalised).
@@ -182,7 +190,7 @@ class BallWorld {
     if (length == 0) return;
     _gx = dx / length;
     _gy = dy / length;
-    _restTime = 0;
+    _restartRest();
   }
 
   /// Adds the same velocity (px/s) to every ball.
@@ -191,7 +199,7 @@ class BallWorld {
       this.vx[i] += vx;
       this.vy[i] += vy;
     }
-    _restTime = 0;
+    _restartRest();
   }
 
   /// Simulates [dt] seconds with the noise [level] (0–100) and
@@ -275,15 +283,38 @@ class BallWorld {
     _supported = _supportedNext;
     _supportedNext = supported;
 
-    var moving = false;
-    const restStep = _restSpeed * timeStep;
     for (var i = 0; i < _count; i++) {
       final dx = x[i] - _lastX[i];
       final dy = y[i] - _lastY[i];
-      if (dx * dx + dy * dy > restStep * restStep) moving = true;
       angle[i] += (dx * _gy - dy * _gx) / radius[i];
     }
-    _restTime = moving ? 0 : _restTime + timeStep;
+    _countRest();
+  }
+
+  /// Something moved the balls from outside: count the rest again.
+  void _restartRest() {
+    _restTime = 0;
+    _restAnchored = false;
+  }
+
+  void _countRest() {
+    if (_restAnchored) {
+      const reach = _restSpeed * _restDuration;
+      var moved = false;
+      for (var i = 0; i < _count && !moved; i++) {
+        final dx = x[i] - _restX[i];
+        final dy = y[i] - _restY[i];
+        moved = dx * dx + dy * dy > reach * reach;
+      }
+      if (!moved) {
+        _restTime += timeStep;
+        return;
+      }
+    }
+    _restX.setRange(0, _count, x);
+    _restY.setRange(0, _count, y);
+    _restAnchored = true;
+    _restTime = 0;
   }
 
   /// Resting on the wall gravity points to, or on a pile that rests on it:

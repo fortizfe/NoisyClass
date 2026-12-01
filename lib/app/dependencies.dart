@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:provider/provider.dart';
 
 /// Wires services → repositories → view models (the only place that does).
@@ -19,7 +21,7 @@ class AppDependencies extends StatelessWidget {
 
   final MicrophoneService microphone;
 
-  /// Created (and, from HU-06, loaded) by `main()`.
+  /// Created and loaded from the device by `main()`.
   final SettingsRepository settings;
   final Widget child;
 
@@ -40,6 +42,7 @@ class AppDependencies extends StatelessWidget {
         ChangeNotifierProvider<ListeningViewModel>(
           create: (context) => ListeningViewModel(
             repository: context.read<NoiseLevelRepository>(),
+            settings: context.read<SettingsRepository>(),
           ),
         ),
         ChangeNotifierProvider<PlaygroundViewModel>(
@@ -48,6 +51,27 @@ class AppDependencies extends StatelessWidget {
             settings: context.read<SettingsRepository>(),
             random: math.Random(),
           ),
+        ),
+        // HU-03: the noise alert and the threshold control.
+        ChangeNotifierProvider<AlertViewModel>(
+          create: (context) => AlertViewModel(
+            listening: context.read<ListeningViewModel>(),
+            settings: context.read<SettingsRepository>(),
+            playground: context.read<PlaygroundViewModel>(),
+            random: math.Random(),
+          ),
+        ),
+        // HU-06: the settings panel.
+        ChangeNotifierProvider<SettingsViewModel>(
+          create: (context) {
+            final playground = context.read<PlaygroundViewModel>();
+            return SettingsViewModel(
+              settings: context.read<SettingsRepository>(),
+              microphones: context.read<NoiseLevelRepository>(),
+              currentBallCount: () => playground.ballCount,
+              maxBallCount: () => playground.maxBallCount,
+            );
+          },
         ),
       ],
       child: child,

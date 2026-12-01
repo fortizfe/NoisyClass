@@ -119,6 +119,8 @@ class _PlaygroundViewState extends State<PlaygroundView>
                   world: viewModel.world,
                   atlas: _currentAtlas(),
                   rolls: viewModel.skin.profile.rolls,
+                  mood: viewModel.mood,
+                  shake: viewModel.shake,
                   repaint: viewModel.frame,
                 ),
               ),

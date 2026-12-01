@@ -1,3 +1,4 @@
+import 'dart:io' show pid;
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
@@ -7,6 +8,7 @@ import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -26,8 +28,14 @@ import '../test/fakes/pcm.dart';
 ///   --dart-define=NOISYCLASS_PERF=true
 /// ```
 /// (enlarge the window while it waits; the report goes to
-/// `report.json` in that directory).
+/// `report.json` in that directory; the app prints its PID).
+///
+/// With `--dart-define=NOISYCLASS_PERF_ALERT=true` the alert of HU-03 is on
+/// screen the whole time (worst case): steady loud noise, 0.5 s sustained
+/// and no pause, so the blurred capsule never leaves and the balls jump and
+/// shake every half second.
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_PERF');
+const bool _withAlert = bool.fromEnvironment('NOISYCLASS_PERF_ALERT');
 
 const Duration _measured = Duration(seconds: 20);
 
@@ -38,9 +46,17 @@ void main() {
     tester,
   ) async {
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+    // ignore: avoid_print, tells the host which window to enlarge.
+    print('NOISYCLASS_PID=$pid');
     final microphone = FakeMicrophoneService();
     final settings = SettingsRepository(
-      initial: const AppSettings(ballCount: BallWorld.capacity),
+      initial: _withAlert
+          ? const AppSettings(
+              ballCount: BallWorld.capacity,
+              sustainSeconds: 0.5,
+              cooldownSeconds: 0,
+            )
+          : const AppSettings(ballCount: BallWorld.capacity),
     );
     await tester.pumpWidget(App(microphone: microphone, settings: settings));
     await tester.pump(const Duration(milliseconds: 500));
@@ -48,6 +64,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     final playground = Provider.of<PlaygroundViewModel>(
+      tester.element(find.byType(MainScreen)),
+      listen: false,
+    );
+    final alert = Provider.of<AlertViewModel>(
       tester.element(find.byType(MainScreen)),
       listen: false,
     );
@@ -67,9 +87,13 @@ void main() {
     // service, which the macOS sandbox blocks (no network.client).
     final clock = Stopwatch()..start();
     var chunk = 0;
+    final alertsBefore = alert.alertSerial;
     while (clock.elapsed < _measured) {
-      // Talking: a level going up and down between ~40 and ~100.
-      final rms = 0.02 + 0.28 * (0.5 + 0.5 * math.sin(chunk / 6));
+      // Talking: a level going up and down between ~40 and ~100 (with the
+      // alert: steadily loud, ~99).
+      final rms = _withAlert
+          ? 0.3
+          : 0.02 + 0.28 * (0.5 + 0.5 * math.sin(chunk / 6));
       microphone.emit(loudPcm(rms: rms));
       chunk++;
       await tester.pump(const Duration(milliseconds: 100));
@@ -88,6 +112,8 @@ void main() {
       'devicePixelRatio': view.devicePixelRatio,
       'seconds': _measured.inSeconds,
       'reducedMotion': playground.reducedMotion,
+      'alertOnScreen': _withAlert,
+      'alertsDuringMeasure': alert.alertSerial - alertsBefore,
     };
     binding.reportData!['percentiles_ms'] = _percentiles(timings);
   }, skip: !_enabled);

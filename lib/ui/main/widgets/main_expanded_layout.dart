@@ -7,13 +7,16 @@ import 'package:noisyclass/ui/core/theme/app_radii.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/app_typography.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
-import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
+import 'package:noisyclass/ui/main/widgets/meter_caption.dart';
 import 'package:noisyclass/ui/main/widgets/meter_status_line.dart';
+import 'package:noisyclass/ui/main/widgets/meter_track.dart';
 import 'package:noisyclass/ui/main/widgets/meter_value_text.dart';
 import 'package:noisyclass/ui/main/widgets/mic_lost_banner.dart';
 import 'package:noisyclass/ui/main/widgets/mic_toggle_button.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
 import 'package:noisyclass/ui/main/widgets/play_area_scroll_view.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_anchor.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_button.dart';
 
 /// Board, desktop or tablet: a full-width glass strip with a huge number,
 /// a long bar and labelled controls, readable from the back of the room;
@@ -26,6 +29,9 @@ class MainExpandedLayout extends StatelessWidget {
     required this.attempt,
     required this.onRetry,
     required this.playArea,
+    required this.threshold,
+    required this.alertEnabled,
+    required this.onThresholdChanged,
     super.key,
   });
 
@@ -37,8 +43,13 @@ class MainExpandedLayout extends StatelessWidget {
   /// Null while a retry is running.
   final VoidCallback? onRetry;
 
-  /// The bouncing balls.
+  /// The bouncing balls (and the alert over them).
   final Widget playArea;
+
+  /// The threshold marker on the meter (HU-03).
+  final int threshold;
+  final bool alertEnabled;
+  final ValueChanged<int> onThresholdChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -53,69 +64,96 @@ class MainExpandedLayout extends StatelessWidget {
     );
 
     return PlayAreaScrollView(
-      header: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenExpanded,
-          AppSpacing.screenExpanded,
-          AppSpacing.screenExpanded,
-          0,
-        ),
-        child: GlassSurface(
-          borderRadius: AppRadii.panel,
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: LayoutBuilder(
-            builder: (context, strip) => Row(
-              children: [
-                Expanded(
-                  child: NoiseMeter(
+      // The settings side panel opens below the strip (HU-06).
+      header: SettingsAnchor(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenExpanded,
+            AppSpacing.screenExpanded,
+            AppSpacing.screenExpanded,
+            0,
+          ),
+          child: GlassSurface(
+            borderRadius: AppRadii.panel,
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: LayoutBuilder(
+              builder: (context, strip) => Row(
+                children: [
+                  NoiseMeter(
                     status: status,
                     level: level,
-                    builder: (context, value) => Row(
+                    threshold: threshold,
+                    alertEnabled: alertEnabled,
+                    builder: (context, value) => Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            MeterValueText(value: value, style: numberStyle),
-                            Text(l10n.meterOutOf, style: secondary),
-                          ],
-                        ),
-                        const SizedBox(width: AppSpacing.xl),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(l10n.meterLabel, style: secondary),
-                              const SizedBox(height: AppSpacing.sm),
-                              MeterBar(
-                                value: value,
-                                thickness: AppSpacing.meterBarExpanded,
-                              ),
-                              if (value == null) ...[
-                                const SizedBox(height: AppSpacing.sm),
-                                MeterStatusLine(status: status),
-                              ],
-                            ],
-                          ),
-                        ),
+                        MeterValueText(value: value, style: numberStyle),
+                        Text(l10n.meterOutOf, style: secondary),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.xl),
-                // With large text the label wraps instead of pushing the
-                // meter out of the strip.
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: strip.maxWidth * AppSpacing.stripControlsMaxShare,
+                  const SizedBox(width: AppSpacing.xl),
+                  // The meter's label (above) already says all this to
+                  // screen readers; the marker is the control they reach.
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ExcludeSemantics(
+                          child: ValueListenableBuilder<double>(
+                            valueListenable: level,
+                            builder: (context, level, _) => Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: MeterCaption(
+                                over: NoiseMeter.isOver(
+                                  NoiseMeter.valueOf(status, level),
+                                  threshold: threshold,
+                                  alertEnabled: alertEnabled,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        MeterTrack(
+                          status: status,
+                          level: level,
+                          thickness: AppSpacing.meterBarExpanded,
+                          threshold: threshold,
+                          alertEnabled: alertEnabled,
+                          onThresholdChanged: onThresholdChanged,
+                        ),
+                        if (status != ListeningStatus.listening)
+                          ExcludeSemantics(
+                            child: MeterStatusLine(status: status),
+                          ),
+                      ],
+                    ),
                   ),
-                  child: MicToggleButton(
-                    status: status,
-                    onPressed: onToggleMicrophone,
-                    showLabel: true,
+                  const SizedBox(width: AppSpacing.xl),
+                  // With large text the label wraps instead of pushing the
+                  // meter out of the strip.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth:
+                          strip.maxWidth * AppSpacing.stripControlsMaxShare,
+                    ),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        MicToggleButton(
+                          status: status,
+                          onPressed: onToggleMicrophone,
+                          showLabel: true,
+                        ),
+                        const SettingsButton(showLabel: true),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -7,13 +7,16 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/pcm.dart';
 
 /// Screenshots of the main screen with the balls (light/dark ×
-/// compact/expanded, resting and bouncing) for the art review of the PR.
+/// compact/expanded, resting, bouncing and with the alert of HU-03, also
+/// with reduced motion) for the art review of the PR.
 /// Off unless asked for:
 ///
 /// ```sh
@@ -28,6 +31,24 @@ const Map<String, Size> _sizes = {
   'compact': Size(390, 844),
   'expanded': Size(1280, 800),
 };
+
+/// Loud for 2 s (real time) until the alert fires, then 0.5 s more: the
+/// message is in and the balls are in the air.
+Future<void> shout(
+  WidgetTester tester,
+  FakeMicrophoneService microphone,
+) async {
+  final messages = find.byWidgetPredicate(
+    (widget) => widget is Text && widget.style?.fontWeight == FontWeight.w800,
+  );
+  for (var i = 0; i < 40 && messages.evaluate().isEmpty; i++) {
+    microphone.emit(loudPcm(rms: 0.3));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -80,6 +101,102 @@ void main() {
           await tester.pump(const Duration(milliseconds: 16));
         }
         await capture(tester, key, '${layout}_${brightness.name}_bouncing');
+
+        await shout(tester, microphone);
+        await capture(tester, key, '${layout}_${brightness.name}_alert');
+
+        await tester.pumpWidget(const SizedBox());
+      }, skip: !_enabled);
+
+      // HU-03 with reduced motion: the message fades in, the balls only
+      // change their look (no jump, no shake).
+      testWidgets('alert with reduced motion, $layout, ${brightness.name}', (
+        tester,
+      ) async {
+        tester.platformDispatcher
+          ..platformBrightnessTestValue = brightness
+          ..accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+            disableAnimations: true,
+            reduceMotion: true,
+          );
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(() {
+          tester.platformDispatcher
+            ..clearPlatformBrightnessTestValue()
+            ..clearAccessibilityFeaturesTestValue();
+          tester.view.resetPhysicalSize();
+        });
+        final microphone = FakeMicrophoneService();
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: App(microphone: microphone, settings: SettingsRepository()),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byType(CapsuleButton));
+        for (var i = 0; i < 400; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await shout(tester, microphone);
+        await capture(
+          tester,
+          key,
+          '${layout}_${brightness.name}_alert_reduced',
+        );
+        await tester.pumpWidget(const SizedBox());
+      }, skip: !_enabled);
+    }
+  }
+
+  // HU-06: the settings panel over the main screen (sheet in compact, side
+  // panel below the strip in expanded), with two microphones to choose.
+  for (final MapEntry(key: layout, value: size) in _sizes.entries) {
+    for (final brightness in Brightness.values) {
+      testWidgets('settings, $layout, ${brightness.name}', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        tester.platformDispatcher.localesTestValue = const [Locale('es')];
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(() {
+          tester.platformDispatcher
+            ..clearPlatformBrightnessTestValue()
+            ..clearLocalesTestValue();
+          tester.view.resetPhysicalSize();
+        });
+        final microphone = FakeMicrophoneService()
+          ..devices = const [
+            FakeMicrophoneService.builtIn,
+            InputDeviceOption(id: 'usb', label: 'Micrófono USB'),
+          ];
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: App(microphone: microphone, settings: SettingsRepository()),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byType(CapsuleButton));
+        for (var i = 0; i < 300; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await tester.tap(find.bySemanticsLabel('Ajustes').first);
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capture(tester, key, 'settings_${layout}_${brightness.name}');
+
+        // Further down: microphone, language and reset.
+        await tester.drag(find.byType(SettingsPanel), Offset(0, -size.height));
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capture(
+          tester,
+          key,
+          'settings_${layout}_${brightness.name}_bottom',
+        );
 
         await tester.pumpWidget(const SizedBox());
       }, skip: !_enabled);

@@ -14,6 +14,13 @@ abstract final class AppTypography {
   /// so they never leave their box (design.md §2.3).
   static const double numberMaxTextScale = 1.3;
 
+  /// Large titles (the settings panel's) are large text too: up to 130 %,
+  /// so the controls under them keep the room.
+  static const double titleMaxTextScale = 1.3;
+
+  /// The alert message is large text too: same limit (design.md §2.3).
+  static const double alertMaxTextScale = numberMaxTextScale;
+
   static const TextStyle largeTitle = TextStyle(
     fontSize: 34,
     height: 41 / 34,
@@ -62,6 +69,22 @@ abstract final class AppTypography {
     fontWeight: bold,
     letterSpacing: -1.2,
     fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  /// Alert message (HU-03), phone: 44/48, w800.
+  static const TextStyle alertCompact = TextStyle(
+    fontSize: 44,
+    height: 48 / 44,
+    fontWeight: alert,
+    letterSpacing: -0.8,
+  );
+
+  /// Alert message on a board or desktop: 7 % of the window width, between
+  /// 72 and 160, readable from the back of the classroom.
+  static TextStyle alertExpanded(double windowWidth) => alertCompact.copyWith(
+    fontSize: (windowWidth * 0.07).clamp(72.0, 160.0),
+    height: 1.05,
+    letterSpacing: -2,
   );
 
   /// Readable from the back of the classroom: 12 % of the window height,

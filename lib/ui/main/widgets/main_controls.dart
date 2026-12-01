@@ -3,9 +3,10 @@ import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/main/widgets/mic_toggle_button.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_button.dart';
 
-/// Compact control bar: a glass capsule in the thumb zone. (HU-05, HU-06
-/// and HU-10 add their buttons here.)
+/// Compact control bar: a glass capsule in the thumb zone: microphone and
+/// settings (HU-06). (HU-05 and HU-10 add their buttons here.)
 class MainControls extends StatelessWidget {
   const new({
     required this.status,
@@ -25,6 +26,7 @@ class MainControls extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           MicToggleButton(status: status, onPressed: onToggleMicrophone),
+          const SettingsButton(),
         ],
       ),
     );

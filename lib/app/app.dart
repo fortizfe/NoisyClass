@@ -4,11 +4,14 @@ import 'package:noisyclass/app/home_switcher.dart';
 import 'package:noisyclass/app/localization_delegates.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
+import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
+import 'package:provider/provider.dart';
 
-/// NoisyClass: light and dark themes following the system, Spanish or
-/// English from the system language (English otherwise).
+/// NoisyClass: light and dark themes following the system; Spanish or
+/// English as chosen in the settings, or from the system language (English
+/// otherwise). The app's own reduced-motion switch acts as the system's.
 class App extends StatelessWidget {
   const new({required this.microphone, required this.settings, super.key});
 
@@ -20,15 +23,33 @@ class App extends StatelessWidget {
     return AppDependencies(
       microphone: microphone,
       settings: settings,
-      child: MaterialApp(
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        localizationsDelegates: appLocalizationsDelegates,
-        // English first: the fallback for any other system language.
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const HomeSwitcher(),
+      child: Selector<SettingsRepository, (AppLanguage, bool)>(
+        selector: (_, settings) =>
+            (settings.settings.language, settings.settings.reduceMotion),
+        builder: (context, preferences, _) => MaterialApp(
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          localizationsDelegates: appLocalizationsDelegates,
+          // English first: the fallback for any other system language.
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: switch (preferences.$1) {
+            AppLanguage.system => null,
+            AppLanguage.es => const Locale('es'),
+            AppLanguage.en => const Locale('en'),
+          },
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                disableAnimations: media.disableAnimations || preferences.$2,
+              ),
+              child: child!,
+            );
+          },
+          home: const HomeSwitcher(),
+        ),
       ),
     );
   }

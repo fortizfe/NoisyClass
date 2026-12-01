@@ -6,9 +6,11 @@ import 'package:noisyclass/app/localization_delegates.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:provider/provider.dart';
 
 import '../fakes/fake_microphone_service.dart';
@@ -19,10 +21,13 @@ const compactSize = Size(390, 844);
 /// Laptop, desktop window or classroom board.
 const expandedSize = Size(1280, 800);
 
-ListeningViewModel listeningViewModel(FakeMicrophoneService microphone) =>
-    ListeningViewModel(
-      repository: NoiseLevelRepository(microphone: microphone),
-    );
+ListeningViewModel listeningViewModel(
+  FakeMicrophoneService microphone, {
+  SettingsRepository? settings,
+}) => ListeningViewModel(
+  repository: NoiseLevelRepository(microphone: microphone),
+  settings: settings ?? SettingsRepository(),
+);
 
 /// Balls that follow [listening]'s level, with a fixed seed.
 PlaygroundViewModel playgroundViewModel(
@@ -34,14 +39,48 @@ PlaygroundViewModel playgroundViewModel(
   random: math.Random(1),
 );
 
+/// The alert of [listening]'s level (HU-03), timed by [clock] (seconds).
+AlertViewModel alertViewModel(
+  ListeningViewModel listening,
+  PlaygroundViewModel playground,
+  SettingsRepository settings, {
+  double Function()? clock,
+}) => AlertViewModel(
+  listening: listening,
+  settings: settings,
+  playground: playground,
+  random: math.Random(1),
+  clock: clock ?? () => 0,
+);
+
+/// The settings panel's view model over [settings], listing [microphone]'s
+/// devices, with the ball counts of [playground].
+SettingsViewModel settingsViewModel(
+  SettingsRepository settings,
+  FakeMicrophoneService microphone,
+  PlaygroundViewModel playground,
+) => SettingsViewModel(
+  settings: settings,
+  microphones: NoiseLevelRepository(microphone: microphone),
+  currentBallCount: () => playground.ballCount,
+  maxBallCount: () => playground.maxBallCount,
+);
+
 /// Pumps [child] inside the app's theme and localizations, with
-/// [listening] and [playground] provided (by default, balls that follow
-/// [listening]), at [size], [devicePixelRatio] and [textScale].
+/// [listening], [playground] and [alert] provided (by default, balls that
+/// follow [listening] and an alert that never fires), at [size],
+/// [devicePixelRatio] and [textScale]. [settings] (default: in memory,
+/// shared by the balls, the alert and the panel) and [settingsModel]
+/// (default: one over [settings] with a single fake microphone) are
+/// provided too.
 Future<void> pumpApp(
   WidgetTester tester,
   Widget child, {
   required ListeningViewModel listening,
   PlaygroundViewModel? playground,
+  AlertViewModel? alert,
+  SettingsRepository? settings,
+  SettingsViewModel? settingsModel,
   Size size = compactSize,
   double devicePixelRatio = 1,
   double textScale = 1,
@@ -53,14 +92,25 @@ Future<void> pumpApp(
     ..physicalSize = size * devicePixelRatio
     ..devicePixelRatio = devicePixelRatio;
   addTearDown(tester.view.reset);
-  final balls = playground ?? playgroundViewModel(listening);
+  final repository = settings ?? SettingsRepository();
+  final balls =
+      playground ?? playgroundViewModel(listening, settings: repository);
   if (playground == null) addTearDown(balls.dispose);
+  final alerts = alert ?? alertViewModel(listening, balls, repository);
+  if (alert == null) addTearDown(alerts.dispose);
+  final panel =
+      settingsModel ??
+      settingsViewModel(repository, FakeMicrophoneService(), balls);
+  if (settingsModel == null) addTearDown(panel.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<ListeningViewModel>.value(value: listening),
         ChangeNotifierProvider<PlaygroundViewModel>.value(value: balls),
+        ChangeNotifierProvider<AlertViewModel>.value(value: alerts),
+        ChangeNotifierProvider<SettingsRepository>.value(value: repository),
+        ChangeNotifierProvider<SettingsViewModel>.value(value: panel),
       ],
       child: MaterialApp(
         theme: brightness == Brightness.light
@@ -72,7 +122,9 @@ Future<void> pumpApp(
         builder: (context, app) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),
-            disableAnimations: disableAnimations,
+            // Like App: the system setting or the one asked for.
+            disableAnimations:
+                disableAnimations || MediaQuery.disableAnimationsOf(context),
           ),
           child: app!,
         ),

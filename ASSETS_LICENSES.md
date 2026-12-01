@@ -62,3 +62,16 @@ licence; Roboto declares no Reserved Font Name).
   section 2.2). No third-party art and nothing from bouncyballs.org.
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
 - Created: 2026-11-30.
+
+<!-- HU-03 -->
+### Angry look of the balls, all themes (no files: drawn at run time)
+- Author: NoisyClass project (own work, design.md section 5: frowning brows as
+  the angry look shared by every theme; on the coloured balls, also dot eyes
+  and a mouth curved down), drawn in code by
+  [`lib/ui/playground/skins/angry_brows.dart`](lib/ui/playground/skins/angry_brows.dart)
+  and [`lib/ui/playground/skins/color_ball_skin.dart`](lib/ui/playground/skins/color_ball_skin.dart)
+  with the ink colour `AppColors.ballInk`. No third-party art and nothing from
+  bouncyballs.org.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-11-30.
+<!-- /HU-03 -->

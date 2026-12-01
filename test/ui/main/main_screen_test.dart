@@ -3,6 +3,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
@@ -72,13 +74,13 @@ void main() {
       await pumpMain(tester);
       expect(find.text('0'), findsOneWidget);
       expect(meterBar(tester).value, 0);
+      expect(find.text('Noise level'), findsOneWidget);
 
       await makeNoise(tester);
 
       expect(shownLevel(), greaterThan(0));
       expect(find.text('${shownLevel()}'), findsOneWidget);
       expect(meterBar(tester).value, shownLevel());
-      expect(find.text('Noise level'), findsOneWidget);
     });
 
     testWidgets('the bar follows the level smoothly, not in jumps', (
@@ -105,7 +107,8 @@ void main() {
       await pumpMain(tester);
       await makeNoise(tester);
 
-      final label = 'Noise level: ${shownLevel()} out of 100';
+      // (Over the default threshold it adds ", above the threshold".)
+      final label = RegExp('^Noise level: ${shownLevel()} out of 100');
       expect(find.bySemanticsLabel(label), findsOneWidget);
       final node = tester.getSemantics(find.bySemanticsLabel(label));
       expect(node.flagsCollection.isLiveRegion, isFalse);
@@ -153,6 +156,8 @@ void main() {
       tester,
     ) async {
       await pumpMain(tester);
+      // Top to bottom: the threshold marker (HU-03), then the switch.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pumpAndSettle();
@@ -225,7 +230,7 @@ void main() {
       expect(first, hasLength(1));
       expect(first.single.message, contains('The microphone was disconnected'));
 
-      microphone.deviceAvailable = false;
+      microphone.devices = const [];
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(tester.takeAnnouncements(), hasLength(1));
@@ -243,6 +248,68 @@ void main() {
     });
   });
 
+  group('saved microphone not connected (HU-06)', () {
+    const missing = AppSettings(inputDeviceId: 'unplugged');
+    const message =
+        'The saved microphone is not connected. Using the system default.';
+
+    Future<void> pumpWithMissingMicrophone(WidgetTester tester) async {
+      final settings = SettingsRepository(initial: missing);
+      created = listeningViewModel(microphone, settings: settings);
+      await pumpMain(tester);
+    }
+
+    testWidgets('listens with the default and says so, in a live region', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpWithMissingMicrophone(tester);
+      await tester.pumpAndSettle();
+
+      expect(listening().status, ListeningStatus.listening);
+      expect(find.text(message), findsOneWidget);
+      var inLiveRegion = false;
+      for (
+        SemanticsNode? n = tester.getSemantics(find.text(message));
+        n != null;
+        n = n.parent
+      ) {
+        if (n.flagsCollection.isLiveRegion) inLiveRegion = true;
+      }
+      expect(inLiveRegion, isTrue);
+      await expectAccessibilityGuidelines(tester);
+      handle.dispose();
+    });
+
+    testWidgets('macOS: announced', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      await pumpWithMissingMicrophone(tester);
+      await tester.pumpAndSettle();
+      expect(tester.takeAnnouncements().single.message, message);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('the notice can be dismissed', (tester) async {
+      await pumpWithMissingMicrophone(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(findTooltip('Dismiss'));
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsNothing);
+    });
+  });
+
+  group('settings button (HU-06)', () {
+    testWidgets('compact: an icon button in the control bar', (tester) async {
+      await pumpMain(tester);
+      expect(findTooltip('Settings'), findsOneWidget);
+    });
+
+    testWidgets('expanded: with its label visible', (tester) async {
+      await pumpMain(tester, size: expandedSize);
+      expect(find.text('Settings'), findsOneWidget);
+    });
+  });
+
   group('layouts', () {
     testWidgets('compact below 840, expanded from 840', (tester) async {
       await pumpMain(tester, size: const Size(839, 800));
@@ -255,7 +322,12 @@ void main() {
       tester,
     ) async {
       await pumpMain(tester);
-      expect(find.byType(Scrollable), findsNothing);
+      // Nothing to scroll (the view only scrolls with large text).
+      for (final scrollable in tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      )) {
+        expect(scrollable.position.maxScrollExtent, 0);
+      }
       final screen = tester.getRect(find.byType(MainScreen));
       for (final finder in [
         find.byType(MeterBar),
