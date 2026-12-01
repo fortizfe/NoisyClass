@@ -12,7 +12,7 @@ enum AlertSound {
   /// Silent: the alert is only seen.
   none([]);
 
-  const AlertSound(this.clips);
+  new(this.clips);
 
   /// The recordings it can play; empty for [none].
   final List<AlertClip> clips;

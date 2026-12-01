@@ -12,7 +12,7 @@ enum AlertClip {
   /// beeps.
   beep(0.6);
 
-  const AlertClip(this.seconds);
+  new(this.seconds);
 
   final double seconds;
 }
