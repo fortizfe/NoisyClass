@@ -11,6 +11,7 @@ import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
+import 'package:noisyclass/ui/main/widgets/threshold_slider.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
@@ -230,6 +231,27 @@ void main() {
       await tester.pump();
       expect(tester.widget<Slider>(sliderOf('Threshold')).value, 30);
     });
+  });
+
+  testWidgets('expanded: the threshold of the panel and the one of the '
+      'meter (HU-03) are the same, both ways', (tester) async {
+    await openSettings(tester, size: expandedSize);
+    Slider meterSlider() => tester.widget<Slider>(
+      find.descendant(
+        of: find.byType(ThresholdSlider),
+        matching: find.byType(Slider),
+      ),
+    );
+    expect(meterSlider().value, 60);
+
+    await tabTo(tester, sliderOf('Threshold'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(meterSlider().value, 61);
+
+    meterSlider().onChanged!(40);
+    await tester.pump();
+    expect(tester.widget<Slider>(sliderOf('Threshold')).value, 40);
   });
 
   testWidgets('with the alert off, the times (and the sound) are hidden', (
