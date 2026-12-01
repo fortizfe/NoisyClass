@@ -103,6 +103,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       await tester.pumpWidget(
         App(
+          tilt: FakeTiltService(),
           microphone: FakeMicrophoneService(),
           settings: SettingsRepository(
             initial: const AppSettings(language: AppLanguage.es),
@@ -118,7 +119,11 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       final settings = SettingsRepository();
       await tester.pumpWidget(
-        App(microphone: FakeMicrophoneService(), settings: settings),
+        App(
+          tilt: FakeTiltService(),
+          microphone: FakeMicrophoneService(),
+          settings: settings,
+        ),
       );
       expect(find.text('Start listening'), findsOneWidget);
 
@@ -138,7 +143,11 @@ void main() {
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
       final settings = SettingsRepository();
       await tester.pumpWidget(
-        App(microphone: FakeMicrophoneService(), settings: settings),
+        App(
+          tilt: FakeTiltService(),
+          microphone: FakeMicrophoneService(),
+          settings: settings,
+        ),
       );
       await tester.tap(find.text('Start listening'));
       await tester.pumpAndSettle();
@@ -159,7 +168,11 @@ void main() {
     ) async {
       final settings = SettingsRepository();
       await tester.pumpWidget(
-        App(microphone: FakeMicrophoneService(), settings: settings),
+        App(
+          tilt: FakeTiltService(),
+          microphone: FakeMicrophoneService(),
+          settings: settings,
+        ),
       );
       bool reduced() =>
           isReducedMotion(tester.element(find.byType(StartScreen)));
@@ -181,7 +194,11 @@ void main() {
       'the balls on the main screen', (tester) async {
     final settings = SettingsRepository();
     await tester.pumpWidget(
-      App(microphone: FakeMicrophoneService(), settings: settings),
+      App(
+        tilt: FakeTiltService(),
+        microphone: FakeMicrophoneService(),
+        settings: settings,
+      ),
     );
     await tester.tap(find.text('Start listening'));
     await tester.pumpAndSettle();
@@ -240,5 +257,38 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
     expect(sensor.isListening, isFalse);
+  });
+
+  testWidgets("the app's own reduced motion stops the tilt and slows throws", (
+    tester,
+  ) async {
+    final sensor = FakeTiltService();
+    final settings = SettingsRepository();
+    await tester.pumpWidget(
+      App(
+        microphone: FakeMicrophoneService(),
+        settings: settings,
+        tilt: sensor,
+      ),
+    );
+    await tester.tap(find.text('Start listening'));
+    await tester.pumpAndSettle();
+    final playground = Provider.of<PlaygroundViewModel>(
+      tester.element(find.byType(MainScreen)),
+      listen: false,
+    );
+    expect(sensor.isListening, isTrue);
+    expect(playground.reducedMotion, isFalse);
+
+    await settings.update(settings.settings.copyWith(reduceMotion: true));
+    await tester.pumpAndSettle();
+
+    expect(sensor.isListening, isFalse);
+    // The throw limit (800 px/s) follows this flag: ball_grab_controller_test.
+    expect(playground.reducedMotion, isTrue);
+
+    await settings.update(settings.settings.copyWith(reduceMotion: false));
+    await tester.pumpAndSettle();
+    expect(sensor.isListening, isTrue);
   });
 }

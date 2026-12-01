@@ -136,7 +136,11 @@ void main() {
         await tester.pumpWidget(
           RepaintBoundary(
             key: key,
-            child: App(microphone: microphone, settings: SettingsRepository()),
+            child: App(
+              tilt: FakeTiltService(),
+              microphone: microphone,
+              settings: SettingsRepository(),
+            ),
           ),
         );
         await tester.pump();
@@ -178,7 +182,11 @@ void main() {
         await tester.pumpWidget(
           RepaintBoundary(
             key: key,
-            child: App(microphone: microphone, settings: SettingsRepository()),
+            child: App(
+              tilt: FakeTiltService(),
+              microphone: microphone,
+              settings: SettingsRepository(),
+            ),
           ),
         );
         await tester.pump();
