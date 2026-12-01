@@ -3,10 +3,12 @@ import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 import 'package:provider/provider.dart';
 
-/// The meter screen. Stops listening while the app, tab or window is hidden
-/// and listens again when it is shown.
+/// The meter screen with the bouncing balls. Stops listening while the app,
+/// tab or window is hidden and listens again when it is shown.
 class MainScreen extends StatefulWidget {
   const new({super.key});
 
@@ -38,6 +40,10 @@ class _MainScreenState extends State<MainScreen> {
     final status = listening.status;
     void onToggleMicrophone() => listening.toggleMicrophone();
     final onRetry = listening.isStarting ? null : listening.start;
+    // Read, not watched: the balls repaint by themselves, never the screen.
+    final playArea = PlaygroundView(
+      viewModel: context.read<PlaygroundViewModel>(),
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -48,6 +54,7 @@ class _MainScreenState extends State<MainScreen> {
                 onToggleMicrophone: onToggleMicrophone,
                 attempt: listening.failedAttempts,
                 onRetry: onRetry,
+                playArea: playArea,
               )
             : MainCompactLayout(
                 status: status,
@@ -55,6 +62,7 @@ class _MainScreenState extends State<MainScreen> {
                 onToggleMicrophone: onToggleMicrophone,
                 attempt: listening.failedAttempts,
                 onRetry: onRetry,
+                playArea: playArea,
               ),
       ),
     );

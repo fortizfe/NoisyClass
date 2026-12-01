@@ -15,11 +15,15 @@ dependencies:
     sdk: flutter
   intl: any
   material_ui: ^1.1.0
+  # @immutable in lib/domain/ (pure Dart): pinned by the Flutter SDK.
+  meta: any
   provider: ^6.1.5+1
   record: ^7.2.0
   web: ^1.1.2
 
 dev_dependencies:
+  flutter_driver:
+    sdk: flutter
   flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter

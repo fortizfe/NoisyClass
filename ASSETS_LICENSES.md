@@ -54,3 +54,11 @@ licence; Roboto declares no Reserved Font Name).
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
 - Created: 2026-11-29. Platform icons are generated from it with
   `flutter_launcher_icons` (dev dependency, MIT).
+
+### Ball art, theme "Coloured balls" (no files: drawn at run time)
+- Author: NoisyClass project (own work, design.md section 5), drawn in code
+  by [`lib/ui/playground/skins/color_ball_skin.dart`](lib/ui/playground/skins/color_ball_skin.dart)
+  with the palette of `AppColors.ballPalette` (system tones of design.md
+  section 2.2). No third-party art and nothing from bouncyballs.org.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-11-30.

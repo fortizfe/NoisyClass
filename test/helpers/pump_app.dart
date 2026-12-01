@@ -1,10 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/localization_delegates.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:provider/provider.dart';
 
 import '../fakes/fake_microphone_service.dart';
@@ -20,25 +24,44 @@ ListeningViewModel listeningViewModel(FakeMicrophoneService microphone) =>
       repository: NoiseLevelRepository(microphone: microphone),
     );
 
+/// Balls that follow [listening]'s level, with a fixed seed.
+PlaygroundViewModel playgroundViewModel(
+  ListeningViewModel listening, {
+  SettingsRepository? settings,
+}) => PlaygroundViewModel(
+  level: listening.level,
+  settings: settings ?? SettingsRepository(),
+  random: math.Random(1),
+);
+
 /// Pumps [child] inside the app's theme and localizations, with
-/// [listening] provided, at [size] and [textScale].
+/// [listening] and [playground] provided (by default, balls that follow
+/// [listening]), at [size], [devicePixelRatio] and [textScale].
 Future<void> pumpApp(
   WidgetTester tester,
   Widget child, {
   required ListeningViewModel listening,
+  PlaygroundViewModel? playground,
   Size size = compactSize,
+  double devicePixelRatio = 1,
   double textScale = 1,
+  bool disableAnimations = false,
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.light,
 }) async {
   tester.view
-    ..physicalSize = size
-    ..devicePixelRatio = 1;
+    ..physicalSize = size * devicePixelRatio
+    ..devicePixelRatio = devicePixelRatio;
   addTearDown(tester.view.reset);
+  final balls = playground ?? playgroundViewModel(listening);
+  if (playground == null) addTearDown(balls.dispose);
 
   await tester.pumpWidget(
-    ChangeNotifierProvider<ListeningViewModel>.value(
-      value: listening,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<ListeningViewModel>.value(value: listening),
+        ChangeNotifierProvider<PlaygroundViewModel>.value(value: balls),
+      ],
       child: MaterialApp(
         theme: brightness == Brightness.light
             ? AppTheme.light()
@@ -47,8 +70,10 @@ Future<void> pumpApp(
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, app) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: disableAnimations,
+          ),
           child: app!,
         ),
         home: child,

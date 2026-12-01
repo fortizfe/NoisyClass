@@ -28,6 +28,14 @@ abstract final class AppSpacing {
   static const double meterBarCompact = 14;
   static const double meterBarExpanded = 24;
 
+  /// Shortest the play area gets; below it the main screen scrolls
+  /// (large text in a short window).
+  static const double playAreaMinHeight = 160;
+
+  /// Widest share of the expanded meter strip the labelled controls take;
+  /// beyond it their label wraps (large text in a narrow window).
+  static const double stripControlsMaxShare = 0.35;
+
   /// Focus ring: 2 px wide, 2 px away from the control.
   static const double focusRingWidth = 2;
   static const double focusRingGap = 2;

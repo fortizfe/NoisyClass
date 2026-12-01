@@ -1,0 +1,210 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noisyclass/domain/models/alert_sound.dart';
+import 'package:noisyclass/domain/models/app_language.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
+
+void main() {
+  const custom = AppSettings(
+    threshold: 75,
+    sensitivity: 1.5,
+    ballCount: 120,
+    inputDeviceId: 'usb-mic',
+    alertEnabled: false,
+    alertSound: AlertSound.beep,
+    sustainSeconds: 3.5,
+    cooldownSeconds: 12,
+    themeId: BallThemeId.eyes,
+    reduceMotion: true,
+    language: AppLanguage.es,
+  );
+
+  test('defaults of the plan', () {
+    const settings = AppSettings();
+    expect(settings.threshold, 60);
+    expect(settings.sensitivity, 1.0);
+    expect(settings.ballCount, isNull);
+    expect(settings.inputDeviceId, isNull);
+    expect(settings.alertEnabled, isTrue);
+    expect(settings.alertSound, AlertSound.shh);
+    expect(settings.sustainSeconds, 2.0);
+    expect(settings.cooldownSeconds, 5.0);
+    expect(settings.themeId, BallThemeId.colorBalls);
+    expect(settings.reduceMotion, isFalse);
+    expect(settings.language, AppLanguage.system);
+  });
+
+  test('every enum of the plan', () {
+    expect(AlertSound.values.map((v) => v.name), ['shh', 'beep', 'none']);
+    expect(BallThemeId.values.map((v) => v.name), [
+      'colorBalls',
+      'faces',
+      'numbers',
+      'eyes',
+      'bubbles',
+    ]);
+    expect(AppLanguage.values.map((v) => v.name), ['system', 'es', 'en']);
+  });
+
+  test('toMap → fromMap gives the same settings', () {
+    expect(AppSettings.fromMap(custom.toMap()), custom);
+    expect(
+      AppSettings.fromMap(const AppSettings().toMap()),
+      const AppSettings(),
+    );
+  });
+
+  test('stored under the nc.* keys', () {
+    expect(custom.toMap(), {
+      'nc.threshold': 75,
+      'nc.sensitivity': 1.5,
+      'nc.ballCount': 120,
+      'nc.inputDeviceId': 'usb-mic',
+      'nc.alertEnabled': false,
+      'nc.alertSound': 'beep',
+      'nc.sustainSeconds': 3.5,
+      'nc.cooldownSeconds': 12.0,
+      'nc.themeId': 'eyes',
+      'nc.reduceMotion': true,
+      'nc.language': 'es',
+    });
+  });
+
+  test('an empty map gives the defaults', () {
+    expect(AppSettings.fromMap(const {}), const AppSettings());
+  });
+
+  group('fromMap is tolerant field by field', () {
+    // Each bad value only resets its own field.
+    final cases = <String, List<Object?>>{
+      'nc.threshold': ['60', 60.5, -1, 101, true],
+      'nc.sensitivity': ['1', 0.05, 2.5, false],
+      'nc.ballCount': ['100', 24, 251, 100.0],
+      'nc.inputDeviceId': [12, true],
+      'nc.alertEnabled': ['true', 1],
+      'nc.alertSound': ['loud', 1, null],
+      'nc.sustainSeconds': ['2', 0.4, 10.5],
+      'nc.cooldownSeconds': ['5', -1, 31],
+      'nc.themeId': ['stars', 3],
+      'nc.reduceMotion': ['yes', 0],
+      'nc.language': ['fr', 2],
+    };
+    final defaults = const AppSettings().toMap();
+
+    for (final MapEntry(:key, value: badValues) in cases.entries) {
+      for (final bad in badValues) {
+        test('$key = $bad → default of $key only', () {
+          final map = {...custom.toMap(), key: bad};
+          final read = AppSettings.fromMap(map).toMap();
+          expect(read[key], defaults[key]);
+          for (final other in read.keys.where((k) => k != key)) {
+            expect(read[other], custom.toMap()[other], reason: other);
+          }
+        });
+      }
+    }
+
+    test('whole numbers are read as decimals where a decimal is stored', () {
+      final read = AppSettings.fromMap(const {
+        'nc.sensitivity': 2,
+        'nc.sustainSeconds': 4,
+        'nc.cooldownSeconds': 0,
+      });
+      expect(read.sensitivity, 2.0);
+      expect(read.sustainSeconds, 4.0);
+      expect(read.cooldownSeconds, 0.0);
+    });
+
+    test(
+      'a value in range but off its step is rounded to the nearest step',
+      () {
+        final read = AppSettings.fromMap(const {
+          'nc.sustainSeconds': 2.3,
+          'nc.cooldownSeconds': 4.4,
+        });
+        expect(read.sustainSeconds, 2.5);
+        expect(read.cooldownSeconds, 4.0);
+        final other = AppSettings.fromMap(const {
+          'nc.sustainSeconds': 2.2,
+          'nc.cooldownSeconds': 29.6,
+        });
+        expect(other.sustainSeconds, 2.0);
+        expect(other.cooldownSeconds, 30.0);
+      },
+    );
+
+    test('the limits of each range are valid', () {
+      final low = AppSettings.fromMap(const {
+        'nc.threshold': 0,
+        'nc.sensitivity': 0.1,
+        'nc.ballCount': 25,
+        'nc.sustainSeconds': 0.5,
+        'nc.cooldownSeconds': 0,
+      });
+      expect(
+        [
+          low.threshold,
+          low.sensitivity,
+          low.ballCount,
+          low.sustainSeconds,
+          low.cooldownSeconds,
+        ],
+        [0, 0.1, 25, 0.5, 0],
+      );
+      final high = AppSettings.fromMap(const {
+        'nc.threshold': 100,
+        'nc.sensitivity': 2.0,
+        'nc.ballCount': 250,
+        'nc.sustainSeconds': 10,
+        'nc.cooldownSeconds': 30,
+      });
+      expect(
+        [
+          high.threshold,
+          high.sensitivity,
+          high.ballCount,
+          high.sustainSeconds,
+          high.cooldownSeconds,
+        ],
+        [100, 2.0, 250, 10, 30],
+      );
+    });
+  });
+
+  group('copyWith', () {
+    test('changes only the given fields', () {
+      final changed = custom.copyWith(
+        threshold: 40,
+        themeId: BallThemeId.faces,
+      );
+      expect(changed.threshold, 40);
+      expect(changed.themeId, BallThemeId.faces);
+      expect(
+        changed.copyWith(threshold: 75, themeId: BallThemeId.eyes),
+        custom,
+      );
+    });
+
+    test('can set the optional fields back to automatic / default', () {
+      final cleared = custom.copyWith(
+        ballCount: () => null,
+        inputDeviceId: () => null,
+      );
+      expect(cleared.ballCount, isNull);
+      expect(cleared.inputDeviceId, isNull);
+      expect(custom.copyWith().ballCount, 120);
+      expect(custom.copyWith(ballCount: () => 60).ballCount, 60);
+      expect(
+        custom.copyWith(inputDeviceId: () => 'usb-2').inputDeviceId,
+        'usb-2',
+      );
+    });
+  });
+
+  test('equal settings are ==, with the same hashCode', () {
+    final copy = AppSettings.fromMap(custom.toMap());
+    expect(copy, custom);
+    expect(copy.hashCode, custom.hashCode);
+    expect(custom == const AppSettings(), isFalse);
+  });
+}

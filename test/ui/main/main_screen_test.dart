@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
+import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
@@ -48,11 +50,14 @@ void main() {
     );
   }
 
+  /// Loud sound. Pumps the meter's animation to its end; the balls keep
+  /// bouncing while the level stays up, so it cannot "settle".
   Future<void> makeNoise(WidgetTester tester, {int chunks = 5}) async {
     for (var i = 0; i < chunks; i++) {
       microphone.emit(loudPcm());
     }
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(MotionTokens.meterFollow * 2);
   }
 
   int shownLevel() => listening().level.value.round();
@@ -90,7 +95,7 @@ void main() {
         ),
       );
       expect(fill.widthFactor, inExclusiveRange(0, shownLevel() / 100));
-      await tester.pumpAndSettle();
+      await tester.pump(MotionTokens.meterFollow);
     });
 
     testWidgets('screen readers hear "Noise level: N out of 100", not live', (
@@ -264,6 +269,14 @@ void main() {
       );
     });
 
+    testWidgets('expanded: the empty track spans the strip at level 0', (
+      tester,
+    ) async {
+      await pumpMain(tester, size: expandedSize);
+      final track = tester.getSize(find.byType(MeterBar));
+      expect(track.width, greaterThan(300));
+    });
+
     testWidgets('expanded: the number is large enough to read from far away', (
       tester,
     ) async {
@@ -285,12 +298,30 @@ void main() {
           },
         );
       }
+    }
 
+    // Phone, laptop, narrowest expanded window, phone in landscape
+    // (iPhone Pro Max, expanded) and a short wide window.
+    for (final size in [
+      compactSize,
+      expandedSize,
+      const Size(840, 800),
+      const Size(932, 430),
+      const Size(1194, 400),
+      const Size(667, 375),
+    ]) {
       testWidgets('text at 200 % does not overflow at $size', (tester) async {
         await pumpMain(tester, size: size, textScale: 2);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(PlaygroundView), findsOneWidget);
+
         await microphone.loseMicrophone();
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        // Reachable, scrolling if the window is short.
+        await tester.ensureVisible(find.text('Try again', skipOffstage: false));
+        await tester.pumpAndSettle();
         expect(find.text('Try again'), findsOneWidget);
       });
     }

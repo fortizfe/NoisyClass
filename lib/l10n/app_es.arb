@@ -27,5 +27,7 @@
   "micTurnOff": "Apagar micrófono",
   "micTurnOn": "Encender micrófono",
   "micLostTitle": "Se ha desconectado el micrófono",
-  "micLostBody": "Comprueba que está conectado y pulsa Reintentar."
+  "micLostBody": "Comprueba que está conectado y pulsa Reintentar.",
+  "playgroundSemantics": "Animación decorativa: bolas que saltan con el ruido. El nivel se lee en el medidor.",
+  "themeColorBalls": "Bolas de colores"
 }

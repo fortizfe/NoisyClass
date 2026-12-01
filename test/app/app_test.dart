@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
+import 'package:provider/provider.dart';
 
 import '../fakes/fake_microphone_service.dart';
 
@@ -11,7 +15,9 @@ void main() {
     tester,
   ) async {
     final microphone = FakeMicrophoneService();
-    await tester.pumpWidget(App(microphone: microphone));
+    await tester.pumpWidget(
+      App(microphone: microphone, settings: SettingsRepository()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(StartScreen), findsOneWidget);
@@ -28,7 +34,9 @@ void main() {
     tester,
   ) async {
     final microphone = FakeMicrophoneService()..permissionGranted = false;
-    await tester.pumpWidget(App(microphone: microphone));
+    await tester.pumpWidget(
+      App(microphone: microphone, settings: SettingsRepository()),
+    );
     await tester.tap(find.text('Start listening'));
     await tester.pumpAndSettle();
     expect(find.byType(StartScreen), findsOneWidget);
@@ -36,7 +44,9 @@ void main() {
 
   testWidgets('releases the microphone when the app goes away', (tester) async {
     final microphone = FakeMicrophoneService();
-    await tester.pumpWidget(App(microphone: microphone));
+    await tester.pumpWidget(
+      App(microphone: microphone, settings: SettingsRepository()),
+    );
     await tester.tap(find.text('Start listening'));
     await tester.pumpAndSettle();
 
@@ -48,14 +58,35 @@ void main() {
   testWidgets('speaks the system language: Spanish', (tester) async {
     tester.platformDispatcher.localesTestValue = const [Locale('es', 'ES')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await tester.pumpWidget(App(microphone: FakeMicrophoneService()));
+    await tester.pumpWidget(
+      App(microphone: FakeMicrophoneService(), settings: SettingsRepository()),
+    );
     expect(find.text('Empezar a escuchar'), findsOneWidget);
   });
 
   testWidgets('falls back to English for any other language', (tester) async {
     tester.platformDispatcher.localesTestValue = const [Locale('fr', 'FR')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await tester.pumpWidget(App(microphone: FakeMicrophoneService()));
+    await tester.pumpWidget(
+      App(microphone: FakeMicrophoneService(), settings: SettingsRepository()),
+    );
     expect(find.text('Start listening'), findsOneWidget);
+  });
+
+  testWidgets('the balls follow the settings given to the app', (tester) async {
+    final settings = SettingsRepository(
+      initial: const AppSettings(ballCount: 40),
+    );
+    await tester.pumpWidget(
+      App(microphone: FakeMicrophoneService(), settings: settings),
+    );
+    await tester.tap(find.text('Start listening'));
+    await tester.pumpAndSettle();
+
+    final playground = Provider.of<PlaygroundViewModel>(
+      tester.element(find.byType(MainScreen)),
+      listen: false,
+    );
+    expect(playground.world.count, 40);
   });
 }
