@@ -60,7 +60,7 @@ void main() {
         0xFF2D55, // pink
         0x34C759, // green
         0x32ADE6, // cyan
-        0x8944AB, // purple
+        0xAF52DE, // system purple (user decision 2026-12-01)
       });
     });
 
