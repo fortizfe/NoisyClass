@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/theme/app_typography.dart';
 import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:noisyclass/ui/settings/widgets/alert_settings_section.dart';
@@ -48,9 +49,17 @@ class _SettingsPanelState extends State<SettingsPanel> {
               AppSpacing.xs,
               AppSpacing.xs,
             ),
-            child: Row(
+            // Close goes under the title when both do not fit on a line
+            // (large text), so the title never breaks letter by letter.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: AppSpacing.xxs,
               children: [
-                Expanded(
+                // Already large text: it grows up to 130 % only, so it
+                // leaves room for the settings (design.md §2.3).
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: AppTypography.titleMaxTextScale,
                   child: Semantics(
                     header: true,
                     child: Text(

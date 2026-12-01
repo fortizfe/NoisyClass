@@ -14,6 +14,10 @@ abstract final class AppTypography {
   /// so they never leave their box (design.md §2.3).
   static const double numberMaxTextScale = 1.3;
 
+  /// Large titles (the settings panel's) are large text too: up to 130 %,
+  /// so the controls under them keep the room.
+  static const double titleMaxTextScale = 1.3;
+
   /// The alert message is large text too: same limit (design.md §2.3).
   static const double alertMaxTextScale = numberMaxTextScale;
 

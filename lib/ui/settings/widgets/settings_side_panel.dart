@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_radii.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
@@ -7,7 +9,8 @@ import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 
 /// Expanded: the settings as a glass panel on the right, below the meter
-/// strip (it never covers the meter), blurring the balls behind it. It
+/// strip (only a window too short for its minimum height makes it rise
+/// over the strip), blurring the balls behind it. It
 /// slides in and out from the right (fades with reduced motion). No
 /// dimming: the balls stay in view.
 class SettingsSidePanel extends StatefulWidget {
@@ -25,6 +28,17 @@ class SettingsSidePanel extends StatefulWidget {
 
 class _SettingsSidePanelState extends State<SettingsSidePanel> {
   double? _top;
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: widget.animation,
+    curve: MotionTokens.sheetCurve,
+    reverseCurve: MotionTokens.sheetCurve.flipped,
+  );
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    super.dispose();
+  }
 
   /// The strip is laid out with the window: after a resize its new bottom
   /// is known one frame later.
@@ -37,13 +51,17 @@ class _SettingsSidePanelState extends State<SettingsSidePanel> {
   @override
   Widget build(BuildContext context) {
     // Rebuilt when the window changes size, to follow the strip.
-    MediaQuery.sizeOf(context);
+    final height = MediaQuery.sizeOf(context).height;
     _top = widget.top();
     _followStrip();
-    final curved = CurvedAnimation(
-      parent: widget.animation,
-      curve: MotionTokens.sheetCurve,
-      reverseCurve: MotionTokens.sheetCurve.flipped,
+    // Below the strip; in a short window (or with large text) it rises
+    // over the strip rather than get shorter than its minimum.
+    final top = math.max(
+      AppSpacing.screenExpanded,
+      math.min(
+        (_top ?? 0) + AppSpacing.md,
+        height - AppSpacing.screenExpanded - AppSpacing.settingsPanelMinHeight,
+      ),
     );
     const panel = GlassSurface(
       borderRadius: AppRadii.panel,
@@ -59,17 +77,17 @@ class _SettingsSidePanelState extends State<SettingsSidePanel> {
     return Stack(
       children: [
         PositionedDirectional(
-          top: (_top ?? 0) + AppSpacing.md,
+          top: top,
           end: AppSpacing.screenExpanded,
           bottom: AppSpacing.screenExpanded,
           width: AppSpacing.settingsPanelWidth,
           child: isReducedMotion(context)
-              ? FadeTransition(opacity: curved, child: panel)
+              ? FadeTransition(opacity: _curved, child: panel)
               : SlideTransition(
                   position: Tween<Offset>(
                     begin: const Offset(1.2, 0),
                     end: Offset.zero,
-                  ).animate(curved),
+                  ).animate(_curved),
                   child: panel,
                 ),
         ),

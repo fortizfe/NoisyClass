@@ -53,6 +53,10 @@ abstract final class AppSpacing {
   static const double settingsPanelWidth = 400;
   static const double settingsSheetHeightFactor = 0.92;
 
+  /// Shortest the side panel gets; in a short window it rises over the
+  /// meter strip rather than shrink below this.
+  static const double settingsPanelMinHeight = 360;
+
   /// The handle on top of the settings sheet.
   static const double sheetHandleWidth = 36;
   static const double sheetHandleHeight = 5;
