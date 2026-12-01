@@ -12,10 +12,12 @@ import 'package:noisyclass/ui/main/widgets/meter_track.dart';
 import 'package:noisyclass/ui/main/widgets/meter_value_text.dart';
 import 'package:noisyclass/ui/main/widgets/mic_lost_banner.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
+import 'package:noisyclass/ui/main/widgets/play_area_scroll_view.dart';
 
 /// Phone: meter strip on top, the play area with the balls in the middle
 /// (edge to edge, never under the strip or the bar), control bar at the
-/// bottom. Everything fits without scrolling.
+/// bottom. Everything fits without scrolling; only with large text in a
+/// short window do the strip and the balls scroll (the controls stay).
 class MainCompactLayout extends StatelessWidget {
   const new({
     required this.status,
@@ -51,68 +53,72 @@ class MainCompactLayout extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenCompact,
-            AppSpacing.screenCompact,
-            AppSpacing.screenCompact,
-            0,
-          ),
-          child: GlassSurface(
-            borderRadius: AppRadii.panel,
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        // With large text in a short window the strip and the balls
+        // scroll; the controls stay in the thumb zone.
+        Expanded(
+          child: PlayAreaScrollView(
+            header: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenCompact,
+                AppSpacing.screenCompact,
+                AppSpacing.screenCompact,
+                0,
+              ),
+              child: GlassSurface(
+                borderRadius: AppRadii.panel,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    NoiseMeter(
+                      status: status,
+                      level: level,
+                      threshold: threshold,
+                      alertEnabled: alertEnabled,
+                      builder: (context, value) => Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: value == null
+                                ? MeterStatusLine(status: status)
+                                : MeterCaption(
+                                    over: NoiseMeter.isOver(
+                                      value,
+                                      threshold: threshold,
+                                      alertEnabled: alertEnabled,
+                                    ),
+                                  ),
+                          ),
+                          MeterValueText(
+                            value: value,
+                            style: AppTypography.meterValueCompact,
+                          ),
+                        ],
+                      ),
+                    ),
+                    MeterTrack(
+                      status: status,
+                      level: level,
+                      thickness: AppSpacing.meterBarCompact,
+                      threshold: threshold,
+                      alertEnabled: alertEnabled,
+                      onThresholdChanged: onThresholdChanged,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            playArea: Stack(
+              fit: StackFit.expand,
               children: [
-                NoiseMeter(
-                  status: status,
-                  level: level,
-                  threshold: threshold,
-                  alertEnabled: alertEnabled,
-                  builder: (context, value) => Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: value == null
-                            ? MeterStatusLine(status: status)
-                            : MeterCaption(
-                                over: NoiseMeter.isOver(
-                                  value,
-                                  threshold: threshold,
-                                  alertEnabled: alertEnabled,
-                                ),
-                              ),
-                      ),
-                      MeterValueText(
-                        value: value,
-                        style: AppTypography.meterValueCompact,
-                      ),
-                    ],
+                playArea,
+                if (status == ListeningStatus.disconnected)
+                  SingleChildScrollView(
+                    padding: const EdgeInsets.all(AppSpacing.screenCompact),
+                    child: MicLostBanner(attempt: attempt, onRetry: onRetry),
                   ),
-                ),
-                MeterTrack(
-                  status: status,
-                  level: level,
-                  thickness: AppSpacing.meterBarCompact,
-                  threshold: threshold,
-                  alertEnabled: alertEnabled,
-                  onThresholdChanged: onThresholdChanged,
-                ),
               ],
             ),
-          ),
-        ),
-        Expanded(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              playArea,
-              if (status == ListeningStatus.disconnected)
-                SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.screenCompact),
-                  child: MicLostBanner(attempt: attempt, onRetry: onRetry),
-                ),
-            ],
           ),
         ),
         Padding(
