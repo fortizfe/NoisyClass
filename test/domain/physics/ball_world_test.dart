@@ -375,12 +375,60 @@ void main() {
       expect(w.isResting, isTrue, reason: 'after noise too');
     });
 
-    test('a ball creeping 3 px in half a second is not at rest', () {
+    test('a ball drifting ~3 px every half second is not at rest', () {
       final w = restingBall();
       expect(w.isResting, isTrue);
-      w.impulseAll(12, 0);
-      run(w, 0.25);
+      // Held at 7 px/s along the floor: ≈ 3.5 px per half second, but only
+      // 0.06 px per step (the old per-step check missed slow drifts).
+      void drift(double seconds) {
+        for (var i = 0; i < (seconds * 60).round(); i++) {
+          w
+            ..vx[0] = 7
+            ..advance(1 / 60);
+        }
+      }
+
+      drift(0.6);
       expect(w.isResting, isFalse);
+      for (var i = 0; i < 60; i++) {
+        drift(1 / 60);
+        expect(w.isResting, isFalse, reason: 'frame $i');
+      }
+    });
+
+    test('a ball drifting under 2 px per half second rests', () {
+      final w = restingBall();
+      for (var i = 0; i < 90; i++) {
+        w
+          ..vx[0] = 2
+          ..advance(1 / 60);
+      }
+      expect(w.isResting, isTrue);
+    });
+
+    group('every pile comes to rest', () {
+      for (final reduced in [false, true]) {
+        for (final (width, height) in [
+          (390.0, 600.0),
+          (1280.0, 640.0),
+          (800.0, 1000.0),
+        ]) {
+          for (final seed in [1, 2, 3]) {
+            final motion = reduced ? 'reduced' : 'normal';
+            test('$motion motion, ${width}x$height, seed $seed', () {
+              final w = world(
+                width: width,
+                height: height,
+                count: effectiveBallCount(width, height),
+                meanRadius: meanBallRadius(width, height),
+                seed: seed,
+              )..reducedMotion = reduced;
+              run(w, 12);
+              expect(w.isResting, isTrue);
+            });
+          }
+        }
+      }
     });
 
     test('balls bounce less', () {
