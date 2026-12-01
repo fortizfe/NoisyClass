@@ -15,6 +15,8 @@ import 'dart:typed_data';
 /// - Noise: balls resting on the wall gravity points to, or on another
 ///   ball, are thrown back at level/100 × sensitivity × [jumpSpeed] ×
 ///   random[0.7, 1].
+/// - Hands (HU-07): a [pin]ned ball is moved only by [dragTo] and pushes
+///   the others with infinite mass, until [release] throws it.
 class BallWorld {
   new({required this._random});
 
@@ -202,6 +204,58 @@ class BallWorld {
     _restartRest();
   }
 
+  /// The free ball under ([px], [py]), or -1. With [minRadius], small balls
+  /// are hit as if they were that big (finger-sized targets); of several,
+  /// the nearest centre wins.
+  int hitTest(double px, double py, {double minRadius = 0}) {
+    var best = -1;
+    var bestDistance = double.infinity;
+    for (var i = 0; i < _count; i++) {
+      if (_isPinned(i)) continue;
+      final dx = px - x[i];
+      final dy = py - y[i];
+      final distance = dx * dx + dy * dy;
+      final reach = math.max(radius[i], minRadius);
+      if (distance <= reach * reach && distance < bestDistance) {
+        best = i;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  /// Ball [i] is held where it is ([pinnedFlag]), still.
+  void pin(int i) {
+    flags[i] |= pinnedFlag;
+    vx[i] = 0;
+    vy[i] = 0;
+    _restTime = 0;
+  }
+
+  /// Moves held ball [i] to ([px], [py]), kept inside the area.
+  void dragTo(int i, double px, double py) {
+    final r = radius[i];
+    x[i] = _clamp(px, r, _width - r);
+    y[i] = _clamp(py, r, _height - r);
+    _restTime = 0;
+  }
+
+  /// Lets ball [i] go with velocity ([vx], [vy]) px/s.
+  void release(int i, double vx, double vy) {
+    flags[i] &= ~pinnedFlag;
+    this.vx[i] = vx;
+    this.vy[i] = vy;
+    _restTime = 0;
+  }
+
+  /// Free balls resting on the floor jump at [speed] × random[0.7, 1].
+  void kickGrounded(double speed) {
+    for (var i = 0; i < _count; i++) {
+      if (!_isPinned(i) && _isSupported(i)) _kick(i, speed);
+    }
+    _restTime = 0;
+  }
+
   /// Simulates [dt] seconds with the noise [level] (0–100) and
   /// [sensitivity] (1 = 100 %).
   void advance(double dt, {double level = 0, double sensitivity = 1}) {
@@ -247,13 +301,7 @@ class BallWorld {
       }
       vx[i] += ax;
       vy[i] += ay;
-      if (kick > 0 && _isSupported(i)) {
-        final speed = kick * (_minKick + (1 - _minKick) * _random.nextDouble());
-        // Keep the motion along the floor; replace the one across it.
-        final along = vx[i] * _gy - vy[i] * _gx;
-        vx[i] = along * _gy - _gx * speed;
-        vy[i] = -along * _gx - _gy * speed;
-      }
+      if (kick > 0 && _isSupported(i)) _kick(i, kick);
       _lastVx[i] = vx[i];
       _lastVy[i] = vy[i];
       x[i] += vx[i] * timeStep;
@@ -315,6 +363,15 @@ class BallWorld {
     _restY.setRange(0, _count, y);
     _restAnchored = true;
     _restTime = 0;
+  }
+
+  /// Throws ball [i] against gravity at [speed] × random[0.7, 1], keeping
+  /// its motion along the floor.
+  void _kick(int i, double speed) {
+    final s = speed * (_minKick + (1 - _minKick) * _random.nextDouble());
+    final along = vx[i] * _gy - vy[i] * _gx;
+    vx[i] = along * _gy - _gx * s;
+    vy[i] = -along * _gx - _gy * s;
   }
 
   /// Resting on the wall gravity points to, or on a pile that rests on it:

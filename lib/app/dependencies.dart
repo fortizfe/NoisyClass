@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/data/repositories/tilt_repository.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
+import 'package:noisyclass/data/services/tilt_service.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -15,6 +17,7 @@ class AppDependencies extends StatelessWidget {
   const new({
     required this.microphone,
     required this.settings,
+    required this.tilt,
     required this.child,
     super.key,
   });
@@ -23,6 +26,9 @@ class AppDependencies extends StatelessWidget {
 
   /// Created and loaded from the device by `main()`.
   final SettingsRepository settings;
+
+  /// The accelerometer (HU-07).
+  final TiltService tilt;
   final Widget child;
 
   @override
@@ -39,6 +45,7 @@ class AppDependencies extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider<SettingsRepository>.value(value: settings),
+        Provider<TiltRepository>(create: (_) => TiltRepository(service: tilt)),
         ChangeNotifierProvider<ListeningViewModel>(
           create: (context) => ListeningViewModel(
             repository: context.read<NoiseLevelRepository>(),
@@ -50,6 +57,7 @@ class AppDependencies extends StatelessWidget {
             level: context.read<ListeningViewModel>().level,
             settings: context.read<SettingsRepository>(),
             random: math.Random(),
+            tilt: context.read<TiltRepository>(),
           ),
         ),
         // HU-03: the noise alert and the threshold control.

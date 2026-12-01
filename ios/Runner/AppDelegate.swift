@@ -12,5 +12,12 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Interface rotation for tilting (HU-07), see TiltService.rotationChannel.
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenRotationStreamHandler") {
+      FlutterEventChannel(
+        name: ScreenRotationStreamHandler.channel,
+        binaryMessenger: registrar.messenger()
+      ).setStreamHandler(ScreenRotationStreamHandler())
+    }
   }
 }

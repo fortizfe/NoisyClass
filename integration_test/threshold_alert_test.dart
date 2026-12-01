@@ -11,6 +11,7 @@ import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 
 /// HU-03 end to end, in real time: noise over the threshold for 2 s fires
@@ -25,7 +26,9 @@ void main() {
     final semantics = tester.ensureSemantics();
     final microphone = FakeMicrophoneService();
     final settings = SettingsRepository();
-    await tester.pumpWidget(App(microphone: microphone, settings: settings));
+    await tester.pumpWidget(
+      App(tilt: FakeTiltService(), microphone: microphone, settings: settings),
+    );
     await tester.pumpAndSettle();
 
     final l10n = AppLocalizations.of(tester.element(find.byType(StartScreen)));

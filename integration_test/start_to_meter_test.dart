@@ -8,6 +8,7 @@ import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 
 void main() {
@@ -19,7 +20,11 @@ void main() {
     final semantics = tester.ensureSemantics();
     final microphone = FakeMicrophoneService();
     await tester.pumpWidget(
-      App(microphone: microphone, settings: SettingsRepository()),
+      App(
+        microphone: microphone,
+        settings: SettingsRepository(),
+        tilt: FakeTiltService(),
+      ),
     );
     await tester.pumpAndSettle();
 
