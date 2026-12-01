@@ -21,11 +21,11 @@ class NumberBallSkin extends BallSkin {
 
   /// Numeral size, × radius (design.md §5), and the smaller one when angry.
   static const double _numeralSize = 1.05;
-  static const double _angryNumeralSize = 0.92;
+  static const double _angryNumeralSize = 0.88;
 
   /// How far (× radius) the angry numeral moves down and the brows up.
   static const double _angryNumeralDrop = 0.1;
-  static const double _angryBrowsLift = 0.24;
+  static const double _angryBrowsLift = 0.14;
 
   /// Widest numeral (× radius): "10" shrinks if a font draws it wider.
   static const double _maxNumeralWidth = 1.3;

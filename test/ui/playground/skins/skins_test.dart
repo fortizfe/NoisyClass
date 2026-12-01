@@ -173,12 +173,12 @@ void main() {
       for (var v = 0; v < 10; v++) {
         // Outer half of the left brow, above the numeral.
         expect(
-          cells.rgb(v, BallMood.angry, -0.41, -0.605),
+          cells.rgb(v, BallMood.angry, -0.41, -0.505),
           rgbOf(skin.inkOf(v)),
           reason: 'brow of ${v + 1}',
         );
         expect(
-          cells.rgb(v, BallMood.calm, -0.41, -0.605),
+          cells.rgb(v, BallMood.calm, -0.41, -0.505),
           rgbOf(AppColors.ballPalette[v]),
           reason: 'calm ${v + 1} has no brow',
         );
