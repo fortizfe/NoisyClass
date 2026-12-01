@@ -156,6 +156,24 @@ void main() {
     expect(early.center.dx, closeTo(settled.center.dx, 0.5));
   });
 
+  testWidgets('leaves with ease-out: most of the fade happens early', (
+    tester,
+  ) async {
+    await pumpOverlay(tester);
+    await fireAlert(tester);
+    double presence() =>
+        tester.widget<GlassSurface>(find.byType(GlassSurface)).presence;
+    await tester.pump(MotionTokens.alertMessage);
+    // Frame by frame until the exit has started.
+    while (presence() == 1) {
+      await tester.pump(const Duration(milliseconds: 1));
+    }
+    await tester.pump(MotionTokens.alertOut ~/ 2);
+    // Half the time gone: the strong ease-out has faded ~95 % (ease-in
+    // would be at ~32 %).
+    expect(presence(), lessThan(0.3));
+  });
+
   testWidgets('reduced motion: only a fade, no scale', (tester) async {
     await pumpOverlay(tester, disableAnimations: true);
     await fireAlert(tester);
