@@ -209,16 +209,25 @@ jobs:
 
   # Web on Vercel (HU-11, plan.md "HU-11 · Vercel"): the CLI deploys the
   # `build/web` artifact that CI already built and tested (`--prebuilt`), so
-  # Vercel neither builds nor deploys from Git. Only main goes to production:
-  # on push, or re-deployed by hand (workflow_dispatch) in an emergency. PR
-  # previews come with HU-11.
+  # Vercel neither builds nor deploys from Git. Pull requests from this repo
+  # get a protected preview (D4). Only main goes to production: on push, or
+  # re-deployed by hand (workflow_dispatch) in an emergency. Fork PRs have no
+  # secrets, so the job is skipped for them.
   deploy-web:
     needs: [test, integration, build]
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
     env:
       VERCEL_TELEMETRY_DISABLED: 1
+      TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      PROD_FLAG: ${{ github.event_name != 'pull_request' && '--prod' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -239,8 +248,8 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          vercel pull --yes --environment=production
-          vercel build --prod
+          vercel pull --yes --environment="$TARGET"
+          vercel build ${PROD_FLAG:+"$PROD_FLAG"}
 
       - name: Deploy
         id: deploy
@@ -250,17 +259,20 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           set -o pipefail
-          vercel deploy --prebuilt --prod | tee deploy-output.txt
+          vercel deploy --prebuilt ${PROD_FLAG:+"$PROD_FLAG"} | tee deploy-output.txt
           url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.vercel\.app' deploy-output.txt | head -n 1)
           test -n "$url" || { echo "::error::No deployment URL in the Vercel CLI output."; exit 1; }
-          # Production domains of the project (noisyclass.vercel.app and any
-          # custom one), without the ones that only redirect.
-          domains=$(vercel api "/v9/projects/${VERCEL_PROJECT_ID}/domains?teamId=${VERCEL_ORG_ID}&production=true" |
-            jq -r '.domains[] | select(.redirect == null) | .name' | tr '\n' ' ')
-          test -n "$domains" || { echo "::error::The project has no production domain."; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "domains=$domains" >> "$GITHUB_OUTPUT"
-          echo "Web (production): $url · domains: $domains" >> "$GITHUB_STEP_SUMMARY"
+          echo "Web ($TARGET): $url" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$TARGET" == "production" ]]; then
+            # Production domains of the project (noisyclass.vercel.app and any
+            # custom one), without the ones that only redirect.
+            domains=$(vercel api "/v9/projects/${VERCEL_PROJECT_ID}/domains?teamId=${VERCEL_ORG_ID}&production=true" |
+              jq -r '.domains[] | select(.redirect == null) | .name' | tr '\n' ' ')
+            test -n "$domains" || { echo "::error::The project has no production domain."; exit 1; }
+            echo "domains=$domains" >> "$GITHUB_OUTPUT"
+            echo "Production domains: $domains" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Smoke test (deployment URL, protected)
         env:
@@ -270,9 +282,33 @@ jobs:
 
       # Production must be public: no bypass header here.
       - name: Smoke test (production domains, public)
+        if: env.TARGET == 'production'
         env:
           DOMAINS: ${{ steps.deploy.outputs.domains }}
         run: |
           for domain in $DOMAINS; do
             tool/smoke_test_web.sh "https://${domain}"
           done
+
+  # One comment per PR with the preview URL, updated on every push. Its own job
+  # so that only this step (no checkout, no npm package) can write to pull
+  # requests, and never on production deploys.
+  preview-comment:
+    needs: deploy-web
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment preview URL on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          URL: ${{ needs.deploy-web.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="**Web preview (Vercel):** ${URL}
+
+          Commit ${SHA}. Smoke test passed. The preview is protected by Vercel Authentication: sign in with a Vercel account of the team to open it."
+          gh pr comment "$PR_NUMBER" --edit-last --create-if-none --repo "$GITHUB_REPOSITORY" --body "$body"
