@@ -318,7 +318,14 @@ void main() {
       expect(find.text('Reset counter?'), findsNothing);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
-      expect(focusIsOn(tester, target), isFalse);
+      // Nothing inside the counter takes the focus.
+      final focused = FocusManager.instance.primaryFocus?.context;
+      var inside = false;
+      focused?.visitAncestorElements((element) {
+        inside = element.widget is AlertCounter;
+        return !inside;
+      });
+      expect(inside, isFalse);
 
       await alerts(tester, 1);
       expect(
