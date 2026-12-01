@@ -221,6 +221,35 @@ void main() {
     },
   );
 
+  testWidgets('the real bar at 320×640, text at 200 %: microphone, counter '
+      'and settings fit whole', (tester) async {
+    await listening().start();
+    await pumpApp(
+      tester,
+      const MainScreen(),
+      listening: listening(),
+      playground: playground(),
+      alert: alert(),
+      size: const Size(320, 640),
+      textScale: 2,
+      locale: const Locale('es'),
+    );
+    await shout(tester);
+    expect(tester.takeException(), isNull);
+    final screen = Offset.zero & const Size(320, 640);
+    for (final control in [
+      findTooltip('Apagar micrófono'),
+      findTooltip('Reiniciar contador'),
+      findTooltip('Ajustes'),
+      inCounter('1'),
+    ]) {
+      final rect = tester.getRect(control);
+      expect(screen.contains(rect.topLeft), isTrue);
+      expect(screen.contains(rect.bottomRight), isTrue);
+    }
+    expect(tester.getSize(findTooltip('Ajustes')), const Size(48, 48));
+  });
+
   testWidgets('reset from the main screen, after confirming', (tester) async {
     await pumpMain(tester);
     await shout(tester);
