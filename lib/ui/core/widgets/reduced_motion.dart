@@ -8,7 +8,12 @@ bool isReducedMotion(BuildContext context) =>
 
 /// The system's own reduced-motion setting, without the app's switch
 /// (which the app adds to `MediaQuery`): the app cannot turn it off.
+///
+/// Reads `MediaQuery` too, so the caller rebuilds when the system setting
+/// changes (the platform's features alone register no dependency).
 bool isSystemReducedMotion(BuildContext context) {
+  final reduceMotion = MediaQuery.reduceMotionOf(context);
+  MediaQuery.disableAnimationsOf(context);
   final features = View.of(context).platformDispatcher.accessibilityFeatures;
-  return features.disableAnimations || features.reduceMotion;
+  return features.disableAnimations || reduceMotion;
 }
