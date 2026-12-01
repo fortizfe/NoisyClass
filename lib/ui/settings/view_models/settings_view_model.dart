@@ -35,16 +35,17 @@ class SettingsViewModel extends ChangeNotifier {
 
   AppSettings get settings => _settings.settings;
 
-  Future<void> setThreshold(int value) => _update(
+  Future<void> setThreshold(int value, {bool save = true}) => _update(
     settings.copyWith(
       threshold: value.clamp(
         AppSettings.minThreshold,
         AppSettings.maxThreshold,
       ),
     ),
+    save: save,
   );
 
-  Future<void> setSensitivity(double value) => _update(
+  Future<void> setSensitivity(double value, {bool save = true}) => _update(
     settings.copyWith(
       sensitivity: _step(
         value,
@@ -53,6 +54,7 @@ class SettingsViewModel extends ChangeNotifier {
         AppSettings.sensitivityStep,
       ),
     ),
+    save: save,
   );
 
   Future<void> setAlertEnabled(bool value) =>
@@ -61,7 +63,7 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> setAlertSound(AlertSound value) =>
       _update(settings.copyWith(alertSound: value));
 
-  Future<void> setSustainSeconds(double value) => _update(
+  Future<void> setSustainSeconds(double value, {bool save = true}) => _update(
     settings.copyWith(
       sustainSeconds: _step(
         value,
@@ -70,9 +72,10 @@ class SettingsViewModel extends ChangeNotifier {
         AppSettings.sustainStep,
       ),
     ),
+    save: save,
   );
 
-  Future<void> setCooldownSeconds(double value) => _update(
+  Future<void> setCooldownSeconds(double value, {bool save = true}) => _update(
     settings.copyWith(
       cooldownSeconds: _step(
         value,
@@ -81,6 +84,7 @@ class SettingsViewModel extends ChangeNotifier {
         AppSettings.cooldownStep,
       ),
     ),
+    save: save,
   );
 
   Future<void> setTheme(BallThemeId value) =>
@@ -111,8 +115,9 @@ class SettingsViewModel extends ChangeNotifier {
   Future<void> setAutomaticBallCount(bool value) =>
       _update(settings.copyWith(ballCount: () => value ? null : ballCount));
 
-  Future<void> setBallCount(int value) => _update(
+  Future<void> setBallCount(int value, {bool save = true}) => _update(
     settings.copyWith(ballCount: () => value.clamp(minBallCount, maxBallCount)),
+    save: save,
   );
 
   // Microphone.
@@ -150,7 +155,13 @@ class SettingsViewModel extends ChangeNotifier {
   /// Every setting back to its default.
   Future<void> reset() => _settings.reset();
 
-  Future<void> _update(AppSettings next) => _settings.update(next);
+  /// [save] false: a slider on the move — shown at once, written when the
+  /// slider is let go (the same setter again, saving).
+  Future<void> _update(AppSettings next, {bool save = true}) {
+    if (save) return _settings.update(next);
+    _settings.preview(next);
+    return Future<void>.value();
+  }
 
   @override
   void dispose() {

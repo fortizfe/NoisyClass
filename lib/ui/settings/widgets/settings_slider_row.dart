@@ -16,6 +16,7 @@ class SettingsSliderRow extends StatelessWidget {
     required this.max,
     required this.divisions,
     required this.onChanged,
+    required this.onChangeEnd,
     super.key,
   });
 
@@ -30,7 +31,12 @@ class SettingsSliderRow extends StatelessWidget {
   final double min;
   final double max;
   final int divisions;
+
+  /// Every step while the slider moves: shown at once, not saved.
   final ValueChanged<double> onChanged;
+
+  /// The slider is let go (or moved by a key): the value is saved.
+  final ValueChanged<double> onChangeEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +67,7 @@ class SettingsSliderRow extends StatelessWidget {
                   divisions: divisions,
                   semanticFormatterCallback: semanticValue,
                   onChanged: onChanged,
+                  onChangeEnd: onChangeEnd,
                 ),
               ),
             ),

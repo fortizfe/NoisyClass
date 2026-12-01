@@ -39,6 +39,8 @@ class AlertSettingsSection extends StatelessWidget {
           max: AppSettings.maxThreshold.toDouble(),
           divisions: AppSettings.maxThreshold - AppSettings.minThreshold,
           onChanged: (value) =>
+              unawaited(viewModel.setThreshold(value.round(), save: false)),
+          onChangeEnd: (value) =>
               unawaited(viewModel.setThreshold(value.round())),
         ),
         AnimatedSwitcher(
@@ -66,7 +68,10 @@ class AlertSettingsSection extends StatelessWidget {
                         AppSettings.maxSustainSeconds,
                         AppSettings.sustainStep,
                       ),
-                      onChanged: (value) =>
+                      onChanged: (value) => unawaited(
+                        viewModel.setSustainSeconds(value, save: false),
+                      ),
+                      onChangeEnd: (value) =>
                           unawaited(viewModel.setSustainSeconds(value)),
                     ),
                     SettingsSliderRow(
@@ -83,7 +88,10 @@ class AlertSettingsSection extends StatelessWidget {
                         AppSettings.maxCooldownSeconds,
                         AppSettings.cooldownStep,
                       ),
-                      onChanged: (value) =>
+                      onChanged: (value) => unawaited(
+                        viewModel.setCooldownSeconds(value, save: false),
+                      ),
+                      onChangeEnd: (value) =>
                           unawaited(viewModel.setCooldownSeconds(value)),
                     ),
                     // HU-04 adds the alert sound picker here: hidden with

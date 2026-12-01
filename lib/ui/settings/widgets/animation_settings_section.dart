@@ -41,7 +41,9 @@ class AnimationSettingsSection extends StatelessWidget {
               ((AppSettings.maxSensitivity - AppSettings.minSensitivity) /
                       AppSettings.sensitivityStep)
                   .round(),
-          onChanged: (value) => unawaited(viewModel.setSensitivity(value)),
+          onChanged: (value) =>
+              unawaited(viewModel.setSensitivity(value, save: false)),
+          onChangeEnd: (value) => unawaited(viewModel.setSensitivity(value)),
         ),
         BallCountRow(viewModel: viewModel),
         ReduceMotionRow(viewModel: viewModel),

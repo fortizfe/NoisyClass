@@ -12,7 +12,8 @@ class SettingsRepository extends ChangeNotifier {
   new({AppSettings initial = const AppSettings()})
     : this._(initial, preferences: null);
 
-  new _(this._settings, {required this._preferences});
+  new _(this._settings, {required this._preferences})
+    : _saved = _settings.toMap();
 
   /// Opens the device storage and reads the saved settings. A value of the
   /// wrong type or out of range gives that field its default; a storage
@@ -39,23 +40,39 @@ class SettingsRepository extends ChangeNotifier {
   final SharedPreferencesWithCache? _preferences;
   AppSettings _settings;
 
+  /// What the device holds (as `toMap`): an update writes what differs.
+  Map<String, Object?> _saved;
+
   AppSettings get settings => _settings;
 
-  /// Replaces the settings; listeners are told only if something changed.
-  /// Completes once the changed values are written.
-  Future<void> update(AppSettings next) async {
+  /// Shows [next] at once without writing it (a slider on the move);
+  /// the next [update] writes it.
+  void preview(AppSettings next) {
     if (next == _settings) return;
-    final before = _settings.toMap();
     _settings = next;
     notifyListeners();
-    await _write({
-      for (final MapEntry(:key, :value) in next.toMap().entries)
-        if (before[key] != value) key: value,
-    });
+  }
+
+  /// Replaces the settings and writes what the device does not hold yet
+  /// (including earlier previews). Listeners are told only if something
+  /// changed. Completes once the values are written.
+  Future<void> update(AppSettings next) async {
+    if (next != _settings) {
+      _settings = next;
+      notifyListeners();
+    }
+    final map = next.toMap();
+    final changes = {
+      for (final MapEntry(:key, :value) in map.entries)
+        if (_saved[key] != value) key: value,
+    };
+    _saved = map;
+    await _write(changes);
   }
 
   /// Back to the defaults; the saved values are removed.
   Future<void> reset() async {
+    _saved = const AppSettings().toMap();
     if (_settings != const AppSettings()) {
       _settings = const AppSettings();
       notifyListeners();

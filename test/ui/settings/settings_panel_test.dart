@@ -286,6 +286,8 @@ void main() {
       await openSettings(tester);
 
       final slider = sliderOf('Sensitivity');
+      await tester.ensureVisible(slider);
+      await tester.pumpAndSettle();
       final gesture = await tester.startGesture(tester.getCenter(slider));
       for (var i = 0; i < 10; i++) {
         await gesture.moveBy(const Offset(10, 0));
