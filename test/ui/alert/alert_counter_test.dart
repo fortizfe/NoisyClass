@@ -269,6 +269,14 @@ void main() {
           .debugHasOverflowShader,
       isTrue,
     );
+    // No room for "Reset": an icon button with the same name, so the
+    // counter stays one row.
+    expect(find.text('Reset'), findsNothing);
+    expect(tester.getSize(resetButton()), const Size(48, 48));
+    expect(
+      tester.getSize(find.byType(AlertCounter)).height,
+      lessThan(2 * 48),
+    );
   });
 
   for (final brightness in Brightness.values) {
