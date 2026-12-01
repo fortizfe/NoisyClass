@@ -153,6 +153,27 @@ void main() {
       expect(reloaded.settings, repository.settings);
     });
 
+    test('preview shows a value at once without writing it; update writes '
+        'what the preview left unsaved', () async {
+      useStore({});
+      final repository = await SettingsRepository.load();
+      var notified = 0;
+      repository.addListener(() => notified++);
+
+      repository
+        ..preview(repository.settings.copyWith(threshold: 61))
+        ..preview(repository.settings.copyWith(threshold: 62));
+
+      expect(repository.settings.threshold, 62);
+      expect(notified, 2);
+      expect(await stored(), isEmpty);
+
+      await repository.update(repository.settings);
+
+      expect(notified, 2);
+      expect(await stored(), {AppSettings.thresholdKey: 62});
+    });
+
     test('only the changed keys are written', () async {
       useStore({AppSettings.thresholdKey: 70});
       final repository = await SettingsRepository.load();

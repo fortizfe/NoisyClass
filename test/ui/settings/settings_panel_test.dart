@@ -21,6 +21,9 @@ import 'package:noisyclass/ui/settings/widgets/reset_settings_button.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../../fakes/fake_microphone_service.dart';
 import '../../helpers/pump_app.dart';
@@ -270,6 +273,30 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pump();
       expect(settings.settings.sustainSeconds, 1.5);
+    });
+
+    testWidgets('dragging writes to the device once, when let go', (
+      tester,
+    ) async {
+      final store = _CountingStore();
+      SharedPreferencesAsyncPlatform.instance = store;
+      settings =
+          await tester.runAsync(SettingsRepository.load) ??
+          (throw StateError('no settings'));
+      await openSettings(tester);
+
+      final slider = sliderOf('Sensitivity');
+      final gesture = await tester.startGesture(tester.getCenter(slider));
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(const Offset(10, 0));
+        await tester.pump();
+      }
+      expect(settings.settings.sensitivity, greaterThan(1));
+      expect(store.writes, 0);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(store.writes, 1);
     });
 
     testWidgets('the threshold here is the one of the meter', (tester) async {
@@ -594,4 +621,21 @@ int _lineCount(RenderParagraph paragraph) {
     TextSelection(baseOffset: 0, extentOffset: text.length),
   );
   return boxes.map((box) => box.top.round()).toSet().length;
+}
+
+/// Device storage that counts its writes.
+final class _CountingStore extends InMemorySharedPreferencesAsync {
+  new() : super.empty();
+
+  int writes = 0;
+
+  @override
+  Future<bool> setDouble(
+    String key,
+    double value,
+    SharedPreferencesOptions options,
+  ) {
+    writes++;
+    return super.setDouble(key, value, options);
+  }
 }

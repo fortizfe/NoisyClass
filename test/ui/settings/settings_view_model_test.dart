@@ -10,6 +10,9 @@ import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 
 import 'package:record/record.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../../fakes/fake_audio_recorder.dart';
 import '../../fakes/fake_microphone_service.dart';
@@ -79,6 +82,31 @@ void main() {
       expect(settings.settings.cooldownSeconds, 0);
       await viewModel.setCooldownSeconds(31);
       expect(settings.settings.cooldownSeconds, 30);
+    });
+
+    test('while a slider moves the value changes without being saved; '
+        'it is saved when the slider is let go', () async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final saved = await SettingsRepository.load();
+      final local = SettingsViewModel(
+        settings: saved,
+        microphones: NoiseLevelRepository(microphone: microphone),
+        currentBallCount: () => currentBalls,
+        maxBallCount: () => maxBalls,
+      );
+      addTearDown(local.dispose);
+
+      await local.setThreshold(70, save: false);
+      await local.setSensitivity(1.5, save: false);
+      await local.setSustainSeconds(3, save: false);
+      await local.setCooldownSeconds(9, save: false);
+      await local.setBallCount(60, save: false);
+      expect(saved.settings.threshold, 70);
+      expect(await SharedPreferencesAsync().getAll(), isEmpty);
+
+      await local.setThreshold(70);
+      expect(await SharedPreferencesAsync().getAll(), hasLength(5));
     });
 
     test('alert, sound, theme, reduced motion and language', () async {
