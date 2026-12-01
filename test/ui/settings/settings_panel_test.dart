@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/domain/models/input_device_kind.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
+import 'package:noisyclass/domain/models/microphone_position.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
@@ -315,6 +317,27 @@ void main() {
 
       expect(settings.settings.inputDeviceId, 'usb');
       expect(microphone.startedWith, usb);
+    });
+
+    testWidgets('microphones with the same name are told apart', (
+      tester,
+    ) async {
+      microphone.devices = const [
+        InputDeviceOption(
+          id: '15:bottom',
+          label: 'Pixel',
+          kind: InputDeviceKind.builtIn,
+          position: MicrophonePosition.bottom,
+        ),
+        InputDeviceOption(id: 'usb', label: 'Pixel', kind: InputDeviceKind.usb),
+      ];
+      await openSettings(tester);
+      await tester.ensureVisible(find.byType(DropdownButton<String>));
+      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.pumpAndSettle();
+      expect(find.text('Built-in (bottom)'), findsWidgets);
+      expect(find.text('USB'), findsWidgets);
+      expect(find.text('Pixel'), findsNothing);
     });
 
     testWidgets('where the platform cannot choose: "System microphone" and '

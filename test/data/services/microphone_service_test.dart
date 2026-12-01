@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
+import 'package:noisyclass/domain/models/input_device_kind.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
+import 'package:noisyclass/domain/models/microphone_position.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
 import 'package:noisyclass/domain/models/microphone_loss.dart';
@@ -69,6 +71,70 @@ void main() {
         InputDeviceOption(id: 'built-in', label: 'MacBook Microphone'),
         InputDeviceOption(id: 'usb', label: 'USB Microphone'),
       ]);
+    });
+
+    test('with the kind of each device, and the position of an Android '
+        'built-in microphone (its id is "type:address")', () async {
+      recorder.devices = const [
+        InputDevice(
+          id: '15:bottom',
+          label: 'Pixel',
+          type: InputDeviceType.builtIn,
+        ),
+        InputDevice(
+          id: '15:back',
+          label: 'Pixel',
+          type: InputDeviceType.builtIn,
+        ),
+        InputDevice(id: '22:card=1', label: 'Mic', type: InputDeviceType.usb),
+        InputDevice(
+          id: 'sco',
+          label: 'Buds',
+          type: InputDeviceType.bluetoothSco,
+        ),
+        InputDevice(
+          id: 'a2dp',
+          label: 'Buds',
+          type: InputDeviceType.bluetoothA2dp,
+        ),
+        InputDevice(id: 'le', label: 'Buds', type: InputDeviceType.bluetoothLe),
+        InputDevice(
+          id: 'AppleHDA:front',
+          label: 'Mac',
+          type: InputDeviceType.builtIn,
+        ),
+        InputDevice(id: '12', label: 'Pixel'),
+      ];
+      final devices = await service.listInputDevices();
+      expect(devices.map((device) => (device.kind, device.position)), [
+        (InputDeviceKind.builtIn, MicrophonePosition.bottom),
+        (InputDeviceKind.builtIn, MicrophonePosition.back),
+        (InputDeviceKind.usb, null),
+        (InputDeviceKind.bluetooth, null),
+        (InputDeviceKind.bluetooth, null),
+        (InputDeviceKind.bluetooth, null),
+        // Not an Android id: no position read from it.
+        (InputDeviceKind.builtIn, null),
+        (InputDeviceKind.unknown, null),
+      ]);
+    });
+
+    test('every kind of record has its own', () {
+      for (final type in InputDeviceType.values) {
+        expect(
+          MicrophoneService.kindOf(type),
+          isA<InputDeviceKind>(),
+          reason: type.name,
+        );
+      }
+      expect(
+        MicrophoneService.kindOf(InputDeviceType.wiredHeadset),
+        InputDeviceKind.wiredHeadset,
+      );
+      expect(
+        MicrophoneService.kindOf(InputDeviceType.thunderbolt),
+        InputDeviceKind.thunderbolt,
+      );
     });
 
     test(
