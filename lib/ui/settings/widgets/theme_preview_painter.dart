@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
 
 /// Three balls of [skin], resting side by side: the still preview of a
@@ -19,7 +20,13 @@ class ThemePreviewPainter extends CustomPainter {
       canvas
         ..save()
         ..translate(centerX + (i - 1) * gap, y);
-      skin.paintSprite(canvas, radius, i % skin.variantCount, brightness);
+      skin.paintSprite(
+        canvas,
+        radius,
+        i % skin.variantCount,
+        BallMood.calm,
+        brightness,
+      );
       canvas.restore();
     }
   }

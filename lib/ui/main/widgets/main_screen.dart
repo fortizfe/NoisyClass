@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
-import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
