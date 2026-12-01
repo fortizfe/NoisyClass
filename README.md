@@ -108,17 +108,10 @@ The `deploy-web` job in `.github/workflows/ci.yml` runs only after `test`,
 `integration` and every `build` pass. It downloads the `build/web` artifact
 (`flutter build web --release --no-web-resources-cdn`), then runs
 `vercel pull` → `vercel build` → `vercel deploy --prebuilt` (`--prod` on
-`main`) and `tool/smoke_test_web.sh <url>`, which checks:
-
-- the Flutter files (`flutter_bootstrap.js`, `main.dart.js`, both CanvasKit
-  builds, the asset manifest, the `record` audio worklet) are served, and not
-  as `text/html`; a missing file is a 404;
-- `/` and an internal route (`/ruta/inexistente`) both serve `index.html`
-  (only extensionless routes are rewritten, so reloading a route never 404s);
-- the security headers from `vercel.json`: `Content-Security-Policy`
-  (`connect-src 'self'`, so the page can only talk to its own origin),
-  `Permissions-Policy` (microphone for this origin only), `Referrer-Policy`,
-  `X-Content-Type-Options` and `Cross-Origin-Opener-Policy`.
+`main`) and `tool/smoke_test_web.sh <url>` (Flutter files, SPA rewrite, 404
+for missing files and the `vercel.json` headers; details in the script).
+On pull requests a separate `preview-comment` job, the only one allowed to
+write to pull requests, posts the preview URL in a single comment.
 
 On production the smoke test runs a second time, without the bypass header,
 against the project's production domains (`noisyclass.vercel.app`): they

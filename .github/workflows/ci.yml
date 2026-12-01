@@ -222,10 +222,12 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      pull-requests: write
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
     env:
       VERCEL_TELEMETRY_DISABLED: 1
       TARGET: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      PROD_FLAG: ${{ github.event_name != 'pull_request' && '--prod' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -246,10 +248,8 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          prod_flag=()
-          if [[ "$TARGET" == "production" ]]; then prod_flag=(--prod); fi
           vercel pull --yes --environment="$TARGET"
-          vercel build "${prod_flag[@]}"
+          vercel build ${PROD_FLAG:+"$PROD_FLAG"}
 
       - name: Deploy
         id: deploy
@@ -259,9 +259,7 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           set -o pipefail
-          prod_flag=()
-          if [[ "$TARGET" == "production" ]]; then prod_flag=(--prod); fi
-          vercel deploy --prebuilt "${prod_flag[@]}" | tee deploy-output.txt
+          vercel deploy --prebuilt ${PROD_FLAG:+"$PROD_FLAG"} | tee deploy-output.txt
           url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.vercel\.app' deploy-output.txt | head -n 1)
           test -n "$url" || { echo "::error::No deployment URL in the Vercel CLI output."; exit 1; }
           echo "url=$url" >> "$GITHUB_OUTPUT"
@@ -292,13 +290,22 @@ jobs:
             tool/smoke_test_web.sh "https://${domain}"
           done
 
-      # One comment per PR, updated on every push.
+  # One comment per PR with the preview URL, updated on every push. Its own job
+  # so that only this step (no checkout, no npm package) can write to pull
+  # requests, and never on production deploys.
+  preview-comment:
+    needs: deploy-web
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
       - name: Comment preview URL on the PR
-        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          URL: ${{ steps.deploy.outputs.url }}
+          URL: ${{ needs.deploy-web.outputs.url }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           body="**Web preview (Vercel):** ${URL}
