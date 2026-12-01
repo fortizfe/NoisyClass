@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
@@ -103,31 +102,45 @@ class AlertCounter extends StatelessWidget {
         ],
       );
     }
-    // Room goes to the number first, then the button (its label wraps only
-    // if it must, like the microphone's), then the label, which fades.
+    // Room goes to the number first, then the labelled button, then the
+    // label, which fades. With no room for "Reset" (narrow strip, large
+    // text) the button keeps only its icon: the counter stays one row.
     final numberWidth = _widthOf(context, '$count', numberStyle, numberScaler);
+    final resetStyle = Theme.of(context).textTheme.titleMedium!;
+    final labelledResetWidth =
+        _widthOf(
+          context,
+          l10n.alertCounterReset,
+          resetStyle,
+          MediaQuery.textScalerOf(context),
+        ) +
+        AppSpacing.controlIcon +
+        AppSpacing.xs +
+        2 * AppSpacing.md;
     return LayoutBuilder(
-      builder: (context, constraints) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: _padded(reading)),
-          const SizedBox(width: AppSpacing.xs),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: math.max(
-                AppSpacing.minTarget,
-                constraints.maxWidth - numberWidth - 3 * AppSpacing.xs,
+      builder: (context, constraints) {
+        final room = constraints.maxWidth - numberWidth - 3 * AppSpacing.xs;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: _padded(reading)),
+            const SizedBox(width: AppSpacing.xs),
+            if (labelledResetWidth <= room)
+              LabeledControlButton(
+                icon: Icons.restart_alt_rounded,
+                label: l10n.alertCounterReset,
+                semanticLabel: l10n.alertCounterResetLabel,
+                onPressed: onReset,
+              )
+            else
+              ControlButton(
+                icon: Icons.restart_alt_rounded,
+                label: l10n.alertCounterResetLabel,
+                onPressed: onReset,
               ),
-            ),
-            child: LabeledControlButton(
-              icon: Icons.restart_alt_rounded,
-              label: l10n.alertCounterReset,
-              semanticLabel: l10n.alertCounterResetLabel,
-              onPressed: onReset,
-            ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 
