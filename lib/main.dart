@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/data/services/alert_sound_player.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/data/services/tilt_service.dart';
 import 'package:noisyclass/data/services/window_minimum_size.dart';
@@ -16,6 +17,7 @@ Future<void> main() async {
       microphone: MicrophoneService(),
       settings: settings,
       tilt: TiltService(),
+      sounds: AlertSoundPlayer(),
     ),
   );
 }

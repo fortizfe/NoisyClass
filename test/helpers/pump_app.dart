@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/localization_delegates.dart';
+import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/screen_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
@@ -15,6 +16,7 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:provider/provider.dart';
 
+import '../fakes/fake_alert_sound_player.dart';
 import '../fakes/fake_fullscreen_service.dart';
 import '../fakes/fake_microphone_service.dart';
 import '../fakes/fake_screen_awake_service.dart';
@@ -43,16 +45,19 @@ PlaygroundViewModel playgroundViewModel(
   random: math.Random(1),
 );
 
-/// The alert of [listening]'s level (HU-03), timed by [clock] (seconds).
+/// The alert of [listening]'s level (HU-03), timed by [clock] (seconds),
+/// with its sounds played by [player] (HU-04; by default, a fake one).
 AlertViewModel alertViewModel(
   ListeningViewModel listening,
   PlaygroundViewModel playground,
   SettingsRepository settings, {
   double Function()? clock,
+  FakeAlertSoundPlayer? player,
 }) => AlertViewModel(
   listening: listening,
   settings: settings,
   playground: playground,
+  sounds: AlertSoundRepository(player: player ?? FakeAlertSoundPlayer()),
   random: math.Random(1),
   clock: clock ?? () => 0,
 );

@@ -7,6 +7,7 @@ import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 
+import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
@@ -24,6 +25,7 @@ void main() {
         microphone: microphone,
         settings: SettingsRepository(),
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
       ),
     );
     await tester.pumpAndSettle();

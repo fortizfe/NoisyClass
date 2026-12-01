@@ -1,11 +1,18 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+// HU-04
+import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
+// /HU-04
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/screen_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/data/repositories/tilt_repository.dart';
+// HU-04
+import 'package:noisyclass/data/services/alert_sound_player.dart';
 import 'package:noisyclass/data/services/fullscreen_service.dart';
+// /HU-04
 import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/data/services/screen_awake_service.dart';
 import 'package:noisyclass/data/services/tilt_service.dart';
@@ -22,6 +29,9 @@ class AppDependencies extends StatelessWidget {
     required this.microphone,
     required this.settings,
     required this.tilt,
+    // HU-04
+    required this.sounds,
+    // /HU-04
     required this.child,
     this.screenAwake,
     this.fullscreen,
@@ -39,6 +49,10 @@ class AppDependencies extends StatelessWidget {
   /// HU-10. Null: the real one.
   final ScreenAwakeService? screenAwake;
   final FullscreenService? fullscreen;
+  // HU-04
+  /// The alert sounds.
+  final AlertSoundPlayer sounds;
+  // /HU-04
   final Widget child;
 
   @override
@@ -56,6 +70,16 @@ class AppDependencies extends StatelessWidget {
         ),
         ChangeNotifierProvider<SettingsRepository>.value(value: settings),
         Provider<TiltRepository>(create: (_) => TiltRepository(service: tilt)),
+        // HU-04: the alert sounds.
+        Provider<AlertSoundPlayer>(
+          create: (_) => sounds,
+          dispose: (_, sounds) => unawaited(sounds.dispose()),
+        ),
+        Provider<AlertSoundRepository>(
+          create: (context) =>
+              AlertSoundRepository(player: context.read<AlertSoundPlayer>()),
+        ),
+        // /HU-04
         ChangeNotifierProvider<ListeningViewModel>(
           create: (context) => ListeningViewModel(
             repository: context.read<NoiseLevelRepository>(),
@@ -76,6 +100,9 @@ class AppDependencies extends StatelessWidget {
             listening: context.read<ListeningViewModel>(),
             settings: context.read<SettingsRepository>(),
             playground: context.read<PlaygroundViewModel>(),
+            // HU-04
+            sounds: context.read<AlertSoundRepository>(),
+            // /HU-04
             random: math.Random(),
           ),
         ),

@@ -10,6 +10,7 @@ import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 
@@ -37,6 +38,7 @@ void main() {
     final window = WindowManager.instance.getCurrent()!;
     await tester.pumpWidget(
       App(
+        sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
         settings: SettingsRepository(),
         tilt: FakeTiltService(),

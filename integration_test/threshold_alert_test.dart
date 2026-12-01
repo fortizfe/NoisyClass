@@ -10,6 +10,7 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 
+import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
@@ -27,7 +28,12 @@ void main() {
     final microphone = FakeMicrophoneService();
     final settings = SettingsRepository();
     await tester.pumpWidget(
-      App(tilt: FakeTiltService(), microphone: microphone, settings: settings),
+      App(
+        tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
+        microphone: microphone,
+        settings: settings,
+      ),
     );
     await tester.pumpAndSettle();
 

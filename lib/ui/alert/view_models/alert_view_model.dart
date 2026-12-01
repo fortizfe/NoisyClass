@@ -2,8 +2,14 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+// HU-04
+import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
+// /HU-04
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/alert/sustained_threshold_detector.dart';
+// HU-04
+import 'package:noisyclass/domain/models/alert_sound.dart';
+// /HU-04
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
@@ -15,8 +21,8 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 /// control on the meter (the same value as in Settings, HU-06).
 ///
 /// Listeners hear each alert ([alertSerial] grows), every change of
-/// [threshold] or [alertEnabled] and each reset of [count] (HU-05). (HU-04
-/// adds the sound.)
+/// [threshold] or [alertEnabled] and each reset of [count] (HU-05). Each
+/// alert plays the chosen sound (HU-04).
 class AlertViewModel extends ChangeNotifier {
   /// [clock] gives the instant of each sample in seconds (by default, a
   /// stopwatch started now).
@@ -24,6 +30,9 @@ class AlertViewModel extends ChangeNotifier {
     required ListeningViewModel listening,
     required SettingsRepository settings,
     required this._playground,
+    // HU-04
+    required this._sounds,
+    // /HU-04
     required this._random,
     double Function()? clock,
   }) : _listening = listening,
@@ -38,9 +47,18 @@ class AlertViewModel extends ChangeNotifier {
   /// "Shhh!", "Too noisy!", "Quiet, please!" (texts in the ARB files).
   static const int messageCount = 3;
 
+  // HU-04
+  /// After its sound ends, the alert stays deaf this much longer (s): the
+  /// meter takes a moment to fall back (plan.md, HU-04).
+  static const double soundTailSeconds = 0.3;
+  // /HU-04
+
   final ListeningViewModel _listening;
   final SettingsRepository _settings;
   final PlaygroundViewModel _playground;
+  // HU-04
+  final AlertSoundRepository _sounds;
+  // /HU-04
   final math.Random _random;
   final double Function() _clock;
   final SustainedThresholdDetector _detector = SustainedThresholdDetector();
@@ -115,8 +133,36 @@ class AlertViewModel extends ChangeNotifier {
     _alertSerial++;
     _count++; // HU-05
     _playground.react();
+    // HU-04
+    _playSound(_settings.settings.alertSound);
+    // /HU-04
     notifyListeners();
   }
+
+  // HU-04
+  /// Web: lets the alerts sound. Called synchronously by the tap on "Start
+  /// listening", before the microphone starts (browsers only allow sound
+  /// after a gesture).
+  void unlockAudio() => _sounds.unlock();
+
+  /// Settings: a short preview of [sound] when it is chosen (nothing for
+  /// "No sound").
+  void previewSound(AlertSound sound) => _playSound(sound);
+
+  /// Plays one of [sound]'s recordings (at random) and stops listening
+  /// while it plays and [soundTailSeconds] after: the microphone hears the
+  /// sound, and it must never fire an alert by itself. A recording that
+  /// cannot play is no error (the alert is still seen).
+  void _playSound(AlertSound sound) {
+    final clips = sound.clips;
+    if (clips.isEmpty) return;
+    final clip = clips.length == 1
+        ? clips.single
+        : clips[_random.nextInt(clips.length)];
+    _detector.suppress(_clock() + clip.seconds + soundTailSeconds);
+    unawaited(_sounds.play(clip));
+  }
+  // /HU-04
 
   /// Microphone off, paused or gone: no time over the threshold builds up.
   void _onListening() {

@@ -3,6 +3,7 @@ import 'package:noisyclass/app/dependencies.dart';
 import 'package:noisyclass/app/home_switcher.dart';
 import 'package:noisyclass/app/localization_delegates.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/data/services/alert_sound_player.dart';
 import 'package:noisyclass/data/services/fullscreen_service.dart';
 import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/data/services/screen_awake_service.dart';
@@ -20,6 +21,7 @@ class App extends StatelessWidget {
     required this.microphone,
     required this.settings,
     required this.tilt,
+    required this.sounds,
     this.screenAwake,
     this.fullscreen,
     super.key,
@@ -32,6 +34,7 @@ class App extends StatelessWidget {
   /// HU-10. Null: the real one (tests pass fakes).
   final ScreenAwakeService? screenAwake;
   final FullscreenService? fullscreen;
+  final AlertSoundPlayer sounds;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +44,7 @@ class App extends StatelessWidget {
       tilt: tilt,
       screenAwake: screenAwake,
       fullscreen: fullscreen,
+      sounds: sounds,
       child: Selector<SettingsRepository, (AppLanguage, bool)>(
         selector: (_, settings) =>
             (settings.settings.language, settings.settings.reduceMotion),

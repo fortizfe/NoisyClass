@@ -16,6 +16,7 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 import 'package:provider/provider.dart';
 
+import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
@@ -78,7 +79,12 @@ void main() {
           : const AppSettings(ballCount: BallWorld.capacity),
     );
     await tester.pumpWidget(
-      App(microphone: microphone, settings: settings, tilt: FakeTiltService()),
+      App(
+        tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
+        microphone: microphone,
+        settings: settings,
+      ),
     );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byType(CapsuleButton));
