@@ -3,7 +3,7 @@
 Every bundled font, sound and image, with its source, licence and the date it was
 obtained. Nothing is taken from bouncyballs.org.
 
-**GPL-3.0 compatibility (checked 2026-11-30):** the project is GPL-3.0 ([`LICENSE`](LICENSE)); every Dart/Flutter dependency in `pubspec.lock`, direct and transitive, is BSD-3, MIT or Apache-2.0 (all GPL-3.0 compatible), Roboto is OFL 1.1 (fonts may be bundled with software under any licence) and the planned sounds are CC0 1.0 (public domain).
+**GPL-3.0 compatibility (checked 2026-11-30):** the project is GPL-3.0 ([`LICENSE`](LICENSE)); every Dart/Flutter dependency in `pubspec.lock`, direct and transitive, is BSD-3, MIT or Apache-2.0 (all GPL-3.0 compatible), Roboto is OFL 1.1 (fonts may be bundled with software under any licence) and the sounds are CC0 1.0 (public domain).
 
 ## Fonts
 
@@ -75,3 +75,52 @@ licence; Roboto declares no Reserved Font Name).
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
 - Created: 2026-11-30.
 <!-- /HU-03 -->
+
+<!-- HU-04 -->
+## Sounds
+
+### Alert sounds (`assets/sounds/`)
+The three alert sounds of HU-04, from [Freesound](https://freesound.org).
+Each one is under **Creative Commons 0 (CC0 1.0, public domain dedication)**,
+https://creativecommons.org/publicdomain/zero/1.0/ — checked on each sound's
+page on 2026-11-29 (HU-04) and again on 2026-12-01, when they were downloaded.
+Credit is not required by CC0; it is given anyway. Nothing from bouncyballs.org.
+
+| File | Use | Title | Author | Freesound page | Licence |
+|---|---|---|---|---|---|
+| `shh_1.wav` | "Shh", variant 1 | "Shush!" | OwlStorm | https://freesound.org/people/OwlStorm/sounds/151224/ (id 151224) | CC0 1.0 |
+| `shh_2.wav` | "Shh", variant 2 | "sh sound effect (voice shh)" | connerdrake98 | https://freesound.org/people/connerdrake98/sounds/701175/ (id 701175) | CC0 1.0 |
+| `beep.wav` | "Beep" | "Beep warning" | SamsterBirdies | https://freesound.org/people/SamsterBirdies/sounds/467882/ (id 467882) | CC0 1.0 |
+
+**Where they come from.** Freesound only lets signed-in users download the
+original file, so each one is made from the sound's public high-quality
+preview (Ogg Vorbis, the one its page plays), downloaded on 2026-12-01:
+
+| File | Preview | Preview format | SHA-256 of the preview |
+|---|---|---|---|
+| `shh_1.wav` | https://cdn.freesound.org/previews/151/151224_140737-hq.ogg | Vorbis, 44.1 kHz stereo, 0.548 s | `010c09b56c38c5fb872518cecf885297f145e703ba15c62d5e6fe6f42b65bf4b` |
+| `shh_2.wav` | https://cdn.freesound.org/previews/701/701175_14688220-hq.ogg | Vorbis, 48 kHz mono, 0.859 s | `941fb0e730430ef9e60095ff0cb3b22b64a43c3743e81b22212e62a8fd1a5fb8` |
+| `beep.wav` | https://cdn.freesound.org/previews/467/467882_5487341-hq.ogg | Vorbis, 44.1 kHz mono, 1.717 s | `3f8da6e36187b7a97decde489b2bf83b036fbc9e6f4eaac522ad132dff53eac6` |
+
+**Modifications (allowed by CC0).** All three: decoded and resampled to
+44.1 kHz with macOS `afconvert` (`-d LEF32@44100 --src-complexity bats -r 127`),
+mixed down to mono (average of the channels), peak normalised to −1 dBFS and
+written as WAV PCM 16-bit mono 44.1 kHz. `beep.wav` is also cut to its first
+0.6 s (two of its four beeps: a short beep, plan.md HU-04) with a 30 ms linear
+fade-out at the end. Nothing else is edited.
+
+| File | Length | Size | SHA-256 |
+|---|---|---|---|
+| `shh_1.wav` | 0.547 s | 48 300 B | `5181002f84b10251a1ad5901a630334b28f2dcc0e0396f28abdd90de141a3aaa` |
+| `shh_2.wav` | 0.859 s | 75 770 B | `7925091df7019f9d88c78ef88656cc0399afae1764bc689530e58ec9eb4a800d` |
+| `beep.wav` | 0.600 s | 52 964 B | `2ac1d446b2a93c3057f63000ce6f70dda1523a3edad1223c8854020145087fd5` |
+
+**Why WAV PCM.** It is the one format every player behind `audioplayers`
+decodes on all six platforms with nothing extra: AVPlayer on iOS and macOS
+(which does not play Ogg Vorbis, the format of the previews), MediaPlayer and
+SoundPool on Android, Media Foundation on Windows, GStreamer on Linux
+(`wavparse`, in `gstreamer1.0-plugins-good`) and the `<audio>` element of
+Chrome, Edge, Firefox and Safari. MP3 would also play almost everywhere, but
+its encoder padding adds silence before the sound. At 1.4 s in total, the
+three WAVs weigh 177 KB.
+<!-- /HU-04 -->
