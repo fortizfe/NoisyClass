@@ -4,18 +4,23 @@ import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/widgets/pressable.dart';
 
 /// Expanded-layout control: icon and visible label in a capsule, at least
-/// 48 high.
+/// 48 high. [semanticLabel], when the short visible label needs context for
+/// screen readers, should start with it (WCAG 2.5.3).
 class LabeledControlButton extends StatelessWidget {
   const new({
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.semanticLabel,
     super.key,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
+
+  /// Accessible name instead of [label] (HU-05: "Reset" → "Reset counter").
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +42,7 @@ class LabeledControlButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
+                  semanticsLabel: semanticLabel,
                   style: Theme.of(context).textTheme.titleMedium!
                       .copyWith(color: colors.accent),
                 ),

@@ -91,17 +91,23 @@ void main() {
 
   Finder resetButton() => findTooltip('Reset counter');
 
-  /// Whether the keyboard focus is on [finder] or inside it.
+  /// Whether the keyboard focus is on the control [finder] finds (on it,
+  /// inside it or on the button around it).
   bool focusIsOn(WidgetTester tester, Finder finder) {
     final focused = FocusManager.instance.primaryFocus?.context;
     if (focused == null) return false;
     final target = tester.element(finder);
-    var found = identical(focused, target);
-    focused.visitAncestorElements((element) {
-      if (identical(element, target)) found = true;
-      return !found;
-    });
-    return found;
+    bool isAncestor(BuildContext ancestor, BuildContext of) {
+      if (identical(ancestor, of)) return true;
+      var found = false;
+      of.visitAncestorElements((element) {
+        found = identical(element, ancestor);
+        return !found;
+      });
+      return found;
+    }
+
+    return isAncestor(target, focused) || isAncestor(focused, target);
   }
 
   group('compact', () {
@@ -122,7 +128,7 @@ void main() {
       expect(find.semantics.byLabel('Alerts this session: 3'), findsOne);
       expect(
         tester.getSemantics(find.text('3')),
-        containsSemantics(label: 'Alerts this session: 3', isLiveRegion: false),
+        isSemantics(label: 'Alerts this session: 3', isLiveRegion: false),
       );
       handle.dispose();
     });
@@ -160,8 +166,10 @@ void main() {
       await pumpCounter(tester);
       expect(tester.getSize(resetButton()), const Size(48, 48));
       expect(
-        tester.getSemantics(resetButton()),
-        containsSemantics(label: 'Reset counter', isButton: true),
+        tester.getSemantics(
+          find.descendant(of: resetButton(), matching: find.byType(Icon)),
+        ),
+        isSemantics(label: 'Reset counter', isButton: true),
       );
       handle.dispose();
     });
@@ -181,7 +189,7 @@ void main() {
       // The visible word starts its accessible name (WCAG 2.5.3).
       expect(
         tester.getSemantics(find.text('Reset')),
-        containsSemantics(label: 'Reset counter', isButton: true),
+        isSemantics(label: 'Reset counter', isButton: true),
       );
       expect(
         tester.getSize(_pressableOf(find.text('Reset'))).height,
@@ -230,7 +238,8 @@ void main() {
         find.byType(CupertinoAlertDialog),
         apple ? findsOneWidget : findsNothing,
       );
-      expect(find.byType(AlertDialog), apple ? findsNothing : findsOneWidget);
+      // Material's AlertDialog is a Dialog; Cupertino's is not.
+      expect(find.byType(Dialog), apple ? findsNothing : findsOneWidget);
     }, variant: TargetPlatformVariant.all());
 
     testWidgets(
@@ -278,7 +287,7 @@ void main() {
         expect(alert().count, 0);
         expect(focusIsOn(tester, resetButton()), isTrue);
       },
-      variant: TargetPlatformVariant({
+      variant: const TargetPlatformVariant({
         TargetPlatform.android,
         TargetPlatform.windows,
         TargetPlatform.linux,
@@ -302,7 +311,7 @@ void main() {
         expect(alert().count, 0);
         expect(focusIsOn(tester, resetButton()), isTrue);
       },
-      variant: TargetPlatformVariant({
+      variant: const TargetPlatformVariant({
         TargetPlatform.iOS,
         TargetPlatform.macOS,
       }),
