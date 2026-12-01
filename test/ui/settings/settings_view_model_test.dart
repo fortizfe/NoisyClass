@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
@@ -8,6 +9,9 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 
+import 'package:record/record.dart';
+
+import '../../fakes/fake_audio_recorder.dart';
 import '../../fakes/fake_microphone_service.dart';
 
 void main() {
@@ -152,6 +156,26 @@ void main() {
       await viewModel.loadDevices();
       expect(viewModel.devices, [FakeMicrophoneService.builtIn]);
       expect(viewModel.canChooseDevice, isFalse);
+    });
+
+    test('a browser with one physical microphone: nothing to choose', () async {
+      final recorder = FakeAudioRecorder()
+        ..devices = const [
+          InputDevice(id: 'default', label: 'Default - Mic'),
+          InputDevice(id: 'abc', label: 'Mic'),
+        ];
+      final web = SettingsViewModel(
+        settings: settings,
+        microphones: NoiseLevelRepository(
+          microphone: MicrophoneService(recorder: recorder, browser: true),
+        ),
+        currentBallCount: () => currentBalls,
+        maxBallCount: () => maxBalls,
+      );
+      addTearDown(web.dispose);
+      await web.loadDevices();
+      expect(web.devices, const [InputDeviceOption(id: 'abc', label: 'Mic')]);
+      expect(web.canChooseDevice, isFalse);
     });
 
     test('where the platform cannot choose (iOS): nothing to choose', () async {

@@ -137,6 +137,32 @@ void main() {
       );
     });
 
+    test('in a browser, the "default" and "communications" entries (the '
+        'same microphones again) and repeated ids are left out', () async {
+      recorder.devices = const [
+        InputDevice(id: 'default', label: 'Default - Mic'),
+        InputDevice(id: 'communications', label: 'Communications - Mic'),
+        InputDevice(id: 'abc', label: 'Mic'),
+        InputDevice(id: 'abc', label: 'Mic'),
+      ];
+      service = MicrophoneService(recorder: recorder, browser: true);
+      expect(await service.listInputDevices(), const [
+        InputDeviceOption(id: 'abc', label: 'Mic'),
+      ]);
+    });
+
+    test('natively a device called "default" is a real one; repeated ids '
+        'are still left out', () async {
+      recorder.devices = const [
+        InputDevice(id: 'default', label: 'Default'),
+        InputDevice(id: 'default', label: 'Default'),
+      ];
+      service = MicrophoneService(recorder: recorder, browser: false);
+      expect(await service.listInputDevices(), const [
+        InputDeviceOption(id: 'default', label: 'Default'),
+      ]);
+    });
+
     test(
       'empty when listing fails (Linux without pactl, revoked permission)',
       () async {
