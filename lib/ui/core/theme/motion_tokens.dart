@@ -33,9 +33,11 @@ abstract final class MotionTokens {
       );
   static const double alertInScale = 0.6;
 
-  /// It leaves shrinking slightly to [alertOutScale] while fading out.
+  /// It leaves shrinking slightly to [alertOutScale] while fading out,
+  /// with the strong ease-out of [pressCurve] (user decision 2026-11-30:
+  /// ease-out, responsive from the first frame).
   static const Duration alertOut = Duration(milliseconds: 250);
-  static const Curve alertOutCurve = Curves.easeIn;
+  static const Curve alertOutCurve = pressCurve;
   static const double alertOutScale = 0.96;
 
   /// The play area shakes sideways: [alertShakeAmplitude] px fading

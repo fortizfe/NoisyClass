@@ -90,7 +90,7 @@ Las bolas son decorativas (no transmiten información por sí mismas): no se les
 | `meterFollow` | 120 ms ease-out | Barra del nivel entre muestras |
 | `sheet` | muelle 0,35 s, rebote 0 | Hoja y panel de ajustes (entra y sale por el mismo lado) |
 | `alertIn` | muelle 0,45 s, rebote 0,35; escala 0,6→1 + opacidad | Aparición del mensaje (rebote justificado: es el momento lúdico) |
-| `alertOut` | 250 ms ease-in; escala 1→0,96 + opacidad | Salida del mensaje |
+| `alertOut` | 250 ms ease-out fuerte `Cubic(0.23, 1, 0.32, 1)` (la curva de `press`); escala 1→0,96 + opacidad. Decisión del usuario 2026-11-30: ease-out en lugar de ease-in | Salida del mensaje |
 | `alertShake` | 500 ms, 6 px con caída lineal, 12 Hz, solo traslación | Temblor de las bolas |
 | `themeSwap` | 250 ms: 120 ms fundido a 0 → cambio → 130 ms a 1 | Cambio de tema |
 | `bubblePop` | 180 ms: anillo 1→1,35 + opacidad a 0 | Reventar burbuja |
