@@ -24,7 +24,11 @@ void main() {
       devices.map((device) => device.id).toSet(),
       hasLength(devices.length),
     );
-    final listed = devices.map((device) => '[${device.id}] ${device.label}');
+    final listed = devices.map(
+      (device) =>
+          '[${device.id}] ${device.label} '
+          '(${device.kind.name}, ${device.position?.name})',
+    );
     // ignore: avoid_print, the device list is the evidence of the test.
     print(
       'NOISYCLASS_DEVICES ${kIsWeb ? 'web' : defaultTargetPlatform.name} '
