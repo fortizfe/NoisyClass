@@ -316,5 +316,9 @@
     "description": "HU-04 alert sound: a recorded shh."
   },
   "settingsAlertSoundBeep": "Beep",
-  "settingsAlertSoundNone": "No sound"
+  "settingsAlertSoundNone": "No sound",
+  "themeFaces": "Faces",
+  "@themeFaces": {
+    "description": "HU-08 block. Name of the theme \"Faces\" (theme picker of HU-06)."
+  }
 }

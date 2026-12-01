@@ -34,8 +34,15 @@ void main() {
       tester,
     ) async {
       final cells = await rasterise(tester, skin);
-      final looks = {for (var v = 0; v < 36; v++) cells.hash(v, BallMood.calm)};
-      expect(looks, hasLength(36));
+      for (var a = 0; a < 36; a++) {
+        for (var b = a + 1; b < 36; b++) {
+          expect(
+            cells.difference(a, b, BallMood.calm),
+            greaterThan(0.01),
+            reason: '$a and $b look the same',
+          );
+        }
+      }
     });
 
     testWidgets('flat discs in the six tones of design.md', (tester) async {
@@ -77,10 +84,18 @@ void main() {
         );
       }
       // All the expressions of a colour become the same angry face.
-      final angry = {
-        for (var v = 0; v < 36; v++) cells.hash(v, BallMood.angry),
-      };
-      expect(angry, hasLength(6));
+      for (var a = 0; a < 36; a++) {
+        for (var b = a + 1; b < 36; b++) {
+          final sameTone =
+              cells.rgb(a, BallMood.calm, -0.6, 0.45) ==
+              cells.rgb(b, BallMood.calm, -0.6, 0.45);
+          expect(
+            cells.difference(a, b, BallMood.angry),
+            sameTone ? lessThan(0.002) : greaterThan(0.1),
+            reason: 'angry $a and $b',
+          );
+        }
+      }
     });
 
     test('named in both languages', () {
@@ -163,7 +178,7 @@ Future<AtlasCells> rasterise(
 
 /// Pixels of the cells of an atlas.
 class AtlasCells {
-  AtlasCells(this.atlas, this.bytes);
+  new(this.atlas, this.bytes);
 
   final SpriteAtlas atlas;
   final ByteData bytes;
@@ -198,13 +213,29 @@ class AtlasCells {
     return n;
   }
 
-  /// A fingerprint of the whole cell: equal cells, equal hashes.
-  int hash(int variant, BallMood mood) {
-    final o = _origin(variant, mood);
-    return Object.hashAll([
-      for (var y = o.top; y < o.top + _cell; y++)
-        for (var x = o.left; x < o.left + _cell; x++)
-          bytes.getUint32((y * atlas.image.width + x) * 4),
-    ]);
+  /// Share of the pixels of two cells in [mood] that differ (any channel
+  /// by more than 16: antialiasing may vary a little from cell to cell).
+  double difference(int a, int b, BallMood mood) {
+    final oa = _origin(a, mood);
+    final ob = _origin(b, mood);
+    var n = 0;
+    for (var y = 0; y < _cell; y++) {
+      for (var x = 0; x < _cell; x++) {
+        final pa = bytes.getUint32(
+          ((oa.top + y) * atlas.image.width + oa.left + x) * 4,
+        );
+        final pb = bytes.getUint32(
+          ((ob.top + y) * atlas.image.width + ob.left + x) * 4,
+        );
+        if (pa == pb) continue;
+        for (var shift = 0; shift < 32; shift += 8) {
+          if ((((pa >> shift) & 0xFF) - ((pb >> shift) & 0xFF)).abs() > 16) {
+            n++;
+            break;
+          }
+        }
+      }
+    }
+    return n / (_cell * _cell);
   }
 }

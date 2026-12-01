@@ -103,5 +103,6 @@
   "settingsAlertSound": "Sonido",
   "settingsAlertSoundShh": "Shh",
   "settingsAlertSoundBeep": "Pitido",
-  "settingsAlertSoundNone": "Sin sonido"
+  "settingsAlertSoundNone": "Sin sonido",
+  "themeFaces": "Caras"
 }
