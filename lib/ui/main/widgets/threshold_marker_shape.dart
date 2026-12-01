@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 /// The threshold marker (design.md §2.1, §4.2): a rounded vertical bar
-/// across the meter, recognisable by its shape, not only its colour. In
-/// dark mode it has a black outline so it stands out against the fill.
-/// With the alert off it is dimmed to [opacity] (D7).
+/// across the meter, recognisable by its shape, not only its colour, with
+/// an opaque contour (white in light mode, black in dark) so it stands out
+/// against the fill. With the alert off the bar is dimmed to [opacity]
+/// (D7); the contour stays opaque, which keeps it ≥ 3:1 over the fill.
 class ThresholdMarkerShape extends SliderComponentShape {
   const new({
     required this.size,
@@ -16,7 +17,7 @@ class ThresholdMarkerShape extends SliderComponentShape {
   final Size size;
   final Color color;
 
-  /// Transparent when there is none.
+  /// Contour around the marker, never dimmed.
   final Color outline;
   final double outlineWidth;
   final double opacity;
@@ -43,20 +44,18 @@ class ThresholdMarkerShape extends SliderComponentShape {
       Rect.fromCenter(center: center, width: size.width, height: size.height),
       Radius.circular(size.width / 2),
     );
-    final canvas = context.canvas;
-    if (outline.a > 0) {
-      canvas.drawRRect(
+    context.canvas
+      ..drawRRect(
         marker.inflate(outlineWidth),
         Paint()
           ..isAntiAlias = true
-          ..color = outline.withValues(alpha: outline.a * opacity),
+          ..color = outline,
+      )
+      ..drawRRect(
+        marker,
+        Paint()
+          ..isAntiAlias = true
+          ..color = color.withValues(alpha: color.a * opacity),
       );
-    }
-    canvas.drawRRect(
-      marker,
-      Paint()
-        ..isAntiAlias = true
-        ..color = color.withValues(alpha: color.a * opacity),
-    );
   }
 }

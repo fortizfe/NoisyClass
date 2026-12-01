@@ -41,7 +41,7 @@ class AppColors extends ThemeExtension<AppColors> {
     shadow: Color(0x14000000),
     shadowLarge: Color(0x1F000000),
     glassHighlight: Color(0x99FFFFFF),
-    thresholdMarkerOutline: Color(0x00000000),
+    thresholdMarkerOutline: Color(0xFFFFFFFF),
   );
 
   static const AppColors dark = AppColors(
@@ -132,8 +132,8 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Light catching the top edge of floating glass (light mode only).
   final Color glassHighlight;
 
-  /// Outline of the threshold marker (dark mode: black, so the white
-  /// marker stands out against the accent fill, design.md §2.1).
+  /// Opaque contour of the threshold marker: white in light mode, black in
+  /// dark, so it stands out against the fill even dimmed (design.md §2.1).
   final Color thresholdMarkerOutline;
 
   /// The threshold marker on the meter (HU-03).

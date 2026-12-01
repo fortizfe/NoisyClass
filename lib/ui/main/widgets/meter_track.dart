@@ -43,15 +43,20 @@ class MeterTrack extends StatelessWidget {
                 valueListenable: level,
                 builder: (context, level, _) {
                   final value = NoiseMeter.valueOf(status, level);
-                  return SizedBox(
-                    width: double.infinity,
-                    child: MeterBar(
-                      value: value,
-                      thickness: thickness,
-                      over: NoiseMeter.isOver(
-                        value,
-                        threshold: threshold,
-                        alertEnabled: alertEnabled,
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ThresholdSlider.inset,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: MeterBar(
+                        value: value,
+                        thickness: thickness,
+                        over: NoiseMeter.isOver(
+                          value,
+                          threshold: threshold,
+                          alertEnabled: alertEnabled,
+                        ),
                       ),
                     ),
                   );
@@ -66,7 +71,15 @@ class MeterTrack extends StatelessWidget {
             ],
           ),
         ),
-        ThresholdLabel(threshold: threshold, alertEnabled: alertEnabled),
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: ThresholdSlider.inset,
+          ),
+          child: ThresholdLabel(
+            threshold: threshold,
+            alertEnabled: alertEnabled,
+          ),
+        ),
       ],
     );
   }

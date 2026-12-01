@@ -27,6 +27,10 @@ class ThresholdSlider extends StatelessWidget {
   final double barThickness;
   final ValueChanged<int> onChanged;
 
+  /// The bar sits this far inside the control on each side: half the
+  /// marker's touch area.
+  static const double inset = AppSpacing.minTarget / 2;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -35,7 +39,7 @@ class ThresholdSlider extends StatelessWidget {
 
     return SliderTheme(
       data: SliderThemeData(
-        trackShape: ThresholdTrackShape(thickness: barThickness),
+        trackShape: ThresholdTrackShape(thickness: barThickness, inset: inset),
         thumbShape: ThresholdMarkerShape(
           size: markerSize,
           color: colors.thresholdMarker,
