@@ -10,6 +10,8 @@ import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
+import 'package:noisyclass/ui/playground/skins/color_ball_skin.dart';
+import 'package:noisyclass/ui/playground/skins/eye_ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/number_ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/sprite_atlas.dart';
@@ -191,6 +193,86 @@ void main() {
     test('named in both languages', () {
       expectNames(skin, es: 'Números', en: 'Numbers');
     });
+  });
+
+  group('Eyes', () {
+    const skin = EyeBallSkin();
+    const white = 0xFFFFFF;
+    const black = 0x000000;
+
+    test('6 irises, a little bigger, falls and rolls (the iris turns)', () {
+      expect(skin.id, BallThemeId.eyes);
+      expect(skin.variantCount, 6);
+      expect(skin.profile.sizeFactor, 1.1);
+      expect(skin.profile.gravityDirection, 1);
+      expect(skin.profile.rolls, isTrue);
+      expect(skin.profile.popsOnTouch, isFalse);
+      expect(BallSkins.of(BallThemeId.eyes), same(skin));
+    });
+
+    paintsEverything(skin);
+
+    testWidgets('white sclera with a grey edge, irises of 6 colours', (
+      tester,
+    ) async {
+      final cells = await rasterise(tester, skin);
+      final irises = <int>{};
+      for (var v = 0; v < 6; v++) {
+        expect(cells.rgb(v, BallMood.calm, -0.75, 0), white, reason: '$v');
+        expect(
+          cells.rgb(v, BallMood.calm, -0.97, 0),
+          closeToRgb(0xD1D1D6, tolerance: 8),
+          reason: 'edge of $v',
+        );
+        // The eye looks to one side (so it shows when it rolls): pupil
+        // at 0.22 radii from the centre, iris around it.
+        expect(cells.rgb(v, BallMood.calm, 0.22, 0), black, reason: '$v');
+        irises.add(cells.rgb(v, BallMood.calm, -0.08, 0));
+      }
+      expect(irises, hasLength(6));
+      expect(irises, contains(0x8E5B3A), reason: 'brown of design.md');
+      expect(irises, isNot(contains(white)));
+      expect(irises, isNot(contains(black)));
+    });
+
+    testWidgets('angry: an oblique upper eyelid and a smaller pupil', (
+      tester,
+    ) async {
+      final cells = await rasterise(tester, skin);
+      for (var v = 0; v < 6; v++) {
+        expect(
+          cells.rgb(v, BallMood.angry, 0, -0.8),
+          closeToRgb(0x3A3A3C),
+          reason: 'eyelid of $v',
+        );
+        expect(cells.rgb(v, BallMood.calm, 0, -0.8), white);
+        // Oblique: lower on one side than on the other.
+        expect(cells.rgb(v, BallMood.angry, 0.75, -0.4), closeToRgb(0x3A3A3C));
+        expect(cells.rgb(v, BallMood.angry, -0.75, -0.25), white);
+        // Edge of the calm pupil: iris when angry.
+        expect(cells.rgb(v, BallMood.calm, 0.385, 0), black);
+        expect(
+          cells.rgb(v, BallMood.angry, 0.385, 0),
+          cells.rgb(v, BallMood.calm, -0.08, 0),
+          reason: 'iris of $v',
+        );
+      }
+    });
+
+    test('named in both languages', () {
+      expectNames(skin, es: 'Ojos', en: 'Eyes');
+    });
+  });
+
+  test('the picker lists the four themes in order (HU-06 reads it)', () {
+    expect(BallSkins.all.map((skin) => skin.id), [
+      BallThemeId.colorBalls,
+      BallThemeId.faces,
+      BallThemeId.numbers,
+      BallThemeId.eyes,
+    ]);
+    // Bubbles come in HU-09: until then, coloured balls.
+    expect(BallSkins.of(BallThemeId.bubbles), isA<ColorBallSkin>());
   });
 }
 
