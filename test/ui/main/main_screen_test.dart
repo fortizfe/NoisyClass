@@ -258,7 +258,12 @@ void main() {
       tester,
     ) async {
       await pumpMain(tester);
-      expect(find.byType(Scrollable), findsNothing);
+      // Nothing to scroll (the view only scrolls with large text).
+      for (final scrollable in tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      )) {
+        expect(scrollable.position.maxScrollExtent, 0);
+      }
       final screen = tester.getRect(find.byType(MainScreen));
       for (final finder in [
         find.byType(MeterBar),

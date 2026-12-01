@@ -52,6 +52,7 @@ void main() {
     Size size = compactSize,
     Locale locale = const Locale('en'),
     Brightness brightness = Brightness.light,
+    double textScale = 1,
   }) async {
     await listening().start();
     await pumpApp(
@@ -63,6 +64,7 @@ void main() {
       size: size,
       locale: locale,
       brightness: brightness,
+      textScale: textScale,
     );
   }
 
@@ -314,4 +316,32 @@ void main() {
       );
     }
   }
+
+  group('small phone 320×640, text at 200 %', () {
+    const small = Size(320, 640);
+    for (final alertEnabled in [true, false]) {
+      testWidgets('alert ${alertEnabled ? 'on' : 'off'}: nothing leaves the '
+          'screen', (tester) async {
+        final handle = tester.ensureSemantics();
+        await settings.update(AppSettings(alertEnabled: alertEnabled));
+        await pumpMain(
+          tester,
+          size: small,
+          textScale: 2,
+          locale: const Locale('es'),
+        );
+        await makeNoise(tester);
+        expect(tester.takeException(), isNull);
+        final screen = Offset.zero & small;
+        final mic = tester.getRect(findTooltip('Apagar micrófono'));
+        expect(screen.contains(mic.bottomRight), isTrue);
+        // The full label stays with screen readers.
+        expect(
+          sliderSemantics(tester).value,
+          alertEnabled ? 'Umbral: 60' : 'Umbral: 60, aviso desactivado',
+        );
+        handle.dispose();
+      });
+    }
+  });
 }
