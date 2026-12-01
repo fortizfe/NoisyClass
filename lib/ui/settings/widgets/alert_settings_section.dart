@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
@@ -34,10 +35,9 @@ class AlertSettingsSection extends StatelessWidget {
           valueText: '${settings.threshold}',
           semanticValue: (value) => l10n.settingsThresholdValue(value.round()),
           value: settings.threshold.toDouble(),
-          min: SettingsViewModel.minThreshold.toDouble(),
-          max: SettingsViewModel.maxThreshold.toDouble(),
-          divisions:
-              SettingsViewModel.maxThreshold - SettingsViewModel.minThreshold,
+          min: AppSettings.minThreshold.toDouble(),
+          max: AppSettings.maxThreshold.toDouble(),
+          divisions: AppSettings.maxThreshold - AppSettings.minThreshold,
           onChanged: (value) =>
               unawaited(viewModel.setThreshold(value.round())),
         ),
@@ -59,12 +59,12 @@ class AlertSettingsSection extends StatelessWidget {
                       ),
                       semanticValue: l10n.settingsSeconds,
                       value: settings.sustainSeconds,
-                      min: SettingsViewModel.minSustainSeconds,
-                      max: SettingsViewModel.maxSustainSeconds,
+                      min: AppSettings.minSustainSeconds,
+                      max: AppSettings.maxSustainSeconds,
                       divisions: _divisions(
-                        SettingsViewModel.minSustainSeconds,
-                        SettingsViewModel.maxSustainSeconds,
-                        SettingsViewModel.sustainStep,
+                        AppSettings.minSustainSeconds,
+                        AppSettings.maxSustainSeconds,
+                        AppSettings.sustainStep,
                       ),
                       onChanged: (value) =>
                           unawaited(viewModel.setSustainSeconds(value)),
@@ -76,12 +76,12 @@ class AlertSettingsSection extends StatelessWidget {
                       ),
                       semanticValue: l10n.settingsSeconds,
                       value: settings.cooldownSeconds,
-                      min: SettingsViewModel.minCooldownSeconds,
-                      max: SettingsViewModel.maxCooldownSeconds,
+                      min: AppSettings.minCooldownSeconds,
+                      max: AppSettings.maxCooldownSeconds,
                       divisions: _divisions(
-                        SettingsViewModel.minCooldownSeconds,
-                        SettingsViewModel.maxCooldownSeconds,
-                        SettingsViewModel.cooldownStep,
+                        AppSettings.minCooldownSeconds,
+                        AppSettings.maxCooldownSeconds,
+                        AppSettings.cooldownStep,
                       ),
                       onChanged: (value) =>
                           unawaited(viewModel.setCooldownSeconds(value)),

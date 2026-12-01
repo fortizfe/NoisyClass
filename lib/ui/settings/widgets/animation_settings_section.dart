@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:noisyclass/ui/settings/widgets/ball_count_row.dart';
@@ -34,12 +35,11 @@ class AnimationSettingsSection extends StatelessWidget {
           valueText: percent(settings.sensitivity),
           semanticValue: percent,
           value: settings.sensitivity,
-          min: SettingsViewModel.minSensitivity,
-          max: SettingsViewModel.maxSensitivity,
+          min: AppSettings.minSensitivity,
+          max: AppSettings.maxSensitivity,
           divisions:
-              ((SettingsViewModel.maxSensitivity -
-                          SettingsViewModel.minSensitivity) /
-                      SettingsViewModel.sensitivityStep)
+              ((AppSettings.maxSensitivity - AppSettings.minSensitivity) /
+                      AppSettings.sensitivityStep)
                   .round(),
           onChanged: (value) => unawaited(viewModel.setSensitivity(value)),
         ),

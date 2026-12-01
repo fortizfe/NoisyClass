@@ -26,18 +26,6 @@ class SettingsViewModel extends ChangeNotifier {
     _settings.addListener(notifyListeners);
   }
 
-  static const int minThreshold = 0;
-  static const int maxThreshold = 100;
-  static const double minSensitivity = 0.1;
-  static const double maxSensitivity = 2;
-  static const double sensitivityStep = 0.05;
-  static const double minSustainSeconds = 0.5;
-  static const double maxSustainSeconds = 10;
-  static const double sustainStep = 0.5;
-  static const double minCooldownSeconds = 0;
-  static const double maxCooldownSeconds = 30;
-  static const double cooldownStep = 1;
-
   final SettingsRepository _settings;
   final NoiseLevelRepository _microphones;
   final int Function() _currentBallCount;
@@ -48,16 +36,21 @@ class SettingsViewModel extends ChangeNotifier {
   AppSettings get settings => _settings.settings;
 
   Future<void> setThreshold(int value) => _update(
-    settings.copyWith(threshold: value.clamp(minThreshold, maxThreshold)),
+    settings.copyWith(
+      threshold: value.clamp(
+        AppSettings.minThreshold,
+        AppSettings.maxThreshold,
+      ),
+    ),
   );
 
   Future<void> setSensitivity(double value) => _update(
     settings.copyWith(
       sensitivity: _step(
         value,
-        minSensitivity,
-        maxSensitivity,
-        sensitivityStep,
+        AppSettings.minSensitivity,
+        AppSettings.maxSensitivity,
+        AppSettings.sensitivityStep,
       ),
     ),
   );
@@ -72,9 +65,9 @@ class SettingsViewModel extends ChangeNotifier {
     settings.copyWith(
       sustainSeconds: _step(
         value,
-        minSustainSeconds,
-        maxSustainSeconds,
-        sustainStep,
+        AppSettings.minSustainSeconds,
+        AppSettings.maxSustainSeconds,
+        AppSettings.sustainStep,
       ),
     ),
   );
@@ -83,9 +76,9 @@ class SettingsViewModel extends ChangeNotifier {
     settings.copyWith(
       cooldownSeconds: _step(
         value,
-        minCooldownSeconds,
-        maxCooldownSeconds,
-        cooldownStep,
+        AppSettings.minCooldownSeconds,
+        AppSettings.maxCooldownSeconds,
+        AppSettings.cooldownStep,
       ),
     ),
   );

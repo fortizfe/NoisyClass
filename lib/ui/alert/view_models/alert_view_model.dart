@@ -63,7 +63,14 @@ class AlertViewModel extends ChangeNotifier {
   void setThreshold(int value) {
     final settings = _settings.settings;
     unawaited(
-      _settings.update(settings.copyWith(threshold: value.clamp(0, 100))),
+      _settings.update(
+        settings.copyWith(
+          threshold: value.clamp(
+            AppSettings.minThreshold,
+            AppSettings.maxThreshold,
+          ),
+        ),
+      ),
     );
   }
 
