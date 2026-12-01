@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -442,10 +443,39 @@ void main() {
           await expectAccessibilityGuidelines(tester);
         });
       }
+    }
 
-      testWidgets('$name: nothing is cut at 200 % text', (tester) async {
+    // Phone, laptop, small laptop, short windows down to the breakpoint.
+    for (final size in const [
+      compactSize,
+      expandedSize,
+      Size(1024, 600),
+      Size(900, 520),
+      Size(840, 480),
+    ]) {
+      testWidgets('${size.width.toInt()}×${size.height.toInt()} at 200 % '
+          'text: title on one line, at least half of the panel for the '
+          'settings, nothing overflows', (tester) async {
         await openSettings(tester, size: size, textScale: 2);
         expect(tester.takeException(), isNull);
+
+        final title = find.descendant(
+          of: find.byType(SettingsPanel),
+          matching: find.text('Settings'),
+        );
+        expect(_lineCount(tester.renderObject<RenderParagraph>(title)), 1);
+
+        final viewport = find.descendant(
+          of: find.byType(SettingsPanel),
+          matching: find.byType(Scrollable),
+        );
+        expect(
+          tester.getSize(viewport.first).height,
+          greaterThanOrEqualTo(
+            tester.getSize(find.byType(SettingsPanel)).height / 2,
+          ),
+        );
+
         // Every control can still be reached by scrolling.
         await tester.ensureVisible(find.text('Reset settings'));
         await tester.pumpAndSettle();
@@ -478,4 +508,13 @@ void main() {
       );
     });
   });
+}
+
+/// Lines the text of [paragraph] takes.
+int _lineCount(RenderParagraph paragraph) {
+  final text = paragraph.text.toPlainText();
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: text.length),
+  );
+  return boxes.map((box) => box.top.round()).toSet().length;
 }
