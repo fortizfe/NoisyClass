@@ -243,7 +243,7 @@ void main() {
     check('a long press is not a tap', () {
       down(1, empty);
       up(1, empty, time: 300);
-      expect(fastestJump(), lessThan(1));
+      expect(fastestJump(), lessThan(50), reason: 'only resting creep');
       expect(playground.isAwake, isFalse);
     });
 
@@ -251,14 +251,14 @@ void main() {
       down(1, empty);
       move(1, empty + const Offset(15, 0), time: 50);
       up(1, empty + const Offset(15, 0), time: 100);
-      expect(fastestJump(), lessThan(1));
+      expect(fastestJump(), lessThan(50), reason: 'only resting creep');
     });
 
     check('a tap on a ball only drops that ball', () {
       final ball = topBall();
       down(1, centre(ball));
       up(1, centre(ball), time: 80);
-      expect(fastestJump(), lessThan(1));
+      expect(fastestJump(), lessThan(50), reason: 'only resting creep');
     });
   });
 

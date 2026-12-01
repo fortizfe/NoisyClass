@@ -111,25 +111,29 @@ void main() {
     final gesture = await tester.startGesture(start);
     expect(pinned(ball), isTrue);
 
-    // 10 px every 10 ms up and to the right: ~1400 px/s.
+    // The top ball may lie against either side wall: drag it towards the
+    // middle, 10 px every 10 ms up and across (~1400 px/s).
+    final across = start.dx < areaOrigin(tester).dx + world().width / 2
+        ? 10.0
+        : -10.0;
     for (var t = 10; t <= 100; t += 10) {
       await gesture.moveBy(
-        const Offset(10, -10),
+        Offset(across, -10),
         timeStamp: Duration(milliseconds: t),
       );
       await tester.pump(const Duration(milliseconds: 10));
     }
     final held = onScreen(tester, ball);
-    expect(held.dx, closeTo(start.dx + 100, 1));
+    expect(held.dx, closeTo(start.dx + 10 * across, 1));
     expect(held.dy, closeTo(start.dy - 100, 1));
 
     await gesture.up(timeStamp: const Duration(milliseconds: 100));
     expect(pinned(ball), isFalse);
-    expect(world().vx[ball], closeTo(1000, 100));
+    expect(world().vx[ball], closeTo(100 * across, 100));
     expect(world().vy[ball], closeTo(-1000, 100));
 
     await tester.pump(const Duration(milliseconds: 16));
-    expect(onScreen(tester, ball).dx, greaterThan(held.dx));
+    expect((onScreen(tester, ball).dx - held.dx) * across, greaterThan(0));
   });
 
   testWidgets('two fingers drag two balls at once', (tester) async {
