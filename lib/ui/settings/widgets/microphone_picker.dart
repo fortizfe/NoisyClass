@@ -67,13 +67,7 @@ class MicrophonePicker extends StatelessWidget {
   Widget _list(BuildContext context, List<InputDeviceOption> devices) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    // A browser may list one id twice.
-    final ids = <String>{};
-    final unique = [
-      for (final device in devices)
-        if (ids.add(device.id)) device,
-    ];
-    final names = microphoneNames(unique, l10n);
+    final names = microphoneNames(devices, l10n);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Semantics(
@@ -89,7 +83,7 @@ class MicrophonePicker extends StatelessWidget {
                 value: _systemDefault,
                 child: Text(l10n.settingsMicrophoneDefault),
               ),
-              for (final (i, device) in unique.indexed)
+              for (final (i, device) in devices.indexed)
                 DropdownMenuItem(value: device.id, child: Text(names[i])),
             ],
             onChanged: (id) => unawaited(

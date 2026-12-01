@@ -20,6 +20,7 @@ class MicrophoneService {
     AudioRecorder? recorder,
     bool? startFailureMeansDenied,
     bool? canChooseInputDevice,
+    this._browser = kIsWeb,
     this._captureAvailable = canCaptureAudio,
   }) : _recorder = recorder ?? AudioRecorder(),
        _startFailureMeansDenied =
@@ -58,6 +59,14 @@ class MicrophoneService {
   /// fail, so there a failing start means "denied".
   final bool _startFailureMeansDenied;
 
+  /// Browsers list each microphone again as "default" (and as
+  /// "communications" on Windows).
+  final bool _browser;
+
+  static const Set<String> _browserAliases = {'default', 'communications'};
+
+  bool _isBrowserAlias(String id) => _browser && _browserAliases.contains(id);
+
   /// Whether [start] can use a given device. Not on iOS: `record` takes
   /// the input the system routes (built-in, headset, Bluetooth).
   final bool canChooseInputDevice;
@@ -69,19 +78,22 @@ class MicrophoneService {
   /// Asks for the permission when needed.
   Future<bool> requestPermission() => _answer(_recorder.hasPermission);
 
-  /// The input devices (on the web, with labels once the permission is
-  /// given). Empty when there are none or they cannot be listed (Linux
-  /// without `pactl`).
+  /// The input devices, each once (on the web, without the browser's
+  /// "default" and "communications" aliases, and with labels once the
+  /// permission is given). Empty when there are none or they cannot be
+  /// listed (Linux without `pactl`).
   Future<List<InputDeviceOption>> listInputDevices() async {
     try {
+      final ids = <String>{};
       return [
         for (final device in await _recorder.listInputDevices())
-          InputDeviceOption(
-            id: device.id,
-            label: device.label,
-            kind: kindOf(device.type),
-            position: _positionOf(device.id),
-          ),
+          if (!_isBrowserAlias(device.id) && ids.add(device.id))
+            InputDeviceOption(
+              id: device.id,
+              label: device.label,
+              kind: kindOf(device.type),
+              position: _positionOf(device.id),
+            ),
       ];
     } on Object {
       return const [];
