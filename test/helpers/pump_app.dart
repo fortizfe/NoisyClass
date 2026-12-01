@@ -122,7 +122,9 @@ Future<void> pumpApp(
         builder: (context, app) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(textScale),
-            disableAnimations: disableAnimations,
+            // Like App: the system setting or the one asked for.
+            disableAnimations:
+                disableAnimations || MediaQuery.disableAnimationsOf(context),
           ),
           child: app!,
         ),

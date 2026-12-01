@@ -404,6 +404,22 @@ void main() {
       expect(settings.settings.reduceMotion, isTrue);
     });
 
+    testWidgets('follows the system setting while the panel is open', (
+      tester,
+    ) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await openSettings(tester);
+      expect(find.text('Turned on by the system'), findsNothing);
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(reduceMotion: true);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Turned on by the system'), findsOneWidget);
+    });
+
     testWidgets('on and locked when the system asks for it', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
