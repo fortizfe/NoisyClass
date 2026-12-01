@@ -320,5 +320,9 @@
   "themeFaces": "Faces",
   "@themeFaces": {
     "description": "HU-08 block. Name of the theme \"Faces\" (theme picker of HU-06)."
+  },
+  "themeNumbers": "Numbers",
+  "@themeNumbers": {
+    "description": "HU-08 name of the theme \"Numbers\" (balls with the numbers 1 to 10)."
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Text styles of design.md §2.3 (Apple text styles). Font weights live here
@@ -106,4 +107,29 @@ abstract final class AppTypography {
   static final TextStyle counterExpanded = largeTitle.copyWith(
     fontFeatures: const [FontFeature.tabularFigures()],
   );
+
+  // HU-08
+
+  /// Numerals of the theme "Numbers" (design.md §5): w800 at [fontSize],
+  /// in the font of the rest of the app (the platform's own; Roboto, which
+  /// is bundled, on the web). Slightly tight so "10" stays compact.
+  static TextStyle ballNumeral({
+    required double fontSize,
+    required Color color,
+  }) {
+    final platform = kIsWeb
+        ? null
+        : Typography.material2021(platform: defaultTargetPlatform)
+              .white
+              .displayLarge;
+    return TextStyle(
+      fontFamily: kIsWeb ? 'Roboto' : platform?.fontFamily,
+      fontFamilyFallback: platform?.fontFamilyFallback,
+      fontSize: fontSize,
+      height: 1,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -0.04 * fontSize,
+      color: color,
+    );
+  }
 }
