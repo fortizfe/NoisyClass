@@ -482,6 +482,41 @@ ball_skins.dart                          const lista [ColorBallSkin(), FaceBallS
 
 ---
 
+## HU-13 · Tema Zorrito (añadido el 2026-12-08)
+
+Un tema sin bolas: un zorrito kawaii dibujado en código que pasea feliz, hace gracias, llora mientras el ruido
+supera el umbral tras un aviso y duerme con el micro apagado. Decisiones del usuario en
+[HU-13](../../.hu/001-noisyclass-v1/HU-13-tema-zorrito.md); arte aprobado en el boceto del 2026-12-08.
+
+- **Dominio (Dart puro, `lib/domain/fox/`)**
+  - `FoxSadness`: triste desde `alertFired()`; sigue triste mientras el nivel esté por encima del umbral
+    (`isOverThreshold`, la regla del medidor); vuelve a feliz tras `recoverySeconds` = 1 s seguido por debajo.
+    Nunca triste con el aviso apagado o sin escuchar.
+  - `FoxBrain`: actividad (`FoxActivity`: paseando, gracia, triste, dormido), posición en su pista (0–1) y
+    sentido. Una gracia (`FoxTrick`) cada 20–40 s al azar, nunca la misma dos veces seguidas; tocarlo lanza
+    una si pasea. Con movimiento reducido solo el saludo. La duración de cada gracia la da la UI (tokens).
+- **View model (`lib/ui/fox/view_models/`)**
+  - `FoxViewModel` (no notifica: un `frame` como las bolas) une el cerebro al micro (`ListeningViewModel`), al
+    aviso (`AlertViewModel.alertSerial`, umbral, aviso on/off) y al tamaño del área. Calcula cada frame un
+    `FoxPose` (salto, aplastamiento, sentado y orejas suavizados con τ 120 ms, cola, ojos, boca, patita,
+    lágrimas, corazón, "z", respiración y el temblor del aviso).
+  - El temblor se comparte con las bolas: `alertShakeOffset` (`lib/ui/alert/alert_shake.dart`).
+  - Tamaño: 30 % del alto del área, entre 120 y 320 px lógicos (`AppSpacing.fox*`).
+- **Vista (`lib/ui/fox/widgets/`)**
+  - `FoxDrawing` dibuja el boceto aprobado (caja 200 × 212, suelo abajo) con `Canvas`.
+  - `FoxPainter` repinta con `frame`; `FoxView` tiene el ticker (siempre en marcha mientras se ve: el zorrito
+    nunca está quieto), el toque y la etiqueta decorativa.
+  - `FoxPreviewPainter` en el selector de temas.
+- **Integración**
+  - `BallThemeId.fox`: el ajuste se guarda como los demás temas.
+  - `MainScreen` cambia `PlaygroundView` ↔ `FoxView` con un fundido (`themeSwap*`).
+  - `ThemeCard` recibe etiqueta y vista previa (sirve a bolas y zorrito).
+  - Con el zorrito, `AnimationSettingsSection` oculta sensibilidad y número de bolas.
+  - El aviso no cambia: `AlertViewModel` sigue llamando a `PlaygroundViewModel.react()`, sin efecto visible
+    porque las bolas no se ven.
+- **Rendimiento**: medido en profile en macOS (1440 × 900 lógicos, @2x): p99 6,4 ms y 3 de 1.538 frames
+  por encima de 16,7 ms (`integration_test/fox_performance_test.dart`).
+
 ## HU-10 · Modo aula
 
 `FullscreenService` (una clase, ramas internas por plataforma — no tres clases):
