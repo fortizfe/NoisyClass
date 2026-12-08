@@ -25,11 +25,30 @@ import 'package:provider/provider.dart';
 /// Screen readers hear "Alerts this session: N" when they reach it; it is
 /// not a live region and never announces itself when it grows (the alert
 /// message already speaks).
-class AlertCounter extends StatelessWidget {
+class AlertCounter extends StatefulWidget {
   const new({this.showLabel = false, super.key});
 
   /// Expanded layout: long label and labelled reset button.
   final bool showLabel;
+
+  @override
+  State<AlertCounter> createState() => _AlertCounterState();
+}
+
+class _AlertCounterState extends State<AlertCounter> {
+  /// The reading takes the focus after a confirmed reset: Reset is then
+  /// disabled and cannot keep it (design.md §4.6). Not a Tab stop of its
+  /// own; Tab goes on from it to the next control.
+  final _readingFocus = FocusNode(
+    debugLabel: 'AlertCounter reading',
+    skipTraversal: true,
+  );
+
+  @override
+  void dispose() {
+    _readingFocus.dispose();
+    super.dispose();
+  }
 
   Future<void> _confirmReset(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -40,11 +59,14 @@ class AlertCounter extends StatelessWidget {
       cancelLabel: l10n.alertCounterResetCancel,
       confirmLabel: l10n.alertCounterResetConfirm,
     );
-    if (confirmed) alert.resetCount();
+    if (!confirmed || !mounted) return;
+    alert.resetCount();
+    _readingFocus.requestFocus();
   }
 
   @override
   Widget build(BuildContext context) {
+    final showLabel = widget.showLabel;
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final count = context.select<AlertViewModel, int>((a) => a.count);
@@ -62,31 +84,9 @@ class AlertCounter extends StatelessWidget {
               .clamp(maxScaleFactor: AppTypography.numberMaxTextScale)
         : MediaQuery.textScalerOf(context);
 
-    final reading = Semantics(
-      container: true,
-      label: l10n.alertCounterSemantics(count),
-      excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          // One line that fades when short of room (narrow window, large
-          // text): the number never shrinks and the strip keeps its height.
-          Flexible(
-            child: Text(
-              showLabel ? l10n.alertCounterLabelLong : l10n.alertCounterLabel,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.fade,
-              style: Theme.of(context).textTheme.bodyMedium!
-                  .copyWith(color: colors.labelSecondary),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Text('$count', textScaler: numberScaler, style: numberStyle),
-        ],
-      ),
+    final reading = Focus(
+      focusNode: _readingFocus,
+      child: _reading(context, count, numberStyle, numberScaler),
     );
 
     if (!showLabel) {
@@ -141,6 +141,43 @@ class AlertCounter extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _reading(
+    BuildContext context,
+    int count,
+    TextStyle numberStyle,
+    TextScaler numberScaler,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.appColors;
+    final showLabel = widget.showLabel;
+    return Semantics(
+      container: true,
+      label: l10n.alertCounterSemantics(count),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          // One line that fades when short of room (narrow window, large
+          // text): the number never shrinks and the strip keeps its height.
+          Flexible(
+            child: Text(
+              showLabel ? l10n.alertCounterLabelLong : l10n.alertCounterLabel,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.fade,
+              style: Theme.of(context).textTheme.bodyMedium!
+                  .copyWith(color: colors.labelSecondary),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Text('$count', textScaler: numberScaler, style: numberStyle),
+        ],
+      ),
     );
   }
 

@@ -93,8 +93,24 @@ void main() {
 
   Finder resetButton() => findTooltip('Reset counter');
 
-  /// Whether the keyboard focus is on the control [finder] finds (on it,
-  /// inside it or on the button around it).
+  /// The Material dialog's button whose text is [text].
+  Finder dialogButton(String text) => find
+      .ancestor(
+        of: find.text(text),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      )
+      .first;
+
+  /// The focus target around "Alerts this session: N".
+  Finder counterReading() => find
+      .ancestor(
+        of: find.bySemanticsLabel(RegExp('^Alerts this session: ')),
+        matching: find.byType(Focus),
+      )
+      .first;
+
+  /// Whether the keyboard focus is on the control [finder] finds (on it or
+  /// on the button around it; never on a parent such as the page).
   bool focusIsOn(WidgetTester tester, Finder finder) {
     final focused = FocusManager.instance.primaryFocus?.context;
     if (focused == null) return false;
@@ -109,7 +125,7 @@ void main() {
       return found;
     }
 
-    return isAncestor(target, focused) || isAncestor(focused, target);
+    return isAncestor(target, focused);
   }
 
   group('compact', () {
@@ -427,15 +443,17 @@ void main() {
         // Cancel first, then Reset.
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
-        expect(focusIsOn(tester, find.text('Cancel')), isTrue);
+        expect(focusIsOn(tester, dialogButton('Cancel')), isTrue);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
-        expect(focusIsOn(tester, find.text('Reset')), isTrue);
+        expect(focusIsOn(tester, dialogButton('Reset')), isTrue);
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pumpAndSettle();
         expect(find.text('Reset counter?'), findsNothing);
         expect(alert().count, 0);
-        expect(focusIsOn(tester, resetButton()), isTrue);
+        // Reset is now disabled (nothing to reset): the focus goes to the
+        // count it just reset, not to the page.
+        expect(focusIsOn(tester, counterReading()), isTrue);
       },
       variant: const TargetPlatformVariant({
         TargetPlatform.android,
@@ -459,7 +477,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Reset counter?'), findsNothing);
         expect(alert().count, 0);
-        expect(focusIsOn(tester, resetButton()), isTrue);
+        // Reset is now disabled (nothing to reset): the focus goes to the
+        // count it just reset, not to the page.
+        expect(focusIsOn(tester, counterReading()), isTrue);
       },
       variant: const TargetPlatformVariant({
         TargetPlatform.iOS,
