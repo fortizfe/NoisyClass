@@ -31,8 +31,13 @@ final class ScreenRotationStreamHandler: NSObject, FlutterStreamHandler {
         object: nil,
         queue: .main
       ) { [weak self] _ in
-        // The interface follows the device (if allowed) right after this.
-        DispatchQueue.main.async { self?.emitIfChanged() }
+        // iOS 15: the interface follows the device (if allowed) after this
+        // notification, at the end of its rotation animation (~0.3–0.4 s),
+        // and nothing tells us when. Check now and again once it is over;
+        // emitIfChanged sends only real changes.
+        for delay in [0.0, 0.5, 1.0] {
+          DispatchQueue.main.asyncAfter(deadline: .now() + delay) { self?.emitIfChanged() }
+        }
       }
     }
     return nil

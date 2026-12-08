@@ -21,6 +21,10 @@ class BallGrabController {
       {};
   final Map<int, ({Offset start, Duration time})> _taps = {};
 
+  /// Whether [pointer] is holding a ball (the drag is the ball's, not the
+  /// page's).
+  bool holds(int pointer) => _grabs.containsKey(pointer);
+
   void down(PointerDownEvent event) {
     if (event.kind == PointerDeviceKind.mouse &&
         event.buttons != kPrimaryMouseButton) {

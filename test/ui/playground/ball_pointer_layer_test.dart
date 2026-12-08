@@ -51,6 +51,7 @@ void main() {
   Future<void> pumpMain(
     WidgetTester tester, {
     Size size = compactSize,
+    double textScale = 1,
     bool disableAnimations = false,
   }) async {
     await listening().start();
@@ -60,6 +61,7 @@ void main() {
       listening: listening(),
       playground: playground(),
       size: size,
+      textScale: textScale,
       disableAnimations: disableAnimations,
     );
     for (var i = 0; i < 600 && playground().isAwake; i++) {
@@ -134,6 +136,45 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 16));
     expect((onScreen(tester, ball).dx - held.dx) * across, greaterThan(0));
+  });
+
+  testWidgets('a held ball takes the drag: the page does not scroll under '
+      'it (large text in a short window); empty space still scrolls', (
+    tester,
+  ) async {
+    await pumpMain(tester, size: const Size(932, 430), textScale: 2);
+    final page = find.byType(Scrollable).first;
+    await tester.drag(page, const Offset(0, -2000));
+    await tester.pumpAndSettle(const Duration(milliseconds: 16));
+    final position = tester.state<ScrollableState>(page).position;
+    final scrolled = position.pixels;
+    expect(scrolled, greaterThan(0), reason: 'the page can scroll');
+
+    final ball = topBall();
+    final start = onScreen(tester, ball);
+    final gesture = await tester.startGesture(start);
+    for (var t = 10; t <= 100; t += 10) {
+      await gesture.moveBy(
+        const Offset(0, 10),
+        timeStamp: Duration(milliseconds: t),
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    // The finger moved down (towards the top of the page): the ball, held,
+    // follows it into the pile; the page stays where it was.
+    expect(position.pixels, scrolled);
+    expect(pinned(ball), isTrue);
+    expect(onScreen(tester, ball).dy, greaterThan(start.dy));
+    await gesture.up(timeStamp: const Duration(milliseconds: 100));
+    await tester.pump();
+
+    // Above the balls: the page scrolls back.
+    await tester.dragFrom(
+      areaOrigin(tester) + const Offset(10, 10),
+      const Offset(0, 200),
+    );
+    await tester.pump();
+    expect(position.pixels, lessThan(scrolled));
   });
 
   testWidgets('two fingers drag two balls at once', (tester) async {
