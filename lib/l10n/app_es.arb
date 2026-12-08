@@ -88,5 +88,8 @@
   "settingsMicrophoneBottom": "inferior",
   "settingsMicrophoneBack": "trasero",
   "settingsMicrophoneFront": "frontal",
-  "settingsMicrophoneTop": "superior"
+  "settingsMicrophoneTop": "superior",
+  "classroomFullscreen": "Pantalla completa",
+  "classroomExitFullscreen": "Salir de pantalla completa",
+  "classroomScreenOnUnavailable": "Este navegador o dispositivo no puede mantener la pantalla encendida: puede apagarse mientras escucha."
 }

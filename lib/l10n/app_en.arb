@@ -257,5 +257,17 @@
   },
   "settingsMicrophoneBack": "back",
   "settingsMicrophoneFront": "front",
-  "settingsMicrophoneTop": "top"
+  "settingsMicrophoneTop": "top",
+  "classroomFullscreen": "Full screen",
+  "@classroomFullscreen": {
+    "description": "HU-10 button and its accessible label: enter full screen."
+  },
+  "classroomExitFullscreen": "Exit full screen",
+  "@classroomExitFullscreen": {
+    "description": "HU-10 button and its accessible label: leave full screen."
+  },
+  "classroomScreenOnUnavailable": "This browser or device can't keep the screen on, so it may turn off while listening.",
+  "@classroomScreenOnUnavailable": {
+    "description": "HU-10 notice shown once per session when the screen cannot be kept on (mostly browsers without the Screen Wake Lock API)."
+  }
 }

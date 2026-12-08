@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
+import 'package:noisyclass/ui/classroom/widgets/fullscreen_button.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_radii.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
@@ -148,6 +149,8 @@ class MainExpandedLayout extends StatelessWidget {
                           onPressed: onToggleMicrophone,
                           showLabel: true,
                         ),
+                        // HU-10
+                        const FullscreenButton(showLabel: true),
                         const SettingsButton(showLabel: true),
                       ],
                     ),

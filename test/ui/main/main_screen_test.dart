@@ -386,6 +386,11 @@ void main() {
         await pumpMain(tester, size: size, textScale: 2);
         await tester.pump();
         expect(tester.takeException(), isNull);
+        // In the shortest windows the strip can take the whole height: the
+        // screen scrolls and the balls keep their minimum height below it.
+        final balls = find.byType(PlaygroundView, skipOffstage: false);
+        await tester.ensureVisible(balls);
+        await tester.pumpAndSettle();
         expect(find.byType(PlaygroundView), findsOneWidget);
 
         await microphone.loseMicrophone();

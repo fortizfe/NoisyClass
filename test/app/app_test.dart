@@ -11,7 +11,9 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 
+import '../fakes/fake_fullscreen_service.dart';
 import '../fakes/fake_microphone_service.dart';
+import '../fakes/fake_screen_awake_service.dart';
 import '../fakes/fake_tilt_service.dart';
 
 void main() {
@@ -290,5 +292,32 @@ void main() {
     await settings.update(settings.settings.copyWith(reduceMotion: false));
     await tester.pumpAndSettle();
     expect(sensor.isListening, isTrue);
+  });
+
+  testWidgets('classroom mode: screen on while listening, full screen', (
+    tester,
+  ) async {
+    final screenAwake = FakeScreenAwakeService();
+    final fullscreen = FakeFullscreenService();
+    await tester.pumpWidget(
+      App(
+        microphone: FakeMicrophoneService(),
+        settings: SettingsRepository(),
+        tilt: FakeTiltService(),
+        screenAwake: screenAwake,
+        fullscreen: fullscreen,
+      ),
+    );
+    await tester.tap(find.text('Start listening'));
+    await tester.pumpAndSettle();
+    expect(screenAwake.held, isTrue);
+
+    await tester.tap(find.bySemanticsLabel('Full screen'));
+    await tester.pumpAndSettle();
+    expect(fullscreen.fullscreen, isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    expect(screenAwake.held, isFalse);
   });
 }
