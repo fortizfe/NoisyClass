@@ -9,6 +9,7 @@ import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 
+import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 
@@ -37,6 +38,7 @@ void main() {
     await tester.pumpWidget(
       App(
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
         settings: await SettingsRepository.load(),
       ),
@@ -84,6 +86,7 @@ void main() {
     await tester.pumpWidget(
       App(
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
         settings: reloaded,
       ),

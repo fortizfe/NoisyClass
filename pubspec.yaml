@@ -9,6 +9,8 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  # HU-04: the alert sound (bundled WAV assets, no network).
+  audioplayers: ^6.8.1
   cupertino_ui: ^1.1.7
   flutter:
     sdk: flutter
@@ -45,6 +47,8 @@ flutter:
   assets:
     # Also used at runtime by the Linux runner as the window icon (D6).
     - assets/icon/app_icon.png
+    # HU-04: alert sounds (CC0 1.0, see ASSETS_LICENSES.md).
+    - assets/sounds/
 
   # Bundled so Flutter web never downloads Roboto from fonts.gstatic.com.
   # Native platforms use the system font (design.md 2.3). Licence: ASSETS_LICENSES.md.

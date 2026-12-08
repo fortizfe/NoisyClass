@@ -99,5 +99,9 @@
   "alertCounterResetLabel": "Reiniciar contador",
   "alertCounterResetTitle": "¿Reiniciar contador?",
   "alertCounterResetCancel": "Cancelar",
-  "alertCounterResetConfirm": "Reiniciar"
+  "alertCounterResetConfirm": "Reiniciar",
+  "settingsAlertSound": "Sonido",
+  "settingsAlertSoundShh": "Shh",
+  "settingsAlertSoundBeep": "Pitido",
+  "settingsAlertSoundNone": "Sin sonido"
 }

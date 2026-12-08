@@ -306,5 +306,15 @@
   "alertCounterResetConfirm": "Reset",
   "@alertCounterResetConfirm": {
     "description": "HU-05 dialog action: put the alert counter back to 0."
-  }
+  },
+  "settingsAlertSound": "Sound",
+  "@settingsAlertSound": {
+    "description": "HU-04 heading of the alert sound options."
+  },
+  "settingsAlertSoundShh": "Shh",
+  "@settingsAlertSoundShh": {
+    "description": "HU-04 alert sound: a recorded shh."
+  },
+  "settingsAlertSoundBeep": "Beep",
+  "settingsAlertSoundNone": "No sound"
 }

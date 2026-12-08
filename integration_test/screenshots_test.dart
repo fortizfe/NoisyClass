@@ -15,6 +15,7 @@ import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 
+import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
@@ -92,6 +93,7 @@ void main() {
               microphone: microphone,
               settings: SettingsRepository(),
               tilt: FakeTiltService(),
+              sounds: FakeAlertSoundPlayer(),
             ),
           ),
         );
@@ -142,6 +144,7 @@ void main() {
             key: key,
             child: App(
               tilt: FakeTiltService(),
+              sounds: FakeAlertSoundPlayer(),
               microphone: microphone,
               settings: SettingsRepository(),
             ),
@@ -188,6 +191,7 @@ void main() {
             key: key,
             child: App(
               tilt: FakeTiltService(),
+              sounds: FakeAlertSoundPlayer(),
               microphone: microphone,
               settings: SettingsRepository(),
             ),
@@ -239,6 +243,7 @@ void main() {
           RepaintBoundary(
             key: key,
             child: App(
+              sounds: FakeAlertSoundPlayer(),
               microphone: microphone,
               tilt: FakeTiltService(),
               settings: SettingsRepository(

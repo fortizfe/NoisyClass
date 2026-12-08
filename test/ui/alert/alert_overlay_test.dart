@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
@@ -13,6 +15,7 @@ import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
+import '../../fakes/fake_alert_sound_player.dart';
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
@@ -40,6 +43,7 @@ void main() {
     listening: listening(),
     settings: settings,
     playground: playground(),
+    sounds: AlertSoundRepository(player: FakeAlertSoundPlayer()),
     random: math.Random(3),
     clock: clock.call,
   );
@@ -229,8 +233,11 @@ void main() {
     tester,
   ) async {
     // No pause and 2 s sustained: with steady noise the next alert comes
-    // exactly when the message starts to leave.
-    await settings.update(const AppSettings(cooldownSeconds: 0));
+    // exactly when the message starts to leave. (No sound: it would make
+    // the alert deaf while it plays, HU-04.)
+    await settings.update(
+      const AppSettings(cooldownSeconds: 0, alertSound: AlertSound.none),
+    );
     await pumpOverlay(tester);
     await fireAlert(tester);
     await tester.pump(MotionTokens.alertMessage);

@@ -11,6 +11,7 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 
+import '../fakes/fake_alert_sound_player.dart';
 import '../fakes/fake_fullscreen_service.dart';
 import '../fakes/fake_microphone_service.dart';
 import '../fakes/fake_screen_awake_service.dart';
@@ -26,6 +27,7 @@ void main() {
         microphone: microphone,
         settings: SettingsRepository(),
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
       ),
     );
     await tester.pumpAndSettle();
@@ -49,6 +51,7 @@ void main() {
         microphone: microphone,
         settings: SettingsRepository(),
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
       ),
     );
     await tester.tap(find.text('Start listening'));
@@ -63,6 +66,7 @@ void main() {
         microphone: microphone,
         settings: SettingsRepository(),
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
       ),
     );
     await tester.tap(find.text('Start listening'));
@@ -81,6 +85,7 @@ void main() {
         microphone: FakeMicrophoneService(),
         settings: SettingsRepository(),
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
       ),
     );
     expect(find.text('Empezar a escuchar'), findsOneWidget);
@@ -94,6 +99,7 @@ void main() {
         microphone: FakeMicrophoneService(),
         settings: SettingsRepository(),
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
       ),
     );
     expect(find.text('Start listening'), findsOneWidget);
@@ -106,6 +112,7 @@ void main() {
       await tester.pumpWidget(
         App(
           tilt: FakeTiltService(),
+          sounds: FakeAlertSoundPlayer(),
           microphone: FakeMicrophoneService(),
           settings: SettingsRepository(
             initial: const AppSettings(language: AppLanguage.es),
@@ -123,6 +130,7 @@ void main() {
       await tester.pumpWidget(
         App(
           tilt: FakeTiltService(),
+          sounds: FakeAlertSoundPlayer(),
           microphone: FakeMicrophoneService(),
           settings: settings,
         ),
@@ -147,6 +155,7 @@ void main() {
       await tester.pumpWidget(
         App(
           tilt: FakeTiltService(),
+          sounds: FakeAlertSoundPlayer(),
           microphone: FakeMicrophoneService(),
           settings: settings,
         ),
@@ -172,6 +181,7 @@ void main() {
       await tester.pumpWidget(
         App(
           tilt: FakeTiltService(),
+          sounds: FakeAlertSoundPlayer(),
           microphone: FakeMicrophoneService(),
           settings: settings,
         ),
@@ -198,6 +208,7 @@ void main() {
     await tester.pumpWidget(
       App(
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
         settings: settings,
       ),
@@ -227,6 +238,7 @@ void main() {
         microphone: FakeMicrophoneService(),
         settings: settings,
         tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
       ),
     );
     await tester.tap(find.text('Start listening'));
@@ -245,6 +257,7 @@ void main() {
     final sensor = FakeTiltService();
     await tester.pumpWidget(
       App(
+        sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
         settings: SettingsRepository(),
         tilt: sensor,
@@ -268,6 +281,7 @@ void main() {
     final settings = SettingsRepository();
     await tester.pumpWidget(
       App(
+        sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
         settings: settings,
         tilt: sensor,
@@ -301,6 +315,7 @@ void main() {
     final fullscreen = FakeFullscreenService();
     await tester.pumpWidget(
       App(
+        sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
         settings: SettingsRepository(),
         tilt: FakeTiltService(),

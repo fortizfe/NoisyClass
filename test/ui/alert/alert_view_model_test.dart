@@ -1,13 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/alert_clip.dart';
+import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
+import '../../fakes/fake_alert_sound_player.dart';
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
@@ -19,10 +23,12 @@ void main() {
   late SettingsRepository settings;
   late ListeningViewModel listening;
   late PlaygroundViewModel playground;
+  late FakeAlertSoundPlayer player;
   late AlertViewModel alert;
 
   setUp(() async {
     microphone = FakeMicrophoneService();
+    player = FakeAlertSoundPlayer();
     clock = FakeClock();
     settings = SettingsRepository();
     listening = listeningViewModel(microphone);
@@ -31,6 +37,7 @@ void main() {
       listening: listening,
       settings: settings,
       playground: playground,
+      sounds: AlertSoundRepository(player: player),
       random: math.Random(7),
       clock: clock.call,
     );
@@ -91,13 +98,24 @@ void main() {
   });
 
   test('the times and threshold come from the settings', () async {
+    // No sound: it would make the alert deaf while it plays (HU-04).
     await settings.update(
-      const AppSettings(threshold: 90, sustainSeconds: 0.5, cooldownSeconds: 0),
+      const AppSettings(
+        threshold: 90,
+        sustainSeconds: 0.5,
+        cooldownSeconds: 0,
+        alertSound: AlertSound.none,
+      ),
     );
     await sound(3, rms: 0.1);
     expect(alert.alertSerial, 0, reason: 'the level settles at 80');
     await settings.update(
-      const AppSettings(threshold: 30, sustainSeconds: 0.5, cooldownSeconds: 0),
+      const AppSettings(
+        threshold: 30,
+        sustainSeconds: 0.5,
+        cooldownSeconds: 0,
+        alertSound: AlertSound.none,
+      ),
     );
     // Over 30 from the first sample: alerts at 0.5 s and 1 s after it.
     await sound(1.1, rms: 0.1);
@@ -145,7 +163,11 @@ void main() {
 
   test('a random message, never the same twice in a row', () async {
     await settings.update(
-      const AppSettings(sustainSeconds: 0.5, cooldownSeconds: 0),
+      const AppSettings(
+        sustainSeconds: 0.5,
+        cooldownSeconds: 0,
+        alertSound: AlertSound.none,
+      ),
     );
     final messages = <int>[];
     alert.addListener(() => messages.add(alert.messageIndex));
@@ -267,6 +289,7 @@ void main() {
         listening: listening,
         settings: settings,
         playground: playground,
+        sounds: AlertSoundRepository(player: player),
         random: math.Random(3),
         clock: clock.call,
       );
@@ -275,11 +298,186 @@ void main() {
     });
   });
 
+  group('sound (HU-04)', () {
+    /// Alerts as often as the noise allows: 0.5 s over, no pause.
+    Future<void> quickAlerts(AlertSound sound) => settings.update(
+      AppSettings(sustainSeconds: 0.5, cooldownSeconds: 0, alertSound: sound),
+    );
+
+    /// When each alert fired (s), and the recording it played.
+    Future<List<(double, AlertClip?)>> alertsOver(double seconds) async {
+      final fired = <(double, AlertClip?)>[];
+      var played = 0;
+      alert.addListener(() {
+        final clip = player.played.length > played ? player.played.last : null;
+        played = player.played.length;
+        fired.add((clock.seconds, clip));
+      });
+      await sound(seconds);
+      return fired;
+    }
+
+    test('"Shh" (the default): each alert plays one of its two recordings, '
+        'picked at random', () async {
+      await quickAlerts(AlertSound.shh);
+      final fired = await alertsOver(30);
+
+      expect(fired.length, greaterThan(10));
+      expect(player.played, hasLength(fired.length));
+      expect(player.played.toSet(), {AlertClip.shh1, AlertClip.shh2});
+    });
+
+    test('"Beep": a short beep with each alert', () async {
+      await quickAlerts(AlertSound.beep);
+      final fired = await alertsOver(10);
+
+      expect(fired, isNotEmpty);
+      expect(player.played, everyElement(AlertClip.beep));
+      expect(player.played, hasLength(fired.length));
+    });
+
+    test('"No sound": nothing plays and the alert looks the same', () async {
+      await quickAlerts(AlertSound.none);
+      await sound(0.6);
+
+      expect(alert.alertSerial, 1);
+      expect(playground.mood.value, BallMood.angry);
+      expect(player.played, isEmpty);
+    });
+
+    for (final sound in [AlertSound.shh, AlertSound.beep]) {
+      test('${sound.name}: while the recording plays, and until the meter '
+          'has fallen back, the alert does not listen', () async {
+        await quickAlerts(sound);
+        final fired = await alertsOver(20);
+
+        expect(fired.length, greaterThan(3));
+        for (var i = 1; i < fired.length; i++) {
+          final (at, clip) = fired[i - 1];
+          // Not listening for the clip + the tail, then 0.5 s over again
+          // (a sample every 0.1 s).
+          expect(
+            fired[i].$1 - at,
+            greaterThanOrEqualTo(
+              clip!.seconds + AlertViewModel.soundTailSeconds + 0.5 - 1e-9,
+            ),
+          );
+        }
+      });
+    }
+
+    test(
+      '"No sound": nothing to wait for, the alert listens at once',
+      () async {
+        await quickAlerts(AlertSound.none);
+        final fired = await alertsOver(5);
+
+        for (var i = 1; i < fired.length; i++) {
+          expect(fired[i].$1 - fired[i - 1].$1, closeTo(0.5, 1e-6));
+        }
+      },
+    );
+
+    test('its own sound never fires another alert, even with no pause '
+        'between alerts', () async {
+      await quickAlerts(AlertSound.beep);
+      // Noise over the threshold for 0.6 s fires the alert; then only the
+      // alert's own sound reaches the microphone, as loud as the noise.
+      await sound(0.6);
+      expect(alert.alertSerial, 1);
+      var heard = 0;
+      var playingUntil = double.negativeInfinity;
+      for (var i = 0; i < 100; i++) {
+        if (player.played.length > heard) {
+          heard = player.played.length;
+          playingUntil = clock.seconds + player.played.last.seconds;
+        }
+        await sound(0.1, loud: clock.seconds < playingUntil);
+      }
+
+      expect(alert.alertSerial, 1);
+      expect(player.played, [AlertClip.beep]);
+    });
+
+    test('its own sound never fires another alert over a background just '
+        'under the threshold (the meter falls back slowly)', () async {
+      await quickAlerts(AlertSound.beep);
+      // rms 0.0266 ≈ −31.5 dBFS ≈ level 57, under the threshold of 60.
+      const background = 0.0266;
+      await sound(0.6);
+      expect(alert.alertSerial, 1);
+      var heard = 0;
+      var playingUntil = double.negativeInfinity;
+      for (var i = 0; i < 100; i++) {
+        if (player.played.length > heard) {
+          heard = player.played.length;
+          playingUntil = clock.seconds + player.played.last.seconds;
+        }
+        await sound(0.1, rms: clock.seconds < playingUntil ? 0.3 : background);
+      }
+
+      expect(alert.alertSerial, 1);
+    });
+
+    test('a recording that cannot play does not stop the alert', () async {
+      player.playError = Exception('muted');
+      var heard = 0;
+      alert.addListener(() => heard++);
+      await sound(2.1);
+
+      expect(alert.alertSerial, 1);
+      expect(heard, 1);
+      expect(playground.mood.value, BallMood.angry);
+      expect(player.played, hasLength(1));
+    });
+
+    test('alert turned off: no sound either', () async {
+      await settings.update(
+        const AppSettings(alertEnabled: false, alertSound: AlertSound.beep),
+      );
+      await sound(6);
+      expect(player.played, isEmpty);
+    });
+
+    test('unlockAudio lets the sound play, at once (inside the gesture of '
+        '"Start listening")', () {
+      alert.unlockAudio();
+      expect(player.unlocks, 1);
+    });
+
+    group('preview (Settings)', () {
+      test('plays the chosen sound', () async {
+        alert
+          ..previewSound(AlertSound.beep)
+          ..previewSound(AlertSound.shh);
+        await pumpEventQueue();
+        expect(player.played, hasLength(2));
+        expect(player.played.first, AlertClip.beep);
+        expect(AlertSound.shh.clips, contains(player.played.last));
+      });
+
+      test('"No sound" plays nothing', () async {
+        alert.previewSound(AlertSound.none);
+        await pumpEventQueue();
+        expect(player.played, isEmpty);
+      });
+
+      test('its sound does not fire an alert either', () async {
+        await quickAlerts(AlertSound.beep);
+        alert.previewSound(AlertSound.beep);
+        await sound(0.6);
+        await sound(0.3, loud: false);
+        expect(alert.alertSerial, 0);
+      });
+    });
+  });
+
   test('after dispose it hears nothing', () async {
     final local = AlertViewModel(
       listening: listening,
       settings: settings,
       playground: playground,
+      sounds: AlertSoundRepository(player: player),
       random: math.Random(1),
       clock: clock.call,
     )..dispose();

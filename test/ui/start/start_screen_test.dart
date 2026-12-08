@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
@@ -15,6 +16,7 @@ import 'package:noisyclass/ui/start/widgets/start_compact_layout.dart';
 import 'package:noisyclass/ui/start/widgets/start_expanded_layout.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 
+import '../../fakes/fake_alert_sound_player.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../helpers/pump_app.dart';
 
@@ -99,6 +101,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(microphone.permissionRequests, 1);
       expect(listening().status, ListeningStatus.listening);
+    });
+
+    testWidgets('the button unlocks the alert sound first, inside the tap '
+        '(browsers only let sound start from a gesture, HU-04)', (
+      tester,
+    ) async {
+      final player = FakeAlertSoundPlayer();
+      int? requestsAtUnlock;
+      player.onUnlock = () => requestsAtUnlock = microphone.permissionRequests;
+      final alert = alertViewModel(
+        listening(),
+        playgroundViewModel(listening()),
+        SettingsRepository(),
+        player: player,
+      );
+      addTearDown(alert.dispose);
+      await pumpApp(
+        tester,
+        const StartScreen(),
+        listening: listening(),
+        alert: alert,
+      );
+
+      await tester.tap(find.text('Start listening'));
+      await tester.pumpAndSettle();
+      expect(player.unlocks, 1);
+      expect(requestsAtUnlock, 0, reason: 'before the microphone is asked');
+      expect(microphone.permissionRequests, 1);
     });
 
     testWidgets('Tab reaches the button and Enter activates it', (

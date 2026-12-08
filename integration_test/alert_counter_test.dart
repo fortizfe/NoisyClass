@@ -11,6 +11,7 @@ import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 
+import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
@@ -28,6 +29,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       App(
+        sounds: FakeAlertSoundPlayer(),
         microphone: microphone,
         tilt: FakeTiltService(),
         // Short times so the test does not wait 7 s per alert.

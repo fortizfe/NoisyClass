@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/start/widgets/start_compact_layout.dart';
@@ -14,8 +17,16 @@ class StartScreen extends StatelessWidget {
     final listening = context.watch<ListeningViewModel>();
     final status = listening.status;
     final attempt = listening.failedAttempts;
+    final alert = context.read<AlertViewModel>();
     // Disabled while the permission is being asked: one request per tap.
-    final onStart = listening.isStarting ? null : listening.start;
+    // The alert sound is unlocked first, synchronously, while still inside
+    // the tap: browsers only let audio start from a user gesture (HU-04).
+    final onStart = listening.isStarting
+        ? null
+        : () {
+            alert.unlockAudio();
+            unawaited(listening.start());
+          };
 
     return Scaffold(
       body: SafeArea(
