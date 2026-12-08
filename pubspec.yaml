@@ -22,7 +22,9 @@ dependencies:
   record: ^7.2.0
   sensors_plus: ^7.1.1
   shared_preferences: ^2.5.6
+  wakelock_plus: ^1.8.2
   web: ^1.1.2
+  window_manager: ^0.7.1
 
 dev_dependencies:
   flutter_driver:
