@@ -17,8 +17,9 @@ abstract class BallSkin {
   int get variantCount;
 
   /// Paints [variant] in [mood] centred on the origin with [radius]
-  /// (physical px). Angry = the theme's look plus frowning brows
-  /// (`paintAngryBrows`), never only a tint.
+  /// (physical px). Angry = a change of shape, never only a tint: usually
+  /// frowning brows (`paintAngryBrows`); Eyes use an oblique eyelid and a
+  /// smaller pupil instead (user decision 2026-12-01).
   void paintSprite(
     Canvas canvas,
     double radius,
@@ -26,6 +27,9 @@ abstract class BallSkin {
     BallMood mood,
     Brightness brightness,
   );
+
+  /// The three looks the theme picker shows (HU-06/HU-08).
+  List<int> get previewVariants => const [0, 1, 2];
 
   /// Name of the theme for the theme picker.
   String label(AppLocalizations l10n);

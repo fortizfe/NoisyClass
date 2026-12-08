@@ -8,6 +8,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/domain/physics/ball_count.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
@@ -39,8 +41,26 @@ import '../test/fakes/pcm.dart';
 /// screen the whole time (worst case): steady loud noise, 0.5 s sustained
 /// and no pause, so the blurred capsule never leaves and the balls jump and
 /// shake every half second.
+///
+/// Per theme (HU-08): `--dart-define=NOISYCLASS_PERF_THEME=faces` (a
+/// `BallThemeId` name; coloured balls by default). Bigger balls mean fewer
+/// fit: the most a window holds is `maxBallCount(…, sizeFactor)` (189 faces
+/// or numbers and 206 eyes where 250 coloured balls fit), so say how many
+/// to wait for with `--dart-define=NOISYCLASS_PERF_BALLS=189` (250 by
+/// default). `--dart-define=NOISYCLASS_PERF_DPR=1` lays the app out at that
+/// pixel ratio instead of the screen's (a 2× window then has twice the
+/// logical width and height): a stress run with 250 balls of any theme.
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_PERF');
 const bool _withAlert = bool.fromEnvironment('NOISYCLASS_PERF_ALERT');
+const String _theme = String.fromEnvironment(
+  'NOISYCLASS_PERF_THEME',
+  defaultValue: 'colorBalls',
+);
+const int _balls = int.fromEnvironment(
+  'NOISYCLASS_PERF_BALLS',
+  defaultValue: BallWorld.capacity,
+);
+const String _pixelRatio = String.fromEnvironment('NOISYCLASS_PERF_DPR');
 
 /// Unattended runs (no one to enlarge the window): lay the app out at
 /// 1440×900 logical px, scaled into the window, with
@@ -57,10 +77,15 @@ const int _fingers = 5;
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('250 balls bouncing: frame build and raster times', (
+  testWidgets('the most balls bouncing: frame build and raster times', (
     tester,
   ) async {
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+    if (_pixelRatio.isNotEmpty) {
+      tester.view.devicePixelRatio = double.parse(_pixelRatio);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    }
+    final theme = BallThemeId.values.byName(_theme);
     // ignore: avoid_print, tells the host which window to enlarge.
     print('NOISYCLASS_PID=$pid');
     if (_forceView) {
@@ -71,12 +96,13 @@ void main() {
     final microphone = FakeMicrophoneService();
     final settings = SettingsRepository(
       initial: _withAlert
-          ? const AppSettings(
+          ? AppSettings(
               ballCount: BallWorld.capacity,
               sustainSeconds: 0.5,
               cooldownSeconds: 0,
+              themeId: theme,
             )
-          : const AppSettings(ballCount: BallWorld.capacity),
+          : AppSettings(ballCount: BallWorld.capacity, themeId: theme),
     );
     await tester.pumpWidget(
       App(
@@ -98,13 +124,23 @@ void main() {
       tester.element(find.byType(MainScreen)),
       listen: false,
     );
-    // Waits for a window big enough for 250 balls.
+    // Waits for a window big enough for the balls asked for.
     final waited = Stopwatch()..start();
-    while (playground.world.count < BallWorld.capacity &&
+    while (playground.world.count < _balls &&
         waited.elapsed < const Duration(seconds: 60)) {
       await tester.pump(const Duration(milliseconds: 250));
     }
-    expect(playground.world.count, BallWorld.capacity);
+    expect(playground.skin.id, theme);
+    expect(playground.world.count, greaterThanOrEqualTo(_balls));
+    // The most this play area holds with this theme's balls.
+    expect(
+      playground.world.count,
+      maxBallCount(
+        playground.world.width,
+        playground.world.height,
+        sizeFactor: playground.skin.profile.sizeFactor,
+      ),
+    );
 
     final timings = <FrameTiming>[];
     void collect(List<FrameTiming> frames) => timings.addAll(frames);
@@ -172,6 +208,7 @@ void main() {
     final view = tester.view;
     binding.reportData = <String, dynamic>{};
     binding.reportData!['setup'] = {
+      'theme': theme.name,
       'balls': playground.world.count,
       'playAreaLogical': [playground.world.width, playground.world.height],
       'windowLogical': [

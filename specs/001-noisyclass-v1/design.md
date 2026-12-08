@@ -257,9 +257,9 @@ Todos se rasterizan a sprites (`SpriteAtlas`). "Enfadado" = mismo motivo en todo
 | Tema | Aspecto normal | Aspecto enfadado | Fondo |
 |---|---|---|---|
 | **Bolas de colores** (defecto) | Esferas con degradado radial del tono (paleta 2.2) a un 12 % más oscuro abajo a la derecha, reflejo especular elíptico blanco α 0,55 arriba a la izquierda (30 % del radio), borde interior sutil. Tamaños 0,7–1,3 | Aparecen cara enfadada: cejas fruncidas + dos ojos punto + boca en arco hacia abajo | `canvas` |
-| **Caras** | Discos planos (amarillo, naranja, rosa, verde, cian, morado) con 6 expresiones: sonrisa, risa, guiño, sorpresa "o", lengua fuera, dormido. Trazo de tinta 8 % del radio. Ruedan | Todas pasan a cara enfadada con mejillas rojas α 0,25 | `canvas` |
-| **Números** | Discos de la paleta 2.2 con el numeral 1–10 en w800 a 1,05×radio, tinta según la tabla de contraste, anillo interior α 0,15. No ruedan (el número siempre derecho) | Cejas fruncidas sobre el numeral | `canvas` |
-| **Ojos** | Esclerótica blanca `#FFFFFF` con borde `#D1D1D6`, iris de 6 colores (azul, verde, avellana, marrón `#8E5B3A`, gris, violeta) al 45 % del radio, pupila negra al 20 %, brillo. Ruedan (el iris "gira") | Párpado superior oblicuo `#3A3A3C` tapando el 35 % + pupila más pequeña | `canvas` |
+| **Caras** | Discos planos (amarillo, naranja, rosa, verde, cian, morado del sistema `#AF52DE`, solo en este tema: decisión del usuario 2026-12-01) con 6 expresiones: sonrisa, risa, guiño, sorpresa "o", lengua fuera, dormido. Trazo de tinta 8 % del radio. Ruedan | Todas pasan a cara enfadada con mejillas rojas α 0,25, pintada siempre derecha aunque la bola ruede (decisión del usuario 2026-12-01) | `canvas` |
+| **Números** | Discos de la paleta 2.2 con el numeral 1–10 en w800 a 1,05×radio, tinta según la tabla de contraste, anillo interior α 0,15. No ruedan (el número siempre derecho) | Cejas fruncidas sobre el numeral, en la tinta del numeral (blancas en 7, 8 y 9; aprobado por el usuario 2026-12-01) | `canvas` |
+| **Ojos** | Esclerótica blanca `#FFFFFF` con borde `#D1D1D6`, iris de 6 colores (azul, verde, avellana, marrón `#8E5B3A`, gris, violeta) al 45 % del radio, pupila negra al 20 %, brillo. Ruedan (el iris "gira") | Párpado superior oblicuo `#3A3A3C` tapando el 35 % + pupila más pequeña, sin las dos cejas comunes (aprobado por el usuario 2026-12-01); pintado siempre derecho aunque la bola ruede (decisión del usuario 2026-12-01) | `canvas` |
 | **Burbujas** | Burbujas transparentes: relleno blanco α 0,08, borde iridiscente (cian → magenta α 0,6), reflejo en media luna. Suben (gravedad hacia arriba) | Cejas fruncidas (tinta en claro, blanco en oscuro) | Acuático: degradado vertical claro `#E3F4FD → #9ED8F2`, oscuro `#06263A → #0C4A66`; estático (sin rayos animados) |
 
 - Reventar burbuja: anillo que se expande y se desvanece en 180 ms; movimiento reducido → fundido de 150 ms.
@@ -289,3 +289,12 @@ Icono: fondo azul `#0066D6` en superelipse; tres bolas (rojo, amarillo, cian) ap
 4. Cejas fruncidas como reacción común de todos los temas: **aprobadas**.
 5. Arte de cada tema: aprobada la descripción; se revisa con capturas en los PR de HU-02 y HU-08/09 (DoD de esas HUs).
 6. Fuente del sistema en nativo y Roboto en web: **aprobada**.
+
+## 9. Validación del arte de HU-08 (decisiones del usuario 2026-12-01)
+Revisado con las capturas del PR de HU-08 (los 4 temas, claro/oscuro, calma/aviso).
+1. **Temas que ruedan (Caras, Ojos):** durante el aviso el aspecto enfadado se pinta **siempre derecho** aunque la bola siga rodando; en calma siguen girando con la bola.
+2. **Caras:** el morado es el del sistema **`#AF52DE`** (solo en este tema; Bolas de colores y Números mantienen `#8944AB` de la paleta 2.2), para que la tinta de la cara se lea mejor.
+3. **Números:** las cejas del aviso van en la **tinta del numeral** (blancas sobre azul, índigo y morado): **aprobado**.
+4. **Ojos:** el aviso es el **párpado oblicuo** con pupila más pequeña, sin las dos cejas comunes: **aprobado**.
+5. Resto del arte de Caras, Números y Ojos (expresiones, colores de iris, "z" de la cara dormida): **aprobado**.
+6. Criterio de 60 fps por tema: el **máximo de bolas de cada tema** en la pantalla medida más una prueba de estrés con **250 bolas**: **aprobado**.

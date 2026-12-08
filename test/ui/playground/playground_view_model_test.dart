@@ -10,6 +10,7 @@ import 'package:noisyclass/domain/physics/ball_world.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/color_ball_skin.dart';
+import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
 void main() {
@@ -87,6 +88,49 @@ void main() {
       expect(playground.world.count, greaterThan(phone));
       playground.resize(390, 600);
       expect(playground.world.count, phone);
+    });
+  });
+
+  group('theme change (HU-08)', () {
+    test('automatic: the count follows the new size of the balls', () async {
+      playground.resize(390, 600);
+      expect(playground.world.count, autoBallCount(390, 600));
+
+      await settings.update(const AppSettings(themeId: BallThemeId.faces));
+      expect(playground.skin, isA<FaceBallSkin>());
+      final bigger = autoBallCount(390, 600, sizeFactor: 1.15);
+      expect(bigger, lessThan(autoBallCount(390, 600)));
+      expect(playground.world.count, bigger);
+      expect(
+        playground.world.meanRadius,
+        meanBallRadius(390, 600, sizeFactor: 1.15),
+      );
+      expect(playground.isAwake, isTrue);
+
+      await settings.update(const AppSettings(themeId: BallThemeId.eyes));
+      expect(playground.world.count, autoBallCount(390, 600, sizeFactor: 1.1));
+    });
+
+    test('manual: cut to the maximum of the new theme', () async {
+      await settings.update(const AppSettings(ballCount: 250));
+      playground.resize(390, 600);
+      await settings.update(
+        const AppSettings(ballCount: 250, themeId: BallThemeId.numbers),
+      );
+      expect(playground.world.count, maxBallCount(390, 600, sizeFactor: 1.15));
+      expect(settings.settings.ballCount, 250, reason: 'saved value kept');
+    });
+
+    test('every theme of v1 falls down', () async {
+      for (final id in [
+        BallThemeId.faces,
+        BallThemeId.numbers,
+        BallThemeId.eyes,
+      ]) {
+        await settings.update(AppSettings(themeId: id));
+        expect(playground.skin.id, id);
+        expect(playground.world.gravityY, 1, reason: id.name);
+      }
     });
   });
 

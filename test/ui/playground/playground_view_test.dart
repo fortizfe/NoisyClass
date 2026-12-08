@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_controls.dart';
@@ -7,7 +10,12 @@ import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
 import 'package:noisyclass/ui/main/widgets/mic_toggle_button.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
+import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
+import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
+import 'package:noisyclass/ui/playground/skins/color_ball_skin.dart';
+import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:noisyclass/ui/playground/widgets/playground_painter.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 
 import '../../fakes/fake_microphone_service.dart';
@@ -16,17 +24,21 @@ import '../../helpers/pump_app.dart';
 
 void main() {
   late FakeMicrophoneService microphone;
+  late SettingsRepository settings;
   ListeningViewModel? listeningCreated;
   PlaygroundViewModel? playgroundCreated;
 
   // Created inside the test body: their streams live in its fake-async zone.
   ListeningViewModel listening() =>
       listeningCreated ??= listeningViewModel(microphone);
-  PlaygroundViewModel playground() =>
-      playgroundCreated ??= playgroundViewModel(listening());
+  PlaygroundViewModel playground() => playgroundCreated ??= playgroundViewModel(
+    listening(),
+    settings: settings,
+  );
 
   setUp(() {
     microphone = FakeMicrophoneService();
+    settings = SettingsRepository();
     listeningCreated = null;
     playgroundCreated = null;
   });
@@ -65,6 +77,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
   }
+
+  FadeTransition fade(WidgetTester tester) => tester.widget(
+    find.descendant(
+      of: find.byType(PlaygroundView),
+      matching: find.byType(FadeTransition),
+    ),
+  );
+  PlaygroundPainter painter(WidgetTester tester) =>
+      tester
+              .widget<CustomPaint>(
+                find.descendant(
+                  of: find.byType(PlaygroundView),
+                  matching: find.byType(CustomPaint),
+                ),
+              )
+              .painter!
+          as PlaygroundPainter;
 
   Rect playArea(WidgetTester tester) =>
       tester.getRect(find.byType(PlaygroundView));
@@ -259,6 +288,124 @@ void main() {
           expect(find.byType(PlaygroundView), findsOneWidget);
         });
       }
+    }
+  });
+
+  group('theme change (HU-08)', () {
+    for (final reduced in [false, true]) {
+      testWidgets('a short fade of the balls only, without flashes '
+          '(reduced motion: $reduced)', (tester) async {
+        await pumpMain(tester, disableAnimations: reduced);
+        await tester.pumpAndSettle();
+        expect(fade(tester).opacity.value, 1);
+        expect(painter(tester).atlas.skin, isA<ColorBallSkin>());
+
+        await settings.update(const AppSettings(themeId: BallThemeId.faces));
+        final frames = <({double opacity, BallSkin skin})>[];
+        for (var i = 0; i < 25; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          frames.add((
+            opacity: fade(tester).opacity.value,
+            skin: painter(tester).atlas.skin,
+          ));
+        }
+
+        // Out with the old theme, swapped while invisible, in with the new.
+        final swap = frames.indexWhere((f) => f.skin is FaceBallSkin);
+        expect(swap, greaterThan(3));
+        expect(frames[swap].opacity, lessThan(0.05));
+        expect(
+          frames.take(swap).map((f) => f.skin),
+          everyElement(isA<ColorBallSkin>()),
+        );
+        expect(frames[swap - 4].opacity, inExclusiveRange(0, 1));
+        // Gradual, never a jump (no flash), and over in ~250 ms.
+        for (var i = 1; i < frames.length; i++) {
+          expect(
+            (frames[i].opacity - frames[i - 1].opacity).abs(),
+            lessThanOrEqualTo(0.3),
+            reason: 'frame $i',
+          );
+        }
+        final done = frames.indexWhere(
+          (f) => f.skin is FaceBallSkin && f.opacity == 1,
+        );
+        expect(done, isNot(-1));
+        expect((done + 1) * 16, lessThanOrEqualTo(250 + 3 * 16));
+        expect(painter(tester).rolls, isTrue);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('starting with a saved theme: no fade', (tester) async {
+      await settings.update(const AppSettings(themeId: BallThemeId.eyes));
+      await pumpMain(tester);
+      expect(fade(tester).opacity.value, 1);
+      expect(painter(tester).atlas.skin.id, BallThemeId.eyes);
+    });
+
+    testWidgets('changing back half way fades the old theme back in', (
+      tester,
+    ) async {
+      await pumpMain(tester);
+      await tester.pumpAndSettle();
+      await settings.update(const AppSettings(themeId: BallThemeId.numbers));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 48));
+      await settings.update(const AppSettings());
+      await tester.pumpAndSettle();
+      expect(fade(tester).opacity.value, 1);
+      expect(painter(tester).atlas.skin, isA<ColorBallSkin>());
+    });
+  });
+
+  group('every theme behaves as in HU-02 and HU-03', () {
+    for (final skin in BallSkins.all) {
+      for (final brightness in Brightness.values) {
+        testWidgets('${skin.id.name}, ${brightness.name}: jumps with noise, '
+            'angry and shaking on an alert', (tester) async {
+          await settings.update(AppSettings(themeId: skin.id));
+          await pumpMain(tester, brightness: brightness, devicePixelRatio: 3);
+          await tester.pumpAndSettle();
+          final world = playground().world;
+          final floor = List.generate(world.count, (i) => world.y[i]);
+
+          await makeNoise(tester, frames: 10);
+          var rose = 0;
+          for (var i = 0; i < world.count; i++) {
+            if (world.y[i] < floor[i] - 5) rose++;
+          }
+          expect(rose, greaterThan(0));
+
+          playground().react();
+          await tester.pump(const Duration(milliseconds: 16));
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(playground().mood.value, BallMood.angry);
+          expect(playground().shake.value, isNot(0));
+          expect(painter(tester).atlas.skin, same(skin));
+          expect(painter(tester).rolls, skin.profile.rolls);
+          // Calm again once the message (2 s) is gone.
+          for (var i = 0; i < 130; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          expect(playground().mood.value, BallMood.calm);
+          expect(tester.takeException(), isNull);
+        });
+      }
+
+      testWidgets('${skin.id.name}, reduced motion: angry look, no shake', (
+        tester,
+      ) async {
+        await settings.update(AppSettings(themeId: skin.id));
+        await pumpMain(tester, disableAnimations: true);
+        playground().react();
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(playground().shake.value, 0);
+        }
+        expect(playground().mood.value, BallMood.angry);
+        expect(playground().world.reducedMotion, isTrue);
+      });
     }
   });
 }

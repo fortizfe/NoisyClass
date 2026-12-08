@@ -1,0 +1,255 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
+import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
+import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
+import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
+import 'package:noisyclass/ui/settings/widgets/theme_preview_painter.dart';
+
+import '../../fakes/fake_microphone_service.dart';
+import '../../helpers/pump_app.dart';
+
+/// The theme picker of the settings (HU-06) with the four themes of v1
+/// (HU-08 T08.1).
+void main() {
+  late FakeMicrophoneService microphone;
+  late SettingsRepository settings;
+  late ListeningViewModel listening;
+  late PlaygroundViewModel playground;
+  late SettingsViewModel panel;
+  var created = false;
+
+  const english = ['Colored balls', 'Faces', 'Numbers', 'Eyes'];
+  const spanish = ['Bolas de colores', 'Caras', 'Números', 'Ojos'];
+
+  setUp(() {
+    microphone = FakeMicrophoneService();
+    settings = SettingsRepository();
+    created = false;
+  });
+
+  tearDown(() {
+    if (!created) return;
+    panel.dispose();
+    playground.dispose();
+    listening.dispose();
+  });
+
+  /// The main screen with the settings open, scrolled to the themes.
+  Future<void> openThemes(
+    WidgetTester tester, {
+    Size size = compactSize,
+    Locale locale = const Locale('en'),
+    Brightness brightness = Brightness.light,
+    double textScale = 1,
+  }) async {
+    listening = listeningViewModel(microphone, settings: settings);
+    playground = playgroundViewModel(listening, settings: settings);
+    panel = settingsViewModel(settings, microphone, playground);
+    created = true;
+    await listening.start();
+    await pumpApp(
+      tester,
+      const MainScreen(),
+      listening: listening,
+      playground: playground,
+      settings: settings,
+      settingsModel: panel,
+      size: size,
+      locale: locale,
+      brightness: brightness,
+      textScale: textScale,
+    );
+    await tester.tap(
+      find.bySemanticsLabel(
+        locale.languageCode == 'es' ? 'Ajustes' : 'Settings',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPanel), findsOneWidget);
+    await tester.ensureVisible(find.byType(ThemeCard).last);
+    await tester.pumpAndSettle();
+  }
+
+  Finder card(String name) => find.widgetWithText(ThemeCard, name);
+
+  group('lists the four themes', () {
+    for (final (locale, names) in [
+      (const Locale('en'), english),
+      (const Locale('es'), spanish),
+    ]) {
+      testWidgets('with their names (${locale.languageCode}), two per row', (
+        tester,
+      ) async {
+        await openThemes(tester, locale: locale);
+        expect(find.byType(ThemeCard), findsNWidgets(4));
+        final rects = [for (final name in names) tester.getRect(card(name))];
+        // Picker order: left to right, then the next row.
+        expect(rects[0].top, rects[1].top);
+        expect(rects[0].left, lessThan(rects[1].left));
+        expect(rects[2].top, greaterThan(rects[0].bottom - 1));
+        expect(rects[2].top, rects[3].top);
+      });
+    }
+  });
+
+  testWidgets('each card previews its own theme', (tester) async {
+    await openThemes(tester);
+    for (final (i, skin) in BallSkins.all.indexed) {
+      final preview = tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: card(english[i]),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((paint) => paint.painter)
+          .whereType<ThemePreviewPainter>()
+          .single;
+      expect(preview.skin, same(skin), reason: english[i]);
+    }
+  });
+
+  group('the preview', () {
+    test('three calm balls of the skin, in its preview variants', () {
+      for (final brightness in Brightness.values) {
+        final spy = _SpySkin();
+        final recorder = ui.PictureRecorder();
+        ThemePreviewPainter(
+          skin: spy,
+          brightness: brightness,
+        ).paint(Canvas(recorder), const Size(160, 72));
+        recorder.endRecording().dispose();
+        expect(spy.painted, [
+          for (final v in spy.previewVariants) (v, BallMood.calm, brightness),
+        ]);
+      }
+    });
+
+    test('faces: three colours and three expressions', () {
+      const faces = FaceBallSkin();
+      final variants = faces.previewVariants;
+      expect(variants, hasLength(3));
+      // Variant v: tone v ~/ 6, expression v % 6.
+      expect(variants.map((v) => v ~/ 6).toSet(), hasLength(3));
+      expect(variants.map((v) => v % 6).toSet(), hasLength(3));
+    });
+
+    test('the others: their first three looks (1, 2, 3 for numbers)', () {
+      for (final skin in BallSkins.all.where((s) => s is! FaceBallSkin)) {
+        expect(skin.previewVariants, [0, 1, 2], reason: skin.id.name);
+      }
+    });
+  });
+
+  group('the chosen theme', () {
+    for (final (i, id) in [
+      BallThemeId.colorBalls,
+      BallThemeId.faces,
+      BallThemeId.numbers,
+      BallThemeId.eyes,
+    ].indexed) {
+      testWidgets('${id.name}: a check mark (not colour alone), announced '
+          'as selected', (tester) async {
+        final handle = tester.ensureSemantics();
+        await settings.update(AppSettings(themeId: id));
+        await openThemes(tester);
+        final check = find.byIcon(Icons.check_circle_rounded);
+        expect(check, findsOneWidget);
+        expect(
+          find.descendant(of: card(english[i]), matching: check),
+          findsOneWidget,
+        );
+        for (final (j, name) in english.indexed) {
+          expect(
+            tester.getSemantics(find.bySemanticsLabel(name)),
+            isSemantics(isSelected: i == j, isButton: true),
+            reason: name,
+          );
+        }
+        handle.dispose();
+      });
+    }
+
+    testWidgets('announced in Spanish too', (tester) async {
+      final handle = tester.ensureSemantics();
+      await settings.update(const AppSettings(themeId: BallThemeId.numbers));
+      await openThemes(tester, locale: const Locale('es'));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Números')),
+        isSemantics(isSelected: true, isButton: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Caras')),
+        isSemantics(isSelected: false, isButton: true),
+      );
+      handle.dispose();
+    });
+  });
+
+  testWidgets('choosing a theme saves it and the balls change', (tester) async {
+    await openThemes(tester);
+    for (final (i, skin) in BallSkins.all.reversed.indexed) {
+      final target = card(english[english.length - 1 - i]);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      expect(settings.settings.themeId, skin.id);
+      expect(playground.skin, same(skin));
+      expect(
+        find.descendant(
+          of: card(english[english.length - 1 - i]),
+          matching: find.byIcon(Icons.check_circle_rounded),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
+  for (final size in [compactSize, expandedSize]) {
+    for (final brightness in Brightness.values) {
+      testWidgets('$size, ${brightness.name}: four cards, accessible', (
+        tester,
+      ) async {
+        await openThemes(tester, size: size, brightness: brightness);
+        expect(find.byType(ThemeCard), findsNWidgets(4));
+        for (final name in english) {
+          expect(tester.getSize(card(name)).height, greaterThanOrEqualTo(48));
+        }
+        await expectAccessibilityGuidelines(tester);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('text at 200 %: the longest name fits', (tester) async {
+    await openThemes(tester, locale: const Locale('es'), textScale: 2);
+    expect(card('Bolas de colores'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+/// A theme that records what it is asked to paint.
+class _SpySkin extends FaceBallSkin {
+  final List<(int, BallMood, Brightness)> painted = [];
+
+  @override
+  void paintSprite(
+    Canvas canvas,
+    double radius,
+    int variant,
+    BallMood mood,
+    Brightness brightness,
+  ) => painted.add((variant, mood, brightness));
+}

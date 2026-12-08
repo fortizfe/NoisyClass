@@ -28,7 +28,7 @@ class PlaygroundPainter extends CustomPainter {
   /// Read on every paint: sideways offset (px) while the area shakes.
   final ValueListenable<double> shake;
 
-  /// The sprite turns with the ball (themes that roll).
+  /// The sprite turns with the ball (themes that roll), while calm.
   final bool rolls;
 
   final Float32List _transforms = Float32List(BallWorld.capacity * 4);
@@ -52,9 +52,12 @@ class PlaygroundPainter extends CustomPainter {
     }
     final anchor = atlas.cellSize / 2;
     final ballMood = mood.value;
+    // The angry look is always upright, even on balls that roll (user
+    // decision 2026-12-01): a frown reads only the right way up.
+    final turns = rolls && ballMood == BallMood.calm;
     for (var i = 0; i < count; i++) {
       final scale = world.radius[i] / atlas.spriteRadius;
-      final angle = rolls ? world.angle[i] : 0.0;
+      final angle = turns ? world.angle[i] : 0.0;
       final scos = scale * math.cos(angle);
       final ssin = scale * math.sin(angle);
       final o = i * 4;

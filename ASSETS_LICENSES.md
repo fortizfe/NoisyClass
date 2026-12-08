@@ -76,6 +76,24 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-11-30.
 <!-- /HU-03 -->
 
+<!-- HU-08 -->
+### Ball art, themes "Faces", "Numbers" and "Eyes" (no files: drawn at run time)
+- Author: NoisyClass project (own work, design.md section 5), drawn in code by
+  [`lib/ui/playground/skins/face_ball_skin.dart`](lib/ui/playground/skins/face_ball_skin.dart)
+  (with [`face_pens.dart`](lib/ui/playground/skins/face_pens.dart)),
+  [`lib/ui/playground/skins/number_ball_skin.dart`](lib/ui/playground/skins/number_ball_skin.dart)
+  and [`lib/ui/playground/skins/eye_ball_skin.dart`](lib/ui/playground/skins/eye_ball_skin.dart),
+  with the colours of `BallArtColors` and `AppColors.ballPalette`. The faces
+  and eyes are simple geometric shapes (circles, arcs, lines); no emoji font,
+  icon set or third-party drawing is used or traced, and nothing comes from
+  bouncyballs.org.
+- The numerals of "Numbers" are text set at run time in the app's font: the
+  platform's system font on native platforms (not bundled) and the bundled
+  Roboto on the web (SIL OFL 1.1, see "Fonts" above).
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-01.
+<!-- /HU-08 -->
+
 <!-- HU-04 -->
 ## Sounds
 
