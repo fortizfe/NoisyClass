@@ -328,5 +328,13 @@
   "themeEyes": "Eyes",
   "@themeEyes": {
     "description": "HU-08 name of the theme \"Eyes\". End of the HU-08 block."
+  },
+  "themeFox": "Little fox",
+  "@themeFox": {
+    "description": "HU-13 block. Name of the theme with a kawaii fox instead of balls (theme picker)."
+  },
+  "foxSemantics": "Decorative animation: a little fox that walks happily and cries when it is too noisy. The level is on the meter.",
+  "@foxSemantics": {
+    "description": "HU-13 screen reader label of the play area with the fox theme: one decorative node; the meter gives the level."
   }
 }

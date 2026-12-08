@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
+import 'package:noisyclass/ui/settings/widgets/theme_preview_painter.dart';
 
 /// Every theme of balls in `BallSkins` (HU-08 and HU-09 add theirs there,
-/// nothing to change here), two per row. A saved theme without its skin
-/// yet shows coloured balls chosen, as the play area does.
+/// nothing to change here) and, last, the fox (HU-13), two per row. A saved
+/// theme of balls without its skin yet shows coloured balls chosen, as the
+/// play area does.
 class ThemePicker extends StatelessWidget {
   const new({required this.selected, required this.onChanged, super.key});
 
@@ -16,7 +19,11 @@ class ThemePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shown = BallSkins.of(selected).id;
+    final shown = selected == BallThemeId.fox
+        ? BallThemeId.fox
+        : BallSkins.of(selected).id;
+    final l10n = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -28,7 +35,7 @@ class ThemePicker extends StatelessWidget {
             0,
           ),
           child: Text(
-            AppLocalizations.of(context).settingsTheme,
+            l10n.settingsTheme,
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
@@ -45,11 +52,25 @@ class ThemePicker extends StatelessWidget {
                     SizedBox(
                       width: width,
                       child: ThemeCard(
-                        skin: skin,
+                        label: skin.label(l10n),
+                        preview: ThemePreviewPainter(
+                          skin: skin,
+                          brightness: brightness,
+                        ),
                         selected: skin.id == shown,
                         onPressed: () => onChanged(skin.id),
                       ),
                     ),
+                  // HU-13
+                  SizedBox(
+                    width: width,
+                    child: ThemeCard(
+                      label: l10n.themeFox,
+                      preview: const FoxPreviewPainter(),
+                      selected: shown == BallThemeId.fox,
+                      onPressed: () => onChanged(BallThemeId.fox),
+                    ),
+                  ),
                 ],
               );
             },

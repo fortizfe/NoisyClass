@@ -112,7 +112,10 @@ void main() {
     await settings.update(
       settings.settings.copyWith(themeId: BallThemeId.eyes),
     );
+    // The cross-fade, then the fox is gone.
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
     expect(find.byType(FoxView), findsNothing);
     expect(find.byType(PlaygroundView), findsOneWidget);
   });

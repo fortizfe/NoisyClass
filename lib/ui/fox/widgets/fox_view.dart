@@ -1,0 +1,71 @@
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/l10n/app_localizations.dart';
+import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
+import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
+import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
+
+/// The play area of the "Little fox" theme (HU-13): the fox walking on its
+/// floor. Owns the ticker, which runs while it is shown (the fox is always
+/// alive: walking, crying or breathing asleep); frames repaint the painter
+/// without rebuilding widgets. A tap on the fox makes it do a trick. For
+/// screen readers it is one decorative node (the meter gives the level).
+class FoxView extends StatefulWidget {
+  const new({required this.viewModel, super.key});
+
+  final FoxViewModel viewModel;
+
+  @override
+  State<FoxView> createState() => _FoxViewState();
+}
+
+class _FoxViewState extends State<FoxView> with SingleTickerProviderStateMixin {
+  late final Ticker _ticker;
+  Duration _lastTick = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_onTick)..start();
+  }
+
+  void _onTick(Duration elapsed) {
+    final dt =
+        (elapsed - _lastTick).inMicroseconds / Duration.microsecondsPerSecond;
+    _lastTick = elapsed;
+    widget.viewModel.advance(dt);
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = widget.viewModel
+      ..reducedMotion = isReducedMotion(context);
+    return Semantics(
+      container: true,
+      label: AppLocalizations.of(context).foxSemantics,
+      child: ExcludeSemantics(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            viewModel.resize(constraints.maxWidth, constraints.maxHeight);
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (details) => viewModel.tap(details.localPosition),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: constraints.biggest,
+                  painter: FoxPainter(viewModel: viewModel),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

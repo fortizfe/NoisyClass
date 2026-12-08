@@ -143,7 +143,7 @@ void main() {
     ) async {
       await settings.update(const AppSettings(sensitivity: 1.5, ballCount: 40));
       await openThemes(tester);
-      expect(find.text('Sensitivity'), findsOneWidget);
+      expect(find.text('Sensitivity', skipOffstage: false), findsOneWidget);
 
       await tester.tap(card('Little fox'));
       // The fox never stops moving: no settling.
@@ -156,14 +156,19 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Sensitivity'), findsNothing);
-      expect(find.text('Number of balls'), findsNothing);
-      expect(find.text('Automatic'), findsNothing);
+      expect(find.text('Sensitivity', skipOffstage: false), findsNothing);
+      expect(find.text('Number of balls', skipOffstage: false), findsNothing);
+      expect(find.text('Automatic', skipOffstage: false), findsNothing);
 
+      await tester.ensureVisible(card('Faces'));
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(card('Faces'));
+      // The cross-fade takes the fox away; then the balls can settle.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
-      expect(find.text('Sensitivity'), findsOneWidget);
-      expect(find.text('Number of balls'), findsOneWidget);
+      expect(find.text('Sensitivity', skipOffstage: false), findsOneWidget);
+      expect(find.text('Number of balls', skipOffstage: false), findsOneWidget);
       expect(settings.settings.sensitivity, 1.5);
       expect(settings.settings.ballCount, 40);
     });
@@ -248,8 +253,10 @@ void main() {
 
   testWidgets('choosing a theme saves it and the balls change', (tester) async {
     await openThemes(tester);
+    // The themes of balls (the fox has its own test).
+    final names = english.sublist(0, BallSkins.all.length);
     for (final (i, skin) in BallSkins.all.reversed.indexed) {
-      final target = card(english[english.length - 1 - i]);
+      final target = card(names[names.length - 1 - i]);
       await tester.ensureVisible(target);
       await tester.pumpAndSettle();
       await tester.tap(target);
@@ -258,7 +265,7 @@ void main() {
       expect(playground.skin, same(skin));
       expect(
         find.descendant(
-          of: card(english[english.length - 1 - i]),
+          of: card(names[names.length - 1 - i]),
           matching: find.byIcon(Icons.check_circle_rounded),
         ),
         findsOneWidget,
