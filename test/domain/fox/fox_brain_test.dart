@@ -1,0 +1,215 @@
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noisyclass/domain/fox/fox_activity.dart';
+import 'package:noisyclass/domain/fox/fox_brain.dart';
+import 'package:noisyclass/domain/fox/fox_trick.dart';
+
+void main() {
+  /// Every trick lasts 2 s in these tests.
+  FoxBrain brain({int seed = 1}) =>
+      FoxBrain(random: math.Random(seed), trickSeconds: (_) => 2);
+
+  /// [seconds] in steps of 0.1 s; [speed] is in track widths per second.
+  void run(
+    FoxBrain fox,
+    double seconds, {
+    bool listening = true,
+    bool sad = false,
+    bool reducedMotion = false,
+    double speed = 0.1,
+    void Function()? onStep,
+  }) {
+    for (var i = 0; i < (seconds * 10).round(); i++) {
+      fox.advance(
+        0.1,
+        listening: listening,
+        sad: sad,
+        reducedMotion: reducedMotion,
+        speed: speed,
+      );
+      onStep?.call();
+    }
+  }
+
+  group('walking', () {
+    test('starts walking from the middle of its track, to the right', () {
+      final fox = brain();
+      expect(fox.activity, FoxActivity.walking);
+      expect(fox.x, 0.5);
+      expect(fox.facing, 1);
+    });
+
+    test('walks at the given speed, turns at each edge and never leaves '
+        'the track', () {
+      final fox = brain();
+      run(fox, 4, speed: 0.1);
+      expect(fox.x, closeTo(0.9, 1e-9));
+      var turnedRight = false;
+      var turnedLeft = false;
+      run(
+        fox,
+        19,
+        speed: 0.1,
+        onStep: () {
+          expect(fox.x, inInclusiveRange(0, 1));
+          if (fox.x == 1) turnedRight = true;
+          if (fox.x == 0) turnedLeft = true;
+        },
+      );
+      expect(turnedRight && turnedLeft, isTrue);
+    });
+
+    test('faces the way it walks', () {
+      final fox = brain();
+      run(fox, 5.5, speed: 0.1);
+      expect(fox.facing, -1);
+      expect(fox.x, lessThan(1));
+    });
+  });
+
+  group('tricks', () {
+    test('one every 20 to 40 s, never the same twice in a row; it stands '
+        'still while it does it, then walks on', () {
+      for (final seed in [1, 2, 3, 4, 5]) {
+        final fox = brain(seed: seed);
+        final starts = <double>[];
+        final tricks = <FoxTrick>[];
+        var t = 0.0;
+        var wasTrick = false;
+        double? xAtStart;
+        run(
+          fox,
+          400,
+          onStep: () {
+            t += 0.1;
+            final isTrick = fox.activity == FoxActivity.trick;
+            if (isTrick && !wasTrick) {
+              starts.add(t);
+              tricks.add(fox.trick!);
+              xAtStart = fox.x;
+            }
+            if (isTrick) expect(fox.x, xAtStart);
+            wasTrick = isTrick;
+          },
+        );
+        expect(starts, isNotEmpty);
+        expect(starts.first, inInclusiveRange(20, 40.1));
+        for (var i = 1; i < starts.length; i++) {
+          // The gap counts from the end of the last trick (2 s).
+          expect(starts[i] - starts[i - 1] - 2, inInclusiveRange(19.9, 40.1));
+          expect(tricks[i], isNot(tricks[i - 1]));
+        }
+      }
+    });
+
+    test('all four tricks come up', () {
+      final fox = brain();
+      final seen = <FoxTrick>{};
+      run(fox, 3000, onStep: () => seen.add(fox.trick ?? FoxTrick.wave));
+      expect(seen, FoxTrick.values.toSet());
+    });
+
+    test('the trick progresses from 0 to 1 over its length', () {
+      final fox = brain();
+      expect(fox.tap(reducedMotion: false), isTrue);
+      expect(fox.trickProgress, 0);
+      run(fox, 1);
+      expect(fox.trickProgress, closeTo(0.5, 1e-9));
+      run(fox, 1);
+      expect(fox.activity, FoxActivity.walking);
+    });
+
+    test('a tap starts a trick at once and the next timed one waits a '
+        'full 20 to 40 s again', () {
+      final fox = brain();
+      run(fox, 15);
+      expect(fox.activity, FoxActivity.walking);
+      expect(fox.tap(reducedMotion: false), isTrue);
+      expect(fox.activity, FoxActivity.trick);
+      run(fox, 2);
+      var t = 0.0;
+      while (fox.activity != FoxActivity.trick) {
+        run(fox, 0.1);
+        t += 0.1;
+      }
+      expect(t, inInclusiveRange(19.9, 40.1));
+    });
+
+    test('a tap during a trick does nothing', () {
+      final fox = brain()..tap(reducedMotion: false);
+      final trick = fox.trick;
+      run(fox, 0.5);
+      expect(fox.tap(reducedMotion: false), isFalse);
+      expect(fox.trick, trick);
+      expect(fox.trickProgress, closeTo(0.25, 1e-9));
+    });
+
+    test('with reduced motion the only trick is the wave', () {
+      final fox = brain();
+      final seen = <FoxTrick>{};
+      fox.tap(reducedMotion: true);
+      seen.add(fox.trick!);
+      run(
+        fox,
+        1000,
+        reducedMotion: true,
+        onStep: () {
+          if (fox.trick != null) seen.add(fox.trick!);
+        },
+      );
+      expect(seen, {FoxTrick.wave});
+    });
+  });
+
+  group('sad', () {
+    test('sad: stops walking and doing tricks, and taps do nothing', () {
+      final fox = brain();
+      run(fox, 1);
+      final x = fox.x;
+      run(fox, 100, sad: true);
+      expect(fox.activity, FoxActivity.sad);
+      expect(fox.trick, isNull);
+      expect(fox.x, x);
+      expect(fox.tap(reducedMotion: false), isFalse);
+    });
+
+    test('sadness interrupts a trick; when it ends it walks again and the '
+        'next trick waits 20 to 40 s', () {
+      final fox = brain()..tap(reducedMotion: false);
+      run(fox, 0.5, sad: true);
+      expect(fox.activity, FoxActivity.sad);
+      expect(fox.trick, isNull);
+      run(fox, 0.1);
+      expect(fox.activity, FoxActivity.walking);
+      run(fox, 19.8);
+      expect(fox.activity, FoxActivity.walking);
+    });
+  });
+
+  group('sleeping', () {
+    test('not listening: asleep where it stood; no tricks, taps do '
+        'nothing', () {
+      final fox = brain();
+      run(fox, 1);
+      final x = fox.x;
+      run(fox, 100, listening: false);
+      expect(fox.activity, FoxActivity.sleeping);
+      expect(fox.x, x);
+      expect(fox.tap(reducedMotion: false), isFalse);
+    });
+
+    test('sleep wins over sadness', () {
+      final fox = brain();
+      run(fox, 1, listening: false, sad: true);
+      expect(fox.activity, FoxActivity.sleeping);
+    });
+
+    test('listening again: it wakes up and walks', () {
+      final fox = brain();
+      run(fox, 1, listening: false);
+      run(fox, 0.1);
+      expect(fox.activity, FoxActivity.walking);
+    });
+  });
+}
