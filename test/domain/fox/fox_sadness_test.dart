@@ -76,4 +76,11 @@ void main() {
     run(0.9, over: false);
     expect(sadness.isSad, isTrue);
   });
+
+  test('reset: happy at once', () {
+    sadness
+      ..alertFired()
+      ..reset();
+    expect(sadness.isSad, isFalse);
+  });
 }

@@ -19,6 +19,12 @@ class FoxSadness {
     _underFor = 0;
   }
 
+  /// Happy at once: the fox comes on screen after alerts it never showed.
+  void reset() {
+    _sad = false;
+    _underFor = 0;
+  }
+
   /// [dt] seconds went by with the level [over] the threshold or not.
   void update(
     double dt, {

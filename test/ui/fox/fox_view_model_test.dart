@@ -129,8 +129,9 @@ void main() {
       await pumpEventQueue();
     }
 
-    fox.show();
-    fox.advance(0.016);
+    fox
+      ..show()
+      ..advance(0.016);
     expect(fox.activity, FoxActivity.walking);
     expect(fox.pose.shake, 0);
     expect(fox.pose.sit, 0);

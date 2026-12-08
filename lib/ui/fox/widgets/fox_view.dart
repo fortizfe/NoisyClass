@@ -26,6 +26,7 @@ class _FoxViewState extends State<FoxView> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    widget.viewModel.show();
     _ticker = createTicker(_onTick)..start();
   }
 

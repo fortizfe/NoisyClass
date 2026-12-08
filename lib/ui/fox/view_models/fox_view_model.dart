@@ -67,6 +67,17 @@ class FoxViewModel {
     if (value) _shakeElapsed = null;
   }
 
+  /// The fox comes on screen (its theme was chosen, or the main screen
+  /// opened). It only advances while shown, so whatever alerts fired while
+  /// another theme was on screen are forgotten: no crying, no shake, sitting
+  /// and ears back to happy.
+  void show() {
+    _sadness.reset();
+    _shakeElapsed = null;
+    _sit = 0;
+    _earDroop = 0;
+  }
+
   /// The play area is [width] × [height] logical px.
   void resize(double width, double height) {
     _width = width;
