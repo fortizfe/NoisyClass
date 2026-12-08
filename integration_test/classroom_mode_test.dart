@@ -11,6 +11,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/fake_tilt_service.dart';
 
 /// HU-10 with the real plugins: the app window goes full screen and back
 /// (window_manager) and the screen stays on only while listening
@@ -35,7 +36,11 @@ void main() {
     final semantics = tester.ensureSemantics();
     final window = WindowManager.instance.getCurrent()!;
     await tester.pumpWidget(
-      App(microphone: FakeMicrophoneService(), settings: SettingsRepository()),
+      App(
+        microphone: FakeMicrophoneService(),
+        settings: SettingsRepository(),
+        tilt: FakeTiltService(),
+      ),
     );
     await tester.pumpAndSettle();
     final l10n = AppLocalizations.of(tester.element(find.byType(StartScreen)));
