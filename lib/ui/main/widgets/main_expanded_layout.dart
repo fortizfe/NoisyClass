@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
+import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/classroom/widgets/fullscreen_button.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_radii.dart';
@@ -139,19 +140,29 @@ class MainExpandedLayout extends StatelessWidget {
                       maxWidth:
                           strip.maxWidth * AppSpacing.stripControlsMaxShare,
                     ),
-                    child: Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        MicToggleButton(
-                          status: status,
-                          onPressed: onToggleMicrophone,
-                          showLabel: true,
+                        // HU-05: "Alerts this session 2" and Reset, above
+                        // the controls.
+                        const AlertCounter(showLabel: true),
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            MicToggleButton(
+                              status: status,
+                              onPressed: onToggleMicrophone,
+                              showLabel: true,
+                            ),
+                            // HU-10
+                            const FullscreenButton(showLabel: true),
+                            const SettingsButton(showLabel: true),
+                          ],
                         ),
-                        // HU-10
-                        const FullscreenButton(showLabel: true),
-                        const SettingsButton(showLabel: true),
                       ],
                     ),
                   ),

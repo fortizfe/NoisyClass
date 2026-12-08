@@ -40,6 +40,9 @@ abstract final class AppTheme {
       textTheme: textTheme,
       // Pressable gives the press feedback: no ripples.
       splashFactory: NoSplash.splashFactory,
+      // HU-05: Material dialogs (Android, Windows, Linux) on the elevated
+      // surface, never on the canvas (black on black in dark mode).
+      dialogTheme: DialogThemeData(backgroundColor: colors.glassSolid),
       extensions: [colors],
     );
   }

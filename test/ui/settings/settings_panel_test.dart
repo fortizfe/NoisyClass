@@ -9,6 +9,7 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_kind.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/models/microphone_position.dart';
+import 'package:noisyclass/ui/core/widgets/confirm_dialog.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
@@ -535,6 +536,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(settings.settings.threshold, 20);
       expect(find.byType(SettingsPanel), findsOneWidget);
+    });
+
+    testWidgets('asks in the shared ConfirmDialog, destructive, with its '
+        'message', (tester) async {
+      await openSettings(tester);
+      await tester.ensureVisible(find.text('Reset settings'));
+      await tester.tap(find.text('Reset settings'));
+      await tester.pumpAndSettle();
+      final dialog = tester.widget<ConfirmDialog>(find.byType(ConfirmDialog));
+      expect(dialog.destructive, isTrue);
+      expect(
+        find.text('Every setting goes back to its default value.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('confirmed: every setting back to its default', (tester) async {

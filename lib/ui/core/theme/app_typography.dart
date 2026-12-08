@@ -94,4 +94,16 @@ abstract final class AppTypography {
         fontSize: (windowHeight * 0.12).clamp(88.0, 176.0),
         letterSpacing: -2.5,
       );
+
+  // HU-05: the session's alert counter, with figures that do not jump.
+
+  /// Number of alerts in the compact control bar: headline.
+  static final TextStyle counterCompact = headline.copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  /// Number of alerts in the expanded meter strip: large title.
+  static final TextStyle counterExpanded = largeTitle.copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }

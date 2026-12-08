@@ -91,5 +91,13 @@
   "settingsMicrophoneTop": "superior",
   "classroomFullscreen": "Pantalla completa",
   "classroomExitFullscreen": "Salir de pantalla completa",
-  "classroomScreenOnUnavailable": "Este navegador o dispositivo no puede mantener la pantalla encendida: puede apagarse mientras escucha."
+  "classroomScreenOnUnavailable": "Este navegador o dispositivo no puede mantener la pantalla encendida: puede apagarse mientras escucha.",
+  "alertCounterLabel": "Avisos",
+  "alertCounterLabelLong": "Avisos en esta sesión",
+  "alertCounterSemantics": "Avisos en esta sesión: {count}",
+  "alertCounterReset": "Reiniciar",
+  "alertCounterResetLabel": "Reiniciar contador",
+  "alertCounterResetTitle": "¿Reiniciar contador?",
+  "alertCounterResetCancel": "Cancelar",
+  "alertCounterResetConfirm": "Reiniciar"
 }

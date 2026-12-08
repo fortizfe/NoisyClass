@@ -14,8 +14,9 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 /// it fires picks a message and makes the balls react. Also the threshold
 /// control on the meter (the same value as in Settings, HU-06).
 ///
-/// Listeners hear each alert ([alertSerial] grows) and every change of
-/// [threshold] or [alertEnabled]. (HU-04 adds the sound, HU-05 the counter.)
+/// Listeners hear each alert ([alertSerial] grows), every change of
+/// [threshold] or [alertEnabled] and each reset of [count] (HU-05). (HU-04
+/// adds the sound.)
 class AlertViewModel extends ChangeNotifier {
   /// [clock] gives the instant of each sample in seconds (by default, a
   /// stopwatch started now).
@@ -49,12 +50,27 @@ class AlertViewModel extends ChangeNotifier {
   int _alertSerial = 0;
   int _messageIndex = 0;
 
+  // HU-05: alerts of this session, in memory only.
+  int _count = 0;
+
   /// Grows by one with each alert; 0 before the first.
   int get alertSerial => _alertSerial;
 
   /// Which message the last alert shows, 0 to [messageCount] − 1. Never the
   /// same twice in a row.
   int get messageIndex => _messageIndex;
+
+  // HU-05
+  /// Alerts that really fired since the app opened or the last
+  /// [resetCount] (none blocked by the pause). Never saved.
+  int get count => _count;
+
+  /// Back to 0 (after the user confirms). The alert's pause still applies.
+  void resetCount() {
+    if (_count == 0) return;
+    _count = 0;
+    notifyListeners();
+  }
 
   int get threshold => _settings.settings.threshold;
   bool get alertEnabled => _settings.settings.alertEnabled;
@@ -97,6 +113,7 @@ class AlertViewModel extends ChangeNotifier {
         : (_messageIndex + 1 + _random.nextInt(messageCount - 1)) %
               messageCount;
     _alertSerial++;
+    _count++; // HU-05
     _playground.react();
     notifyListeners();
   }

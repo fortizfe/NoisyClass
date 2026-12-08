@@ -134,10 +134,10 @@ Acciones del usuario antes (D4): crear el token de Vercel y el secreto de "Prote
 - [ ] **T04.6 (FP)** Prueba en iPhone real con captura activa (no se corta el micro, suena por el altavoz), Android, macOS, Chrome y Safari (el primer aviso suena); modo silencio sin fallos; documentar.
 
 ## HU-05 — Contador de avisos (FA) · oleada 3
-- [ ] **T05.1 Tests** `alert_view_model_test.dart` ampliado (empieza en 0; sube solo con disparos reales; `resetCount`; no se persiste).
-- [ ] **T05.2 Impl.** `count`/`resetCount()` en `alert_view_model.dart`.
-- [ ] **T05.3 Tests** widget `test/ui/alert/alert_counter_test.dart` ("Avisos en esta sesión: N"; no se anuncia al subir; Reiniciar → diálogo Cancelar/Reiniciar con teclado y lector; foco vuelve; 48×48; compacto/expandido sin tapar la animación).
-- [ ] **T05.4 Impl.** `lib/ui/alert/widgets/alert_counter.dart`; en `main_controls.dart` (compacto) y franja del medidor (expandido, `main_expanded_layout.dart`); ARB.
+- [x] **T05.1 Tests** `alert_view_model_test.dart` ampliado (empieza en 0; sube solo con disparos reales; `resetCount`; no se persiste).
+- [x] **T05.2 Impl.** `count`/`resetCount()` en `alert_view_model.dart`.
+- [x] **T05.3 Tests** widget `test/ui/alert/alert_counter_test.dart` ("Avisos en esta sesión: N"; no se anuncia al subir; Reiniciar → diálogo Cancelar/Reiniciar con teclado y lector; foco vuelve; 48×48; compacto/expandido sin tapar la animación).
+- [x] **T05.4 Impl.** `lib/ui/alert/widgets/alert_counter.dart`; en `main_controls.dart` (compacto) y franja del medidor (expandido, `main_expanded_layout.dart`); ARB.
 
 ## HU-08 — Temas caras, números y ojos (FA) · oleada 3 (tras HU-03)
 - [ ] **T08.1 Tests** `test/ui/playground/skins/skins_test.dart` (cada skin: perfil esperado, pinta todas las variantes y moods a 3 radios sin excepciones; Números: tinta según la tabla de contraste ≥ 4,5:1 calculada en el test); `theme_picker` (aparecen los 4 temas con nombre ES/EN y vista previa; seleccionado anunciado y marcado con ✓; se guarda); cambio de tema recalcula el automático con `sizeFactor` y hace el fundido.

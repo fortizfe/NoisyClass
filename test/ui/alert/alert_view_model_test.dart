@@ -194,6 +194,87 @@ void main() {
     });
   });
 
+  // HU-05: the alerts of this session.
+  group('counter', () {
+    test('starts at 0', () {
+      expect(alert.count, 0);
+    });
+
+    test('grows by one with each alert that really fires', () async {
+      await sound(2.1);
+      expect(alert.count, 1);
+      // Still loud during the 5 s pause: no alert, so no count.
+      await sound(4.9);
+      expect(alert.count, 1);
+      await sound(0.1);
+      expect(alert.count, 2);
+      expect(alert.count, alert.alertSerial);
+    });
+
+    test('loud for less than 2 s, alert off or microphone off: '
+        'nothing to count', () async {
+      await sound(1.5);
+      await settings.update(const AppSettings(alertEnabled: false));
+      await sound(5);
+      await settings.update(const AppSettings());
+      await listening.toggleMicrophone();
+      clock.advance(10);
+      expect(alert.count, 0);
+    });
+
+    test('resetCount puts it back to 0 and tells listeners, without a new '
+        'alert', () async {
+      await sound(2.1);
+      await sound(5);
+      expect(alert.count, 2);
+      var heard = 0;
+      alert
+        ..addListener(() => heard++)
+        ..resetCount();
+      expect(alert.count, 0);
+      expect(heard, 1);
+      expect(alert.alertSerial, 2, reason: 'the message must not show again');
+    });
+
+    test('resetting at 0 tells nobody', () {
+      var heard = 0;
+      alert
+        ..addListener(() => heard++)
+        ..resetCount();
+      expect(heard, 0);
+    });
+
+    test('after a reset it counts the next alerts from 0', () async {
+      await sound(2.1);
+      alert.resetCount();
+      // The pause after the last alert still applies (the reset only
+      // touches the count).
+      await sound(4.9);
+      expect(alert.count, 0);
+      await sound(0.1);
+      expect(alert.count, 1);
+    });
+
+    test('not kept between sessions: nothing goes to the settings, and a '
+        'new alert view model starts at 0', () async {
+      await sound(2.1);
+      final before = settings.settings;
+      alert.resetCount();
+      await sound(5);
+      expect(settings.settings, before);
+
+      final next = AlertViewModel(
+        listening: listening,
+        settings: settings,
+        playground: playground,
+        random: math.Random(3),
+        clock: clock.call,
+      );
+      addTearDown(next.dispose);
+      expect(next.count, 0);
+    });
+  });
+
   test('after dispose it hears nothing', () async {
     final local = AlertViewModel(
       listening: listening,

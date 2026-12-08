@@ -1,13 +1,17 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
+import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 
@@ -211,6 +215,84 @@ void main() {
           'settings_${layout}_${brightness.name}_bottom',
         );
 
+        await tester.pumpWidget(const SizedBox());
+      }, skip: !_enabled);
+    }
+  }
+
+  // HU-05: the alert counter after two alerts, and the dialog that
+  // confirms its reset (Cupertino on macOS; Material as on Android,
+  // Windows and Linux).
+  for (final MapEntry(key: layout, value: size) in _sizes.entries) {
+    for (final brightness in Brightness.values) {
+      testWidgets('alert counter and reset dialog, $layout, '
+          '${brightness.name}', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(() {
+          tester.platformDispatcher.clearPlatformBrightnessTestValue();
+          tester.view.resetPhysicalSize();
+        });
+        final microphone = FakeMicrophoneService();
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: App(
+              microphone: microphone,
+              tilt: FakeTiltService(),
+              settings: SettingsRepository(
+                initial: const AppSettings(
+                  sustainSeconds: 0.5,
+                  cooldownSeconds: 1,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byType(CapsuleButton));
+        await tester.pump();
+        final two = find.descendant(
+          of: find.byType(AlertCounter),
+          matching: find.text('2'),
+        );
+        for (var i = 0; i < 60 && two.evaluate().isEmpty; i++) {
+          microphone.emit(loudPcm(rms: 0.3));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        // Quiet: the message leaves and the balls come to rest.
+        for (var i = 0; i < 250; i++) {
+          if (i % 6 == 0) microphone.emit(silentPcm());
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capture(tester, key, '${layout}_${brightness.name}_counter');
+
+        Future<void> dialog(String name) async {
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AlertCounter),
+              matching: find.byIcon(Icons.restart_alt_rounded),
+            ),
+          );
+          for (var i = 0; i < 30; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          await capture(tester, key, '${layout}_${brightness.name}_$name');
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          for (var i = 0; i < 30; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+        }
+
+        await dialog('reset_dialog_cupertino');
+        // The theme picks the platform when it is built: rebuild it all.
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        await tester.binding.reassembleApplication();
+        await tester.pump();
+        await dialog('reset_dialog_material');
+        debugDefaultTargetPlatformOverride = null;
+        await tester.binding.reassembleApplication();
         await tester.pumpWidget(const SizedBox());
       }, skip: !_enabled);
     }
