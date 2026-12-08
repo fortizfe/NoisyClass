@@ -43,14 +43,14 @@ void main() {
     test('walks at the given speed, turns at each edge and never leaves '
         'the track', () {
       final fox = brain();
-      run(fox, 4, speed: 0.1);
+      run(fox, 4);
       expect(fox.x, closeTo(0.9, 1e-9));
       var turnedRight = false;
       var turnedLeft = false;
       run(
         fox,
         19,
-        speed: 0.1,
+
         onStep: () {
           expect(fox.x, inInclusiveRange(0, 1));
           if (fox.x == 1) turnedRight = true;
@@ -62,7 +62,7 @@ void main() {
 
     test('faces the way it walks', () {
       final fox = brain();
-      run(fox, 5.5, speed: 0.1);
+      run(fox, 5.5);
       expect(fox.facing, -1);
       expect(fox.x, lessThan(1));
     });
