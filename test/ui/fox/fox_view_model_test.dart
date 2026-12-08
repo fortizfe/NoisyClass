@@ -114,6 +114,28 @@ void main() {
     expect(fox.activity, FoxActivity.walking);
   });
 
+  test('an alert while another theme is shown is forgotten when the fox '
+      'comes back: no crying, no shake in silence', () async {
+    // The fox is not on screen: nothing advances it.
+    for (var i = 0; i < 7; i++) {
+      clock.advance(0.1);
+      microphone.emit(loudPcm(rms: 0.3));
+      await pumpEventQueue();
+    }
+    expect(alert.alertSerial, 1);
+    for (var i = 0; i < 20; i++) {
+      clock.advance(0.1);
+      microphone.emit(silentPcm());
+      await pumpEventQueue();
+    }
+
+    fox.show();
+    fox.advance(0.016);
+    expect(fox.activity, FoxActivity.walking);
+    expect(fox.pose.shake, 0);
+    expect(fox.pose.sit, 0);
+  });
+
   group('size and place', () {
     test('about 30 % of the area high, standing on its floor, inside it', () {
       final rect = fox.foxRect;
