@@ -25,6 +25,27 @@ class LabeledControlButton extends StatelessWidget {
   /// Accessible name instead of [label] (HU-05: "Reset" → "Reset counter").
   final String? semanticLabel;
 
+  /// Width the button needs to show [label] whole in [context]: callers
+  /// that switch to an icon-only button when short of room use it.
+  static double widthFor(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: DefaultTextStyle.of(context).style
+            .merge(Theme.of(context).textTheme.titleMedium),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final textWidth = painter.width;
+    painter.dispose();
+    return textWidth +
+        AppSpacing.controlIcon +
+        AppSpacing.xs +
+        2 * AppSpacing.md;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;

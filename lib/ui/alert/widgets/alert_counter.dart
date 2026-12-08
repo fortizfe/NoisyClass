@@ -106,17 +106,10 @@ class _AlertCounterState extends State<AlertCounter> {
     // label, which fades. With no room for "Reset" (narrow strip, large
     // text) the button keeps only its icon: the counter stays one row.
     final numberWidth = _widthOf(context, '$count', numberStyle, numberScaler);
-    final resetStyle = Theme.of(context).textTheme.titleMedium!;
-    final labelledResetWidth =
-        _widthOf(
-          context,
-          l10n.alertCounterReset,
-          resetStyle,
-          MediaQuery.textScalerOf(context),
-        ) +
-        AppSpacing.controlIcon +
-        AppSpacing.xs +
-        2 * AppSpacing.md;
+    final labelledResetWidth = LabeledControlButton.widthFor(
+      context,
+      l10n.alertCounterReset,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final room = constraints.maxWidth - numberWidth - 3 * AppSpacing.xs;
