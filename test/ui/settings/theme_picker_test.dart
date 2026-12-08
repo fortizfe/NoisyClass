@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
@@ -19,8 +20,8 @@ import 'package:noisyclass/ui/settings/widgets/theme_preview_painter.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../helpers/pump_app.dart';
 
-/// The theme picker of the settings (HU-06) with the four themes of v1
-/// (HU-08 T08.1).
+/// The theme picker of the settings (HU-06) with the four themes of balls
+/// (HU-08 T08.1) and the fox (HU-13).
 void main() {
   late FakeMicrophoneService microphone;
   late SettingsRepository settings;
@@ -29,8 +30,8 @@ void main() {
   late SettingsViewModel panel;
   var created = false;
 
-  const english = ['Colored balls', 'Faces', 'Numbers', 'Eyes'];
-  const spanish = ['Bolas de colores', 'Caras', 'Números', 'Ojos'];
+  const english = ['Colored balls', 'Faces', 'Numbers', 'Eyes', 'Little fox'];
+  const spanish = ['Bolas de colores', 'Caras', 'Números', 'Ojos', 'Zorrito'];
 
   setUp(() {
     microphone = FakeMicrophoneService();
@@ -83,7 +84,7 @@ void main() {
 
   Finder card(String name) => find.widgetWithText(ThemeCard, name);
 
-  group('lists the four themes', () {
+  group('lists the five themes', () {
     for (final (locale, names) in [
       (const Locale('en'), english),
       (const Locale('es'), spanish),
@@ -92,13 +93,14 @@ void main() {
         tester,
       ) async {
         await openThemes(tester, locale: locale);
-        expect(find.byType(ThemeCard), findsNWidgets(4));
+        expect(find.byType(ThemeCard), findsNWidgets(5));
         final rects = [for (final name in names) tester.getRect(card(name))];
-        // Picker order: left to right, then the next row.
+        // Picker order: left to right, then the next row; the fox last.
         expect(rects[0].top, rects[1].top);
         expect(rects[0].left, lessThan(rects[1].left));
         expect(rects[2].top, greaterThan(rects[0].bottom - 1));
         expect(rects[2].top, rects[3].top);
+        expect(rects[4].top, greaterThan(rects[2].bottom - 1));
       });
     }
   });
@@ -118,6 +120,53 @@ void main() {
           .single;
       expect(preview.skin, same(skin), reason: english[i]);
     }
+  });
+
+  group('the fox (HU-13)', () {
+    testWidgets('its card previews the fox', (tester) async {
+      await openThemes(tester);
+      final previews = tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: card('Little fox'),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((paint) => paint.painter)
+          .whereType<FoxPreviewPainter>();
+      expect(previews, hasLength(1));
+    });
+
+    testWidgets('choosing it saves it and marks it; sensitivity and number '
+        'of balls hide, and come back unchanged with another theme', (
+      tester,
+    ) async {
+      await settings.update(const AppSettings(sensitivity: 1.5, ballCount: 40));
+      await openThemes(tester);
+      expect(find.text('Sensitivity'), findsOneWidget);
+
+      await tester.tap(card('Little fox'));
+      // The fox never stops moving: no settling.
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(settings.settings.themeId, BallThemeId.fox);
+      expect(
+        find.descendant(
+          of: card('Little fox'),
+          matching: find.byIcon(Icons.check_circle_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Sensitivity'), findsNothing);
+      expect(find.text('Number of balls'), findsNothing);
+      expect(find.text('Automatic'), findsNothing);
+
+      await tester.tap(card('Faces'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sensitivity'), findsOneWidget);
+      expect(find.text('Number of balls'), findsOneWidget);
+      expect(settings.settings.sensitivity, 1.5);
+      expect(settings.settings.ballCount, 40);
+    });
   });
 
   group('the preview', () {
@@ -219,11 +268,11 @@ void main() {
 
   for (final size in [compactSize, expandedSize]) {
     for (final brightness in Brightness.values) {
-      testWidgets('$size, ${brightness.name}: four cards, accessible', (
+      testWidgets('$size, ${brightness.name}: five cards, accessible', (
         tester,
       ) async {
         await openThemes(tester, size: size, brightness: brightness);
-        expect(find.byType(ThemeCard), findsNWidgets(4));
+        expect(find.byType(ThemeCard), findsNWidgets(5));
         for (final name in english) {
           expect(tester.getSize(card(name)).height, greaterThanOrEqualTo(48));
         }

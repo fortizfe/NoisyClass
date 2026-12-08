@@ -42,6 +42,7 @@ void main() {
       'numbers',
       'eyes',
       'bubbles',
+      'fox',
     ]);
     expect(AppLanguage.values.map((v) => v.name), ['system', 'es', 'en']);
   });
