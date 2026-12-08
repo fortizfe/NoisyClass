@@ -3,12 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/alert_clip.dart';
+import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_kind.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/models/microphone_position.dart';
+import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/confirm_dialog.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
@@ -26,6 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import '../../fakes/fake_alert_sound_player.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../helpers/pump_app.dart';
 
@@ -34,6 +38,8 @@ void main() {
   late SettingsRepository settings;
   late ListeningViewModel listening;
   late PlaygroundViewModel playground;
+  late FakeAlertSoundPlayer player;
+  late AlertViewModel alert;
   late SettingsViewModel panel;
   var created = false;
 
@@ -48,13 +54,16 @@ void main() {
   void create() {
     listening = listeningViewModel(microphone, settings: settings);
     playground = playgroundViewModel(listening, settings: settings);
-    panel = settingsViewModel(settings, microphone, playground);
+    player = FakeAlertSoundPlayer();
+    alert = alertViewModel(listening, playground, settings, player: player);
+    panel = settingsViewModel(settings, microphone, playground, alert: alert);
     created = true;
   }
 
   tearDown(() {
     if (!created) return;
     panel.dispose();
+    alert.dispose();
     playground.dispose();
     listening.dispose();
   });
@@ -75,6 +84,7 @@ void main() {
       const MainScreen(),
       listening: listening,
       playground: playground,
+      alert: alert,
       settings: settings,
       settingsModel: panel,
       size: size,
@@ -193,6 +203,8 @@ void main() {
         'Threshold': sliderOf('Threshold'),
         'Time': sliderOf('Time over the threshold'),
         'Pause': sliderOf('Pause between alerts'),
+        // The sounds are one stop too (HU-04).
+        'Sound': find.widgetWithText(RadioListTile<AlertSound>, 'Shh'),
         'Theme': find.byType(ThemeCard),
         'Sensitivity': sliderOf('Sensitivity'),
         'Automatic': find.widgetWithText(SwitchListTile, 'Automatic'),
@@ -374,7 +386,97 @@ void main() {
     expect(settings.settings.alertEnabled, isFalse);
     expect(sliderOf('Time over the threshold'), findsNothing);
     expect(sliderOf('Pause between alerts'), findsNothing);
+    expect(find.byType(RadioListTile<AlertSound>), findsNothing);
     expect(sliderOf('Threshold'), findsOneWidget);
+  });
+
+  group('alert sound (HU-04)', () {
+    Finder option(String name) =>
+        find.widgetWithText(RadioListTile<AlertSound>, name);
+
+    testWidgets('Shh, Beep or No sound; the chosen one (Shh, the default) '
+        'is read as selected', (tester) async {
+      final handle = tester.ensureSemantics();
+      await openSettings(tester);
+      await tester.ensureVisible(option('No sound'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sound'), findsOneWidget);
+      for (final (name, selected) in [
+        ('Shh', true),
+        ('Beep', false),
+        ('No sound', false),
+      ]) {
+        expect(
+          tester.getSemantics(option(name)),
+          isSemantics(
+            label: name,
+            isChecked: selected,
+            hasCheckedState: true,
+            isInMutuallyExclusiveGroup: true,
+            isFocusable: true,
+            hasEnabledState: true,
+            isEnabled: true,
+            hasTapAction: true,
+            hasFocusAction: true,
+          ),
+          reason: name,
+        );
+      }
+      handle.dispose();
+    });
+
+    testWidgets('choosing one saves it and plays a short preview', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      await tester.ensureVisible(option('Beep'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(option('Beep'));
+      await tester.pumpAndSettle();
+      expect(settings.settings.alertSound, AlertSound.beep);
+      expect(player.played, [AlertClip.beep]);
+
+      await tester.tap(option('No sound'));
+      await tester.pumpAndSettle();
+      expect(settings.settings.alertSound, AlertSound.none);
+      expect(player.played, [AlertClip.beep], reason: 'no preview');
+    });
+
+    testWidgets('the arrow keys change it', (tester) async {
+      await openSettings(tester);
+      await tabTo(tester, option('Shh'));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(settings.settings.alertSound, AlertSound.beep);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(settings.settings.alertSound, AlertSound.none);
+    });
+
+    testWidgets('Spanish: Sonido — Shh, Pitido, Sin sonido', (tester) async {
+      create();
+      await listening.start();
+      await pumpApp(
+        tester,
+        const MainScreen(),
+        listening: listening,
+        playground: playground,
+        alert: alert,
+        settings: settings,
+        settingsModel: panel,
+        locale: const Locale('es'),
+      );
+      await tester.tap(find.bySemanticsLabel('Ajustes'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sonido'), findsOneWidget);
+      for (final name in ['Shh', 'Pitido', 'Sin sonido']) {
+        expect(option(name), findsOneWidget, reason: name);
+      }
+    });
   });
 
   group('number of balls', () {
@@ -456,6 +558,8 @@ void main() {
     testWidgets('choosing one saves it', (tester) async {
       await settings.update(const AppSettings(themeId: BallThemeId.eyes));
       await openSettings(tester);
+      await tester.ensureVisible(find.bySemanticsLabel('Colored balls'));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Colored balls'));
       await tester.pump();
       expect(settings.settings.themeId, BallThemeId.colorBalls);

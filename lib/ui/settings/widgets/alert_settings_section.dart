@@ -6,6 +6,7 @@ import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
+import 'package:noisyclass/ui/settings/widgets/alert_sound_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_switch_row.dart';
@@ -94,8 +95,8 @@ class AlertSettingsSection extends StatelessWidget {
                       onChangeEnd: (value) =>
                           unawaited(viewModel.setCooldownSeconds(value)),
                     ),
-                    // HU-04 adds the alert sound picker here: hidden with
-                    // the times when the alert is off.
+                    // HU-04: hidden with the times when the alert is off.
+                    AlertSoundPicker(viewModel: viewModel),
                   ],
                 )
               : const SizedBox.shrink(key: ValueKey('alert-off')),
