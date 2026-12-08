@@ -240,6 +240,7 @@ void main() {
             key: key,
             child: App(
               microphone: microphone,
+              tilt: FakeTiltService(),
               settings: SettingsRepository(
                 initial: const AppSettings(
                   sustainSeconds: 0.5,

@@ -12,6 +12,7 @@ import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 
 /// HU-05 end to end, in real time: each alert that fires adds one to the
@@ -28,6 +29,7 @@ void main() {
     await tester.pumpWidget(
       App(
         microphone: microphone,
+        tilt: FakeTiltService(),
         // Short times so the test does not wait 7 s per alert.
         settings: SettingsRepository(
           initial: const AppSettings(sustainSeconds: 0.5, cooldownSeconds: 1),
