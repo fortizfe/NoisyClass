@@ -8,6 +8,7 @@ import 'package:noisyclass/domain/physics/ball_count.dart'
     as counts
     show maxBallCount;
 import 'package:noisyclass/domain/physics/ball_world.dart';
+import 'package:noisyclass/ui/alert/alert_shake.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
@@ -180,13 +181,9 @@ class PlaygroundViewModel extends ChangeNotifier {
     }
     if (_shakeLeft > 0) {
       _shakeLeft = math.max(0, _shakeLeft - dt);
-      final total = _seconds(MotionTokens.alertShake);
-      final t = total - _shakeLeft;
-      _shake.value = _shakeLeft == 0
-          ? 0
-          : MotionTokens.alertShakeAmplitude *
-                (_shakeLeft / total) *
-                math.sin(2 * math.pi * MotionTokens.alertShakeFrequency * t);
+      _shake.value = alertShakeOffset(
+        _seconds(MotionTokens.alertShake) - _shakeLeft,
+      );
     }
   }
 
