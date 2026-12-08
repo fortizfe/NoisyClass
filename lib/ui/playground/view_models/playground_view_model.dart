@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/data/repositories/tilt_repository.dart';
 import 'package:noisyclass/domain/physics/ball_count.dart';
 import 'package:noisyclass/domain/physics/ball_count.dart'
     as counts
@@ -11,6 +12,7 @@ import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
+import 'package:noisyclass/ui/playground/view_models/playground_tilt.dart';
 
 /// The balls of the main screen: owns the [world], feeds it the noise level
 /// × sensitivity and says when frames are needed ([awake]). Each simulated
@@ -26,11 +28,15 @@ class PlaygroundViewModel extends ChangeNotifier {
     required ValueListenable<double> level,
     required SettingsRepository settings,
     required math.Random random,
+    TiltRepository? tilt,
   }) : _level = level,
        _settings = settings,
        world = BallWorld(random: random) {
     _skin = BallSkins.of(settings.settings.themeId);
-    world.setGravityDirection(0, _skin.profile.gravityDirection);
+    _applyGravity();
+    if (tilt != null) {
+      _tilt = PlaygroundTilt(repository: tilt, onDirection: _onTilt);
+    }
     level.addListener(_onLevel);
     settings.addListener(_onSettings);
   }
@@ -79,6 +85,36 @@ class PlaygroundViewModel extends ChangeNotifier {
   set reducedMotion(bool value) {
     _reducedMotion = value;
     world.reducedMotion = value;
+    _tilt?.reducedMotion = value;
+  }
+
+  // HU-07: tilting the device.
+  PlaygroundTilt? _tilt;
+  ({double x, double y})? _tiltDirection;
+
+  /// The play area is shown, in an interface in [landscape] or portrait:
+  /// tilting can start (Android and iOS, without reduced motion).
+  void showTilt({required bool landscape}) => _tilt?.show(landscape: landscape);
+
+  /// The play area went away: the accelerometer is closed.
+  void hideTilt() => _tilt?.hide();
+
+  void _onTilt(({double x, double y})? direction) {
+    _tiltDirection = direction;
+    _applyGravity();
+    wake();
+  }
+
+  /// The theme's gravity, turned to where the device leans (bubbles rise
+  /// against it).
+  void _applyGravity() {
+    final pull = _skin.profile.gravityDirection;
+    final tilt = _tiltDirection;
+    if (tilt == null) {
+      world.setGravityDirection(0, pull);
+    } else {
+      world.setGravityDirection(tilt.x * pull, tilt.y * pull);
+    }
   }
 
   /// Balls there are now.
@@ -90,6 +126,11 @@ class PlaygroundViewModel extends ChangeNotifier {
     _height,
     sizeFactor: _skin.profile.sizeFactor,
   );
+
+  /// Something moved the balls (a hand, the tilt): frames are needed.
+  void wake() {
+    if (world.count > 0) _awake.value = true;
+  }
 
   /// The play area is [width] × [height] logical px.
   void resize(double width, double height) {
@@ -182,7 +223,7 @@ class PlaygroundViewModel extends ChangeNotifier {
     final skin = BallSkins.of(_settings.settings.themeId);
     if (!identical(skin, _skin)) {
       _skin = skin;
-      world.setGravityDirection(0, skin.profile.gravityDirection);
+      _applyGravity();
       notifyListeners();
     }
     _layOut();
@@ -192,6 +233,7 @@ class PlaygroundViewModel extends ChangeNotifier {
   void dispose() {
     _level.removeListener(_onLevel);
     _settings.removeListener(_onSettings);
+    _tilt?.dispose();
     _frame.dispose();
     _awake.dispose();
     _mood.dispose();

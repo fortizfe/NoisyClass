@@ -73,7 +73,7 @@ Descartados (una línea cada uno):
 - `flame` / `forge2d`: motor de juego completo para 250 círculos; trae su propio bucle y widgets; un motor propio de ~300 líneas basta y es testeable sin Flutter.
 - `go_router`: una sola pantalla con estados; ninguna ruta ni deep link.
 - `permission_handler`: `record.hasPermission()` ya pide y comprueba el permiso en Android/iOS/macOS/web; Windows/Linux no tienen permiso de app.
-- `native_device_orientation`: la rotación de pantalla se deduce del propio acelerómetro (ver HU-07).
+- `native_device_orientation`: la rotación de la interfaz llega por un `EventChannel` propio de ~60 líneas por plataforma (ver HU-07).
 - `freezed`/`json_serializable`: un único modelo persistido (`AppSettings`) con `fromMap` a mano.
 - Fuentes de Google en runtime (`google_fonts`): hacen peticiones a terceros (prohibido).
 
@@ -129,6 +129,7 @@ lib/
       tilt_service.dart                       (HU-07) sensors_plus, isSupported solo Android/iOS nativos
     repositories/
       settings_repository.dart                ChangeNotifier; HU-02 en memoria, HU-06 añade SharedPreferencesWithCache
+      tilt_repository.dart                    (HU-07) acelerómetro + rotación de la interfaz → inclinación
   ui/
     core/
       theme/  app_colors.dart · app_spacing.dart · app_radii.dart · motion_tokens.dart · app_typography.dart · app_theme.dart
@@ -149,6 +150,7 @@ lib/
       widgets/playground_view.dart            Ticker, LayoutBuilder → bounds, RepaintBoundary, ExcludeSemantics
       widgets/playground_painter.dart         drawRawAtlas sin asignaciones por frame
       widgets/ball_pointer_layer.dart         (HU-07) Listener multipuntero
+      widgets/held_ball_gesture_recognizer.dart (HU-07) el dedo que sujeta una bola gana el gesto: la página no se desplaza
       skins/ball_skin.dart                    abstract: perfil físico, variantes, paintSprite(mood), fondo, nombre
       skins/ball_mood.dart                    (HU-03) enum {calm, angry}
       skins/sprite_atlas.dart                 rasteriza variantes×moods en un ui.Image por skin/DPR/brillo
@@ -435,7 +437,7 @@ unidad ("Sensibilidad: 100 %", "Tiempo sostenido: 2 segundos"). Movimiento reduc
   - **tap en vacío** (down+up < 10 px y < 250 ms sin bola) → `kickGrounded(0,6·v_max)`.
   - Multitáctil: una entrada por `pointer` → varias bolas a la vez.
 - **Inclinación** (`TiltService`, solo `!kIsWeb && (android || iOS)`): `accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)`, filtro paso bajo τ 0,15 s. `tilt_gravity.dart` convierte a coordenadas de pantalla:
-  - La rotación de la interfaz (0/90/180/270°) se deduce de `MediaQuery.orientationOf` + el signo del eje dominante del acelerómetro (el SO eligió la orientación con ese mismo sensor). Tabla de 4 casos en unit tests; **se valida en un Android y un iPhone reales** (DoD).
+  - La rotación de la interfaz (0/90/180/270°) la envía un `EventChannel` propio (`io.github.fortizfe.noisyclass/screen_rotation`): `ScreenRotationStreamHandler.kt` (rotación del display) y `ScreenRotationStreamHandler.swift` (`effectiveGeometry` en iOS 16+; en iOS 15, la notificación de orientación del dispositivo y una comprobación al acabar la animación de giro). Deducirla del acelerómetro fallaba cerca de 45° y en orientaciones que la app no permite. `TiltRepository` une acelerómetro y rotación para el view model. Tabla de 4 casos en unit tests; **se valida en un Android y un iPhone reales** (DoD).
   - Si la componente en el plano de la pantalla es < 0,35 g → se mantiene la dirección por defecto del tema (tablet plana sobre la mesa).
   - Se aplica solo la dirección; el módulo `g` no cambia.
   - Sin permisos: el acelerómetro no requiere permiso en Android ni `NSMotionUsageDescription` en iOS.
@@ -600,7 +602,7 @@ providers falsos; parámetros `size` y `textScale`). Se crea en HU-01 y lo reuti
 | iOS: reproducir el aviso interrumpe la captura o suena por el auricular | `AudioContextIOS(playAndRecord, defaultToSpeaker, mixWithOthers)`; prueba en dispositivo en HU-04 |
 | Linux sin `parecord`/`ffmpeg` | Mensaje con instrucción (D3); README |
 | Nivel distinto entre dispositivos | Constantes en un sitio; ajuste en la prueba manual; calibración fuera de v1 |
-| Orientación inferida del acelerómetro falla cerca de 45° | Filtro + umbral; validación real; si falla, `native_device_orientation` |
+| Rotación de la interfaz mal leída (iOS 15 sin `effectiveGeometry`) | Canal nativo con comprobación tras la animación de giro; validación en dispositivo real (T07.6) |
 | CSP bloquea algo del motor web | Verificar consola en la preview; ajustar la directiva concreta |
 | Conflictos de merge en ficheros compartidos (ARB, `dependencies.dart`, `main_controls.dart`) | Bloques por HU; orden de merge en `tasks.md`; rebase antes de pedir review |
 

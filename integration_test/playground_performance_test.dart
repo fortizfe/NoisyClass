@@ -1,5 +1,6 @@
 import 'dart:io' show pid;
 import 'dart:math' as math;
+import 'dart:ui' show Size;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,14 +13,17 @@ import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 import 'package:provider/provider.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 
 /// Frame timing of the play area with the maximum of balls (HU-02: 60 fps
-/// in profile mode). Off unless asked for: it needs profile mode, a real
-/// window of at least ~1280×800 and 30 s.
+/// in profile mode), then with five fingers dragging balls (HU-07). Off
+/// unless asked for: it needs profile mode, a real window of at least
+/// ~1280×800 and 40 s.
 ///
 /// ```sh
 /// NOISYCLASS_REPORT_DIR=build/perf flutter drive --profile -d macos \
@@ -37,7 +41,17 @@ import '../test/fakes/pcm.dart';
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_PERF');
 const bool _withAlert = bool.fromEnvironment('NOISYCLASS_PERF_ALERT');
 
+/// Unattended runs (no one to enlarge the window): lay the app out at
+/// 1440×900 logical px, scaled into the window, with
+/// `--dart-define=NOISYCLASS_PERF_VIEW=true`. Physics and painting work on
+/// all 250 balls; the raster has the window's pixels.
+const bool _forceView = bool.fromEnvironment('NOISYCLASS_PERF_VIEW');
+
 const Duration _measured = Duration(seconds: 20);
+
+/// HU-07: fingers dragging balls in circles while the noise goes on.
+const Duration _dragged = Duration(seconds: 10);
+const int _fingers = 5;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -48,6 +62,11 @@ void main() {
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     // ignore: avoid_print, tells the host which window to enlarge.
     print('NOISYCLASS_PID=$pid');
+    if (_forceView) {
+      tester.view.physicalSize =
+          const Size(1440, 900) * tester.view.devicePixelRatio;
+      addTearDown(tester.view.reset);
+    }
     final microphone = FakeMicrophoneService();
     final settings = SettingsRepository(
       initial: _withAlert
@@ -58,7 +77,9 @@ void main() {
             )
           : const AppSettings(ballCount: BallWorld.capacity),
     );
-    await tester.pumpWidget(App(microphone: microphone, settings: settings));
+    await tester.pumpWidget(
+      App(microphone: microphone, settings: settings, tilt: FakeTiltService()),
+    );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byType(CapsuleButton));
     await tester.pump(const Duration(milliseconds: 500));
@@ -100,6 +121,48 @@ void main() {
     }
     SchedulerBinding.instance.removeTimingsCallback(collect);
 
+    // HU-07: several balls dragged at once (each finger grabs the ball
+    // nearest to it and draws circles), with the noise still on.
+    final dragTimings = <FrameTiming>[];
+    void collectDrag(List<FrameTiming> frames) => dragTimings.addAll(frames);
+    SchedulerBinding.instance.addTimingsCallback(collectDrag);
+    final origin = tester.getTopLeft(find.byType(PlaygroundView));
+    final world = playground.world;
+    Offset circle(int finger, double t) {
+      final centre = Offset(
+        world.width * (finger + 1) / (_fingers + 1),
+        world.height / 2,
+      );
+      final radius = math.min(world.width / (2 * _fingers + 2), 150);
+      final angle = 2 * math.pi * t + finger;
+      return origin +
+          centre +
+          Offset(math.cos(angle), math.sin(angle)) * radius.toDouble();
+    }
+
+    final gestures = <TestGesture>[];
+    var grabbed = 0;
+    for (var finger = 0; finger < _fingers; finger++) {
+      final start = circle(finger, 0) - origin;
+      final ball = world.hitTest(start.dx, start.dy, minRadius: 100000);
+      final at = origin + Offset(world.x[ball], world.y[ball]);
+      gestures.add(await tester.startGesture(at, pointer: 100 + finger));
+      if (world.flags[ball] & BallWorld.pinnedFlag != 0) grabbed++;
+    }
+    final dragClock = Stopwatch()..start();
+    while (dragClock.elapsed < _dragged) {
+      final t = dragClock.elapsedMilliseconds / 1000;
+      for (var finger = 0; finger < _fingers; finger++) {
+        await gestures[finger].moveTo(circle(finger, t));
+      }
+      microphone.emit(loudPcm(rms: 0.15));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    for (final gesture in gestures) {
+      await gesture.up();
+    }
+    SchedulerBinding.instance.removeTimingsCallback(collectDrag);
+
     final view = tester.view;
     binding.reportData = <String, dynamic>{};
     binding.reportData!['setup'] = {
@@ -114,8 +177,15 @@ void main() {
       'reducedMotion': playground.reducedMotion,
       'alertOnScreen': _withAlert,
       'alertsDuringMeasure': alert.alertSerial - alertsBefore,
+      'viewScaledIntoWindow': _forceView,
     };
     binding.reportData!['percentiles_ms'] = _percentiles(timings);
+    binding.reportData!['dragging'] = {
+      'fingers': _fingers,
+      'ballsGrabbed': grabbed,
+      'seconds': _dragged.inSeconds,
+      'percentiles_ms': _percentiles(dragTimings),
+    };
   }, skip: !_enabled);
 }
 

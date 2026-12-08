@@ -10,6 +10,7 @@ import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 
 import '../test/fakes/fake_microphone_service.dart';
+import '../test/fakes/fake_tilt_service.dart';
 
 /// HU-06: settings changed in the panel are on the device after the app
 /// starts again. Real `shared_preferences` (NSUserDefaults, a JSON file on
@@ -35,6 +36,7 @@ void main() {
     // First run: the defaults, changed in the panel.
     await tester.pumpWidget(
       App(
+        tilt: FakeTiltService(),
         microphone: FakeMicrophoneService(),
         settings: await SettingsRepository.load(),
       ),
@@ -80,7 +82,11 @@ void main() {
     expect(reloaded.settings.threshold, const AppSettings().threshold);
 
     await tester.pumpWidget(
-      App(microphone: FakeMicrophoneService(), settings: reloaded),
+      App(
+        tilt: FakeTiltService(),
+        microphone: FakeMicrophoneService(),
+        settings: reloaded,
+      ),
     );
     await tester.pumpAndSettle();
     expect(

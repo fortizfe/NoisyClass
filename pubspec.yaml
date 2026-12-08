@@ -20,6 +20,7 @@ dependencies:
   meta: any
   provider: ^6.1.5+1
   record: ^7.2.0
+  sensors_plus: ^7.1.1
   shared_preferences: ^2.5.6
   web: ^1.1.2
 
