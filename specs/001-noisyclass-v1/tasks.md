@@ -154,7 +154,7 @@ Acciones del usuario antes (D4): crear el token de Vercel y el secreto de "Prote
 - [x] **T13.2 Tests** `test/domain/fox/{fox_sadness,fox_brain}_test.dart`: triste desde el aviso hasta 1 s por debajo; aviso apagado o sin escuchar → feliz; paseo y giros en los bordes; gracias cada 20–40 s sin repetir; toque; triste y dormido sin gracias; movimiento reducido → solo saludo.
 - [x] **T13.3 Impl.** `lib/domain/fox/{fox_activity,fox_trick,fox_sadness,fox_brain}.dart`.
 - [x] **T13.4 Tests** `test/ui/fox/fox_view_model_test.dart`: con aviso, micro, umbral y reloj falsos reales; tamaño y sitio; toques; postura; temblor.
-- [x] **T13.5 Impl.** `lib/ui/fox/view_models/{fox_view_model,fox_pose,fox_eyes,fox_mouth}.dart`; `lib/ui/alert/alert_shake.dart` (compartido con las bolas); tokens `AppSpacing.fox*`, `MotionTokens.fox*` y `FoxArtColors`.
+- [x] **T13.5 Impl.** `lib/ui/fox/view_models/{fox_view_model,fox_pose}.dart`; `lib/ui/alert/alert_shake.dart` (compartido con las bolas); tokens `AppSpacing.fox*`, `MotionTokens.fox*` y `FoxArtColors`.
 - [x] **T13.6 Tests** `test/ui/fox/{fox_drawing,fox_view}_test.dart`; `theme_picker_test.dart` (5 temas, zorrito, filas ocultas); orden de Tab del panel.
 - [x] **T13.7 Impl.** `lib/ui/fox/widgets/{fox_drawing,fox_painter,fox_view,fox_preview_painter}.dart`; `BallThemeId.fox`; `ThemeCard` con etiqueta y vista previa; zorrito en `theme_picker.dart`; filas ocultas en `animation_settings_section.dart`; fundido en `main_screen.dart`; provider; ARB.
 - [x] **T13.8 Integration** `integration_test/fox_theme_test.dart` (aviso → triste → feliz, toque, micro apagado) en verde en macOS; capturas (`fox_screenshots_test.dart`) y fps (`fox_performance_test.dart`) en el PR.

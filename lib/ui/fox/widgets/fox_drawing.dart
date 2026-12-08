@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/ui/core/theme/fox_art_colors.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_eyes.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_mouth.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
 
 /// Draws the fox of the "Little fox" theme (HU-13) in a [FoxPose]: the
@@ -12,6 +11,9 @@ abstract final class FoxDrawing {
   /// The drawing's box: 200 wide, 212 high, feet at the bottom.
   static const double _boxWidth = 200;
   static const double _boxHeight = 212;
+
+  /// Width over height of the fox: its rect must keep it.
+  static const double aspectRatio = _boxWidth / _boxHeight;
 
   /// Width of every line of the face, in box units.
   static const double _line = 2.8;
@@ -123,7 +125,7 @@ abstract final class FoxDrawing {
           ..close(),
         _fill(FoxArtColors.cream),
       );
-    _paintEyes(canvas, pose.eyes, pose.eyeOpen);
+    _paintEyes(canvas, pose.activity, pose.eyeOpen);
     for (final x in [63.0, 137.0]) {
       canvas.drawOval(
         Rect.fromCenter(center: Offset(x, 120), width: 18, height: 10),
@@ -139,7 +141,7 @@ abstract final class FoxDrawing {
         ..close(),
       _fill(FoxArtColors.ink),
     );
-    _paintMouth(canvas, pose.mouth);
+    _paintMouth(canvas, pose.activity);
     if (pose.tears) _paintTears(canvas, pose.tearPhase);
     canvas.restore();
 
@@ -233,10 +235,12 @@ abstract final class FoxDrawing {
     }
   }
 
-  static void _paintEyes(Canvas canvas, FoxEyes eyes, double open) {
+  /// Open and shiny walking, smiling (∩) in a trick, closed downwards (∪)
+  /// under sad brows crying, closed and relaxed asleep.
+  static void _paintEyes(Canvas canvas, FoxActivity activity, double open) {
     for (final x in [78.0, 122.0]) {
-      switch (eyes) {
-        case FoxEyes.open:
+      switch (activity) {
+        case FoxActivity.walking:
           canvas.drawOval(
             Rect.fromCenter(
               center: Offset(x, 102),
@@ -258,9 +262,9 @@ abstract final class FoxDrawing {
                 _fill(FoxArtColors.eyeShine),
               );
           }
-        case FoxEyes.smiling:
+        case FoxActivity.trick:
           canvas.drawPath(_arc(x, 104, -10), _stroke);
-        case FoxEyes.crying:
+        case FoxActivity.sad:
           canvas
             ..drawPath(_arc(x, 104, 6), _stroke)
             // Sad brows: higher towards the middle.
@@ -269,7 +273,7 @@ abstract final class FoxDrawing {
               Offset(x < 100 ? 86 : 114, 86),
               _stroke,
             );
-        case FoxEyes.asleep:
+        case FoxActivity.sleeping:
           canvas.drawPath(_arc(x, 108, 7), _stroke);
       }
     }
@@ -280,9 +284,11 @@ abstract final class FoxDrawing {
     ..moveTo(x - 9, y)
     ..quadraticBezierTo(x, y + bend, x + 9, y);
 
-  static void _paintMouth(Canvas canvas, FoxMouth mouth) {
-    switch (mouth) {
-      case FoxMouth.smile:
+  /// A small "ω" walking, open and laughing in a trick, a wobbly frown
+  /// crying, a tiny "o" asleep.
+  static void _paintMouth(Canvas canvas, FoxActivity activity) {
+    switch (activity) {
+      case FoxActivity.walking:
         canvas.drawPath(
           Path()
             ..moveTo(92, 128)
@@ -290,7 +296,7 @@ abstract final class FoxDrawing {
             ..quadraticBezierTo(104, 133, 108, 128),
           _stroke,
         );
-      case FoxMouth.open:
+      case FoxActivity.trick:
         canvas
           ..drawPath(
             Path()
@@ -307,7 +313,7 @@ abstract final class FoxDrawing {
               ..close(),
             _fill(FoxArtColors.tongue),
           );
-      case FoxMouth.frown:
+      case FoxActivity.sad:
         canvas.drawPath(
           Path()
             ..moveTo(90, 136)
@@ -315,7 +321,7 @@ abstract final class FoxDrawing {
             ..quadraticBezierTo(105, 130, 110, 136),
           _stroke,
         );
-      case FoxMouth.sleepy:
+      case FoxActivity.sleeping:
         canvas.drawOval(
           Rect.fromCenter(center: const Offset(100, 135), width: 6, height: 7),
           _fill(FoxArtColors.ink),

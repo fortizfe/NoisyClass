@@ -8,8 +8,6 @@ import 'package:noisyclass/domain/fox/fox_trick.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_eyes.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_mouth.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -108,7 +106,7 @@ void main() {
     await listening.toggleMicrophone();
     fox.advance(0.1);
     expect(fox.activity, FoxActivity.sleeping);
-    expect(fox.pose.eyes, FoxEyes.asleep);
+    expect(fox.pose.activity, FoxActivity.sleeping);
     await listening.toggleMicrophone();
     await run(0.2);
     expect(fox.activity, FoxActivity.walking);
@@ -197,8 +195,7 @@ void main() {
       final pose = fox.pose;
       expect(pose.sit, closeTo(1, 0.01));
       expect(pose.earDroop, closeTo(1, 0.01));
-      expect(pose.eyes, FoxEyes.crying);
-      expect(pose.mouth, FoxMouth.frown);
+      expect(pose.activity, FoxActivity.sad);
       expect(pose.tears, isTrue);
     });
 
@@ -216,13 +213,12 @@ void main() {
       }
     });
 
-    test('a wave raises a paw and smiles', () async {
+    test('a wave raises a paw (and the fox smiles: a trick)', () async {
       fox.reducedMotion = true;
       fox.tap(fox.foxRect.center);
       await run(0.3);
       expect(fox.pose.armRaise, greaterThan(0));
-      expect(fox.pose.eyes, FoxEyes.smiling);
-      expect(fox.pose.mouth, FoxMouth.open);
+      expect(fox.pose.activity, FoxActivity.trick);
     });
 
     test('the frame counter grows on every advance', () {

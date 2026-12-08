@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_eyes.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_mouth.dart';
+import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_drawing.dart';
 
@@ -12,7 +11,7 @@ class FoxPreviewPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final height = size.height * 0.95;
-    final width = height * 200 / 212;
+    final width = height * FoxDrawing.aspectRatio;
     FoxDrawing.paint(
       canvas,
       FoxPose(
@@ -29,9 +28,8 @@ class FoxPreviewPainter extends CustomPainter {
         sit: 0,
         earDroop: 0,
         tailAngle: 0,
-        eyes: FoxEyes.open,
+        activity: FoxActivity.walking,
         eyeOpen: 1,
-        mouth: FoxMouth.smile,
         armRaise: 0,
         tears: false,
         tearPhase: 0,

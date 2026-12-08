@@ -2,8 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_eyes.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_mouth.dart';
+import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_drawing.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
@@ -16,9 +15,8 @@ void main() {
     double lift = 0,
     double sit = 0,
     double earDroop = 0,
-    FoxEyes eyes = FoxEyes.open,
+    FoxActivity activity = FoxActivity.walking,
     double eyeOpen = 1,
-    FoxMouth mouth = FoxMouth.smile,
     double armRaise = 0,
     bool tears = false,
     double? heartPhase,
@@ -32,9 +30,8 @@ void main() {
     sit: sit,
     earDroop: earDroop,
     tailAngle: 0.1,
-    eyes: eyes,
+    activity: activity,
     eyeOpen: eyeOpen,
-    mouth: mouth,
     armRaise: armRaise,
     tears: tears,
     tearPhase: 0.4,
@@ -52,24 +49,21 @@ void main() {
 
   test('paints every look, both ways, sitting or standing, with every '
       'extra', () {
-    for (final eyes in FoxEyes.values) {
-      for (final mouth in FoxMouth.values) {
-        for (final facing in [1, -1]) {
-          paint(
-            pose(
-              eyes: eyes,
-              mouth: mouth,
-              facing: facing,
-              sit: 1,
-              earDroop: 1,
-              armRaise: 1,
-              tears: true,
-              heartPhase: 0.5,
-              snorePhase: 0.5,
-            ),
-          );
-          paint(pose(eyes: eyes, mouth: mouth, facing: facing, eyeOpen: 0.1));
-        }
+    for (final activity in FoxActivity.values) {
+      for (final facing in [1, -1]) {
+        paint(
+          pose(
+            activity: activity,
+            facing: facing,
+            sit: 1,
+            earDroop: 1,
+            armRaise: 1,
+            tears: true,
+            heartPhase: 0.5,
+            snorePhase: 0.5,
+          ),
+        );
+        paint(pose(activity: activity, facing: facing, eyeOpen: 0.1));
       }
     }
   });

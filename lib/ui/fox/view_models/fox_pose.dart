@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_eyes.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_mouth.dart';
+import 'package:noisyclass/domain/fox/fox_activity.dart';
 
 /// Everything the painter needs to draw one frame of the fox (HU-13).
 /// Lengths are logical px; angles radians; shares 0–1.
@@ -15,9 +14,8 @@ class FoxPose {
     required this.sit,
     required this.earDroop,
     required this.tailAngle,
-    required this.eyes,
+    required this.activity,
     required this.eyeOpen,
-    required this.mouth,
     required this.armRaise,
     required this.tears,
     required this.tearPhase,
@@ -51,13 +49,12 @@ class FoxPose {
   /// Swing of the tail.
   final double tailAngle;
 
-  final FoxEyes eyes;
+  /// What it is doing: it sets the eyes and the mouth (open and "ω"
+  /// walking, smiling with the mouth open in a trick, crying, asleep).
+  final FoxActivity activity;
 
-  /// How open the eyes are while they are [FoxEyes.open]: 1 open, near 0
-  /// in a blink.
+  /// How open the eyes are while walking: 1 open, near 0 in a blink.
   final double eyeOpen;
-
-  final FoxMouth mouth;
 
   /// The waving paw raised this much; 0 at its side.
   final double armRaise;

@@ -12,9 +12,8 @@ import 'package:noisyclass/ui/alert/alert_shake.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_eyes.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_mouth.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
+import 'package:noisyclass/ui/fox/widgets/fox_drawing.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 
 /// The fox of the "Little fox" theme (HU-13): ties a [FoxBrain] and a
@@ -90,9 +89,8 @@ class FoxViewModel {
     AppSpacing.foxMaxHeight,
   );
 
-  /// Width of the fox: the drawing is 200 × 212.
-  double get _foxWidth => _foxHeight * _aspect;
-  static const double _aspect = 200 / 212;
+  /// Width of the fox, in the drawing's proportion.
+  double get _foxWidth => _foxHeight * FoxDrawing.aspectRatio;
 
   /// Where the fox stands now (before it hops), feet on the floor.
   Rect get foxRect {
@@ -202,19 +200,8 @@ class FoxViewModel {
       sit: _sit,
       earDroop: _earDroop,
       tailAngle: _tailAngle(activity, trick),
-      eyes: switch (activity) {
-        FoxActivity.walking => FoxEyes.open,
-        FoxActivity.trick => FoxEyes.smiling,
-        FoxActivity.sad => FoxEyes.crying,
-        FoxActivity.sleeping => FoxEyes.asleep,
-      },
+      activity: activity,
       eyeOpen: _eyeOpen(),
-      mouth: switch (activity) {
-        FoxActivity.walking => FoxMouth.smile,
-        FoxActivity.trick => FoxMouth.open,
-        FoxActivity.sad => FoxMouth.frown,
-        FoxActivity.sleeping => FoxMouth.sleepy,
-      },
       armRaise: trick == FoxTrick.wave ? _wave(progress) : 0,
       tears: activity == FoxActivity.sad,
       tearPhase: _reducedMotion
