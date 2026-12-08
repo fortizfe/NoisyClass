@@ -346,19 +346,21 @@ void main() {
     });
 
     for (final sound in [AlertSound.shh, AlertSound.beep]) {
-      test('${sound.name}: while the recording plays, and 300 ms after, the '
-          'alert does not listen', () async {
+      test('${sound.name}: while the recording plays, and until the meter '
+          'has fallen back, the alert does not listen', () async {
         await quickAlerts(sound);
         final fired = await alertsOver(20);
 
         expect(fired.length, greaterThan(3));
         for (var i = 1; i < fired.length; i++) {
           final (at, clip) = fired[i - 1];
-          // Not listening for the clip + 300 ms, then 0.5 s over again (a
-          // sample every 0.1 s).
+          // Not listening for the clip + the tail, then 0.5 s over again
+          // (a sample every 0.1 s).
           expect(
             fired[i].$1 - at,
-            greaterThanOrEqualTo(clip!.seconds + 0.3 + 0.5 - 1e-9),
+            greaterThanOrEqualTo(
+              clip!.seconds + AlertViewModel.soundTailSeconds + 0.5 - 1e-9,
+            ),
           );
         }
       });
@@ -395,6 +397,26 @@ void main() {
 
       expect(alert.alertSerial, 1);
       expect(player.played, [AlertClip.beep]);
+    });
+
+    test('its own sound never fires another alert over a background just '
+        'under the threshold (the meter falls back slowly)', () async {
+      await quickAlerts(AlertSound.beep);
+      // rms 0.0266 ≈ −31.5 dBFS ≈ level 57, under the threshold of 60.
+      const background = 0.0266;
+      await sound(0.6);
+      expect(alert.alertSerial, 1);
+      var heard = 0;
+      var playingUntil = double.negativeInfinity;
+      for (var i = 0; i < 100; i++) {
+        if (player.played.length > heard) {
+          heard = player.played.length;
+          playingUntil = clock.seconds + player.played.last.seconds;
+        }
+        await sound(0.1, rms: clock.seconds < playingUntil ? 0.3 : background);
+      }
+
+      expect(alert.alertSerial, 1);
     });
 
     test('a recording that cannot play does not stop the alert', () async {

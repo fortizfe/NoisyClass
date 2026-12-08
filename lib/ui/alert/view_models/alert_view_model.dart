@@ -7,6 +7,7 @@ import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 // /HU-04
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/alert/sustained_threshold_detector.dart';
+import 'package:noisyclass/domain/audio/noise_level_meter.dart';
 // HU-04
 import 'package:noisyclass/domain/models/alert_sound.dart';
 // /HU-04
@@ -48,9 +49,11 @@ class AlertViewModel extends ChangeNotifier {
   static const int messageCount = 3;
 
   // HU-04
-  /// After its sound ends, the alert stays deaf this much longer (s): the
-  /// meter takes a moment to fall back (plan.md, HU-04).
-  static const double soundTailSeconds = 0.3;
+  /// After its sound ends, the alert stays deaf this much longer (s): three
+  /// fall time constants of the meter (95 % of the way back), so a loud
+  /// sound over a background just under the threshold never fires another
+  /// alert (plan.md, HU-04).
+  static const double soundTailSeconds = 3 * NoiseLevelMeter.fallSeconds;
   // /HU-04
 
   final ListeningViewModel _listening;

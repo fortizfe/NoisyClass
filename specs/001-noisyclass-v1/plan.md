@@ -356,7 +356,7 @@ se anuncia al subir: su semántica solo se lee al enfocarlo.
 
 ## HU-04 · Sonido
 
-- `AlertSoundPlayer` sobre un único `AudioPlayer` en `PlayerMode.lowLatency`, fuentes `AssetSource`.
+- `AlertSoundPlayer` con un `AudioPlayer` por grabación (3) en `PlayerMode.lowLatency`, fuentes `AssetSource`: cada clip queda precargado y suena sin esperar. `AlertViewModel` lo usa a través de `AlertSoundRepository` (vista → view model → repositorio → servicio, como el resto), que además absorbe los fallos de reproducción.
 - **Formato**: WAV PCM 16-bit mono 44,1 kHz, normalizado a −1 dBFS de pico. WAV porque se
   reproduce en las 6 (AVPlayer de iOS/macOS **no** reproduce OGG, el formato original del pitido).
   El pitido (1,7 s) se recorta a ~0,6 s con fundido de salida de 30 ms ("pitido corto"); las
@@ -367,10 +367,10 @@ se anuncia al subir: su semántica solo se lee al enfocarlo.
   para que sonar no interrumpa la captura ni salga por el auricular. **Riesgo a validar en
   dispositivo real** en HU-04 (DoD).
 - **Web**: `AlertViewModel.unlockAudio()` → `AlertSoundPlayer.unlock()` se llama de forma síncrona en el `onPressed` de "Empezar a escuchar" (antes de
-  cualquier `await` y de `ListeningViewModel.start()`; la UI nunca llama al service): reproduce `shh_1.wav` a volumen 0 y lo detiene. Así Safari/Chrome consideran
+  cualquier `await` y de `ListeningViewModel.start()`; la UI nunca llama al service): reproduce las tres grabaciones a volumen 0 y las detiene (cada reproductor necesita su propio desbloqueo). Así Safari/Chrome consideran
   el audio activado por el gesto.
 - **Silencio / volumen 0**: `play` envuelto en `try/catch`; un fallo nunca llega a la UI.
-- **No retroalimentación**: `AlertViewModel` llama `detector.suppress(now + duración del sonido + 300 ms)` al reproducir.
+- **No retroalimentación**: `AlertViewModel` llama `detector.suppress(now + duración del sonido + 3 × NoiseLevelMeter.fallSeconds)` (≈ 1,2 s) al reproducir: el medidor tarda en bajar, y con 300 ms un fondo justo bajo el umbral volvía a disparar el aviso con el propio sonido (revisión del PR #11).
 - **Vista previa**: `SettingsViewModel.selectSound(s)` guarda y reproduce (excepto "Sin sonido").
 
 ---
