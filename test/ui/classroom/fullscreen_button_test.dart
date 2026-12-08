@@ -111,9 +111,9 @@ void main() {
         matching: find.byType(Positioned),
       );
 
-      // Threshold marker (HU-03), microphone switch, settings (HU-06),
-      // then full screen.
-      for (var i = 0; i < 4; i++) {
+      // Threshold marker (HU-03), microphone switch, then full screen
+      // (before settings, plan.md).
+      for (var i = 0; i < 3; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       }
       await tester.pump();

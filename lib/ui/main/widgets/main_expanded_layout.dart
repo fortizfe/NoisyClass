@@ -149,9 +149,9 @@ class MainExpandedLayout extends StatelessWidget {
                           onPressed: onToggleMicrophone,
                           showLabel: true,
                         ),
-                        const SettingsButton(showLabel: true),
                         // HU-10
                         const FullscreenButton(showLabel: true),
+                        const SettingsButton(showLabel: true),
                       ],
                     ),
                   ),

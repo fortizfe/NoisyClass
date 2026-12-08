@@ -27,9 +27,9 @@ class MainControls extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           MicToggleButton(status: status, onPressed: onToggleMicrophone),
-          const SettingsButton(),
           // HU-10
           const FullscreenButton(),
+          const SettingsButton(),
         ],
       ),
     );

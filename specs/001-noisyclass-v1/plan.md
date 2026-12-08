@@ -126,10 +126,13 @@ lib/
       screen_awake_service.dart               (HU-10) wakelock_plus
       fullscreen_service.dart                 (HU-10) web / escritorio / móvil en una clase
       web_fullscreen.dart                     (HU-10) export condicional → web_fullscreen_web.dart | web_fullscreen_stub.dart (funciones, no clases)
+      app_window.dart                         (HU-10) ventana de escritorio (window_manager), encontrada tarde en Windows
+      window_minimum_size.dart                (HU-10) tamaño mínimo 420×600 en escritorio, reintentado hasta encontrar la ventana
       tilt_service.dart                       (HU-07) sensors_plus, isSupported solo Android/iOS nativos
     repositories/
       settings_repository.dart                ChangeNotifier; HU-02 en memoria, HU-06 añade SharedPreferencesWithCache
       tilt_repository.dart                    (HU-07) acelerómetro + rotación de la interfaz → inclinación
+      screen_repository.dart                  (HU-10) une ScreenAwakeService y FullscreenService para el view model
   ui/
     core/
       theme/  app_colors.dart · app_spacing.dart · app_radii.dart · motion_tokens.dart · app_typography.dart · app_theme.dart
@@ -165,6 +168,8 @@ lib/
     classroom/
       view_models/classroom_mode_view_model.dart   (HU-10) pantalla completa + wakelock según escucha
       widgets/fullscreen_button.dart               (HU-10)
+      widgets/fullscreen_shortcuts.dart            (HU-10) F, ⌃⌘F (macOS), F11 (Windows/Linux), Esc
+      widgets/screen_on_warning.dart               (HU-10) aviso único si la pantalla no puede quedarse encendida
     settings/
       view_models/settings_view_model.dart    (HU-06) lectura/escritura de ajustes, lista de micros, restablecer
       widgets/show_settings.dart              función: hoja (compacto) o panel lateral (expandido)

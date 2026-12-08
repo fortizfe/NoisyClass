@@ -1,8 +1,11 @@
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
+import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/main/widgets/main_controls.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 
 import '../../fakes/fake_microphone_service.dart';
@@ -50,6 +53,38 @@ void main() {
     // rest, past the time the notice stays.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  for (final size in [compactSize, expandedSize]) {
+    testWidgets('never covers the controls at $size: the microphone can be '
+        'switched off while it shows', (tester) async {
+      await pumpMain(tester, size: size);
+      expect(find.text(message), findsOneWidget);
+
+      final notice = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(SnackBar),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final controls = size == compactSize
+          ? find.byType(MainControls)
+          : find.byType(LabeledControlButton);
+      for (final control in controls.evaluate()) {
+        expect(
+          notice.overlaps(
+            tester.getRect(find.byElementPredicate((e) => e == control)),
+          ),
+          isFalse,
+          reason: '${control.widget}',
+        );
+      }
+      await tester.tap(find.byIcon(Icons.mic_rounded));
+      await tester.pump();
+      expect(listening!.status, ListeningStatus.micOff);
+    });
   }
 
   testWidgets('says so once, in a live region', (tester) async {
