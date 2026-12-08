@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/ui/core/theme/app_colors.dart';
 
 /// Colours of the art of the HU-08 themes (design.md §5): faces, numbers
 /// and eyes. Decorative: the balls carry no information, except the
@@ -8,13 +9,13 @@ abstract final class BallArtColors {
   /// cyan, purple). The first five are those of `AppColors.ballPalette`;
   /// the purple is the lighter system purple, so the ink of the face reads
   /// better on it (user decision 2026-12-01; faces only).
-  static const List<Color> faceTones = [
-    Color(0xFFFFCC00),
-    Color(0xFFFF9500),
-    Color(0xFFFF2D55),
-    Color(0xFF34C759),
-    Color(0xFF32ADE6),
-    Color(0xFFAF52DE),
+  static final List<Color> faceTones = [
+    AppColors.ballPalette[2],
+    AppColors.ballPalette[1],
+    AppColors.ballPalette[9],
+    AppColors.ballPalette[3],
+    AppColors.ballPalette[5],
+    const Color(0xFFAF52DE),
   ];
 
   /// Angry faces blush: red at 25 %.
@@ -24,7 +25,7 @@ abstract final class BallArtColors {
   static const Color faceTongue = Color(0xFFFF6482);
 
   /// Numerals on light balls (`AppColors.ballInk`)…
-  static const Color numeralDarkInk = Color(0xFF1C1C1E);
+  static const Color numeralDarkInk = AppColors.ballInk;
 
   /// …and on dark ones: whichever gives the higher contrast.
   static const Color numeralLightInk = Color(0xFFFFFFFF);

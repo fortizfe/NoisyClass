@@ -17,8 +17,9 @@ abstract class BallSkin {
   int get variantCount;
 
   /// Paints [variant] in [mood] centred on the origin with [radius]
-  /// (physical px). Angry = the theme's look plus frowning brows
-  /// (`paintAngryBrows`), never only a tint.
+  /// (physical px). Angry = a change of shape, never only a tint: usually
+  /// frowning brows (`paintAngryBrows`); Eyes use an oblique eyelid and a
+  /// smaller pupil instead (user decision 2026-12-01).
   void paintSprite(
     Canvas canvas,
     double radius,
