@@ -111,9 +111,11 @@ void main() {
         matching: find.byType(Positioned),
       );
 
-      // Microphone switch first, then full screen.
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      // Threshold marker (HU-03), microphone switch, settings (HU-06),
+      // then full screen.
+      for (var i = 0; i < 4; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      }
       await tester.pump();
       expect(ring, findsOneWidget);
 
@@ -241,14 +243,35 @@ void main() {
 
       showDialog<void>(
         context: tester.element(find.byType(MainScreen)),
-        builder: (context) => const AlertDialog(content: Text('Settings')),
+        builder: (context) => const AlertDialog(content: Text('A dialog')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('A dialog'), findsOneWidget);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.text('Settings'), findsNothing);
+      expect(find.text('A dialog'), findsNothing);
+      expect(classroom!.isFullscreen, isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(classroom!.isFullscreen, isFalse);
+    });
+
+    testWidgets('with the settings panel open, Esc closes it first', (
+      tester,
+    ) async {
+      await pumpMain(tester, size: expandedSize);
+      await classroom!.toggleFullscreen();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reset settings'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Reset settings'), findsNothing);
       expect(classroom!.isFullscreen, isTrue);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
