@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
@@ -17,6 +16,7 @@ import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
 import 'package:noisyclass/ui/main/widgets/missing_microphone_notice.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
+import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:provider/provider.dart';
 
 /// The meter screen with the bouncing balls, the threshold marker and the
@@ -56,7 +56,7 @@ class _MainScreenState extends State<MainScreen> {
     // Read, not watched: the balls and the fox repaint by themselves,
     // never the screen. HU-13: the fox replaces the balls, with a short
     // cross-fade (opacity only, also with reduced motion).
-    final fox = context.select<SettingsRepository, bool>(
+    final fox = context.select<SettingsViewModel, bool>(
       (settings) => settings.settings.themeId == BallThemeId.fox,
     );
     final playground = AnimatedSwitcher(
