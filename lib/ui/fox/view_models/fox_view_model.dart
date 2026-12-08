@@ -250,7 +250,8 @@ class FoxViewModel {
     final stroke = math.sin(
       2 * math.pi * MotionTokens.foxWaveStrokes * progress,
     );
-    return _reducedMotion ? 0.6 + 0.15 * stroke : 0.6 + 0.4 * stroke;
+    // Always raised high (as in the approved sketch), waving from there.
+    return _reducedMotion ? 0.75 + 0.1 * stroke : 0.75 + 0.25 * stroke;
   }
 
   /// Where [period] is in its cycle, 0–1.

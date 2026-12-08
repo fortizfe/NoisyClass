@@ -87,11 +87,9 @@ abstract final class FoxDrawing {
     // Arms: hanging at the sides; folded in front when sitting; the right
     // one waves.
     _paintArm(canvas, const Offset(72, 158), 0.45 * sit);
-    _paintArm(
-      canvas,
-      const Offset(128, 158),
-      pose.armRaise > 0 ? -2.4 * pose.armRaise : -0.45 * sit,
-    );
+    if (pose.armRaise == 0) {
+      _paintArm(canvas, const Offset(128, 158), -0.45 * sit);
+    }
 
     // Socks.
     for (final x in [_lerp(84, 80, sit), _lerp(116, 120, sit)]) {
@@ -144,6 +142,23 @@ abstract final class FoxDrawing {
     _paintMouth(canvas, pose.mouth);
     if (pose.tears) _paintTears(canvas, pose.tearPhase);
     canvas.restore();
+
+    // The waving paw goes up beside the face, so it is drawn over the head.
+    if (pose.armRaise > 0) _paintWave(canvas, pose.armRaise);
+  }
+
+  /// The right paw raised beside the face, leaning out by [raise]
+  /// (0.5–1: the stroke of the wave).
+  static void _paintWave(Canvas canvas, double raise) {
+    canvas
+      ..save()
+      ..translate(132, 156)
+      ..rotate(0.2 + 1.2 * (raise - 0.5))
+      ..drawOval(
+        Rect.fromCenter(center: const Offset(0, -16), width: 18, height: 32),
+        _fill(FoxArtColors.fur),
+      )
+      ..restore();
   }
 
   static void _paintTail(Canvas canvas, double angle) {
