@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
@@ -34,7 +35,11 @@ void main() {
         tilt: FakeTiltService(),
         // Short times so the test does not wait 7 s per alert.
         settings: SettingsRepository(
-          initial: const AppSettings(sustainSeconds: 0.5, cooldownSeconds: 1),
+          initial: const AppSettings(
+            sustainSeconds: 0.5,
+            cooldownSeconds: 1,
+            themeId: BallThemeId.colorBalls,
+          ),
         ),
       ),
     );

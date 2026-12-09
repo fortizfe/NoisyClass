@@ -3,10 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
 import 'package:noisyclass/ui/playground/view_models/ball_grab_controller.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
+
+import '../../helpers/ball_settings.dart';
 
 void main() {
   late PlaygroundViewModel playground;
@@ -23,7 +24,7 @@ void main() {
   setUp(() {
     playground = PlaygroundViewModel(
       level: ValueNotifier<double>(0),
-      settings: SettingsRepository(),
+      settings: ballSettingsRepository(),
       random: math.Random(1),
     )..resize(400, 600);
     world = playground.world;

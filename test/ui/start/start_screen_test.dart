@@ -5,7 +5,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
@@ -18,6 +17,7 @@ import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 
 import '../../fakes/fake_alert_sound_player.dart';
 import '../../fakes/fake_microphone_service.dart';
+import '../../helpers/ball_settings.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -113,7 +113,7 @@ void main() {
       final alert = alertViewModel(
         listening(),
         playgroundViewModel(listening()),
-        SettingsRepository(),
+        ballSettingsRepository(),
         player: player,
       );
       addTearDown(alert.dispose);

@@ -284,6 +284,7 @@ void main() {
                 initial: const AppSettings(
                   sustainSeconds: 0.5,
                   cooldownSeconds: 1,
+                  themeId: BallThemeId.colorBalls,
                 ),
               ),
             ),

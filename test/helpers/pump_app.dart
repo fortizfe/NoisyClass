@@ -21,6 +21,7 @@ import '../fakes/fake_alert_sound_player.dart';
 import '../fakes/fake_fullscreen_service.dart';
 import '../fakes/fake_microphone_service.dart';
 import '../fakes/fake_screen_awake_service.dart';
+import 'ball_settings.dart';
 
 /// Phone in portrait.
 const compactSize = Size(390, 844);
@@ -33,7 +34,7 @@ ListeningViewModel listeningViewModel(
   SettingsRepository? settings,
 }) => ListeningViewModel(
   repository: NoiseLevelRepository(microphone: microphone),
-  settings: settings ?? SettingsRepository(),
+  settings: settings ?? ballSettingsRepository(),
 );
 
 /// Balls that follow [listening]'s level, with a fixed seed.
@@ -42,7 +43,7 @@ PlaygroundViewModel playgroundViewModel(
   SettingsRepository? settings,
 }) => PlaygroundViewModel(
   level: listening.level,
-  settings: settings ?? SettingsRepository(),
+  settings: settings ?? ballSettingsRepository(),
   random: math.Random(1),
 );
 
@@ -125,7 +126,7 @@ Future<void> pumpApp(
     ..physicalSize = size * devicePixelRatio
     ..devicePixelRatio = devicePixelRatio;
   addTearDown(tester.view.reset);
-  final repository = settings ?? SettingsRepository();
+  final repository = settings ?? ballSettingsRepository();
   final balls =
       playground ?? playgroundViewModel(listening, settings: repository);
   if (playground == null) addTearDown(balls.dispose);

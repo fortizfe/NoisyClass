@@ -19,6 +19,7 @@ import '../../fakes/fake_alert_sound_player.dart';
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
+import '../../helpers/ball_settings.dart';
 import '../../helpers/pump_app.dart';
 
 const _english = ['Shhh!', 'Too noisy!', 'Quiet, please!'];
@@ -51,7 +52,7 @@ void main() {
   setUp(() {
     microphone = FakeMicrophoneService();
     clock = FakeClock();
-    settings = SettingsRepository();
+    settings = ballSettingsRepository();
     listeningCreated = null;
     playgroundCreated = null;
     alertCreated = null;

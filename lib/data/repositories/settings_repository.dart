@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Source of truth for [AppSettings]; listeners hear every change.
@@ -18,6 +19,12 @@ class SettingsRepository extends ChangeNotifier {
   /// Opens the device storage and reads the saved settings. A value of the
   /// wrong type or out of range gives that field its default; a storage
   /// that cannot be opened gives the defaults, kept in memory.
+  ///
+  /// The fox became the default theme (plan 002, HU-01): a device that has
+  /// not been through it yet gets the fox once, whatever theme it had
+  /// saved, and is marked with [foxDefaultAppliedKey] so the theme chosen
+  /// afterwards is kept. A mark that cannot be written is tried again on
+  /// the next start.
   static Future<SettingsRepository> load() async {
     final SharedPreferencesWithCache preferences;
     try {
@@ -37,11 +44,22 @@ class SettingsRepository extends ChangeNotifier {
     final saved = AppSettings.fromMap({
       for (final key in _keys) key: preferences.get(key),
     });
-    return SettingsRepository._(saved, preferences: preferences);
+    final repository = SettingsRepository._(saved, preferences: preferences);
+    if (preferences.getBool(foxDefaultAppliedKey) != true &&
+        await repository._save(saved.copyWith(themeId: BallThemeId.fox))) {
+      await repository._markFoxDefaultApplied();
+    }
+    return repository;
   }
 
+  /// Set once the fox has been made the theme of this device (see [load]).
+  static const String foxDefaultAppliedKey = 'nc.foxDefaultApplied';
+
   /// NoisyClass' keys (`nc.*`): the only ones read, written or cleared.
-  static final Set<String> _keys = const AppSettings().toMap().keys.toSet();
+  static final Set<String> _keys = {
+    ...const AppSettings().toMap().keys,
+    foxDefaultAppliedKey,
+  };
 
   final SharedPreferencesWithCache? _preferences;
   AppSettings _settings;
@@ -63,6 +81,11 @@ class SettingsRepository extends ChangeNotifier {
   /// (including earlier previews). Listeners are told only if something
   /// changed. Completes once the values are written.
   Future<void> update(AppSettings next) async {
+    await _save(next);
+  }
+
+  /// [update], telling whether every value was written.
+  Future<bool> _save(AppSettings next) async {
     if (next != _settings) {
       _settings = next;
       notifyListeners();
@@ -73,7 +96,7 @@ class SettingsRepository extends ChangeNotifier {
         if (_saved[key] != value) key: value,
     };
     _saved = map;
-    await _write(changes);
+    return await _write(changes);
   }
 
   /// Back to the defaults; the saved values are removed.
@@ -84,13 +107,21 @@ class SettingsRepository extends ChangeNotifier {
       notifyListeners();
     }
     await _guard(() => _preferences?.clear());
+    // The defaults already have the fox: the migration must not come back
+    // and override the theme chosen after the reset.
+    await _markFoxDefaultApplied();
   }
 
-  Future<void> _write(Map<String, Object?> changes) async {
+  Future<void> _markFoxDefaultApplied() =>
+      _guard(() => _preferences?.setBool(foxDefaultAppliedKey, true));
+
+  /// Writes [changes]; false if any of them could not be written.
+  Future<bool> _write(Map<String, Object?> changes) async {
     final preferences = _preferences;
-    if (preferences == null) return;
+    if (preferences == null) return true;
+    var written = true;
     for (final MapEntry(:key, :value) in changes.entries) {
-      await _guard(
+      written &= await _guard(
         () => switch (value) {
           null => preferences.remove(key),
           final bool flag => preferences.setBool(key, flag),
@@ -101,15 +132,19 @@ class SettingsRepository extends ChangeNotifier {
         },
       );
     }
+    return written;
   }
 
   /// A storage that refuses to write (a browser in private mode, a full
   /// disk) keeps the change for this session instead of breaking the app.
-  static Future<void> _guard(Future<void>? Function() write) async {
+  /// Tells whether the write went through.
+  static Future<bool> _guard(Future<void>? Function() write) async {
     try {
       await write();
+      return true;
     } on Object catch (error, stack) {
       _report(error, stack, 'while saving the settings');
+      return false;
     }
   }
 

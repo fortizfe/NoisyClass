@@ -16,6 +16,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import '../../fakes/fake_audio_recorder.dart';
 import '../../fakes/fake_microphone_service.dart';
+import '../../helpers/ball_settings.dart';
 
 void main() {
   late FakeMicrophoneService microphone;
@@ -27,7 +28,7 @@ void main() {
 
   setUp(() {
     microphone = FakeMicrophoneService();
-    settings = SettingsRepository();
+    settings = ballSettingsRepository();
     currentBalls = 90;
     maxBalls = 150;
     previewed = [];
@@ -89,8 +90,10 @@ void main() {
 
     test('while a slider moves the value changes without being saved; '
         'it is saved when the slider is let go', () async {
+      // A device already through the fox migration (plan 002, HU-01).
+      const migrated = {SettingsRepository.foxDefaultAppliedKey: true};
       SharedPreferencesAsyncPlatform.instance =
-          InMemorySharedPreferencesAsync.empty();
+          InMemorySharedPreferencesAsync.withData(migrated);
       final saved = await SettingsRepository.load();
       final local = SettingsViewModel(
         settings: saved,
@@ -107,10 +110,10 @@ void main() {
       await local.setCooldownSeconds(9, save: false);
       await local.setBallCount(60, save: false);
       expect(saved.settings.threshold, 70);
-      expect(await SharedPreferencesAsync().getAll(), isEmpty);
+      expect(await SharedPreferencesAsync().getAll(), migrated);
 
       await local.setThreshold(70);
-      expect(await SharedPreferencesAsync().getAll(), hasLength(5));
+      expect(await SharedPreferencesAsync().getAll(), hasLength(5 + 1));
     });
 
     test('alert, sound, theme, reduced motion and language', () async {

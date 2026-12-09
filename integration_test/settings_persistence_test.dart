@@ -5,6 +5,7 @@ import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
@@ -34,13 +35,20 @@ void main() {
       addTearDown(() async => await (await SettingsRepository.load()).reset());
     }
 
-    // First run: the defaults, changed in the panel.
+    // First run: the fox is the default theme (plan 002, HU-01).
+    final first = await SettingsRepository.load();
+    expect(first.settings.themeId, BallThemeId.fox);
+    // The balls, to see the ball settings; then the defaults, changed in
+    // the panel.
+    await first.update(
+      first.settings.copyWith(themeId: BallThemeId.colorBalls),
+    );
     await tester.pumpWidget(
       App(
         tilt: FakeTiltService(),
         sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
-        settings: await SettingsRepository.load(),
+        settings: first,
       ),
     );
     await tester.pumpAndSettle();
@@ -82,6 +90,8 @@ void main() {
     expect(reloaded.settings.ballCount, isNotNull);
     expect(reloaded.settings.language, chosen);
     expect(reloaded.settings.threshold, const AppSettings().threshold);
+    // The migration ran once: the theme chosen afterwards is kept.
+    expect(reloaded.settings.themeId, BallThemeId.colorBalls);
 
     await tester.pumpWidget(
       App(

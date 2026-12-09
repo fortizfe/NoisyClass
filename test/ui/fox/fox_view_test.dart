@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/fox/fox_activity.dart';
-import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
@@ -28,9 +27,7 @@ void main() {
 
   setUp(() {
     microphone = FakeMicrophoneService();
-    settings = SettingsRepository(
-      initial: const AppSettings(themeId: BallThemeId.fox),
-    );
+    settings = SettingsRepository();
     listening = null;
   });
 

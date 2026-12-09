@@ -15,6 +15,7 @@ import '../../fakes/fake_alert_sound_player.dart';
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
+import '../../helpers/ball_settings.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -30,7 +31,7 @@ void main() {
     microphone = FakeMicrophoneService();
     player = FakeAlertSoundPlayer();
     clock = FakeClock();
-    settings = SettingsRepository();
+    settings = ballSettingsRepository();
     listening = listeningViewModel(microphone);
     playground = playgroundViewModel(listening, settings: settings);
     alert = AlertViewModel(

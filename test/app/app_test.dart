@@ -4,6 +4,7 @@ import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
@@ -16,6 +17,7 @@ import '../fakes/fake_fullscreen_service.dart';
 import '../fakes/fake_microphone_service.dart';
 import '../fakes/fake_screen_awake_service.dart';
 import '../fakes/fake_tilt_service.dart';
+import '../helpers/ball_settings.dart';
 
 void main() {
   testWidgets('opens on the start screen and moves to the meter when granted', (
@@ -25,7 +27,7 @@ void main() {
     await tester.pumpWidget(
       App(
         microphone: microphone,
-        settings: SettingsRepository(),
+        settings: ballSettingsRepository(),
         tilt: FakeTiltService(),
         sounds: FakeAlertSoundPlayer(),
       ),
@@ -49,7 +51,7 @@ void main() {
     await tester.pumpWidget(
       App(
         microphone: microphone,
-        settings: SettingsRepository(),
+        settings: ballSettingsRepository(),
         tilt: FakeTiltService(),
         sounds: FakeAlertSoundPlayer(),
       ),
@@ -64,7 +66,7 @@ void main() {
     await tester.pumpWidget(
       App(
         microphone: microphone,
-        settings: SettingsRepository(),
+        settings: ballSettingsRepository(),
         tilt: FakeTiltService(),
         sounds: FakeAlertSoundPlayer(),
       ),
@@ -83,7 +85,7 @@ void main() {
     await tester.pumpWidget(
       App(
         microphone: FakeMicrophoneService(),
-        settings: SettingsRepository(),
+        settings: ballSettingsRepository(),
         tilt: FakeTiltService(),
         sounds: FakeAlertSoundPlayer(),
       ),
@@ -97,7 +99,7 @@ void main() {
     await tester.pumpWidget(
       App(
         microphone: FakeMicrophoneService(),
-        settings: SettingsRepository(),
+        settings: ballSettingsRepository(),
         tilt: FakeTiltService(),
         sounds: FakeAlertSoundPlayer(),
       ),
@@ -115,7 +117,10 @@ void main() {
           sounds: FakeAlertSoundPlayer(),
           microphone: FakeMicrophoneService(),
           settings: SettingsRepository(
-            initial: const AppSettings(language: AppLanguage.es),
+            initial: const AppSettings(
+              language: AppLanguage.es,
+              themeId: BallThemeId.colorBalls,
+            ),
           ),
         ),
       );
@@ -126,7 +131,7 @@ void main() {
         'goes back to the system one (English for others)', (tester) async {
       tester.platformDispatcher.localesTestValue = const [Locale('fr', 'FR')];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-      final settings = SettingsRepository();
+      final settings = ballSettingsRepository();
       await tester.pumpWidget(
         App(
           tilt: FakeTiltService(),
@@ -151,7 +156,7 @@ void main() {
     ) async {
       tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-      final settings = SettingsRepository();
+      final settings = ballSettingsRepository();
       await tester.pumpWidget(
         App(
           tilt: FakeTiltService(),
@@ -177,7 +182,7 @@ void main() {
     testWidgets('the own reduce motion switch acts as the system one', (
       tester,
     ) async {
-      final settings = SettingsRepository();
+      final settings = ballSettingsRepository();
       await tester.pumpWidget(
         App(
           tilt: FakeTiltService(),
@@ -204,7 +209,7 @@ void main() {
 
   testWidgets('the own reduce motion switch reaches the alert (HU-03) and '
       'the balls on the main screen', (tester) async {
-    final settings = SettingsRepository();
+    final settings = ballSettingsRepository();
     await tester.pumpWidget(
       App(
         tilt: FakeTiltService(),
@@ -231,7 +236,10 @@ void main() {
 
   testWidgets('the balls follow the settings given to the app', (tester) async {
     final settings = SettingsRepository(
-      initial: const AppSettings(ballCount: 40),
+      initial: const AppSettings(
+        ballCount: 40,
+        themeId: BallThemeId.colorBalls,
+      ),
     );
     await tester.pumpWidget(
       App(
@@ -259,7 +267,7 @@ void main() {
       App(
         sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
-        settings: SettingsRepository(),
+        settings: ballSettingsRepository(),
         tilt: sensor,
       ),
     );
@@ -278,7 +286,7 @@ void main() {
     tester,
   ) async {
     final sensor = FakeTiltService();
-    final settings = SettingsRepository();
+    final settings = ballSettingsRepository();
     await tester.pumpWidget(
       App(
         sounds: FakeAlertSoundPlayer(),
@@ -317,7 +325,7 @@ void main() {
       App(
         sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
-        settings: SettingsRepository(),
+        settings: ballSettingsRepository(),
         tilt: FakeTiltService(),
         screenAwake: screenAwake,
         fullscreen: fullscreen,
