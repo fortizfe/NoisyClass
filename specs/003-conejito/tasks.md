@@ -13,4 +13,9 @@
 - [x] **T01.9** README, `ASSETS_LICENSES.md` y este plan.
 
 ## HU-02 — Prado con zanahorias
-- [ ] **T02.0 Boceto** del prado (día y noche) aprobado por el usuario antes de programar.
+- [x] **T02.0 Boceto** del prado (día y noche, compacto y expandido) aprobado por el usuario (2026-12-09), tablero «Plan 003 HU-02» de https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr
+- [x] **T02.1 Tests** `bunny_landscape_colors_test.dart` (boceto, cielo compartido, contraste del conejo y del cristal).
+- [x] **T02.2 Impl.** `MeadowPalette`, `LandscapePalette.details`, `BunnyLandscapeColors`.
+- [x] **T02.3 Tests** `meadow_scenery_test.dart`; `bunny_view_test.dart`, `fox_view_test.dart`, `theme_picker_test.dart`, `bunny_drawing_test.dart`.
+- [x] **T02.4 Impl.** `LandscapeScenery`, `PetLandscape`, `MountainScenery` (movida), `MeadowScenery`; `LandscapePainter` y `PetView` con `landscape`; miniaturas.
+- [x] **T02.5** Capturas (claro/oscuro; feliz, triste, dormido) y fps en profile en el PR; README, `ASSETS_LICENSES.md` y este plan.

@@ -75,8 +75,7 @@ cambiar nada de lo que se ve:
   - el selector añade la tarjeta después de la del zorro.
   - El zorro sigue siendo el tema por defecto (la migración de `nc.foxDefaultApplied` no
     cambia).
-- **Paisaje:** de momento usa las montañas del zorro (`FoxLandscapeColors`); el prado
-  propio es la HU-02.
+- **Paisaje:** en la HU-01 usaba las montañas del zorro; desde la HU-02 tiene su prado.
 
 ### Tests
 - **Dominio:**
@@ -101,3 +100,52 @@ cambiar nada de lo que se ve:
     y noche.
   - `pet_performance_test.dart` y `pet_screenshots_test.dart` (antes `fox_*`) eligen la
     mascota con `--dart-define=NOISYCLASS_PET=bunny`.
+
+## HU-02 · Prado con zanahorias
+
+- **Un paisaje por mascota** (`lib/ui/pet/widgets/pet_landscape.dart`): `PetLandscape` reúne la
+  escena de colinas (`scenery`) y las paletas de día y de noche. El cielo, el sol y la luna con
+  cara, las nubes, las estrellas, las capas, el fundido día ↔ noche y la noche al dormir siguen en
+  `LandscapePainter`, comunes a las dos mascotas. `LandscapePainter` recibe `landscape` y `night` (0 día, 1 noche: la paleta
+  sale siempre del propio paisaje, así una escena nunca recibe colores de otra) y va hacia
+  `landscape.night` mientras la mascota duerme, con el mismo tope `FoxLandscapeColors.sleepNight`.
+- `LandscapeScenery` (abstracta, `lib/ui/pet/widgets/`) pinta las colinas en las coordenadas de la
+  escena (`LandscapeLayout`: 800×450 o 360×640), una vez por copia y capa a capa. Sus ayudas
+  `hill` y `tiled` son las curvas cerradas hasta el fondo que ya usaban las montañas.
+  - `MountainScenery` (`lib/ui/fox/widgets/`): las montañas del zorro, movidas sin cambios
+    desde `LandscapePainter`. `MountainScenery.landscape` usa `FoxLandscapeColors`.
+  - `MeadowScenery` (`lib/ui/bunny/widgets/`): colinas lejanas y medias, madriguera, matas,
+    prado, zanahorias, margaritas y florecitas rosas, según el boceto aprobado el 2026-12-09
+    (tablero «Plan 003 HU-02» de https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr).
+    `MeadowScenery.landscape` usa `BunnyLandscapeColors`.
+    - Las colinas empiezan y acaban a la misma altura, un punto fuera de la escena, así que
+      las copias de las ventanas muy anchas no dejan costuras (en ancha y en alta).
+- **Colores:** `LandscapePalette` gana `details` (`MeadowPalette`, opcional: zanahoria, su
+  trazo, hojas, madriguera, montículo, matas, florecitas). Se mezcla con el resto en `lerp`; el
+  zorro no lo tiene.
+  - `BunnyLandscapeColors` repite el cielo del zorro.
+  - Cuatro tonos se apartan algo del boceto para cumplir AA (tests):
+    - la madriguera, más clara, para que el texto secundario del cristal del tema claro siga
+      en 4,5:1 sobre ella mientras el conejo duerme;
+    - el trazo y las hojas de las zanahorias, más oscuros de día, y las florecitas rosas, más
+      oscuras de noche, para que el conejo se lea a 3:1 sobre ellos.
+- **Vistas:** `PetView` recibe `landscape`: `FoxView` le da las montañas y `BunnyView` el
+  prado. Las miniaturas del selector usan cada una su paisaje, de día o de noche según el modo.
+
+### Tests
+- `test/ui/core/theme/bunny_landscape_colors_test.dart`:
+  - los colores del boceto y el cielo igual que el del zorro;
+  - `lerp` de los detalles; el zorro sin detalles;
+  - la luna es lo más claro de noche;
+  - el conejo a 3:1 sobre cada color del prado (día, noche al dormir y noche);
+  - el texto y el icono del cristal sobre todo el prado, cada 5 % de la noche al dormir.
+- `test/ui/bunny/meadow_scenery_test.dart`:
+  - píxeles de madriguera, zanahoria, hojas, margarita y colinas, de día y de noche, en la
+    escena ancha y en la alta;
+  - repetición sin costuras ni huecos;
+  - el prado va a su noche al dormir;
+  - el zorro sigue con nieve;
+  - repintado y fundido.
+- `bunny_view_test.dart` (las tres capas con el prado, de día y de noche), `fox_view_test.dart`
+  (el zorro con sus montañas), `theme_picker_test.dart` (la miniatura con el prado) y
+  `bunny_drawing_test.dart`.

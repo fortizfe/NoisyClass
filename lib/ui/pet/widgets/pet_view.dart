@@ -3,13 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
 import 'package:noisyclass/ui/core/theme/app_radii.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
-import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
-import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/pet_landscape.dart';
 
 /// The play area of a pet theme (the fox, HU-13; the bunny, plan 003): the
 /// pet on its floor, drawn by [painter]. Owns the ticker, which runs while
@@ -27,6 +26,7 @@ class PetView extends StatefulWidget {
   const new({
     required this.viewModel,
     required this.painter,
+    required this.landscape,
     required this.label,
     super.key,
   });
@@ -35,6 +35,10 @@ class PetView extends StatefulWidget {
 
   /// Paints the pet on each of [viewModel]'s frames.
   final CustomPainter painter;
+
+  /// The pet's own hills and palettes (plan 003, HU-02); the sky is shared.
+  final PetLandscape landscape;
+
   final String label;
 
   @override
@@ -105,17 +109,13 @@ class _PetViewState extends State<PetView> with SingleTickerProviderStateMixin {
                   duration: MotionTokens.landscapeFade,
                   curve: MotionTokens.themeSwapCurve,
                   builder: (context, t, _) {
-                    final palette = LandscapePalette.lerp(
-                      FoxLandscapeColors.day,
-                      FoxLandscapeColors.night,
-                      t,
-                    );
                     Widget layer(LandscapeLayer layer, Listenable repaint) =>
                         RepaintBoundary(
                           child: CustomPaint(
                             size: Size.infinite,
                             painter: LandscapePainter(
-                              palette: palette,
+                              landscape: widget.landscape,
+                              night: t,
                               sky: viewModel.sky,
                               layers: {layer},
                               repaint: repaint,

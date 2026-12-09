@@ -8,9 +8,12 @@ import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_painter.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
+import 'package:noisyclass/ui/bunny/widgets/meadow_scenery.dart';
+import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
@@ -90,6 +93,27 @@ void main() {
       findsNWidgets(3),
     );
   });
+
+  for (final (brightness, palette) in [
+    (Brightness.light, BunnyLandscapeColors.day),
+    (Brightness.dark, BunnyLandscapeColors.night),
+  ]) {
+    testWidgets('${brightness.name}: its own meadow (plan 003, HU-02)', (
+      tester,
+    ) async {
+      await pumpMain(tester, brightness: brightness);
+      final painters = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((paint) => paint.painter)
+          .whereType<LandscapePainter>()
+          .toList();
+      expect(painters, hasLength(LandscapeLayer.values.length));
+      for (final painter in painters) {
+        expect(painter.landscape, same(MeadowScenery.landscape));
+        expect(painter.palette, palette);
+      }
+    });
+  }
 
   testWidgets('it hops along: frames keep coming and it moves', (tester) async {
     await pumpMain(tester);

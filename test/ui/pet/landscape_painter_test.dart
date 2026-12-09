@@ -7,7 +7,7 @@ import 'package:noisyclass/domain/pet/landscape_layout.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/pet_sky.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
-import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
+import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 
@@ -56,7 +56,8 @@ void main() {
       "theme's glass allows", () async {
     final bytes = await render(
       LandscapePainter(
-        palette: FoxLandscapeColors.day,
+        landscape: MountainScenery.landscape,
+        night: 0,
         sky: settled(PetActivity.sleeping),
         layers: const {LandscapeLayer.sky},
       ),
@@ -74,7 +75,8 @@ void main() {
   test('light theme, the fox walking: the day sky', () async {
     final bytes = await render(
       LandscapePainter(
-        palette: FoxLandscapeColors.day,
+        landscape: MountainScenery.landscape,
+        night: 0,
         sky: settled(PetActivity.walking),
         layers: const {LandscapeLayer.sky},
       ),
@@ -86,7 +88,8 @@ void main() {
     for (final activity in PetActivity.values) {
       final bytes = await render(
         LandscapePainter(
-          palette: FoxLandscapeColors.night,
+          landscape: MountainScenery.landscape,
+          night: 1,
           sky: settled(activity),
           layers: const {LandscapeLayer.sky},
         ),
@@ -108,7 +111,8 @@ void main() {
     Future<(Color, Color)> face(PetActivity activity) async {
       final bytes = await render(
         LandscapePainter(
-          palette: FoxLandscapeColors.day,
+          landscape: MountainScenery.landscape,
+          night: 0,
           sky: settled(activity),
           layers: const {LandscapeLayer.orb},
         ),
@@ -128,7 +132,8 @@ void main() {
   test('only the layers asked for are drawn', () async {
     final bytes = await render(
       const LandscapePainter(
-        palette: FoxLandscapeColors.day,
+        landscape: MountainScenery.landscape,
+        night: 0,
         layers: {LandscapeLayer.orb},
       ),
     );
@@ -139,7 +144,8 @@ void main() {
     final sky = PetSky(faceSeconds: 0.4, nightSeconds: 3);
     Future<ByteData> clouds() => render(
       LandscapePainter(
-        palette: FoxLandscapeColors.day,
+        landscape: MountainScenery.landscape,
+        night: 0,
         sky: sky,
         layers: const {LandscapeLayer.sky},
       ),
@@ -165,17 +171,23 @@ void main() {
 
   test('repaints for a new look, sky or layers', () {
     final sky = PetSky(faceSeconds: 0.4, nightSeconds: 3);
-    final painter = LandscapePainter(palette: FoxLandscapeColors.day, sky: sky);
+    final painter = LandscapePainter(
+      landscape: MountainScenery.landscape,
+      night: 0,
+      sky: sky,
+    );
     LandscapePainter with_({
-      LandscapePalette palette = FoxLandscapeColors.day,
+      double night = 0,
       PetSky? sky,
       Set<LandscapeLayer> layers = const {...LandscapeLayer.values},
-    }) => LandscapePainter(palette: palette, sky: sky, layers: layers);
-    expect(painter.shouldRepaint(with_(sky: sky)), isFalse);
-    expect(
-      painter.shouldRepaint(with_(palette: FoxLandscapeColors.night, sky: sky)),
-      isTrue,
+    }) => LandscapePainter(
+      landscape: MountainScenery.landscape,
+      night: night,
+      sky: sky,
+      layers: layers,
     );
+    expect(painter.shouldRepaint(with_(sky: sky)), isFalse);
+    expect(painter.shouldRepaint(with_(night: 1, sky: sky)), isTrue);
     expect(painter.shouldRepaint(with_()), isTrue);
     expect(
       painter.shouldRepaint(with_(sky: sky, layers: {LandscapeLayer.sky})),

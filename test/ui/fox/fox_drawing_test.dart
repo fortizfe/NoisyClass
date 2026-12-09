@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
-import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_drawing.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
@@ -88,21 +87,10 @@ void main() {
   test('the preview paints the landscape and a happy fox, and only repaints '
       'for a new palette', () {
     final recorder = ui.PictureRecorder();
-    const FoxPreviewPainter(palette: FoxLandscapeColors.day)
-        .paint(Canvas(recorder), const Size(120, 64));
+    const FoxPreviewPainter().paint(Canvas(recorder), const Size(120, 64));
     recorder.endRecording().dispose();
-    const day = FoxPreviewPainter(palette: FoxLandscapeColors.day);
-    expect(
-      day.shouldRepaint(
-        const FoxPreviewPainter(palette: FoxLandscapeColors.day),
-      ),
-      isFalse,
-    );
-    expect(
-      day.shouldRepaint(
-        const FoxPreviewPainter(palette: FoxLandscapeColors.night),
-      ),
-      isTrue,
-    );
+    const day = FoxPreviewPainter(night: 0);
+    expect(day.shouldRepaint(const FoxPreviewPainter()), isFalse);
+    expect(day.shouldRepaint(const FoxPreviewPainter(night: 1)), isTrue);
   });
 }

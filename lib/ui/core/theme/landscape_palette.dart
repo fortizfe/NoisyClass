@@ -1,11 +1,12 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/ui/core/theme/meadow_palette.dart';
 
-/// The colours of one look of the fox's mountain landscape (plan 002,
-/// HU-03): day or night, or a blend of both ([lerp]).
-/// Compared by identity: the two palettes are `const`, and [lerp] returns
-/// them as they are at 0 and 1.
+/// The colours of one look of a pet's landscape: the fox's mountains (plan
+/// 002, HU-03) or the bunny's meadow (plan 003, HU-02), day or night, or a
+/// blend of both ([lerp]). Compared by identity: the palettes are `const`,
+/// and [lerp] returns them as they are at 0 and 1.
 @immutable
 class LandscapePalette {
   const new({
@@ -21,6 +22,7 @@ class LandscapePalette {
     required this.flower,
     required this.flowerCentre,
     required this.stars,
+    this.details,
   });
 
   /// [a] at 0, [b] at 1, every colour (and the stars) in between.
@@ -47,6 +49,10 @@ class LandscapePalette {
       flower: mix(a.flower, b.flower),
       flowerCentre: mix(a.flowerCentre, b.flowerCentre),
       stars: lerpDouble(a.stars, b.stars, t)!,
+      details: switch ((a.details, b.details)) {
+        (final x?, final y?) => MeadowPalette.lerp(x, y, t),
+        _ => null,
+      },
     );
   }
 
@@ -60,7 +66,7 @@ class LandscapePalette {
 
   final Color cloud;
 
-  /// The far mountains and their snow caps.
+  /// The far mountains (or hills) and the mountains' snow caps.
   final Color far;
   final Color snow;
 
@@ -74,4 +80,8 @@ class LandscapePalette {
 
   /// How much the stars show: 0 by day, 1 at night.
   final double stars;
+
+  /// The carrots, the burrow and the tufts of the bunny's meadow; none for
+  /// the fox's mountains.
+  final MeadowPalette? details;
 }

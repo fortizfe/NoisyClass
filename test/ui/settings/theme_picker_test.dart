@@ -7,6 +7,7 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
+import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
@@ -375,11 +376,11 @@ void main() {
 
   group('the bunny (plan 003, HU-01)', () {
     for (final (brightness, palette) in [
-      (Brightness.light, FoxLandscapeColors.day),
-      (Brightness.dark, FoxLandscapeColors.night),
+      (Brightness.light, BunnyLandscapeColors.day),
+      (Brightness.dark, BunnyLandscapeColors.night),
     ]) {
       testWidgets('${brightness.name}: its card previews the bunny on a '
-          'small landscape', (tester) async {
+          'small copy of its meadow (HU-02)', (tester) async {
         await openThemes(tester, brightness: brightness);
         final preview = tester
             .widgetList<CustomPaint>(
