@@ -783,7 +783,7 @@ int _lineCount(RenderParagraph paragraph) {
 
 /// Device storage that counts its writes.
 final class _CountingStore extends InMemorySharedPreferencesAsync {
-  new(Map<String, Object> data) : super.withData(data);
+  new(super.data) : super.withData();
 
   int writes = 0;
 

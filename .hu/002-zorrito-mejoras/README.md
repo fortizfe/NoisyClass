@@ -1,5 +1,5 @@
 # Mejoras del tema Zorrito — Plan de desarrollo
-Jira: sin sincronizar
+Jira: Epic [NOISY-15](https://fortizfe.atlassian.net/browse/NOISY-15) en el proyecto `NOISY` (sincronizado el 2026-12-09)
 
 ## Objetivo
 El tema Zorrito (HU-13 del plan 001) es el que mejor conecta con los niños.
@@ -25,10 +25,10 @@ Fuentes:
 ## HUs
 | HU | Título | Prioridad | Clientes | Depende de | Jira |
 |----|--------|-----------|----------|------------|------|
-| [HU-01](HU-01-zorrito-por-defecto.md) | Zorrito como tema por defecto | P1 | todos | — | — |
-| [HU-02](HU-02-tamano-del-zorrito.md) | Tamaño del zorrito configurable | P2 | todos | — | — |
-| [HU-03](HU-03-fondo-montanas.md) | Fondo kawaii de montañas con sol (día y noche) | P2 | todos | — | — |
-| [HU-04](HU-04-fondo-con-vida.md) | Fondo con vida: nubes, sol con cara y noche al dormir | P2 | todos | HU-03 | — |
+| [HU-01](HU-01-zorrito-por-defecto.md) | Zorrito como tema por defecto | P1 | todos | — | [NOISY-16](https://fortizfe.atlassian.net/browse/NOISY-16) |
+| [HU-02](HU-02-tamano-del-zorrito.md) | Tamaño del zorrito configurable | P2 | todos | — | [NOISY-17](https://fortizfe.atlassian.net/browse/NOISY-17) |
+| [HU-03](HU-03-fondo-montanas.md) | Fondo kawaii de montañas con sol (día y noche) | P2 | todos | — | [NOISY-18](https://fortizfe.atlassian.net/browse/NOISY-18) |
+| [HU-04](HU-04-fondo-con-vida.md) | Fondo con vida: nubes, sol con cara y noche al dormir | P2 | todos | HU-03 | [NOISY-19](https://fortizfe.atlassian.net/browse/NOISY-19) |
 
 "Todos" = web, macOS, Windows, Linux, Android e iOS.
 
@@ -75,6 +75,7 @@ Si dos PRs tocan a la vez `AppSettings` o `AnimationSettingsSection` (HU-02 y HU
 - Arte del fondo: dibujado en código (CustomPainter), sin imágenes ni paquetes nuevos. El usuario aprueba un boceto antes de programar y el PR lleva capturas. — usuario (2026-12-09)
 - Prioridades: tema por defecto P1, tamaño P2 y fondo P2. El fondo se parte en dibujo (HU-03) y animación (HU-04). — usuario (2026-12-09)
 - Buenas prácticas: las mismas del plan 001. — usuario (2026-12-09)
+- Jira: Epic NOISY-15 y una Story por HU (NOISY-16 a NOISY-19), con los mismos convenios que el plan 001: puntos como label `sp-N` (3, 3, 5 y 5), P1/P2 → High/Medium, label del plan `zorrito-mejoras` y "blocks" NOISY-18 → NOISY-19. — sincronización 2026-12-09 (los puntos son la propuesta que el usuario no corrigió)
 
 ## Handoff
 Siguiente paso: `architect-agent` con `HU-01-zorrito-por-defecto.md`, y

@@ -366,8 +366,38 @@ void main() {
           expect(reloaded.settings.themeId, BallThemeId.fox);
         },
       );
+      test('a theme that cannot be written: the fox for this session, the '
+          'migration left unmarked, so the next start tries again', () async {
+        SharedPreferencesAsyncPlatform.instance = _NoStringStore({
+          AppSettings.themeIdKey: 'eyes',
+        });
+        final errors = <FlutterErrorDetails>[];
+        final previous = FlutterError.onError;
+        FlutterError.onError = errors.add;
+        addTearDown(() => FlutterError.onError = previous);
+
+        final repository = await SettingsRepository.load();
+
+        expect(repository.settings.themeId, BallThemeId.fox);
+        expect(errors, hasLength(1));
+        expect(await SharedPreferencesAsync().getAll(), {
+          AppSettings.themeIdKey: 'eyes',
+        });
+      });
     });
   });
+}
+
+/// Storage that cannot write strings: the theme of the migration fails.
+final class _NoStringStore extends InMemorySharedPreferencesAsync {
+  new(super.data) : super.withData();
+
+  @override
+  Future<bool> setString(
+    String key,
+    String value,
+    SharedPreferencesOptions options,
+  ) => throw StateError('quota exceeded');
 }
 
 /// Storage that cannot write booleans: the mark of the migration fails.

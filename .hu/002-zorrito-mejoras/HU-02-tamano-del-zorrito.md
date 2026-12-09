@@ -1,5 +1,5 @@
 # HU-02 — Tamaño del zorrito configurable
-Plan: [README](README.md) · Jira: — · Prioridad: P2 · Labels: temas, ajustes
+Plan: [README](README.md) · Jira: [NOISY-17](https://fortizfe.atlassian.net/browse/NOISY-17) · Prioridad: P2 · Labels: temas, ajustes
 Clientes: web, macOS, Windows, Linux, Android, iOS
 
 ## Contexto y valor

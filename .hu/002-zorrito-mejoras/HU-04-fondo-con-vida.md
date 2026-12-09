@@ -1,5 +1,5 @@
 # HU-04 — Fondo con vida: nubes, sol con cara y noche al dormir
-Plan: [README](README.md) · Jira: — · Prioridad: P2 · Labels: temas, animación, ajustes
+Plan: [README](README.md) · Jira: [NOISY-19](https://fortizfe.atlassian.net/browse/NOISY-19) · Prioridad: P2 · Labels: temas, animación, ajustes
 Clientes: web, macOS, Windows, Linux, Android, iOS
 
 ## Contexto y valor

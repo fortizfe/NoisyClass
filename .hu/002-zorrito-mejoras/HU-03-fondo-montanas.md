@@ -1,5 +1,5 @@
 # HU-03 — Fondo kawaii de montañas con sol (día y noche)
-Plan: [README](README.md) · Jira: — · Prioridad: P2 · Labels: temas, animación
+Plan: [README](README.md) · Jira: [NOISY-18](https://fortizfe.atlassian.net/browse/NOISY-18) · Prioridad: P2 · Labels: temas, animación
 Clientes: web, macOS, Windows, Linux, Android, iOS
 
 ## Contexto y valor

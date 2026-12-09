@@ -55,6 +55,10 @@ void main() {
     Brightness brightness = Brightness.light,
     double textScale = 1,
   }) async {
+    // The fox never stops walking: with it, wait a while instead of settling.
+    Future<void> settle() => settings.settings.themeId == BallThemeId.fox
+        ? tester.pump(const Duration(seconds: 1))
+        : tester.pumpAndSettle();
     listening = listeningViewModel(microphone, settings: settings);
     playground = playgroundViewModel(listening, settings: settings);
     panel = settingsViewModel(settings, microphone, playground);
@@ -77,10 +81,10 @@ void main() {
         locale.languageCode == 'es' ? 'Ajustes' : 'Settings',
       ),
     );
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(SettingsPanel), findsOneWidget);
     await tester.ensureVisible(find.byType(ThemeCard).last);
-    await tester.pumpAndSettle();
+    await settle();
   }
 
   Finder card(String name) => find.widgetWithText(ThemeCard, name);
@@ -237,6 +241,30 @@ void main() {
         handle.dispose();
       });
     }
+
+    testWidgets('a new install (plan 002, HU-01): the fox, with the check '
+        'mark, announced as selected; the ball rows hidden', (tester) async {
+      final handle = tester.ensureSemantics();
+      settings = SettingsRepository();
+      await openThemes(tester);
+      expect(
+        find.descendant(
+          of: card('Little fox'),
+          matching: find.byIcon(Icons.check_circle_rounded),
+        ),
+        findsOneWidget,
+      );
+      for (final name in english) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(name)),
+          isSemantics(isSelected: name == 'Little fox', isButton: true),
+          reason: name,
+        );
+      }
+      expect(find.text('Sensitivity', skipOffstage: false), findsNothing);
+      expect(find.text('Number of balls', skipOffstage: false), findsNothing);
+      handle.dispose();
+    });
 
     testWidgets('announced in Spanish too', (tester) async {
       final handle = tester.ensureSemantics();

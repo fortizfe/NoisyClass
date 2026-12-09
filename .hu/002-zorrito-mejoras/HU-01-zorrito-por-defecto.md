@@ -1,5 +1,5 @@
 # HU-01 — Zorrito como tema por defecto
-Plan: [README](README.md) · Jira: — · Prioridad: P1 · Labels: temas, ajustes
+Plan: [README](README.md) · Jira: [NOISY-16](https://fortizfe.atlassian.net/browse/NOISY-16) · Prioridad: P1 · Labels: temas, ajustes
 Clientes: web, macOS, Windows, Linux, Android, iOS
 
 ## Contexto y valor

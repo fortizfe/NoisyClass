@@ -42,11 +42,11 @@ class SettingsRepository extends ChangeNotifier {
       return SettingsRepository();
     }
     final saved = AppSettings.fromMap({
-      for (final key in _settingsKeys) key: preferences.get(key),
+      for (final key in _keys) key: preferences.get(key),
     });
     final repository = SettingsRepository._(saved, preferences: preferences);
-    if (preferences.getBool(foxDefaultAppliedKey) != true) {
-      await repository.update(saved.copyWith(themeId: BallThemeId.fox));
+    if (preferences.getBool(foxDefaultAppliedKey) != true &&
+        await repository._save(saved.copyWith(themeId: BallThemeId.fox))) {
       await repository._markFoxDefaultApplied();
     }
     return repository;
@@ -55,14 +55,11 @@ class SettingsRepository extends ChangeNotifier {
   /// Set once the fox has been made the theme of this device (see [load]).
   static const String foxDefaultAppliedKey = 'nc.foxDefaultApplied';
 
-  /// The keys of [AppSettings].
-  static final Set<String> _settingsKeys = const AppSettings()
-      .toMap()
-      .keys
-      .toSet();
-
   /// NoisyClass' keys (`nc.*`): the only ones read, written or cleared.
-  static final Set<String> _keys = {..._settingsKeys, foxDefaultAppliedKey};
+  static final Set<String> _keys = {
+    ...const AppSettings().toMap().keys,
+    foxDefaultAppliedKey,
+  };
 
   final SharedPreferencesWithCache? _preferences;
   AppSettings _settings;
@@ -84,6 +81,11 @@ class SettingsRepository extends ChangeNotifier {
   /// (including earlier previews). Listeners are told only if something
   /// changed. Completes once the values are written.
   Future<void> update(AppSettings next) async {
+    await _save(next);
+  }
+
+  /// [update], telling whether every value was written.
+  Future<bool> _save(AppSettings next) async {
     if (next != _settings) {
       _settings = next;
       notifyListeners();
@@ -94,7 +96,7 @@ class SettingsRepository extends ChangeNotifier {
         if (_saved[key] != value) key: value,
     };
     _saved = map;
-    await _write(changes);
+    return await _write(changes);
   }
 
   /// Back to the defaults; the saved values are removed.
@@ -113,11 +115,13 @@ class SettingsRepository extends ChangeNotifier {
   Future<void> _markFoxDefaultApplied() =>
       _guard(() => _preferences?.setBool(foxDefaultAppliedKey, true));
 
-  Future<void> _write(Map<String, Object?> changes) async {
+  /// Writes [changes]; false if any of them could not be written.
+  Future<bool> _write(Map<String, Object?> changes) async {
     final preferences = _preferences;
-    if (preferences == null) return;
+    if (preferences == null) return true;
+    var written = true;
     for (final MapEntry(:key, :value) in changes.entries) {
-      await _guard(
+      written &= await _guard(
         () => switch (value) {
           null => preferences.remove(key),
           final bool flag => preferences.setBool(key, flag),
@@ -128,15 +132,19 @@ class SettingsRepository extends ChangeNotifier {
         },
       );
     }
+    return written;
   }
 
   /// A storage that refuses to write (a browser in private mode, a full
   /// disk) keeps the change for this session instead of breaking the app.
-  static Future<void> _guard(Future<void>? Function() write) async {
+  /// Tells whether the write went through.
+  static Future<bool> _guard(Future<void>? Function() write) async {
     try {
       await write();
+      return true;
     } on Object catch (error, stack) {
       _report(error, stack, 'while saving the settings');
+      return false;
     }
   }
 
