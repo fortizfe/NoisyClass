@@ -138,13 +138,13 @@ Bloqueada por: HU-03 (dibuja el paisaje de día y de noche) · Bloquea a: —
 - Documentación: README, guía para docentes (interruptor) y `specs/`.
 
 ## Definition of Done
-- [ ] Boceto de las caras del sol y la luna (sonriente, triste, dormida) y de la transición a noche aprobado por el usuario
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Vídeo o GIF en el PR: nubes, aviso con sol triste y vuelta a la calma, paso a noche y vuelta, fondo quieto
-- [ ] 60 fps medidos en profile y documentados en el PR
-- [ ] Textos ES/EN
-- [ ] Buenas prácticas cumplidas y revisadas (`reviewer-agent`); CI en verde
-- [ ] Documentación actualizada
+- [x] Boceto de las caras del sol y la luna (sonriente, triste, dormida) y de la transición a noche aprobado por el usuario
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Vídeo o GIF en el PR: nubes, aviso con sol triste y vuelta a la calma, paso a noche y vuelta, fondo quieto
+- [x] 60 fps medidos en profile y documentados en el PR
+- [x] Textos ES/EN
+- [x] Buenas prácticas cumplidas y revisadas (`reviewer-agent`); CI en verde
+- [x] Documentación actualizada
 
 ## Fuera de alcance
 - Una nube que tapa el sol durante el aviso: descartado por el usuario (solo cara triste).

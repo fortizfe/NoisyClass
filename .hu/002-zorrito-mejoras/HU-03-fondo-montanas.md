@@ -123,14 +123,14 @@ Bloqueada por: — (HU-13 del plan 001 ya está fusionada) · Bloquea a: HU-04
 - Documentación: README (temas) y `specs/`.
 
 ## Definition of Done
-- [ ] Boceto de día y de noche aprobado por el usuario antes de programar
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Capturas en el PR: día y noche, compacto y expandido, móvil vertical y pizarra 16:9
-- [ ] Contrastes medidos y documentados en el PR (claro y oscuro)
-- [ ] 60 fps medidos en profile y documentados en el PR
-- [ ] Arte registrado en `ASSETS_LICENSES.md`
-- [ ] Buenas prácticas cumplidas y revisadas (`reviewer-agent`); CI en verde
-- [ ] Documentación actualizada
+- [x] Boceto de día y de noche aprobado por el usuario antes de programar
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Capturas en el PR: día y noche, compacto y expandido, móvil vertical y pizarra 16:9
+- [x] Contrastes medidos y documentados en el PR (claro y oscuro)
+- [x] 60 fps medidos en profile y documentados en el PR
+- [x] Arte registrado en `ASSETS_LICENSES.md`
+- [x] Buenas prácticas cumplidas y revisadas (`reviewer-agent`); CI en verde
+- [x] Documentación actualizada
 
 ## Fuera de alcance
 - Animación del fondo (nubes que flotan, expresión del sol, noche al dormir, interruptor "Fondo animado"): HU-04.

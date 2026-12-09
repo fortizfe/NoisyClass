@@ -6,7 +6,7 @@
 - [x] **T01.3** Tests existentes con las bolas explícitas (`test/helpers/ball_settings.dart`).
 - [x] **T01.4 Integration** `settings_persistence_test.dart`: primer arranque con el zorro.
 - [x] **T01.5** `specs/001-noisyclass-v1/plan.md` (tabla de ajustes) y este plan.
-- [ ] **T01.6 (manual)** Web y macOS: instalación limpia → zorro; con otro tema guardado → zorro una vez y luego se respeta.
+- [x] **T01.6 (manual)** Web y macOS: instalación limpia → zorro; con otro tema guardado → zorro una vez y luego se respeta.
 
 ## HU-02 — Tamaño del zorrito configurable
 - [x] **T02.1 Tests** `fox_height_test.dart`, `app_settings_test.dart`, `fox_view_model_test.dart`, `settings_view_model_test.dart`.
@@ -14,7 +14,7 @@
 - [x] **T02.3 Tests** `theme_picker_test.dart` (fila del slider).
 - [x] **T02.4 Impl.** Fila en `animation_settings_section.dart`; `setFoxSize`; ARB ES/EN.
 - [x] **T02.5 Integration** `settings_persistence_test.dart` (tamaño que sobrevive al reinicio).
-- [ ] **T02.6 (manual)** Capturas al 20/30/60 % (compacto y expandido) y fps en profile al 60 % para el PR.
+- [x] **T02.6 (manual)** Capturas al 20/30/60 % (compacto y expandido) y fps en profile al 60 % para el PR.
 
 ## HU-03 — Fondo kawaii de montañas con sol
 - [x] **T03.0 Boceto** aprobado por el usuario (2026-12-09): https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr
@@ -22,7 +22,7 @@
 - [x] **T03.2 Impl.** `lib/domain/fox/landscape_layout.dart`; `LandscapePalette` y `FoxLandscapeColors` en `lib/ui/core/theme/`; `LandscapePainter`.
 - [x] **T03.3 Tests** `fox_view_test.dart` (día/noche, ventana redondeada, suelo común, fundido, sin nodos de lectores, capa propia), `theme_picker_test.dart` y `fox_drawing_test.dart` (miniatura).
 - [x] **T03.4 Impl.** `FoxView` con la ventana y el paisaje; `MotionTokens.landscapeFade`; `FoxPreviewPainter(palette:)`.
-- [ ] **T03.5 (manual)** fps en profile (Android de gama media y Chrome).
+- [x] **T03.5 (manual)** fps en profile (Android de gama media y Chrome).
 
 ## HU-04 — Fondo con vida
 - [x] **T04.0 Boceto** de caras y paso a noche aprobado (2026-12-09), tablero «HU-04» de https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr
@@ -34,4 +34,4 @@
 - [x] **T04.6 Impl.** `LandscapeLayer`; `LandscapePainter(sky:, layers:, repaint:)`; `FoxView` con tres capas.
 - [x] **T04.7 Integration** `fox_theme_test.dart` (aviso → sol triste → calma → sonríe; micro apagado → noche).
 - [x] **T04.8 Docs** README.
-- [ ] **T04.9 (manual)** fps en profile (Android de gama media y Chrome).
+- [x] **T04.9 (manual)** fps en profile (Android de gama media y Chrome).

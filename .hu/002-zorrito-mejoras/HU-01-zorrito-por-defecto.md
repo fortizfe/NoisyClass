@@ -96,11 +96,11 @@ Bloqueada por: — (HU-13 del plan 001 ya está fusionada) · Bloquea a: —
 - Documentación: README (tema por defecto), guía para docentes en `docs/` y `specs/` (tabla de ajustes).
 
 ## Definition of Done
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Probado a mano en web y macOS: instalación limpia → Zorrito; con otro tema guardado → Zorrito una vez y luego se respeta el elegido
-- [ ] Buenas prácticas cumplidas y revisadas (`reviewer-agent`)
-- [ ] CI en verde (format, analyze, cobertura ≥ 80 %, integration, build × 6)
-- [ ] Documentación actualizada
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Probado a mano en web y macOS: instalación limpia → Zorrito; con otro tema guardado → Zorrito una vez y luego se respeta el elegido
+- [x] Buenas prácticas cumplidas y revisadas (`reviewer-agent`)
+- [x] CI en verde (format, analyze, cobertura ≥ 80 %, integration, build × 6)
+- [x] Documentación actualizada
 
 ## Fuera de alcance
 - Cambiar la pantalla de inicio para que muestre el zorrito: si se quiere una identidad de marca con el zorro.
