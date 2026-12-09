@@ -12,6 +12,7 @@ import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_painter.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/pet/view_models/pet_models.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -52,10 +53,10 @@ void main() {
     }
     expect(find.byType(MainScreen), findsOneWidget);
     expect(find.byType(BunnyView), findsOneWidget);
-    final bunny = Provider.of<BunnyViewModel>(
+    final bunny = Provider.of<PetModels>(
       tester.element(find.byType(MainScreen)),
       listen: false,
-    );
+    ).of(BallThemeId.bunny) as BunnyViewModel;
     expect(bunny.activity, PetActivity.walking);
 
     /// [seconds] of loud or silent chunks, one every 100 ms.

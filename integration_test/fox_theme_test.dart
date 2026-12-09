@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
@@ -11,6 +12,7 @@ import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/pet/view_models/pet_models.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -53,10 +55,10 @@ void main() {
     }
     expect(find.byType(MainScreen), findsOneWidget);
     expect(find.byType(FoxView), findsOneWidget);
-    final fox = Provider.of<FoxViewModel>(
+    final fox = Provider.of<PetModels>(
       tester.element(find.byType(MainScreen)),
       listen: false,
-    );
+    ).of(BallThemeId.fox) as FoxViewModel;
     expect(fox.activity, PetActivity.walking);
 
     /// [seconds] of loud or silent chunks, one every 100 ms.

@@ -3,19 +3,17 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
-import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
-import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
 import 'package:noisyclass/ui/classroom/widgets/fullscreen_shortcuts.dart';
 import 'package:noisyclass/ui/classroom/widgets/screen_on_warning.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
 import 'package:noisyclass/ui/main/widgets/missing_microphone_notice.dart';
+import 'package:noisyclass/ui/pet/pets.dart';
+import 'package:noisyclass/ui/pet/view_models/pet_models.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
@@ -66,20 +64,14 @@ class _MainScreenState extends State<MainScreen> {
       reverseDuration: MotionTokens.themeSwapOut,
       switchInCurve: MotionTokens.themeSwapCurve,
       switchOutCurve: MotionTokens.themeSwapCurve,
-      child: switch (theme) {
-        BallThemeId.fox => FoxView(
-          key: const ValueKey('fox'),
-          viewModel: context.read<FoxViewModel>(),
-        ),
-        BallThemeId.bunny => BunnyView(
-          key: const ValueKey('bunny'),
-          viewModel: context.read<BunnyViewModel>(),
-        ),
-        _ => PlaygroundView(
-          key: const ValueKey('balls'),
-          viewModel: context.read<PlaygroundViewModel>(),
-        ),
-      },
+      // Plan 004, HU-02: any pet of the registry.
+      child: theme.isPet
+          ? Pets.of(theme)
+                .view(context.read<PetModels>().of(theme), key: ValueKey(theme))
+          : PlaygroundView(
+              key: const ValueKey('balls'),
+              viewModel: context.read<PlaygroundViewModel>(),
+            ),
     );
 
     // HU-03: the threshold marker and the alert message over the balls.
