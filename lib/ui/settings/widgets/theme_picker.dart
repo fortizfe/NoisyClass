@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
+import 'package:noisyclass/ui/pet/pets.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_group.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_preview_painter.dart';
 
-/// The themes in two groups (plan 004, HU-01): first the pets, in the order
-/// they came (the fox, HU-13; the bunny, plan 003), then every theme of
+/// The themes in two groups (plan 004, HU-01): first the pets of the
+/// registry `Pets`, in the order they came (plan 004, HU-02: nothing to
+/// change here for a new pet), then every theme of
 /// balls in `BallSkins` (HU-08 and HU-09 add theirs there, nothing to
 /// change here), two per row. A saved theme of balls without its skin yet
 /// shows coloured balls chosen, as the play area does.
@@ -55,16 +55,8 @@ class ThemePicker extends StatelessWidget {
         ThemeGroup(
           title: l10n.settingsThemePets,
           cards: [
-            card(
-              BallThemeId.fox,
-              l10n.themeFox,
-              FoxPreviewPainter(night: night),
-            ),
-            card(
-              BallThemeId.bunny,
-              l10n.themeBunny,
-              BunnyPreviewPainter(night: night),
-            ),
+            for (final pet in Pets.all)
+              card(pet.id, pet.label(l10n), pet.preview(night: night)),
           ],
         ),
         ThemeGroup(

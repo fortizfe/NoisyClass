@@ -11,13 +11,10 @@ import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
-import 'package:noisyclass/ui/bunny/widgets/bunny_painter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
-import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
+import 'package:noisyclass/ui/pet/pet_models.dart';
+import 'package:noisyclass/ui/pet/widgets/pet_view.dart';
 import 'package:provider/provider.dart';
 
 import '../test/fakes/fake_alert_sound_player.dart';
@@ -34,7 +31,8 @@ import '../test/fakes/pcm.dart';
 ///   --dart-define=NOISYCLASS_SCREENSHOTS=true \
 ///   --dart-define=NOISYCLASS_PET=bunny
 /// ```
-/// `NOISYCLASS_PET` is `fox` (the default) or `bunny`. The PNGs go to the
+/// `NOISYCLASS_PET` is the `BallThemeId` of any pet: `fox` (the default),
+/// `bunny`, … The PNGs go to the
 /// app's temporary directory (inside its sandbox container on macOS); the
 /// test prints where.
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_SCREENSHOTS');
@@ -104,10 +102,10 @@ void main() {
 
         await frames(60);
         final screen = tester.element(find.byType(MainScreen));
-        final pet = _pet == 'bunny'
-            ? Provider.of<BunnyViewModel>(screen, listen: false)
-            : Provider.of<FoxViewModel>(screen, listen: false)
-                  as PetViewModel<Object>;
+        final pet = Provider.of<PetModels>(
+          screen,
+          listen: false,
+        ).of(BallThemeId.values.byName(_pet));
         await capture(tester, key, '${layout}_${brightness.name}_walking');
 
         // Taps: each of the four tricks, caught about a third of the way.
@@ -115,7 +113,8 @@ void main() {
           find.byWidgetPredicate(
             (w) =>
                 w is CustomPaint &&
-                (w.painter is FoxPainter || w.painter is BunnyPainter),
+                w.painter ==
+                    tester.widget<PetView>(find.byType(PetView)).painter,
           ),
         );
         final seen = <String>{};

@@ -9,13 +9,10 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
-import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
-import 'package:noisyclass/ui/bunny/widgets/bunny_painter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
-import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
+import 'package:noisyclass/ui/pet/pet_models.dart';
+import 'package:noisyclass/ui/pet/widgets/pet_view.dart';
 import 'package:provider/provider.dart';
 
 import '../test/fakes/fake_alert_sound_player.dart';
@@ -34,7 +31,8 @@ import 'frame_percentiles.dart';
 ///   --target=integration_test/pet_performance_test.dart \
 ///   --dart-define=NOISYCLASS_PERF=true --dart-define=NOISYCLASS_PET=bunny
 /// ```
-/// `NOISYCLASS_PET` is `fox` (the default) or `bunny`. The app is laid out
+/// `NOISYCLASS_PET` is the `BallThemeId` of any pet: `fox` (the default),
+/// `bunny`, … The app is laid out
 /// at 1440×900 logical px (a classroom board), scaled into the window; the
 /// report goes to `report.json` in that directory.
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_PERF');
@@ -74,15 +72,15 @@ void main() {
     await tester.tap(find.byType(CapsuleButton));
     await tester.pump(const Duration(milliseconds: 500));
     final screen = tester.element(find.byType(MainScreen));
-    final pet = _pet == 'bunny'
-        ? Provider.of<BunnyViewModel>(screen, listen: false)
-        : Provider.of<FoxViewModel>(screen, listen: false)
-              as PetViewModel<Object>;
+    final pet = Provider.of<PetModels>(
+      screen,
+      listen: false,
+    ).of(BallThemeId.values.byName(_pet));
     final area = tester.getTopLeft(
       find.byWidgetPredicate(
         (w) =>
             w is CustomPaint &&
-            (w.painter is FoxPainter || w.painter is BunnyPainter),
+            w.painter == tester.widget<PetView>(find.byType(PetView)).painter,
       ),
     );
 

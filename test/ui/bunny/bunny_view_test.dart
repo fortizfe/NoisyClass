@@ -13,6 +13,7 @@ import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/pet/pets.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -67,7 +68,14 @@ void main() {
       playground: balls,
       alert: alerts,
       settings: settings,
-      bunny: bunny = bunnyViewModel(listen, alerts, settings),
+      pets: {
+        BallThemeId.bunny: bunny = petViewModel(
+          Pets.of(BallThemeId.bunny),
+          listen,
+          alerts,
+          settings,
+        ) as BunnyViewModel,
+      },
       size: size,
       brightness: brightness,
       locale: locale,

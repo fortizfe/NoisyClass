@@ -7,13 +7,15 @@ import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/noise_level_repository.dart';
 import 'package:noisyclass/data/repositories/screen_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
-import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/pet/pet_entry.dart';
+import 'package:noisyclass/ui/pet/pet_models.dart';
+import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:provider/provider.dart';
@@ -81,26 +83,14 @@ SettingsViewModel settingsViewModel(
   previewSound: alert?.previewSound ?? (_) {},
 );
 
-/// The fox of [listening] and [alert] (HU-13), sized by [settings]
-/// (plan 002, HU-02), with a fixed seed.
-FoxViewModel foxViewModel(
-  ListeningViewModel listening,
-  AlertViewModel alert,
-  SettingsRepository settings,
-) => FoxViewModel(
-  listening: listening,
-  alert: alert,
-  settings: settings,
-  random: math.Random(1),
-);
-
-/// The bunny of [listening] and [alert] (plan 003, HU-01), sized by
+/// The pet of [pet] (plan 004, HU-02) for [listening] and [alert], sized by
 /// [settings], with a fixed seed.
-BunnyViewModel bunnyViewModel(
+PetViewModel<Object> petViewModel(
+  PetEntry pet,
   ListeningViewModel listening,
   AlertViewModel alert,
   SettingsRepository settings,
-) => BunnyViewModel(
+) => pet.create(
   listening: listening,
   alert: alert,
   settings: settings,
@@ -127,8 +117,9 @@ ClassroomModeViewModel classroomViewModel(
 /// shared by the balls, the alert and the panel) and [settingsModel]
 /// (default: one over [settings] with a single fake microphone) are
 /// provided too, and [classroom] (default: a classroom mode over fake
-/// services), [fox] and [bunny] (default: one over [listening] and the
-/// alert).
+/// services) and the pets' view models (plan 004, HU-02): those in [pets],
+/// by theme, and any other made over [listening] and the alert when its
+/// theme is shown.
 Future<void> pumpApp(
   WidgetTester tester,
   Widget child, {
@@ -138,8 +129,7 @@ Future<void> pumpApp(
   SettingsRepository? settings,
   SettingsViewModel? settingsModel,
   ClassroomModeViewModel? classroom,
-  FoxViewModel? fox,
-  BunnyViewModel? bunny,
+  Map<BallThemeId, PetViewModel<Object>> pets = const {},
   Size size = compactSize,
   double devicePixelRatio = 1,
   double textScale = 1,
@@ -168,10 +158,15 @@ Future<void> pumpApp(
   if (settingsModel == null) addTearDown(panel.dispose);
   final screen = classroom ?? classroomViewModel(listening);
   if (classroom == null) addTearDown(screen.dispose);
-  final foxModel = fox ?? foxViewModel(listening, alerts, repository);
-  if (fox == null) addTearDown(foxModel.dispose);
-  final bunnyModel = bunny ?? bunnyViewModel(listening, alerts, repository);
-  if (bunny == null) addTearDown(bunnyModel.dispose);
+  // The pets made here are disposed here; the given ones, by their tests.
+  final petModels = PetModels(
+    create: (pet) {
+      if (pets[pet.id] case final model?) return model;
+      final model = petViewModel(pet, listening, alerts, repository);
+      addTearDown(model.dispose);
+      return model;
+    },
+  );
 
   await tester.pumpWidget(
     MultiProvider(
@@ -182,8 +177,7 @@ Future<void> pumpApp(
         ChangeNotifierProvider<SettingsRepository>.value(value: repository),
         ChangeNotifierProvider<SettingsViewModel>.value(value: panel),
         ChangeNotifierProvider<ClassroomModeViewModel>.value(value: screen),
-        Provider<FoxViewModel>.value(value: foxModel),
-        Provider<BunnyViewModel>.value(value: bunnyModel),
+        Provider<PetModels>.value(value: petModels),
       ],
       child: MaterialApp(
         theme: brightness == Brightness.light

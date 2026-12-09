@@ -18,6 +18,7 @@ import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/pet/pets.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -72,12 +73,14 @@ void main() {
       playground: balls,
       alert: alerts,
       settings: settings,
-      fox: fox = FoxViewModel(
-        listening: listen,
-        alert: alerts,
-        settings: settings,
-        random: math.Random(1),
-      ),
+      pets: {
+        BallThemeId.fox: fox = petViewModel(
+          Pets.of(BallThemeId.fox),
+          listen,
+          alerts,
+          settings,
+        ) as FoxViewModel,
+      },
       size: size,
       brightness: brightness,
       locale: locale,

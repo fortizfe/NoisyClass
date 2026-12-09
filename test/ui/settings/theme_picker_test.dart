@@ -9,6 +9,7 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
 import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
+import 'package:noisyclass/ui/elephant/widgets/elephant_preview_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
@@ -37,12 +38,13 @@ void main() {
   var created = false;
 
   // Plan 004, HU-01: the pets first, then the balls.
-  const englishPets = ['Little fox', 'Little bunny'];
+  const englishPets = ['Little fox', 'Little bunny', 'Little elephant'];
   const englishBalls = ['Colored balls', 'Faces', 'Numbers', 'Eyes'];
   const english = [...englishPets, ...englishBalls];
   const spanish = [
     'Zorrito',
     'Conejito',
+    'Elefantito',
     'Bolas de colores',
     'Caras',
     'Números',
@@ -272,9 +274,11 @@ void main() {
         final ballsTitle = tester.getRect(find.text(balls));
         final fox = tester.getRect(card(names[0]));
         final bunny = tester.getRect(card(names[1]));
-        final firstBall = tester.getRect(card(names[2]));
+        final lastPet = tester.getRect(card(names[2]));
+        final firstBall = tester.getRect(card(names[3]));
         expect(petsTitle.bottom, lessThanOrEqualTo(fox.top));
-        expect(ballsTitle.top, greaterThanOrEqualTo(bunny.bottom));
+        expect(bunny.top, fox.top);
+        expect(ballsTitle.top, greaterThanOrEqualTo(lastPet.bottom));
         expect(ballsTitle.bottom, lessThanOrEqualTo(firstBall.top));
         // "Theme" above them is a heading too.
         for (final title in [theme, pets, balls]) {
@@ -291,7 +295,7 @@ void main() {
     testWidgets('Tab goes from the last pet to the first ball: the titles '
         'are not stops', (tester) async {
       await openThemes(tester);
-      await tabTo(tester, card('Little bunny'));
+      await tabTo(tester, card('Little elephant'));
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       final focused = FocusManager.instance.primaryFocus!.context!;
@@ -318,7 +322,7 @@ void main() {
     }
   });
 
-  group('lists the six themes', () {
+  group('lists the seven themes', () {
     for (final (locale, names) in [
       (const Locale('en'), english),
       (const Locale('es'), spanish),
@@ -327,17 +331,21 @@ void main() {
         tester,
       ) async {
         await openThemes(tester, locale: locale);
-        expect(find.byType(ThemeCard), findsNWidgets(6));
+        expect(find.byType(ThemeCard), findsNWidgets(7));
         final rects = [for (final name in names) tester.getRect(card(name))];
         // Picker order: left to right, then the next row; the pets (the
-        // fox, then the bunny) first, the balls after them.
+        // fox, the bunny, then the elephant) first, the balls after them,
+        // starting a row of their own.
         expect(rects[0].top, rects[1].top);
         expect(rects[0].left, lessThan(rects[1].left));
         expect(rects[2].top, greaterThan(rects[0].bottom - 1));
-        expect(rects[2].top, rects[3].top);
-        expect(rects[4].top, greaterThan(rects[2].bottom - 1));
-        expect(rects[4].top, rects[5].top);
-        expect(rects[4].left, lessThan(rects[5].left));
+        expect(rects[2].left, rects[0].left);
+        expect(rects[3].top, greaterThan(rects[2].bottom - 1));
+        expect(rects[3].left, rects[0].left);
+        expect(rects[3].top, rects[4].top);
+        expect(rects[5].top, greaterThan(rects[3].bottom - 1));
+        expect(rects[5].top, rects[6].top);
+        expect(rects[5].left, lessThan(rects[6].left));
       });
     }
   });
@@ -433,6 +441,58 @@ void main() {
       expect(find.text('Number of balls', skipOffstage: false), findsOneWidget);
       expect(settings.settings.sensitivity, 1.5);
       expect(settings.settings.ballCount, 40);
+    });
+  });
+
+  group('the elephant (plan 004, HU-02)', () {
+    for (final (brightness, palette) in [
+      (Brightness.light, FoxLandscapeColors.day),
+      (Brightness.dark, FoxLandscapeColors.night),
+    ]) {
+      testWidgets('${brightness.name}: its card previews the elephant on '
+          'its landscape (the mountains until its savanna, HU-03)', (
+        tester,
+      ) async {
+        await openThemes(tester, brightness: brightness);
+        final preview = tester
+            .widgetList<CustomPaint>(
+              find.descendant(
+                of: card('Little elephant'),
+                matching: find.byType(CustomPaint),
+              ),
+            )
+            .map((paint) => paint.painter)
+            .whereType<ElephantPreviewPainter>()
+            .single;
+        expect(preview.palette, palette);
+      });
+    }
+
+    testWidgets('after the bunny; choosing it saves it and marks it, with '
+        'the pet rows and their shared values', (tester) async {
+      await settings.update(ballDefaults.copyWith(petSize: 0.45));
+      await openThemes(tester, locale: const Locale('es'));
+      expect(
+        tester.getRect(card('Elefantito')).top,
+        greaterThan(tester.getRect(card('Conejito')).bottom - 1),
+      );
+      await tester.ensureVisible(card('Elefantito'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(card('Elefantito'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(settings.settings.themeId, BallThemeId.elephant);
+      expect(
+        find.descendant(
+          of: card('Elefantito'),
+          matching: find.byIcon(Icons.check_circle_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Sensibilidad', skipOffstage: false), findsNothing);
+      expect(
+        tester.widget<Slider>(sliderOf('Tamaño de la mascota')).value,
+        0.45,
+      );
     });
   });
 
@@ -638,11 +698,11 @@ void main() {
 
   for (final size in [compactSize, expandedSize]) {
     for (final brightness in Brightness.values) {
-      testWidgets('$size, ${brightness.name}: six cards, accessible', (
+      testWidgets('$size, ${brightness.name}: seven cards, accessible', (
         tester,
       ) async {
         await openThemes(tester, size: size, brightness: brightness);
-        expect(find.byType(ThemeCard), findsNWidgets(6));
+        expect(find.byType(ThemeCard), findsNWidgets(7));
         for (final name in english) {
           expect(tester.getSize(card(name)).height, greaterThanOrEqualTo(48));
         }

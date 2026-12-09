@@ -17,10 +17,9 @@ import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/data/services/screen_awake_service.dart';
 import 'package:noisyclass/data/services/tilt_service.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
-import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:provider/provider.dart';
@@ -108,26 +107,19 @@ class AppDependencies extends StatelessWidget {
             random: math.Random(),
           ),
         ),
-        // HU-13: the fox of the "Little fox" theme.
-        Provider<FoxViewModel>(
-          create: (context) => FoxViewModel(
-            listening: context.read<ListeningViewModel>(),
-            alert: context.read<AlertViewModel>(),
-            // Plan 002, HU-02: the "Pet size".
-            settings: context.read<SettingsRepository>(),
-            random: math.Random(),
+        // The pets of the pet themes (HU-13, plans 003 and 004), from the
+        // registry: each made the first time its theme is shown.
+        Provider<PetModels>(
+          create: (context) => PetModels(
+            create: (pet) => pet.create(
+              listening: context.read<ListeningViewModel>(),
+              alert: context.read<AlertViewModel>(),
+              // Plan 002, HU-02: the "Pet size".
+              settings: context.read<SettingsRepository>(),
+              random: math.Random(),
+            ),
           ),
-          dispose: (_, fox) => fox.dispose(),
-        ),
-        // Plan 003, HU-01: the bunny of the "Little bunny" theme.
-        Provider<BunnyViewModel>(
-          create: (context) => BunnyViewModel(
-            listening: context.read<ListeningViewModel>(),
-            alert: context.read<AlertViewModel>(),
-            settings: context.read<SettingsRepository>(),
-            random: math.Random(),
-          ),
-          dispose: (_, bunny) => bunny.dispose(),
+          dispose: (_, pets) => pets.dispose(),
         ),
         // HU-06: the settings panel.
         ChangeNotifierProvider<SettingsViewModel>(
