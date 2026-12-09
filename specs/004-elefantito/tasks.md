@@ -15,4 +15,8 @@
 - [x] **T02.6** Capturas y fps en profile (`NOISYCLASS_PET=elephant`) en el PR; README, `ASSETS_LICENSES.md` y este plan.
 
 ## HU-03 — Sabana con charca
-- [ ] Pendiente de diseño.
+- [x] **T03.0 Boceto** aprobado por el usuario (2026-12-09), tablero «Plan 004 HU-03: sabana con charca» de https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr
+- [x] **T03.1 Tests** `savanna_scenery_test.dart` (píxeles ancho y alto, día y noche, sin costuras, noche al dormir, fundido) y `elephant_landscape_colors_test.dart` (colores del boceto, mismo cielo, la luna lo más claro, silueta 3:1, cristal AA).
+- [x] **T03.2 Impl.** `LandscapeDetails` (y `MeadowPalette` lo extiende), `SavannaPalette`, `ElephantLandscapeColors`, `SavannaScenery`; `ElephantView.landscape`.
+- [x] **T03.3 Tests** `elephant_view_test.dart` y `theme_picker_test.dart` con la sabana.
+- [x] **T03.4** Capturas y fps en profile en el PR; README, `ASSETS_LICENSES.md` y este plan.

@@ -8,6 +8,7 @@ import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
 import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
+import 'package:noisyclass/ui/core/theme/elephant_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_preview_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
@@ -446,13 +447,11 @@ void main() {
 
   group('the elephant (plan 004, HU-02)', () {
     for (final (brightness, palette) in [
-      (Brightness.light, FoxLandscapeColors.day),
-      (Brightness.dark, FoxLandscapeColors.night),
+      (Brightness.light, ElephantLandscapeColors.day),
+      (Brightness.dark, ElephantLandscapeColors.night),
     ]) {
       testWidgets('${brightness.name}: its card previews the elephant on '
-          'its landscape (the mountains until its savanna, HU-03)', (
-        tester,
-      ) async {
+          'its savanna (HU-03)', (tester) async {
         await openThemes(tester, brightness: brightness);
         final preview = tester
             .widgetList<CustomPaint>(

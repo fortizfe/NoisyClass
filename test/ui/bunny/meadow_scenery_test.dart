@@ -9,6 +9,7 @@ import 'package:noisyclass/ui/bunny/widgets/meadow_scenery.dart';
 import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
+import 'package:noisyclass/ui/core/theme/meadow_palette.dart';
 import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
@@ -66,7 +67,7 @@ void main() {
     test('$name, wide: the burrow, a carrot, a daisy and the meadow, as in '
         'the sketch', () async {
       final image = await render(meadow(palette), const Size(800, 450));
-      final details = palette.details!;
+      final details = palette.details! as MeadowPalette;
       expectColor(pixel(image, 250, 290), details.burrow, 'burrow hole');
       expectColor(pixel(image, 215, 300), details.burrowRim, 'burrow mound');
       expectColor(pixel(image, 110, 402), details.carrot, 'carrot');
@@ -85,7 +86,7 @@ void main() {
         meadow(BunnyLandscapeColors.day),
         const Size(360, 640),
       );
-      final details = BunnyLandscapeColors.day.details!;
+      final details = BunnyLandscapeColors.day.details! as MeadowPalette;
       expectColor(pixel(image, 250, 444), details.burrow, 'burrow hole');
       expectColor(pixel(image, 60, 568), details.carrot, 'carrot');
       expectColor(pixel(image, 180, 635), BunnyLandscapeColors.day.meadow);
@@ -119,8 +120,8 @@ void main() {
     expectColor(
       pixel(image, 250, 290),
       Color.lerp(
-        BunnyLandscapeColors.day.details!.burrow,
-        BunnyLandscapeColors.night.details!.burrow,
+        (BunnyLandscapeColors.day.details! as MeadowPalette).burrow,
+        (BunnyLandscapeColors.night.details! as MeadowPalette).burrow,
         FoxLandscapeColors.sleepNight,
       )!,
     );

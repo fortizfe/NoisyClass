@@ -157,6 +157,19 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-09.
 <!-- /plan 004, HU-02 -->
 
+<!-- plan 004, HU-03 -->
+### Savanna of the elephant (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/elephant/widgets/savanna_scenery.dart`](lib/ui/elephant/widgets/savanna_scenery.dart)
+  with the colours of `ElephantLandscapeColors`, from the sketch the user
+  approved on 2026-12-09: soft golden hills, flat-topped acacias, bushes,
+  tufts of dry grass and a waterhole, made of simple shapes (curves, ovals,
+  lines), under the sky of the fox's landscape. No image, font, icon set
+  or third-party drawing is used or traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-09.
+<!-- /plan 004, HU-03 -->
+
 <!-- HU-04 -->
 ## Sounds
 

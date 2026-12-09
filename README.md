@@ -162,8 +162,16 @@ tapped) but in its own way: it walks on with heavy steps, its body swaying
 and its trunk swinging, and its tricks are spraying water from its trunk,
 flapping its ears, rearing up on its back legs and a trunk wave (the only
 one with reduced motion, when it also stops swaying). It shares **Pet size**
-and **Animated background** with the other pets, and walks over the fox's
-mountains until it has its own savanna (plan 004, HU-03).
+and **Animated background** with the other pets.
+
+### The savanna of the elephant (plan 004, HU-03)
+The elephant walks on its own landscape: soft golden hills with
+flat-topped acacias and bushes, and a still waterhole on the ground, under
+the sky every pet shares (sun or moon with a face, clouds, stars at night,
+night while it sleeps, **Animated background**). Day in the light theme,
+night in the dark one. A new landscape is a `LandscapeScenery` with its
+palettes; what only it has (here the acacias and the water) goes in its own
+`LandscapeDetails`.
 
 ### Adding a pet (plan 004, HU-02)
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main

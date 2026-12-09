@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/ui/core/theme/landscape_details.dart';
 
 /// The colours only the bunny's carrot meadow has (plan 003, HU-02), by day
 /// or by night, or a blend of both ([lerp]): its carrots, its burrow and
 /// its tufts of grass. The rest (sky, hills, daisies) is in the
 /// `LandscapePalette` that holds it.
-@immutable
-class MeadowPalette {
+class MeadowPalette extends LandscapeDetails {
   const new({
     required this.carrot,
     required this.carrotLine,
@@ -33,6 +33,10 @@ class MeadowPalette {
       blossom: mix(a.blossom, b.blossom),
     );
   }
+
+  @override
+  LandscapeDetails lerpTo(LandscapeDetails other, double t) =>
+      other is MeadowPalette ? lerp(this, other, t) : (t < 0.5 ? this : other);
 
   /// A carrot poking out of the ground, its little lines and its leaves.
   final Color carrot;
