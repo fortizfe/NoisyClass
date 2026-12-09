@@ -259,9 +259,9 @@ void main() {
   });
 
   group('two groups: "Pets" first, then "Balls" (plan 004, HU-01)', () {
-    for (final (locale, pets, balls) in [
-      (const Locale('en'), 'Pets', 'Balls'),
-      (const Locale('es'), 'Mascotas', 'Bolas'),
+    for (final (locale, theme, pets, balls) in [
+      (const Locale('en'), 'Theme', 'Pets', 'Balls'),
+      (const Locale('es'), 'Tema', 'Mascotas', 'Bolas'),
     ]) {
       testWidgets('${locale.languageCode}: each title is a heading, above '
           'its own cards', (tester) async {
@@ -276,7 +276,8 @@ void main() {
         expect(petsTitle.bottom, lessThanOrEqualTo(fox.top));
         expect(ballsTitle.top, greaterThanOrEqualTo(bunny.bottom));
         expect(ballsTitle.bottom, lessThanOrEqualTo(firstBall.top));
-        for (final title in [pets, balls]) {
+        // "Theme" above them is a heading too.
+        for (final title in [theme, pets, balls]) {
           expect(
             tester.getSemantics(find.text(title)),
             isSemantics(label: title, isHeader: true),

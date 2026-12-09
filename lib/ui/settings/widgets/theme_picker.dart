@@ -44,9 +44,12 @@ class ThemePicker extends StatelessWidget {
             AppSpacing.md,
             0,
           ),
-          child: Text(
-            l10n.settingsTheme,
-            style: Theme.of(context).textTheme.titleMedium,
+          child: Semantics(
+            header: true,
+            child: Text(
+              l10n.settingsTheme,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         ),
         ThemeGroup(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/theme/app_typography.dart';
 
 /// One group of the theme picker (plan 004, HU-01): a title, read as a
 /// heading and never a stop of Tab, over its cards, two per row.
@@ -23,7 +24,11 @@ class ThemeGroup extends StatelessWidget {
           ),
           child: Semantics(
             header: true,
-            child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.bodyMedium!
+                  .copyWith(fontWeight: AppTypography.semibold),
+            ),
           ),
         ),
         Padding(
