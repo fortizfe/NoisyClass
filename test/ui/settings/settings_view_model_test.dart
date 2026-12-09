@@ -70,6 +70,16 @@ void main() {
       expect(settings.settings.sensitivity, closeTo(2, 1e-9));
     });
 
+    test('fox size 20–60 % in steps of 5 %, exact doubles (plan 002, '
+        'HU-02)', () async {
+      await viewModel.setFoxSize(0.43);
+      expect(settings.settings.foxSize, 0.45);
+      await viewModel.setFoxSize(0.05);
+      expect(settings.settings.foxSize, 0.2);
+      await viewModel.setFoxSize(0.9);
+      expect(settings.settings.foxSize, 0.6);
+    });
+
     test('time over the threshold 0.5–10 s in steps of 0.5 s', () async {
       await viewModel.setSustainSeconds(3.3);
       expect(settings.settings.sustainSeconds, 3.5);
@@ -109,11 +119,13 @@ void main() {
       await local.setSustainSeconds(3, save: false);
       await local.setCooldownSeconds(9, save: false);
       await local.setBallCount(60, save: false);
+      await local.setFoxSize(0.45, save: false);
       expect(saved.settings.threshold, 70);
+      expect(saved.settings.foxSize, 0.45);
       expect(await SharedPreferencesAsync().getAll(), migrated);
 
       await local.setThreshold(70);
-      expect(await SharedPreferencesAsync().getAll(), hasLength(5 + 1));
+      expect(await SharedPreferencesAsync().getAll(), hasLength(6 + 1));
     });
 
     test('alert, sound, theme, reduced motion and language', () async {

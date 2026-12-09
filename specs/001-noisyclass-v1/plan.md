@@ -501,7 +501,7 @@ supera el umbral tras un aviso y duerme con el micro apagado. Decisiones del usu
     `FoxPose` (salto, aplastamiento, sentado y orejas suavizados con τ 120 ms, cola, ojos, boca, patita,
     lágrimas, corazón, "z", respiración y el temblor del aviso).
   - El temblor se comparte con las bolas: `alertShakeOffset` (`lib/ui/alert/alert_shake.dart`).
-  - Tamaño: 30 % del alto del área, entre 120 y 320 px lógicos (`AppSpacing.fox*`).
+  - Tamaño: 30 % del alto del área, entre 120 y 320 px lógicos (`AppSpacing.fox*`). Desde el plan 002 (HU-02) es el ajuste "Tamaño del zorrito" (20–60 %, mínimo 80 px, sin tope): ver `specs/002-zorrito-mejoras/plan.md`.
 - **Vista (`lib/ui/fox/widgets/`)**
   - `FoxDrawing` dibuja el boceto aprobado (caja 200 × 212, suelo abajo) con `Canvas`.
   - `FoxPainter` repinta con `frame`; `FoxView` tiene el ticker (siempre en marcha mientras se ve: el zorrito

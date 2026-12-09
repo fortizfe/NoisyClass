@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
@@ -14,6 +15,7 @@ import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_preview_painter.dart';
 
@@ -88,6 +90,87 @@ void main() {
   }
 
   Finder card(String name) => find.widgetWithText(ThemeCard, name);
+
+  Finder sliderOf(String label) => find.descendant(
+    of: find.byWidgetPredicate(
+      (widget) => widget is SettingsSliderRow && widget.label == label,
+    ),
+    matching: find.byType(Slider),
+  );
+
+  Future<void> tabTo(WidgetTester tester, Finder target) async {
+    final element = tester.element(target);
+    for (var i = 0; i < 60; i++) {
+      final focused = FocusManager.instance.primaryFocus?.context;
+      var inside = false;
+      focused?.visitAncestorElements((ancestor) {
+        inside = ancestor == element;
+        return !inside;
+      });
+      if (focused == element || inside) return;
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    fail('Could not reach $target with Tab');
+  }
+
+  group('"Fox size" (plan 002, HU-02)', () {
+    testWidgets('with the fox: under the themes, announced with its value; '
+        'the arrow keys move it one step of 5 %', (tester) async {
+      final handle = tester.ensureSemantics();
+      settings = SettingsRepository();
+      await openThemes(tester);
+      final slider = sliderOf('Fox size');
+      expect(slider, findsOneWidget);
+      expect(
+        tester.getRect(slider).top,
+        greaterThan(tester.getRect(find.byType(ThemeCard).last).bottom),
+      );
+      expect(
+        tester.getSemantics(slider),
+        isSemantics(label: 'Fox size', value: '30%', isSlider: true),
+      );
+
+      await tabTo(tester, slider);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(settings.settings.foxSize, 0.35);
+      expect(find.text('35%'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('in Spanish', (tester) async {
+      settings = SettingsRepository();
+      await openThemes(tester, locale: const Locale('es'));
+      expect(sliderOf('Tamaño del zorrito'), findsOneWidget);
+      expect(find.text('30 %'), findsOneWidget);
+    });
+
+    testWidgets('hidden with the balls; back with its value with the fox', (
+      tester,
+    ) async {
+      await settings.update(ballDefaults.copyWith(foxSize: 0.5));
+      await openThemes(tester);
+      expect(find.text('Fox size', skipOffstage: false), findsNothing);
+
+      await tester.tap(card('Little fox'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(sliderOf('Fox size'), findsOneWidget);
+      expect(find.text('50%', skipOffstage: false), findsOneWidget);
+    });
+
+    for (final (name, size) in [
+      ('compact', compactSize),
+      ('expanded', expandedSize),
+    ]) {
+      testWidgets('$name at 200 % text: nothing overflows', (tester) async {
+        settings = SettingsRepository();
+        await openThemes(tester, size: size, textScale: 2);
+        expect(tester.takeException(), isNull);
+        expect(sliderOf('Fox size'), findsOneWidget);
+      });
+    }
+  });
 
   group('lists the five themes', () {
     for (final (locale, names) in [

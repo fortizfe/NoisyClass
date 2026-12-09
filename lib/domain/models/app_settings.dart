@@ -20,6 +20,7 @@ class AppSettings {
     this.themeId = BallThemeId.fox,
     this.reduceMotion = false,
     this.language = AppLanguage.system,
+    this.foxSize = 0.3,
   });
 
   /// Reads stored settings. Tolerant field by field: a value of the wrong
@@ -61,6 +62,9 @@ class AppSettings {
       reduceMotion: _bool(map[reduceMotionKey]) ?? defaults.reduceMotion,
       language:
           _enum(AppLanguage.values, map[languageKey]) ?? defaults.language,
+      foxSize:
+          _double(map[foxSizeKey], minFoxSize, maxFoxSize, step: foxSizeStep) ??
+          defaults.foxSize,
     );
   }
 
@@ -77,6 +81,9 @@ class AppSettings {
   static const double minCooldownSeconds = 0;
   static const double maxCooldownSeconds = 30;
   static const double cooldownStep = 1;
+  static const double minFoxSize = 0.2;
+  static const double maxFoxSize = 0.6;
+  static const double foxSizeStep = 0.05;
 
   static const String thresholdKey = 'nc.threshold';
   static const String sensitivityKey = 'nc.sensitivity';
@@ -89,6 +96,7 @@ class AppSettings {
   static const String themeIdKey = 'nc.themeId';
   static const String reduceMotionKey = 'nc.reduceMotion';
   static const String languageKey = 'nc.language';
+  static const String foxSizeKey = 'nc.foxSize';
 
   /// Alert threshold, 0–100.
   final int threshold;
@@ -115,6 +123,10 @@ class AppSettings {
   final bool reduceMotion;
   final AppLanguage language;
 
+  /// Height of the fox (plan 002, HU-02) as a share of the play area's
+  /// height, 0.20–0.60 (0.30 = 30 %).
+  final double foxSize;
+
   /// The settings with the given fields changed. [ballCount] and
   /// [inputDeviceId] are functions so they can be set back to null
   /// (automatic, default microphone): `copyWith(ballCount: () => null)`.
@@ -130,6 +142,7 @@ class AppSettings {
     BallThemeId? themeId,
     bool? reduceMotion,
     AppLanguage? language,
+    double? foxSize,
   }) => AppSettings(
     threshold: threshold ?? this.threshold,
     sensitivity: sensitivity ?? this.sensitivity,
@@ -142,6 +155,7 @@ class AppSettings {
     themeId: themeId ?? this.themeId,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     language: language ?? this.language,
+    foxSize: foxSize ?? this.foxSize,
   );
 
   Map<String, Object?> toMap() => {
@@ -156,6 +170,7 @@ class AppSettings {
     themeIdKey: themeId.name,
     reduceMotionKey: reduceMotion,
     languageKey: language.name,
+    foxSizeKey: foxSize,
   };
 
   @override
@@ -171,7 +186,8 @@ class AppSettings {
       other.cooldownSeconds == cooldownSeconds &&
       other.themeId == themeId &&
       other.reduceMotion == reduceMotion &&
-      other.language == language;
+      other.language == language &&
+      other.foxSize == foxSize;
 
   @override
   int get hashCode => Object.hash(
@@ -186,6 +202,7 @@ class AppSettings {
     themeId,
     reduceMotion,
     language,
+    foxSize,
   );
 
   @override
@@ -202,7 +219,9 @@ int? _int(Object? value, int min, int max) => switch (value) {
 double? _double(Object? value, double min, double max, {double? step}) =>
     switch (value) {
       final num v when v >= min && v <= max =>
-        step == null ? v.toDouble() : (v / step).round() * step,
+        // Divided by the steps per unit, not multiplied by the step: 9 / 20
+        // is the double 0.45, while 9 × 0.05 is not.
+        step == null ? v.toDouble() : (v / step).round() / (1 / step),
       _ => null,
     };
 

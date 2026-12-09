@@ -27,3 +27,31 @@ HUs: [.hu/002-zorrito-mejoras/](../../.hu/002-zorrito-mejoras/README.md). Parte 
 - **Tests existentes:** el zorro nunca se queda quieto (`pumpAndSettle` no termina). Los tests que no son del zorro
   usan `test/helpers/ball_settings.dart` (`ballDefaults`, `ballSettingsRepository()`) para seguir con las bolas.
   Los que leen el almacenamiento del dispositivo parten de un dispositivo ya migrado.
+
+## HU-02 · Tamaño del zorrito configurable
+
+- **Ajuste** `AppSettings.foxSize` (double, `nc.foxSize`): 0,20–0,60 en pasos de 0,05, por defecto 0,30. La
+  lectura es tolerante campo a campo. Los pasos se redondean dividiendo por los pasos por unidad
+  (`n / (1 / step)`), para que 0,45 sea exactamente el double 0,45 (con `n × 0,05` no lo es). Se aplica también a
+  `_step` de `SettingsViewModel`.
+- **Cálculo en Dart puro:** `lib/domain/fox/fox_height.dart`, función `foxHeight(...)`.
+  - Pedido: `max(alto del área × share, mínimo)`.
+  - Lo que cabe: `min(alto / (1 + salto más alto), ancho / aspectRatio)`.
+  - Resultado: `min(pedido, lo que cabe)`. El área gana al mínimo.
+- **Tokens:** desaparecen `AppSpacing.foxHeightShare` y `foxMaxHeight`; `foxMinHeight` pasa de 120 a 80.
+- **FoxViewModel** recibe el `SettingsRepository` y lee `foxSize` en cada frame, así que el slider en movimiento
+  (`preview`) redimensiona el zorro al momento sin reconstruir widgets.
+  - El recorrido ya era relativo (`_brain.x` ∈ 0–1), así que un cambio de tamaño lo mantiene dentro del área y
+    no interrumpe el estado.
+  - La velocidad del paseo y los saltos ya escalaban con el alto del zorro: no cambian.
+- **UI:** `AnimationSettingsSection` muestra `SettingsSliderRow` "Tamaño del zorrito" / "Fox size" solo con el
+  Zorrito, debajo del selector, en el sitio de las filas de bolas. El valor cambia en vivo al arrastrar y se
+  guarda al soltar, como "Sensibilidad".
+- **Tests:**
+  - `test/domain/fox/fox_height_test.dart`.
+  - `app_settings_test.dart`: rango, paso y lectura tolerante.
+  - `fox_view_model_test.dart`: sigue al ajuste y a `preview`; el salto cabe; cambio de tamaño paseando.
+  - `settings_view_model_test.dart`: rango y paso; guardar al soltar.
+  - `theme_picker_test.dart`: fila con el zorro, Semantics, teclado, ES, oculta con bolas y texto al 200 %.
+  - `integration_test/settings_persistence_test.dart`: cambiar el tamaño en el panel, ver crecer al zorro y
+    reiniciar.

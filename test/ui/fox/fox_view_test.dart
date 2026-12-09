@@ -65,6 +65,7 @@ void main() {
       fox: fox = FoxViewModel(
         listening: listen,
         alert: alerts,
+        settings: settings,
         random: math.Random(1),
       ),
       size: size,

@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/alert/over_threshold.dart';
 import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/fox/fox_brain.dart';
+import 'package:noisyclass/domain/fox/fox_height.dart';
 import 'package:noisyclass/domain/fox/fox_sadness.dart';
 import 'package:noisyclass/domain/fox/fox_trick.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
@@ -28,6 +30,7 @@ class FoxViewModel {
   new({
     required this._listening,
     required AlertViewModel alert,
+    required this._settings,
     required math.Random random,
   }) : _alert = alert,
        _brain = FoxBrain(random: random, trickSeconds: _trickSeconds) {
@@ -36,6 +39,10 @@ class FoxViewModel {
   }
 
   final ListeningViewModel _listening;
+
+  /// Read on every frame for the "Fox size" (plan 002, HU-02), so a slider
+  /// on the move resizes the fox at once.
+  final SettingsRepository _settings;
   final AlertViewModel _alert;
   final FoxBrain _brain;
   final FoxSadness _sadness = FoxSadness();
@@ -83,10 +90,18 @@ class FoxViewModel {
     _height = height;
   }
 
-  /// Height of the fox: a share of the area, within a minimum and maximum.
-  double get _foxHeight => (_height * AppSpacing.foxHeightShare).clamp(
-    AppSpacing.foxMinHeight,
-    AppSpacing.foxMaxHeight,
+  /// Height of the fox: the "Fox size" share of the area, never under the
+  /// minimum, never so big that its highest jump or its width leave it.
+  double get _foxHeight => foxHeight(
+    areaWidth: _width,
+    areaHeight: _height,
+    share: _settings.settings.foxSize,
+    minHeight: AppSpacing.foxMinHeight,
+    aspectRatio: FoxDrawing.aspectRatio,
+    maxLift: math.max(
+      MotionTokens.foxHeartJumpHeight,
+      MotionTokens.foxHopHeight,
+    ),
   );
 
   /// Width of the fox, in the drawing's proportion.

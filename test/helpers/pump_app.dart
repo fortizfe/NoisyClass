@@ -80,9 +80,18 @@ SettingsViewModel settingsViewModel(
   previewSound: alert?.previewSound ?? (_) {},
 );
 
-/// The fox of [listening] and [alert] (HU-13), with a fixed seed.
-FoxViewModel foxViewModel(ListeningViewModel listening, AlertViewModel alert) =>
-    FoxViewModel(listening: listening, alert: alert, random: math.Random(1));
+/// The fox of [listening] and [alert] (HU-13), sized by [settings]
+/// (plan 002, HU-02), with a fixed seed.
+FoxViewModel foxViewModel(
+  ListeningViewModel listening,
+  AlertViewModel alert,
+  SettingsRepository settings,
+) => FoxViewModel(
+  listening: listening,
+  alert: alert,
+  settings: settings,
+  random: math.Random(1),
+);
 
 /// Classroom mode over fake services (HU-10).
 ClassroomModeViewModel classroomViewModel(
@@ -143,7 +152,7 @@ Future<void> pumpApp(
   if (settingsModel == null) addTearDown(panel.dispose);
   final screen = classroom ?? classroomViewModel(listening);
   if (classroom == null) addTearDown(screen.dispose);
-  final foxModel = fox ?? foxViewModel(listening, alerts);
+  final foxModel = fox ?? foxViewModel(listening, alerts, repository);
   if (fox == null) addTearDown(foxModel.dispose);
 
   await tester.pumpWidget(

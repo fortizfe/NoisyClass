@@ -7,7 +7,9 @@ import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
+import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 
 import '../test/fakes/fake_alert_sound_player.dart';
@@ -108,5 +110,55 @@ void main() {
     );
 
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the fox size changed in the panel survives a restart, and '
+      'the fox grows with it (plan 002, HU-02)', (tester) async {
+    await (await SettingsRepository.load()).reset();
+    if (!_keep) {
+      addTearDown(() async => await (await SettingsRepository.load()).reset());
+    }
+
+    final first = await SettingsRepository.load();
+    expect(first.settings.themeId, BallThemeId.fox);
+    await tester.pumpWidget(
+      App(
+        tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
+        microphone: FakeMicrophoneService(),
+        settings: first,
+      ),
+    );
+    // The fox never stops walking: pump for a while instead of settling.
+    Future<void> wait() => tester.pump(const Duration(milliseconds: 600));
+    await wait();
+    final l10n = AppLocalizations.of(tester.element(find.byType(StartScreen)));
+    await tester.tap(find.text(l10n.startButton));
+    await wait();
+    await wait();
+    final small = tester.widget<FoxView>(find.byType(FoxView)).viewModel;
+    final before = small.foxRect.height;
+
+    await tester.tap(find.bySemanticsLabel(l10n.settingsTitle).first);
+    await wait();
+    final slider = find.descendant(
+      of: find.byWidgetPredicate(
+        (w) => w is SettingsSliderRow && w.label == l10n.settingsFoxSize,
+      ),
+      matching: find.byType(Slider),
+    );
+    await tester.ensureVisible(slider);
+    await wait();
+    // All the way to the right: 60 %, saved when let go.
+    await tester.drag(slider, const Offset(2000, 0));
+    await wait();
+    expect(first.settings.foxSize, AppSettings.maxFoxSize);
+    expect(small.foxRect.height, greaterThan(before));
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    final reloaded = await SettingsRepository.load();
+    expect(reloaded.settings.foxSize, AppSettings.maxFoxSize);
+    expect(reloaded.settings.themeId, BallThemeId.fox);
   });
 }
