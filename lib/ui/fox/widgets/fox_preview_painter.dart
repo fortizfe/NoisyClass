@@ -1,16 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/fox/fox_activity.dart';
+import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_drawing.dart';
+import 'package:noisyclass/ui/fox/widgets/landscape_painter.dart';
 
 /// The still preview of the "Little fox" theme in the theme picker
-/// (HU-13): the happy fox, standing in the middle, filling the height.
+/// (HU-13): the happy fox, standing in the middle, on a small copy of its
+/// landscape in [palette] (plan 002, HU-03: day or night).
 class FoxPreviewPainter extends CustomPainter {
-  const new();
+  const new({required this.palette});
+
+  final LandscapePalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final height = size.height * 0.95;
+    LandscapePainter(palette: palette).paint(canvas, size);
+    final height = size.height * 0.8;
     final width = height * FoxDrawing.aspectRatio;
     FoxDrawing.paint(
       canvas,
@@ -42,5 +48,6 @@ class FoxPreviewPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(FoxPreviewPainter oldDelegate) => false;
+  bool shouldRepaint(FoxPreviewPainter oldDelegate) =>
+      oldDelegate.palette != palette;
 }

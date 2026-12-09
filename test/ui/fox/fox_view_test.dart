@@ -2,12 +2,19 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/app/localization_delegates.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/core/theme/app_radii.dart';
+import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/theme/app_theme.dart';
+import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
+import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
+import 'package:noisyclass/ui/fox/widgets/landscape_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -136,7 +143,12 @@ void main() {
   for (final size in [compactSize, expandedSize, const Size(932, 430)]) {
     testWidgets('$size: the fox stays inside its area', (tester) async {
       await pumpMain(tester, size: size);
-      final area = tester.getRect(find.byType(FoxView));
+      // Plan 002, HU-03: the fox walks in the landscape's window.
+      final area = tester.getRect(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is FoxPainter,
+        ),
+      );
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 500));
         final rect = fox!.foxRect.shift(area.topLeft);
@@ -167,5 +179,167 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(fox!.pose.lift, 0);
     }
+  });
+
+  group('mountain landscape (plan 002, HU-03)', () {
+    LandscapePainter landscape(WidgetTester tester) => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<LandscapePainter>()
+        .single;
+
+    Rect rectOf(WidgetTester tester, Type painter) => tester.getRect(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter.runtimeType == painter,
+      ),
+    );
+
+    testWidgets('light theme: the day scene behind the fox', (tester) async {
+      await pumpMain(tester);
+      expect(landscape(tester).palette, FoxLandscapeColors.day);
+    });
+
+    testWidgets('dark theme: the night scene', (tester) async {
+      await pumpMain(tester, brightness: Brightness.dark);
+      expect(landscape(tester).palette, FoxLandscapeColors.night);
+    });
+
+    testWidgets('a ball theme has no landscape', (tester) async {
+      await settings.update(
+        settings.settings.copyWith(themeId: BallThemeId.colorBalls),
+      );
+      await pumpMain(tester);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is LandscapePainter,
+        ),
+        findsNothing,
+      );
+    });
+
+    for (final (size, margin) in [
+      (compactSize, AppSpacing.screenCompact),
+      (expandedSize, AppSpacing.screenExpanded),
+    ]) {
+      testWidgets('$size: a rounded window with the margin of the meter '
+          'strip; the fox walks on its meadow', (tester) async {
+        await pumpMain(tester, size: size);
+        final area = tester.getRect(find.byType(FoxView));
+        final scene = rectOf(tester, LandscapePainter);
+        expect(scene.left, closeTo(area.left + margin, 0.01));
+        expect(scene.right, closeTo(area.right - margin, 0.01));
+        expect(scene.bottom, closeTo(area.bottom - margin, 0.01));
+        // The fox draws in the same window: its floor is the landscape's.
+        expect(rectOf(tester, FoxPainter), scene);
+        expect(fox!.pose.rect.bottom + scene.top, closeTo(scene.bottom, 0.01));
+        final clip = tester.widget<ClipRRect>(
+          find.ancestor(
+            of: find.byWidgetPredicate(
+              (w) => w is CustomPaint && w.painter is LandscapePainter,
+            ),
+            matching: find.byType(ClipRRect),
+          ),
+        );
+        expect(clip.borderRadius, BorderRadius.circular(AppRadii.panel));
+      });
+    }
+
+    testWidgets('light ↔ dark: a short fade from day to night, no jump', (
+      tester,
+    ) async {
+      final brightness = ValueNotifier(Brightness.light);
+      final listen = listening = listeningViewModel(
+        microphone,
+        settings: settings,
+      );
+      final alerts = alert = alertViewModel(
+        listen,
+        playground = playgroundViewModel(listen, settings: settings),
+        settings,
+      );
+      final model = fox = FoxViewModel(
+        listening: listen,
+        alert: alerts,
+        settings: settings,
+        random: math.Random(1),
+      );
+      await tester.pumpWidget(
+        ValueListenableBuilder(
+          valueListenable: brightness,
+          builder: (context, value, _) => Theme(
+            data: value == Brightness.light
+                ? AppTheme.light()
+                : AppTheme.dark(),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: MediaQuery(
+                data: const MediaQueryData(size: compactSize),
+                child: Localizations(
+                  locale: const Locale('en'),
+                  delegates: appLocalizationsDelegates,
+                  child: FoxView(viewModel: model),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(landscape(tester).palette, FoxLandscapeColors.day);
+
+      brightness.value = Brightness.dark;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final halfway = landscape(tester).palette;
+      expect(halfway, isNot(FoxLandscapeColors.day));
+      expect(halfway, isNot(FoxLandscapeColors.night));
+      expect(halfway.stars, inExclusiveRange(0, 1));
+
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(landscape(tester).palette, FoxLandscapeColors.night);
+      brightness.dispose();
+    });
+
+    testWidgets('screen readers: the landscape adds no nodes', (tester) async {
+      await pumpMain(tester);
+      expect(
+        find.descendant(
+          of: find.byType(FoxView),
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.label != null,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the still landscape has its own layer inside the fox '
+        'view, apart from the fox: the fox frames do not repaint it', (
+      tester,
+    ) async {
+      await pumpMain(tester);
+      Finder boundaryOf(bool Function(CustomPainter?) painter) => find.ancestor(
+        of: find.byWidgetPredicate(
+          (w) => w is CustomPaint && painter(w.painter),
+        ),
+        matching: find.descendant(
+          of: find.byType(FoxView),
+          matching: find.byType(RepaintBoundary),
+        ),
+      );
+      final scene = boundaryOf((p) => p is LandscapePainter);
+      final walker = boundaryOf((p) => p is FoxPainter);
+      expect(scene, findsOneWidget);
+      expect(walker, findsOneWidget);
+      expect(
+        tester.renderObject(scene),
+        isNot(same(tester.renderObject(walker))),
+      );
+      // The fox's frames repaint only its painter: the landscape's widget
+      // is not even rebuilt.
+      final before = landscape(tester);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(landscape(tester), same(before));
+    });
   });
 }

@@ -62,6 +62,11 @@ abstract final class MotionTokens {
   static const Duration themeSwapIn = Duration(milliseconds: 130);
   static const Curve themeSwapCurve = Curves.easeInOut;
 
+  /// The fox's landscape going from day to night (or back) when the
+  /// system's light / dark mode changes (plan 002, HU-03): a short fade of
+  /// its colours, no flash.
+  static const Duration landscapeFade = Duration(milliseconds: 300);
+
   // HU-13: the fox of the "Little fox" theme (procedural: everything is a
   // function of time, no keyframes).
 
