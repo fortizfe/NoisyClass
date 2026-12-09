@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
@@ -66,7 +67,11 @@ class ThemePicker extends StatelessWidget {
                     width: width,
                     child: ThemeCard(
                       label: l10n.themeFox,
-                      preview: const FoxPreviewPainter(),
+                      preview: FoxPreviewPainter(
+                        palette: Theme.of(context).brightness == Brightness.dark
+                            ? FoxLandscapeColors.night
+                            : FoxLandscapeColors.day,
+                      ),
                       selected: shown == BallThemeId.fox,
                       onPressed: () => onChanged(BallThemeId.fox),
                     ),

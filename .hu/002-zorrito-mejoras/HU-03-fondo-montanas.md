@@ -107,6 +107,8 @@ Bloqueada por: — (HU-13 del plan 001 ya está fusionada) · Bloquea a: HU-04
 - Dibujado en código (CustomPainter), sin imágenes ni paquetes nuevos. Boceto aprobado por el usuario antes de programar y capturas en el PR. — fuente: usuario (2026-12-09)
 - El sol tiene carita (la que cambia con el aviso es de HU-04). — fuente: usuario (2026-12-09)
 - Colores del zorro: `lib/ui/core/theme/fox_art_colors.dart`. — fuente: código
+- Boceto aprobado sin cambios (día y noche, compacto y expandido, paleta incluida): https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr — fuente: usuario (2026-12-09)
+- En la app, el paisaje llena el área de juego como una **ventana con esquinas redondeadas** y el mismo margen que la franja del medidor; la franja y los controles quedan fuera, encima y debajo (no flotan sobre el paisaje). — fuente: usuario (2026-12-09), aceptó la recomendación frente a "toda la pantalla"
 
 ## Buenas prácticas exigidas
 - Tests: Test-First (`test-first`).

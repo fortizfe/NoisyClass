@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
@@ -224,6 +225,27 @@ void main() {
           .whereType<FoxPreviewPainter>();
       expect(previews, hasLength(1));
     });
+
+    for (final (brightness, palette) in [
+      (Brightness.light, FoxLandscapeColors.day),
+      (Brightness.dark, FoxLandscapeColors.night),
+    ]) {
+      testWidgets('${brightness.name}: the fox stands on a small landscape '
+          '(plan 002, HU-03)', (tester) async {
+        await openThemes(tester, brightness: brightness);
+        final preview = tester
+            .widgetList<CustomPaint>(
+              find.descendant(
+                of: card('Little fox'),
+                matching: find.byType(CustomPaint),
+              ),
+            )
+            .map((paint) => paint.painter)
+            .whereType<FoxPreviewPainter>()
+            .single;
+        expect(preview.palette, palette);
+      });
+    }
 
     testWidgets('choosing it saves it and marks it; sensitivity and number '
         'of balls hide, and come back unchanged with another theme', (

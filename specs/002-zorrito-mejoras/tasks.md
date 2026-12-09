@@ -17,7 +17,12 @@
 - [ ] **T02.6 (manual)** Capturas al 20/30/60 % (compacto y expandido) y fps en profile al 60 % para el PR.
 
 ## HU-03 — Fondo kawaii de montañas con sol
-_Pendiente de diseño y boceto._
+- [x] **T03.0 Boceto** aprobado por el usuario (2026-12-09): https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr
+- [x] **T03.1 Tests** `landscape_layout_test.dart` (encaje sin deformar, sol entero), `fox_landscape_colors_test.dart` (paleta, zorro destaca, la luna es lo más claro, contraste sobre el cristal).
+- [x] **T03.2 Impl.** `lib/domain/fox/landscape_layout.dart`; `LandscapePalette` y `FoxLandscapeColors` en `lib/ui/core/theme/`; `LandscapePainter`.
+- [x] **T03.3 Tests** `fox_view_test.dart` (día/noche, ventana redondeada, suelo común, fundido, sin nodos de lectores, capa propia), `theme_picker_test.dart` y `fox_drawing_test.dart` (miniatura).
+- [x] **T03.4 Impl.** `FoxView` con la ventana y el paisaje; `MotionTokens.landscapeFade`; `FoxPreviewPainter(palette:)`.
+- [ ] **T03.5 (manual)** fps en profile (Android de gama media y Chrome).
 
 ## HU-04 — Fondo con vida
 _Pendiente de diseño (tras HU-03)._
