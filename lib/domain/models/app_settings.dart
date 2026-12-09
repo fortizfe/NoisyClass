@@ -21,6 +21,7 @@ class AppSettings {
     this.reduceMotion = false,
     this.language = AppLanguage.system,
     this.foxSize = 0.3,
+    this.animatedBackground = true,
   });
 
   /// Reads stored settings. Tolerant field by field: a value of the wrong
@@ -65,6 +66,8 @@ class AppSettings {
       foxSize:
           _double(map[foxSizeKey], minFoxSize, maxFoxSize, step: foxSizeStep) ??
           defaults.foxSize,
+      animatedBackground:
+          _bool(map[animatedBackgroundKey]) ?? defaults.animatedBackground,
     );
   }
 
@@ -97,6 +100,7 @@ class AppSettings {
   static const String reduceMotionKey = 'nc.reduceMotion';
   static const String languageKey = 'nc.language';
   static const String foxSizeKey = 'nc.foxSize';
+  static const String animatedBackgroundKey = 'nc.animatedBackground';
 
   /// Alert threshold, 0–100.
   final int threshold;
@@ -127,6 +131,11 @@ class AppSettings {
   /// height, 0.20–0.60 (0.30 = 30 %).
   final double foxSize;
 
+  /// The fox's landscape comes alive (plan 002, HU-04): drifting clouds,
+  /// the sun's faces, night while the fox sleeps. Reduced motion keeps it
+  /// still whatever this says.
+  final bool animatedBackground;
+
   /// The settings with the given fields changed. [ballCount] and
   /// [inputDeviceId] are functions so they can be set back to null
   /// (automatic, default microphone): `copyWith(ballCount: () => null)`.
@@ -143,6 +152,7 @@ class AppSettings {
     bool? reduceMotion,
     AppLanguage? language,
     double? foxSize,
+    bool? animatedBackground,
   }) => AppSettings(
     threshold: threshold ?? this.threshold,
     sensitivity: sensitivity ?? this.sensitivity,
@@ -156,6 +166,7 @@ class AppSettings {
     reduceMotion: reduceMotion ?? this.reduceMotion,
     language: language ?? this.language,
     foxSize: foxSize ?? this.foxSize,
+    animatedBackground: animatedBackground ?? this.animatedBackground,
   );
 
   Map<String, Object?> toMap() => {
@@ -171,6 +182,7 @@ class AppSettings {
     reduceMotionKey: reduceMotion,
     languageKey: language.name,
     foxSizeKey: foxSize,
+    animatedBackgroundKey: animatedBackground,
   };
 
   @override
@@ -187,7 +199,8 @@ class AppSettings {
       other.themeId == themeId &&
       other.reduceMotion == reduceMotion &&
       other.language == language &&
-      other.foxSize == foxSize;
+      other.foxSize == foxSize &&
+      other.animatedBackground == animatedBackground;
 
   @override
   int get hashCode => Object.hash(
@@ -203,6 +216,7 @@ class AppSettings {
     reduceMotion,
     language,
     foxSize,
+    animatedBackground,
   );
 
   @override

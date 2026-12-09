@@ -120,6 +120,7 @@ Bloqueada por: HU-03 (dibuja el paisaje de día y de noche) · Bloquea a: —
 - Hay un interruptor "Fondo animado", activado por defecto y visible solo con el tema Zorrito. El valor se guarda y "Restablecer ajustes" lo vuelve a activar. — fuente: usuario (2026-12-09)
 - Con movimiento reducido el fondo siempre está quieto. — fuente: usuario (2026-12-09)
 - Sin "Fondo animado", la cara del sol no cambia y no hay paso a noche: el fondo es la escena estática de HU-03. — fuente: usuario (2026-12-09)
+- Boceto de caras y paso a noche aprobado sin cambios (tablero «HU-04: caras y paso a noche» de https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr): el sol o la luna sonríe en calma y en las gracias, pone cara triste con cejas caídas durante el aviso y cierra los ojos cuando el zorro duerme. Cambio de cara con fundido de 400 ms; paso a noche al dormir en 3 s, reversible; nubes a unas 1/10 de la velocidad del zorro. — fuente: usuario (2026-12-09)
 - Los estados del zorro (feliz, gracia, triste, dormido) y la regla de tristeza ya existen. — fuente: `lib/domain/fox/`, `lib/ui/fox/view_models/fox_view_model.dart`
 
 ## Buenas prácticas exigidas

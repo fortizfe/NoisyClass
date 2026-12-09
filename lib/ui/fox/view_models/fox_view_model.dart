@@ -8,6 +8,7 @@ import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/fox/fox_brain.dart';
 import 'package:noisyclass/domain/fox/fox_height.dart';
 import 'package:noisyclass/domain/fox/fox_sadness.dart';
+import 'package:noisyclass/domain/fox/fox_sky.dart';
 import 'package:noisyclass/domain/fox/fox_trick.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/alert/alert_shake.dart';
@@ -47,6 +48,12 @@ class FoxViewModel {
   final FoxBrain _brain;
   final FoxSadness _sadness = FoxSadness();
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
+  final FoxSky _sky = FoxSky(
+    faceSeconds: _seconds(MotionTokens.skyFace),
+    nightSeconds: _seconds(MotionTokens.skyNight),
+  );
+  final ValueNotifier<int> _skyFrame = ValueNotifier<int>(0);
+  final ValueNotifier<int> _nightFrame = ValueNotifier<int>(0);
 
   int _seenAlert = 0;
   bool _reducedMotion = false;
@@ -61,6 +68,22 @@ class FoxViewModel {
 
   /// Counts frames: the painter repaints on each.
   ValueListenable<int> get frame => _frame;
+
+  /// The landscape's living sky (plan 002, HU-04): the sun's faces, the
+  /// night while the fox sleeps, the clouds.
+  FoxSky get sky => _sky;
+
+  /// Counts the frames in which the sky changed (sun, clouds, night): the
+  /// sky and the sun repaint on each. Silent while the sky is still.
+  ValueListenable<int> get skyFrame => _skyFrame;
+
+  /// Counts the frames in which the night moved: the hills repaint on each.
+  ValueListenable<int> get nightFrame => _nightFrame;
+
+  /// The sky comes alive: the "Animated background" setting, and no
+  /// reduced motion.
+  bool get _animated =>
+      _settings.settings.animatedBackground && !_reducedMotion;
 
   FoxActivity get activity => _brain.activity;
   FoxTrick? get trick => _brain.trick;
@@ -82,6 +105,7 @@ class FoxViewModel {
     _shakeElapsed = null;
     _sit = 0;
     _earDroop = 0;
+    _sky.settle(activity: _brain.activity, animated: _animated);
   }
 
   /// The play area is [width] × [height] logical px.
@@ -157,6 +181,20 @@ class FoxViewModel {
       speed: track > 0 ? speed / math.max(track, _foxWidth) : 0,
     );
     _blendPosture(dt);
+    final skyChanged = _sky.advance(
+      dt,
+      activity: _brain.activity,
+      animated: _animated,
+      // A trip across is about the area's width.
+      cloudRate: _width > 0
+          ? MotionTokens.cloudDriftShare *
+                MotionTokens.foxWalkSpeed *
+                _foxHeight /
+                _width
+          : 0,
+    );
+    if (skyChanged) _skyFrame.value++;
+    if (_sky.nightChanged) _nightFrame.value++;
     final shake = _shakeElapsed;
     if (shake != null) {
       _shakeElapsed = shake + dt > _seconds(MotionTokens.alertShake)
@@ -286,5 +324,7 @@ class FoxViewModel {
   void dispose() {
     _alert.removeListener(_onAlert);
     _frame.dispose();
+    _skyFrame.dispose();
+    _nightFrame.dispose();
   }
 }

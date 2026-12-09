@@ -9,6 +9,7 @@ import 'package:noisyclass/ui/settings/widgets/ball_count_row.dart';
 import 'package:noisyclass/ui/settings/widgets/reduce_motion_row.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_switch_row.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_picker.dart';
 
 /// Animation: theme, sensitivity (10–200 %; the threshold does not
@@ -46,6 +47,13 @@ class AnimationSettingsSection extends StatelessWidget {
             onChanged: (value) =>
                 unawaited(viewModel.setFoxSize(value, save: false)),
             onChangeEnd: (value) => unawaited(viewModel.setFoxSize(value)),
+          ),
+        if (!balls)
+          SettingsSwitchRow(
+            label: l10n.settingsAnimatedBackground,
+            value: settings.animatedBackground,
+            onChanged: (value) =>
+                unawaited(viewModel.setAnimatedBackground(value)),
           ),
         if (balls)
           SettingsSliderRow(

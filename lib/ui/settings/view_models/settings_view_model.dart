@@ -73,6 +73,10 @@ class SettingsViewModel extends ChangeNotifier {
     save: save,
   );
 
+  /// The fox's landscape comes alive, or stays still (plan 002, HU-04).
+  Future<void> setAnimatedBackground(bool value) =>
+      _update(settings.copyWith(animatedBackground: value));
+
   Future<void> setAlertEnabled(bool value) =>
       _update(settings.copyWith(alertEnabled: value));
 

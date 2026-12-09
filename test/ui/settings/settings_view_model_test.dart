@@ -80,6 +80,13 @@ void main() {
       expect(settings.settings.foxSize, 0.6);
     });
 
+    test('animated background on and off (plan 002, HU-04)', () async {
+      await viewModel.setAnimatedBackground(false);
+      expect(settings.settings.animatedBackground, isFalse);
+      await viewModel.setAnimatedBackground(true);
+      expect(settings.settings.animatedBackground, isTrue);
+    });
+
     test('time over the threshold 0.5–10 s in steps of 0.5 s', () async {
       await viewModel.setSustainSeconds(3.3);
       expect(settings.settings.sustainSeconds, 3.5);

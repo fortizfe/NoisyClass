@@ -25,4 +25,13 @@
 - [ ] **T03.5 (manual)** fps en profile (Android de gama media y Chrome).
 
 ## HU-04 — Fondo con vida
-_Pendiente de diseño (tras HU-03)._
+- [x] **T04.0 Boceto** de caras y paso a noche aprobado (2026-12-09), tablero «HU-04» de https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr
+- [x] **T04.1 Tests** `fox_sky_test.dart` (caras, noche reversible, nubes, quieto, `settle`).
+- [x] **T04.2 Impl.** `lib/domain/fox/sky_mood.dart`, `lib/domain/fox/fox_sky.dart`; tokens `skyFace`, `skyNight`, `cloudDriftShare`.
+- [x] **T04.3 Tests** `app_settings_test.dart`, `settings_view_model_test.dart`, `theme_picker_test.dart` (interruptor), `fox_view_model_test.dart` (cielo).
+- [x] **T04.4 Impl.** `AppSettings.animatedBackground` (`nc.animatedBackground`); `setAnimatedBackground`; fila en la sección Animación; ARB ES/EN; `FoxViewModel.sky`, `skyFrame`, `nightFrame`.
+- [x] **T04.5 Tests** `landscape_painter_test.dart` (píxeles), `fox_view_test.dart` (tres capas).
+- [x] **T04.6 Impl.** `LandscapeLayer`; `LandscapePainter(sky:, layers:, repaint:)`; `FoxView` con tres capas.
+- [x] **T04.7 Integration** `fox_theme_test.dart` (aviso → sol triste → calma → sonríe; micro apagado → noche).
+- [x] **T04.8 Docs** README.
+- [ ] **T04.9 (manual)** fps en profile (Android de gama media y Chrome).

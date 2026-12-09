@@ -77,6 +77,14 @@ void main() {
     for (final (name, colors, palette) in [
       ('day', AppColors.light, day),
       ('night', AppColors.dark, night),
+      // Plan 002, HU-04: the light theme turning to night while the fox
+      // sleeps, and the night itself, with the light theme's glass.
+      for (final t in [0.25, 0.5, 0.75, 1.0])
+        (
+          'light theme, asleep, night at $t',
+          AppColors.light,
+          LandscapePalette.lerp(day, night, t * FoxLandscapeColors.sleepNight),
+        ),
     ]) {
       test(name, () {
         for (final behind in ground(palette)) {

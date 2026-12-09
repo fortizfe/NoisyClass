@@ -14,6 +14,7 @@ import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
+import 'package:noisyclass/ui/fox/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/fox/widgets/landscape_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
@@ -103,7 +104,11 @@ void main() {
     tester,
   ) async {
     await pumpMain(tester, size: expandedSize);
-    final area = tester.getTopLeft(find.byType(FoxView));
+    final area = tester.getTopLeft(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is FoxPainter,
+      ),
+    );
     await tester.tapAt(area + const Offset(4, 4));
     await tester.pump();
     expect(fox!.activity, FoxActivity.walking);
@@ -186,7 +191,16 @@ void main() {
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((paint) => paint.painter)
         .whereType<LandscapePainter>()
-        .single;
+        .singleWhere((p) => p.layers.contains(LandscapeLayer.hills));
+
+    final hills = find.byWidgetPredicate(
+      (w) =>
+          w is CustomPaint &&
+          w.painter is LandscapePainter &&
+          (w.painter! as LandscapePainter).layers.contains(
+            LandscapeLayer.hills,
+          ),
+    );
 
     Rect rectOf(WidgetTester tester, Type painter) => tester.getRect(
       find.byWidgetPredicate(
@@ -225,7 +239,7 @@ void main() {
           'strip; the fox walks on its meadow', (tester) async {
         await pumpMain(tester, size: size);
         final area = tester.getRect(find.byType(FoxView));
-        final scene = rectOf(tester, LandscapePainter);
+        final scene = tester.getRect(hills);
         expect(scene.left, closeTo(area.left + margin, 0.01));
         expect(scene.right, closeTo(area.right - margin, 0.01));
         expect(scene.bottom, closeTo(area.bottom - margin, 0.01));
@@ -233,12 +247,7 @@ void main() {
         expect(rectOf(tester, FoxPainter), scene);
         expect(fox!.pose.rect.bottom + scene.top, closeTo(scene.bottom, 0.01));
         final clip = tester.widget<ClipRRect>(
-          find.ancestor(
-            of: find.byWidgetPredicate(
-              (w) => w is CustomPaint && w.painter is LandscapePainter,
-            ),
-            matching: find.byType(ClipRRect),
-          ),
+          find.ancestor(of: hills, matching: find.byType(ClipRRect)),
         );
         expect(clip.borderRadius, BorderRadius.circular(AppRadii.panel));
       });
@@ -327,7 +336,9 @@ void main() {
           matching: find.byType(RepaintBoundary),
         ),
       );
-      final scene = boundaryOf((p) => p is LandscapePainter);
+      final scene = boundaryOf(
+        (p) => p is LandscapePainter && p.layers.contains(LandscapeLayer.hills),
+      );
       final walker = boundaryOf((p) => p is FoxPainter);
       expect(scene, findsOneWidget);
       expect(walker, findsOneWidget);
@@ -340,6 +351,41 @@ void main() {
       final before = landscape(tester);
       await tester.pump(const Duration(milliseconds: 200));
       expect(landscape(tester), same(before));
+    });
+
+    testWidgets('three layers, each its own: the sky and the sun follow the '
+        "sky's frames, the hills the night's (plan 002, HU-04)", (
+      tester,
+    ) async {
+      await pumpMain(tester);
+      final painters = tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.byType(FoxView),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((p) => p.painter)
+          .whereType<LandscapePainter>()
+          .toList();
+      expect(painters.map((p) => p.layers.single), LandscapeLayer.values);
+      for (final painter in painters) {
+        expect(painter.sky, same(fox!.sky));
+      }
+      for (final layer in LandscapeLayer.values) {
+        expect(
+          find.ancestor(
+            of: find.byWidgetPredicate(
+              (w) =>
+                  w is CustomPaint &&
+                  w.painter is LandscapePainter &&
+                  (w.painter! as LandscapePainter).layers.single == layer,
+            ),
+            matching: find.byType(RepaintBoundary),
+          ),
+          findsWidgets,
+        );
+      }
     });
   });
 }

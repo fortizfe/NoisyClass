@@ -81,3 +81,28 @@ HUs: [.hu/002-zorrito-mejoras/](../../.hu/002-zorrito-mejoras/README.md). Parte 
 - **Miniatura del selector:** `FoxPreviewPainter(palette:)` pinta el paisaje y el zorro encima.
 - **Accesibilidad:** dentro del `ExcludeSemantics` del zorro: no añade nodos.
 
+## HU-04 · Fondo con vida
+
+- **Estado del cielo (dominio puro):** `FoxSky` deriva del `FoxActivity` del zorro, sin reglas propias:
+  - cara (`SkyMood`): sonríe al pasear o en una gracia, triste cuando el zorro está triste, ojos cerrados cuando
+    duerme;
+  - noche (0–1): sube mientras duerme y baja al despertar, desde donde esté;
+  - nubes: `cloudShift`, la parte (0–1) de un viaje de lado a lado.
+  Cada cara tiene un peso que va hacia 0 o 1 en `MotionTokens.skyFace` (400 ms); la noche, en `skyNight` (3 s).
+  Sin "Fondo animado" o con movimiento reducido, vuelve a un día sonriente con los mismos cambios suaves y las nubes
+  se quedan donde están. `settle` lo coloca sin transición cuando el zorro aparece en pantalla.
+- **Ajuste:** `AppSettings.animatedBackground` (`nc.animatedBackground`, `true` por defecto). Interruptor en la
+  sección Animación, solo con el Zorrito (como el tamaño).
+- **ViewModel:** `FoxViewModel` avanza el cielo en cada frame del zorro. Las nubes van a `cloudDriftShare` (1/10)
+  de la velocidad del paseo. Expone `skyFrame` (avisa cuando el cielo cambió) y `nightFrame` (solo cuando la noche
+  se mueve).
+- **Capas:** `LandscapePainter` pinta una o varias `LandscapeLayer` (cielo con estrellas y nubes, colinas, sol).
+  `FoxView` usa tres `CustomPaint`, cada uno en su `RepaintBoundary`: el cielo y el sol repintan con `skyFrame`;
+  las colinas, con `nightFrame`. Con el fondo quieto, nada se repinta.
+- **Noche al dormir:** la paleta del tema se mezcla con la de noche según la noche del cielo (con `easeInOut`). En
+  modo oscuro ya es de noche y no cambia. En modo claro llega al 80 % de la noche (`FoxLandscapeColors.sleepNight`):
+  con la noche completa, el texto secundario del aviso de micro perdido (que sale justo cuando el zorro duerme por un
+  error) quedaba a 4,35:1 sobre el cristal claro. Al 80 % cumple 4,5:1 en toda la transición (test).
+- **Caras:** una sola cara cuyos ojos, cejas y boca se interpolan con los pesos: el cambio es un morph suave, sin
+  destellos.
+

@@ -12,6 +12,7 @@ import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
+import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:provider/provider.dart';
@@ -97,7 +98,11 @@ void main() {
         await capture(tester, key, '${layout}_${brightness.name}_walking');
 
         // Taps: each of the four tricks, caught about a third of the way.
-        final area = tester.getTopLeft(find.byType(FoxView));
+        final area = tester.getTopLeft(
+          find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is FoxPainter,
+          ),
+        );
         final seen = <String>{};
         for (var i = 0; i < 20 && seen.length < 4; i++) {
           await tester.tapAt(area + fox.foxRect.center);
