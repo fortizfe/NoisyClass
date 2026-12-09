@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 abstract class LandscapeDetails {
   const new();
 
-  /// This at 0, [other] at 1, every colour in between when [other] is of
-  /// the same kind; otherwise one or the other, never a blend.
+  /// This at 0, [other] at 1, every colour in between. [other] is the
+  /// same landscape's other look (day and night), so of the same kind.
   LandscapeDetails lerpTo(LandscapeDetails other, double t);
 }

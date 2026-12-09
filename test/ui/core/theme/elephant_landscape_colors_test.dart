@@ -7,9 +7,10 @@ import 'package:noisyclass/ui/core/theme/elephant_art_colors.dart';
 import 'package:noisyclass/ui/core/theme/elephant_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
-import 'package:noisyclass/ui/core/theme/meadow_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/theme/savanna_palette.dart';
+
+import '../../../helpers/contrast.dart';
 
 /// The savanna of the elephant (plan 004, HU-03): the approved sketch's
 /// colours, and what can be read over them.
@@ -64,22 +65,6 @@ void main() {
     expect(half.trunk, Color.lerp(d.trunk, n.trunk, 0.5));
   });
 
-  test('details of two kinds never blend: each side keeps its own', () {
-    const meadow = MeadowPalette(
-      carrot: Color(0xFF000000),
-      carrotLine: Color(0xFF000000),
-      leaf: Color(0xFF000000),
-      burrow: Color(0xFF000000),
-      burrowRim: Color(0xFF000000),
-      tuft: Color(0xFF000000),
-      blossom: Color(0xFF000000),
-    );
-    final savanna = day.details!;
-    expect(savanna.lerpTo(meadow, 0.4), same(savanna));
-    expect(savanna.lerpTo(meadow, 0.6), same(meadow));
-    expect(meadow.lerpTo(savanna, 0.4), same(meadow));
-  });
-
   test('at night the moon is the brightest thing (it does not dazzle)', () {
     double lum(Color c) => c.computeLuminance();
     for (final color in ground(night)..remove(night.orb)) {
@@ -103,8 +88,8 @@ void main() {
       ]) {
         expect(
           math.max(
-            _contrast(ElephantArtColors.outline, colour),
-            _contrast(ElephantArtColors.skin, colour),
+            contrast(ElephantArtColors.outline, colour),
+            contrast(ElephantArtColors.skin, colour),
           ),
           greaterThanOrEqualTo(3),
           reason: '$colour at $t',
@@ -141,7 +126,7 @@ void main() {
             (colors.over, 3.0),
           ]) {
             expect(
-              _contrast(Color.alphaBlend(ink, glass), glass),
+              contrast(Color.alphaBlend(ink, glass), glass),
               greaterThanOrEqualTo(minimum),
               reason: '$ink over glass over $behind',
             );
@@ -165,15 +150,4 @@ List<Color> _details(LandscapePalette p) {
     d.water,
     d.ripple,
   ];
-}
-
-/// WCAG 2.x contrast ratio, computed here (not with the app's code).
-double _contrast(Color a, Color b) {
-  double channel(double c) =>
-      c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
-  double luminance(Color c) =>
-      0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
-  final la = luminance(a);
-  final lb = luminance(b);
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }

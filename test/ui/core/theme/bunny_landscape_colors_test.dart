@@ -10,6 +10,8 @@ import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/meadow_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 
+import '../../../helpers/contrast.dart';
+
 /// The carrot meadow of the bunny (plan 003, HU-02): the approved sketch's
 /// colours, and what can be read over them.
 void main() {
@@ -65,7 +67,7 @@ void main() {
         LandscapePalette.lerp(day, night, 0.5).details! as MeadowPalette;
     expect(half.carrot, Color.lerp(dayMeadow.carrot, nightMeadow.carrot, 0.5));
     expect(
-      MeadowPalette.lerp(dayMeadow, nightMeadow, 0.5).leaf,
+      dayMeadow.lerpTo(nightMeadow, 0.5).leaf,
       Color.lerp(dayMeadow.leaf, nightMeadow.leaf, 0.5),
     );
   });
@@ -98,8 +100,8 @@ void main() {
       ]) {
         expect(
           math.max(
-            _contrast(BunnyArtColors.outline, colour),
-            _contrast(BunnyArtColors.fur, colour),
+            contrast(BunnyArtColors.outline, colour),
+            contrast(BunnyArtColors.fur, colour),
           ),
           greaterThanOrEqualTo(3),
           reason: '$colour at $t',
@@ -136,7 +138,7 @@ void main() {
             (colors.over, 3.0),
           ]) {
             expect(
-              _contrast(Color.alphaBlend(ink, glass), glass),
+              contrast(Color.alphaBlend(ink, glass), glass),
               greaterThanOrEqualTo(minimum),
               reason: '$ink over glass over $behind',
             );
@@ -158,15 +160,4 @@ List<Color> _details(LandscapePalette p) {
     d.tuft,
     d.blossom,
   ];
-}
-
-/// WCAG 2.x contrast ratio, computed here (not with the app's code).
-double _contrast(Color a, Color b) {
-  double channel(double c) =>
-      c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
-  double luminance(Color c) =>
-      0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
-  final la = luminance(a);
-  final lb = luminance(b);
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }

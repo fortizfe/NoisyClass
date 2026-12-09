@@ -73,8 +73,10 @@ completo).
 - `LandscapeDetails` (`lib/ui/core/theme/`): los colores que solo tiene un
   paisaje, con `lerpTo`. `LandscapePalette.details` pasa a ser de este tipo
   (antes `MeadowPalette`), para N paisajes: `MeadowPalette` y
-  `SavannaPalette` lo extienden; detalles de dos clases distintas nunca se
-  mezclan (uno u otro según `t`). Cada escena lee los suyos.
+  `SavannaPalette` lo extienden. Solo se funden el día y la noche de un
+  mismo paisaje, así que `lerpTo` convierte el otro a su propia clase (si
+  algún día se mezclaran dos paisajes, fallaría a la vista). Cada escena lee
+  los suyos.
 - `SavannaPalette`: tronco, copa y su sombra, matorral y su sombra, matas
   secas, orilla, agua y ondas.
 - `ElephantLandscapeColors.day/night`: los del boceto, con el cielo del

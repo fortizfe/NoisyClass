@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
@@ -7,6 +5,8 @@ import 'package:noisyclass/ui/core/theme/fox_art_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
+
+import '../../../helpers/contrast.dart';
 
 /// The mountain landscape of the fox (plan 002, HU-03): the approved
 /// sketch's colours, and what can be read over them.
@@ -102,7 +102,7 @@ void main() {
             (colors.over, 3.0),
           ]) {
             expect(
-              _contrast(Color.alphaBlend(ink, glass), glass),
+              contrast(Color.alphaBlend(ink, glass), glass),
               greaterThanOrEqualTo(minimum),
               reason: '$ink over glass over $behind',
             );
@@ -111,15 +111,4 @@ void main() {
       });
     }
   });
-}
-
-/// WCAG 2.x contrast ratio, computed here (not with the app's code).
-double _contrast(Color a, Color b) {
-  double channel(double c) =>
-      c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
-  double luminance(Color c) =>
-      0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
-  final la = luminance(a);
-  final lb = luminance(b);
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }

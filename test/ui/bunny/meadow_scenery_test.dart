@@ -1,6 +1,3 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
@@ -14,43 +11,12 @@ import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 
+import '../../helpers/landscape_pixels.dart';
+
 /// The carrot meadow of the bunny (plan 003, HU-02), read back as pixels.
 /// A wide area 450 px high draws the wide scene at 1:1, so its points are
 /// pixels; a portrait one 640 px high, the tall scene.
 void main() {
-  Future<(ByteData, int)> render(LandscapePainter painter, Size size) async {
-    final recorder = ui.PictureRecorder();
-    painter.paint(Canvas(recorder), size);
-    final image = await recorder.endRecording().toImage(
-      size.width.toInt(),
-      size.height.toInt(),
-    );
-    final bytes = (await image.toByteData())!;
-    image.dispose();
-    return (bytes, size.width.toInt());
-  }
-
-  Color pixel((ByteData, int) image, int x, int y) {
-    final (bytes, width) = image;
-    final i = (y * width + x) * 4;
-    return Color.fromARGB(
-      bytes.getUint8(i + 3),
-      bytes.getUint8(i),
-      bytes.getUint8(i + 1),
-      bytes.getUint8(i + 2),
-    );
-  }
-
-  void expectColor(Color actual, Color expected, [String? where]) {
-    for (final (a, b) in [
-      (actual.r, expected.r),
-      (actual.g, expected.g),
-      (actual.b, expected.b),
-    ]) {
-      expect(a, closeTo(b, 2 / 255), reason: '$where: $actual ≠ $expected');
-    }
-  }
-
   LandscapePainter meadow(LandscapePalette palette, {PetSky? sky}) =>
       LandscapePainter(
         landscape: MeadowScenery.landscape,
@@ -66,7 +32,10 @@ void main() {
     final name = palette == BunnyLandscapeColors.day ? 'day' : 'night';
     test('$name, wide: the burrow, a carrot, a daisy and the meadow, as in '
         'the sketch', () async {
-      final image = await render(meadow(palette), const Size(800, 450));
+      final image = await renderLandscape(
+        meadow(palette),
+        const Size(800, 450),
+      );
       final details = palette.details! as MeadowPalette;
       expectColor(pixel(image, 250, 290), details.burrow, 'burrow hole');
       expectColor(pixel(image, 215, 300), details.burrowRim, 'burrow mound');
@@ -82,7 +51,7 @@ void main() {
   test(
     'tall (portrait areas): the burrow and a carrot of its own scene',
     () async {
-      final image = await render(
+      final image = await renderLandscape(
         meadow(BunnyLandscapeColors.day),
         const Size(360, 640),
       );
@@ -95,7 +64,7 @@ void main() {
 
   test('a very wide area repeats the meadow without seams or gaps', () async {
     const size = Size(2400, 450);
-    final image = await render(meadow(BunnyLandscapeColors.day), size);
+    final image = await renderLandscape(meadow(BunnyLandscapeColors.day), size);
     for (var x = 0; x < size.width; x++) {
       expectColor(
         pixel(image, x, 446),
@@ -113,7 +82,7 @@ void main() {
       'night, as far as the fox does', () async {
     final sky = PetSky(faceSeconds: 0.4, nightSeconds: 3)
       ..settle(activity: PetActivity.sleeping, animated: true);
-    final image = await render(
+    final image = await renderLandscape(
       meadow(BunnyLandscapeColors.day, sky: sky),
       const Size(800, 450),
     );
@@ -128,7 +97,7 @@ void main() {
   });
 
   test('the fox keeps its mountains, snow included', () async {
-    final image = await render(
+    final image = await renderLandscape(
       const LandscapePainter(
         landscape: MountainScenery.landscape,
         layers: {LandscapeLayer.hills},
