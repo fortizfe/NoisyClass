@@ -6,13 +6,14 @@ import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
+import 'package:noisyclass/ui/settings/widgets/theme_group.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_preview_painter.dart';
 
-/// Every theme of balls in `BallSkins` (HU-08 and HU-09 add theirs there,
-/// nothing to change here) and, last, the pets: the fox (HU-13) and the
-/// bunny (plan 003, HU-01), two per row. A saved
-/// theme of balls without its skin yet shows coloured balls chosen, as the
-/// play area does.
+/// The themes in two groups (plan 004, HU-01): first the pets, in the order
+/// they came (the fox, HU-13; the bunny, plan 003), then every theme of
+/// balls in `BallSkins` (HU-08 and HU-09 add theirs there, nothing to
+/// change here), two per row. A saved theme of balls without its skin yet
+/// shows coloured balls chosen, as the play area does.
 class ThemePicker extends StatelessWidget {
   const new({required this.selected, required this.onChanged, super.key});
 
@@ -26,7 +27,7 @@ class ThemePicker extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     // Each pet on its own landscape: day, or night in the dark theme.
     final night = brightness == Brightness.dark ? 1.0 : 0.0;
-    Widget pet(BallThemeId id, String label, CustomPainter preview) =>
+    ThemeCard card(BallThemeId id, String label, CustomPainter preview) =>
         ThemeCard(
           label: label,
           preview: preview,
@@ -48,50 +49,31 @@ class ThemePicker extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = (constraints.maxWidth - AppSpacing.sm) / 2;
-              return Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final skin in BallSkins.all)
-                    SizedBox(
-                      width: width,
-                      child: ThemeCard(
-                        label: skin.label(l10n),
-                        preview: ThemePreviewPainter(
-                          skin: skin,
-                          brightness: brightness,
-                        ),
-                        selected: skin.id == shown,
-                        onPressed: () => onChanged(skin.id),
-                      ),
-                    ),
-                  // HU-13
-                  SizedBox(
-                    width: width,
-                    child: pet(
-                      BallThemeId.fox,
-                      l10n.themeFox,
-                      FoxPreviewPainter(night: night),
-                    ),
-                  ),
-                  // Plan 003, HU-01
-                  SizedBox(
-                    width: width,
-                    child: pet(
-                      BallThemeId.bunny,
-                      l10n.themeBunny,
-                      BunnyPreviewPainter(night: night),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
+        ThemeGroup(
+          title: l10n.settingsThemePets,
+          cards: [
+            card(
+              BallThemeId.fox,
+              l10n.themeFox,
+              FoxPreviewPainter(night: night),
+            ),
+            card(
+              BallThemeId.bunny,
+              l10n.themeBunny,
+              BunnyPreviewPainter(night: night),
+            ),
+          ],
+        ),
+        ThemeGroup(
+          title: l10n.settingsThemeBalls,
+          cards: [
+            for (final skin in BallSkins.all)
+              card(
+                skin.id,
+                skin.label(l10n),
+                ThemePreviewPainter(skin: skin, brightness: brightness),
+              ),
+          ],
         ),
       ],
     );

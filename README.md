@@ -134,6 +134,12 @@ shows two more rows:
 Both values are kept with the other settings, and "Reset settings" brings
 back the defaults.
 
+### The theme picker (plan 004, HU-01)
+The themes come in two groups, each under its own heading: **Pets** first
+(the fox, the bunny, and more pets in the order they arrive), then **Balls**.
+Two cards per row; screen readers read the headings as headings, and Tab
+never stops on them.
+
 ### The "Little bunny" theme (plan 003)
 A second pet, after the fox in the theme picker: a kawaii cream-white bunny
 with pink ears. It behaves like the fox (sad with an alert until a second of

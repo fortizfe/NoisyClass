@@ -36,21 +36,17 @@ void main() {
   late SettingsViewModel panel;
   var created = false;
 
-  const english = [
-    'Colored balls',
-    'Faces',
-    'Numbers',
-    'Eyes',
-    'Little fox',
-    'Little bunny',
-  ];
+  // Plan 004, HU-01: the pets first, then the balls.
+  const englishPets = ['Little fox', 'Little bunny'];
+  const englishBalls = ['Colored balls', 'Faces', 'Numbers', 'Eyes'];
+  const english = [...englishPets, ...englishBalls];
   const spanish = [
+    'Zorrito',
+    'Conejito',
     'Bolas de colores',
     'Caras',
     'Números',
     'Ojos',
-    'Zorrito',
-    'Conejito',
   ];
 
   setUp(() {
@@ -170,6 +166,8 @@ void main() {
       await openThemes(tester);
       expect(find.text('Pet size', skipOffstage: false), findsNothing);
 
+      await tester.ensureVisible(card('Little fox'));
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(card('Little fox'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(sliderOf('Pet size'), findsOneWidget);
@@ -237,6 +235,8 @@ void main() {
         find.text('Animated background', skipOffstage: false),
         findsNothing,
       );
+      await tester.ensureVisible(card('Little fox'));
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(card('Little fox'));
       await tester.pump(const Duration(milliseconds: 500));
       final row = tester.widget<SwitchListTile>(
@@ -258,6 +258,65 @@ void main() {
     }
   });
 
+  group('two groups: "Pets" first, then "Balls" (plan 004, HU-01)', () {
+    for (final (locale, pets, balls) in [
+      (const Locale('en'), 'Pets', 'Balls'),
+      (const Locale('es'), 'Mascotas', 'Bolas'),
+    ]) {
+      testWidgets('${locale.languageCode}: each title is a heading, above '
+          'its own cards', (tester) async {
+        final handle = tester.ensureSemantics();
+        await openThemes(tester, locale: locale);
+        final names = locale.languageCode == 'en' ? english : spanish;
+        final petsTitle = tester.getRect(find.text(pets));
+        final ballsTitle = tester.getRect(find.text(balls));
+        final fox = tester.getRect(card(names[0]));
+        final bunny = tester.getRect(card(names[1]));
+        final firstBall = tester.getRect(card(names[2]));
+        expect(petsTitle.bottom, lessThanOrEqualTo(fox.top));
+        expect(ballsTitle.top, greaterThanOrEqualTo(bunny.bottom));
+        expect(ballsTitle.bottom, lessThanOrEqualTo(firstBall.top));
+        for (final title in [pets, balls]) {
+          expect(
+            tester.getSemantics(find.text(title)),
+            isSemantics(label: title, isHeader: true),
+            reason: title,
+          );
+        }
+        handle.dispose();
+      });
+    }
+
+    testWidgets('Tab goes from the last pet to the first ball: the titles '
+        'are not stops', (tester) async {
+      await openThemes(tester);
+      await tabTo(tester, card('Little bunny'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      var inside = false;
+      focused.visitAncestorElements((ancestor) {
+        inside = ancestor == tester.element(card('Colored balls'));
+        return !inside;
+      });
+      expect(inside, isTrue);
+    });
+
+    for (final size in [compactSize, expandedSize]) {
+      testWidgets('$size at 200 % text: the titles fit', (tester) async {
+        await openThemes(
+          tester,
+          size: size,
+          locale: const Locale('es'),
+          textScale: 2,
+        );
+        expect(find.text('Mascotas'), findsOneWidget);
+        expect(find.text('Bolas'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   group('lists the six themes', () {
     for (final (locale, names) in [
       (const Locale('en'), english),
@@ -269,8 +328,8 @@ void main() {
         await openThemes(tester, locale: locale);
         expect(find.byType(ThemeCard), findsNWidgets(6));
         final rects = [for (final name in names) tester.getRect(card(name))];
-        // Picker order: left to right, then the next row; the fox, then
-        // the bunny, last.
+        // Picker order: left to right, then the next row; the pets (the
+        // fox, then the bunny) first, the balls after them.
         expect(rects[0].top, rects[1].top);
         expect(rects[0].left, lessThan(rects[1].left));
         expect(rects[2].top, greaterThan(rects[0].bottom - 1));
@@ -288,14 +347,14 @@ void main() {
       final preview = tester
           .widgetList<CustomPaint>(
             find.descendant(
-              of: card(english[i]),
+              of: card(englishBalls[i]),
               matching: find.byType(CustomPaint),
             ),
           )
           .map((paint) => paint.painter)
           .whereType<ThemePreviewPainter>()
           .single;
-      expect(preview.skin, same(skin), reason: english[i]);
+      expect(preview.skin, same(skin), reason: englishBalls[i]);
     }
   });
 
@@ -345,6 +404,8 @@ void main() {
       await openThemes(tester);
       expect(find.text('Sensitivity', skipOffstage: false), findsOneWidget);
 
+      await tester.ensureVisible(card('Little fox'));
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(card('Little fox'));
       // The fox never stops moving: no settling.
       await tester.pump(const Duration(milliseconds: 500));
@@ -402,6 +463,8 @@ void main() {
         ballDefaults.copyWith(petSize: 0.45, animatedBackground: false),
       );
       await openThemes(tester);
+      await tester.ensureVisible(card('Little bunny'));
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(card('Little bunny'));
       // The bunny never stops moving: no settling.
       await tester.pump(const Duration(milliseconds: 500));
@@ -496,13 +559,13 @@ void main() {
         final check = find.byIcon(Icons.check_circle_rounded);
         expect(check, findsOneWidget);
         expect(
-          find.descendant(of: card(english[i]), matching: check),
+          find.descendant(of: card(englishBalls[i]), matching: check),
           findsOneWidget,
         );
-        for (final (j, name) in english.indexed) {
+        for (final name in english) {
           expect(
             tester.getSemantics(find.bySemanticsLabel(name)),
-            isSemantics(isSelected: i == j, isButton: true),
+            isSemantics(isSelected: name == englishBalls[i], isButton: true),
             reason: name,
           );
         }
@@ -553,7 +616,7 @@ void main() {
   testWidgets('choosing a theme saves it and the balls change', (tester) async {
     await openThemes(tester);
     // The themes of balls (the fox has its own test).
-    final names = english.sublist(0, BallSkins.all.length);
+    const names = englishBalls;
     for (final (i, skin) in BallSkins.all.reversed.indexed) {
       final target = card(names[names.length - 1 - i]);
       await tester.ensureVisible(target);

@@ -51,6 +51,8 @@
   "settingsSeconds": "{value, plural, =1{1 segundo} other{{value} segundos}}",
   "settingsSectionAnimation": "Animación",
   "settingsTheme": "Tema",
+  "settingsThemePets": "Mascotas",
+  "settingsThemeBalls": "Bolas",
   "settingsSensitivity": "Sensibilidad",
   "settingsAnimatedBackground": "Fondo animado",
   "settingsPetSize": "Tamaño de la mascota",
