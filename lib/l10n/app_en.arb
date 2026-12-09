@@ -162,6 +162,36 @@
       }
     }
   },
+  "settingsSectionStars": "Stars",
+  "@settingsSectionStars": {
+    "description": "Plan 005 HU-02: title of the settings section of the star counter."
+  },
+  "settingsStarsEnabled": "Stars",
+  "@settingsStarsEnabled": {
+    "description": "Plan 005 HU-02: switch that shows the star counter and makes it count."
+  },
+  "settingsStarInterval": "One star every",
+  "@settingsStarInterval": {
+    "description": "Plan 005 HU-02: slider of the minutes of calm per star; its value follows (\"5 min\")."
+  },
+  "settingsMinutesShort": "{value} min",
+  "@settingsMinutesShort": {
+    "description": "Plan 005 HU-02: minutes, shown next to a slider.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMinutes": "{value, plural, =1{1 minute} other{{value} minutes}}",
+  "@settingsMinutes": {
+    "description": "Plan 005 HU-02: screen reader value of a slider in minutes.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "settingsSectionAnimation": "Animation",
   "settingsTheme": "Theme",
   "settingsThemePets": "Pets",

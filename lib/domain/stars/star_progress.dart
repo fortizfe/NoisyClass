@@ -15,9 +15,6 @@ import 'dart:math' as math;
 /// - [breakCalm] (an alert, or one that would have fired) puts the progress
 ///   back to 0 and keeps the stars.
 class StarProgress {
-  /// Five minutes of calm per star unless the settings say otherwise.
-  static const double defaultIntervalSeconds = 300;
-
   /// The most time one sample can add: samples come ~10 times a second.
   static const double maxStepSeconds = 1;
 

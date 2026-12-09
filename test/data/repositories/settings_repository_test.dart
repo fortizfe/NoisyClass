@@ -184,6 +184,33 @@ void main() {
       expect(await stored(), {AppSettings.thresholdKey: 62});
     });
 
+    test('saved: what the device holds; it moves with update and reset, '
+        'never with preview (plan 005, HU-02)', () async {
+      useStore({AppSettings.starIntervalMinutesKey: 8});
+      final repository = await SettingsRepository.load();
+      expect(repository.saved.value.starIntervalMinutes, 8);
+      final heard = <int>[];
+      repository.saved.addListener(
+        () => heard.add(repository.saved.value.starIntervalMinutes),
+      );
+
+      repository
+        ..preview(repository.settings.copyWith(starIntervalMinutes: 9))
+        ..preview(repository.settings.copyWith(starIntervalMinutes: 10));
+      expect(heard, isEmpty);
+      expect(repository.saved.value.starIntervalMinutes, 8);
+
+      await repository.update(repository.settings);
+      expect(heard, [10]);
+
+      await repository.update(repository.settings);
+      expect(heard, [10], reason: 'nothing new to save');
+
+      await repository.reset();
+      expect(heard, [10, 5]);
+      repository.dispose();
+    });
+
     test('only the changed keys are written', () async {
       useStore({AppSettings.thresholdKey: 70});
       final repository = await SettingsRepository.load();

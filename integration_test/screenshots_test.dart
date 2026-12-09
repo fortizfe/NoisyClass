@@ -15,6 +15,7 @@ import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
+import 'package:noisyclass/ui/settings/widgets/star_settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_picker.dart';
 
 import '../test/fakes/fake_alert_sound_player.dart';
@@ -227,6 +228,19 @@ void main() {
           await tester.pump(const Duration(milliseconds: 16));
         }
         await capture(tester, key, 'settings_${layout}_${brightness.name}');
+
+        // The stars (plan 005, HU-02): switch and interval, at the top.
+        await Scrollable.ensureVisible(
+          tester.element(find.byType(StarSettingsSection)),
+        );
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capture(
+          tester,
+          key,
+          'settings_${layout}_${brightness.name}_stars',
+        );
 
         // The theme picker (HU-08): the four themes, the chosen one marked.
         // Its title at the top of the panel, so both rows show.

@@ -24,6 +24,8 @@ class AppSettings {
     this.petSize = 0.3,
     this.animatedBackground = true,
     this.themeMode = AppThemeMode.system,
+    this.starsEnabled = true,
+    this.starIntervalMinutes = 5,
   });
 
   /// Reads stored settings. Tolerant field by field: a value of the wrong
@@ -72,6 +74,14 @@ class AppSettings {
           _bool(map[animatedBackgroundKey]) ?? defaults.animatedBackground,
       themeMode:
           _enum(AppThemeMode.values, map[themeModeKey]) ?? defaults.themeMode,
+      starsEnabled: _bool(map[starsEnabledKey]) ?? defaults.starsEnabled,
+      starIntervalMinutes:
+          _int(
+            map[starIntervalMinutesKey],
+            minStarIntervalMinutes,
+            maxStarIntervalMinutes,
+          ) ??
+          defaults.starIntervalMinutes,
     );
   }
 
@@ -91,6 +101,8 @@ class AppSettings {
   static const double minPetSize = 0.2;
   static const double maxPetSize = 0.6;
   static const double petSizeStep = 0.05;
+  static const int minStarIntervalMinutes = 1;
+  static const int maxStarIntervalMinutes = 30;
 
   static const String thresholdKey = 'nc.threshold';
   static const String sensitivityKey = 'nc.sensitivity';
@@ -107,6 +119,8 @@ class AppSettings {
   static const String petSizeKey = 'nc.foxSize';
   static const String animatedBackgroundKey = 'nc.animatedBackground';
   static const String themeModeKey = 'nc.themeMode';
+  static const String starsEnabledKey = 'nc.starsEnabled';
+  static const String starIntervalMinutesKey = 'nc.starIntervalMinutes';
 
   /// Alert threshold, 0–100.
   final int threshold;
@@ -145,6 +159,12 @@ class AppSettings {
   /// Light, dark or the system's look (plan 002, HU-05).
   final AppThemeMode themeMode;
 
+  /// The star counter is shown and counts (plan 005, HU-02).
+  final bool starsEnabled;
+
+  /// Minutes of calm per star, 1–30 (plan 005, HU-02).
+  final int starIntervalMinutes;
+
   /// The settings with the given fields changed. [ballCount] and
   /// [inputDeviceId] are functions so they can be set back to null
   /// (automatic, default microphone): `copyWith(ballCount: () => null)`.
@@ -163,6 +183,8 @@ class AppSettings {
     double? petSize,
     bool? animatedBackground,
     AppThemeMode? themeMode,
+    bool? starsEnabled,
+    int? starIntervalMinutes,
   }) => AppSettings(
     threshold: threshold ?? this.threshold,
     sensitivity: sensitivity ?? this.sensitivity,
@@ -178,6 +200,8 @@ class AppSettings {
     petSize: petSize ?? this.petSize,
     animatedBackground: animatedBackground ?? this.animatedBackground,
     themeMode: themeMode ?? this.themeMode,
+    starsEnabled: starsEnabled ?? this.starsEnabled,
+    starIntervalMinutes: starIntervalMinutes ?? this.starIntervalMinutes,
   );
 
   Map<String, Object?> toMap() => {
@@ -195,6 +219,8 @@ class AppSettings {
     petSizeKey: petSize,
     animatedBackgroundKey: animatedBackground,
     themeModeKey: themeMode.name,
+    starsEnabledKey: starsEnabled,
+    starIntervalMinutesKey: starIntervalMinutes,
   };
 
   @override
@@ -213,7 +239,9 @@ class AppSettings {
       other.language == language &&
       other.petSize == petSize &&
       other.animatedBackground == animatedBackground &&
-      other.themeMode == themeMode;
+      other.themeMode == themeMode &&
+      other.starsEnabled == starsEnabled &&
+      other.starIntervalMinutes == starIntervalMinutes;
 
   @override
   int get hashCode => Object.hash(
@@ -231,6 +259,8 @@ class AppSettings {
     petSize,
     animatedBackground,
     themeMode,
+    starsEnabled,
+    starIntervalMinutes,
   );
 
   @override

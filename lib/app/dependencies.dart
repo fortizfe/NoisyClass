@@ -37,6 +37,7 @@ class AppDependencies extends StatelessWidget {
     required this.child,
     this.screenAwake,
     this.fullscreen,
+    this.starsClock,
     super.key,
   });
 
@@ -55,6 +56,9 @@ class AppDependencies extends StatelessWidget {
   /// The alert sounds.
   final AlertSoundPlayer sounds;
   // /HU-04
+
+  /// The stars' clock in seconds (plan 005). Null: a real stopwatch.
+  final double Function()? starsClock;
   final Widget child;
 
   @override
@@ -113,6 +117,8 @@ class AppDependencies extends StatelessWidget {
           create: (context) => StarsViewModel(
             listening: context.read<ListeningViewModel>(),
             alert: context.read<AlertViewModel>(),
+            settings: context.read<SettingsRepository>(),
+            clock: starsClock,
           ),
         ),
         // The pets of the pet themes (HU-13, plans 003 and 004), from the

@@ -13,4 +13,11 @@
 - [x] **T01.10** Integración `stars_test.dart`; capturas; README y este plan (la guía de docentes aún no existe: HU-12 del plan 001).
 
 ## HU-02 — Ajustes de estrellas
-- [ ] Pendiente de diseño al terminar HU-01.
+- [x] T02.1 `AppSettings`: `starsEnabled`, `starIntervalMinutes` (1–30, 5), claves `nc.*`, lectura tolerante (test primero).
+- [x] T02.2 `SettingsRepository.saved` (cambia con `update`/`reset`, no con `preview`).
+- [x] T02.3 `StarsViewModel` lee los ajustes guardados: intervalo, apagar/encender, cambio de intervalo reinicia el progreso.
+- [x] T02.4 `SettingsViewModel.setStarsEnabled` / `setStarIntervalMinutes`.
+- [x] T02.5 `StarSettingsSection` + textos ES/EN; en el panel tras «Aviso».
+- [x] T02.6 Contador oculto con las estrellas apagadas (compacto y expandido).
+- [x] T02.7 integration_test: cambiar el intervalo y apagar/encender.
+- [x] T02.8 README y guía de docentes; capturas en el PR.

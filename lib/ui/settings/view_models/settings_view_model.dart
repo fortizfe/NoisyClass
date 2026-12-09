@@ -111,6 +111,22 @@ class SettingsViewModel extends ChangeNotifier {
     save: save,
   );
 
+  /// The star counter shown and counting, or hidden (plan 005, HU-02).
+  Future<void> setStarsEnabled(bool value) =>
+      _update(settings.copyWith(starsEnabled: value));
+
+  /// Minutes of calm per star, 1–30, whole minutes (plan 005, HU-02).
+  Future<void> setStarIntervalMinutes(double value, {bool save = true}) =>
+      _update(
+        settings.copyWith(
+          starIntervalMinutes: value.round().clamp(
+            AppSettings.minStarIntervalMinutes,
+            AppSettings.maxStarIntervalMinutes,
+          ),
+        ),
+        save: save,
+      );
+
   Future<void> setTheme(BallThemeId value) =>
       _update(settings.copyWith(themeId: value));
 

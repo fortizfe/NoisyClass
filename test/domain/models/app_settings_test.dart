@@ -21,6 +21,8 @@ void main() {
     petSize: 0.45,
     animatedBackground: false,
     themeMode: AppThemeMode.dark,
+    starsEnabled: false,
+    starIntervalMinutes: 12,
   );
 
   test('defaults of the plan', () {
@@ -39,6 +41,9 @@ void main() {
     expect(settings.petSize, 0.3);
     expect(settings.animatedBackground, isTrue);
     expect(settings.themeMode, AppThemeMode.system);
+    // Plan 005, HU-02.
+    expect(settings.starsEnabled, isTrue);
+    expect(settings.starIntervalMinutes, 5);
   });
 
   test('every enum of the plan', () {
@@ -105,6 +110,8 @@ void main() {
       'nc.foxSize': 0.45,
       'nc.animatedBackground': false,
       'nc.themeMode': 'dark',
+      'nc.starsEnabled': false,
+      'nc.starIntervalMinutes': 12,
     });
   });
 
@@ -129,6 +136,8 @@ void main() {
       'nc.foxSize': ['0.3', 0.15, 0.65, true],
       'nc.animatedBackground': ['false', 0, 1.0],
       'nc.themeMode': ['night', 1, true, null],
+      'nc.starsEnabled': ['true', 1, null],
+      'nc.starIntervalMinutes': ['5', 0, 31, 5.5, true, null],
     };
     final defaults = const AppSettings().toMap();
 
@@ -216,6 +225,16 @@ void main() {
         [100, 2.0, 250, 10, 30],
       );
     });
+
+    test('a star every 1 to 30 minutes (plan 005, HU-02)', () {
+      for (final minutes in [1, 30]) {
+        expect(
+          AppSettings.fromMap({'nc.starIntervalMinutes': minutes})
+              .starIntervalMinutes,
+          minutes,
+        );
+      }
+    });
   });
 
   group('copyWith', () {
@@ -226,6 +245,9 @@ void main() {
       );
       expect(changed.petSize, 0.45);
       expect(custom.copyWith(petSize: 0.6).petSize, 0.6);
+      expect(custom.copyWith(starsEnabled: true).starsEnabled, isTrue);
+      expect(custom.copyWith(starIntervalMinutes: 3).starIntervalMinutes, 3);
+      expect(changed.starIntervalMinutes, 12);
       expect(changed.threshold, 40);
       expect(changed.themeId, BallThemeId.faces);
       expect(

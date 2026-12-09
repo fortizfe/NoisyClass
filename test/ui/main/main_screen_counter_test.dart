@@ -71,6 +71,7 @@ void main() {
       listening: listening(),
       playground: playground(),
       alert: alert(),
+      settings: settings,
       size: size,
       brightness: brightness,
     );
@@ -141,6 +142,24 @@ void main() {
     expect(find.text('Stars'), findsOneWidget);
     expect(find.text('Reset'), findsNWidgets(2));
   });
+
+  for (final (name, size) in [
+    ('compact', compactSize),
+    ('expanded', expandedSize),
+  ]) {
+    testWidgets('$name: stars off hides their counter, the alerts stay; on '
+        'again it comes back (plan 005, HU-02)', (tester) async {
+      await settings.update(settings.settings.copyWith(starsEnabled: false));
+      await pumpMain(tester, size: size);
+      expect(find.byType(StarCounter), findsNothing);
+      expect(find.byType(AlertCounter), findsOneWidget);
+      expect(find.text('Reset stars'), findsNothing);
+
+      await settings.update(settings.settings.copyWith(starsEnabled: true));
+      await tester.pump();
+      expect(find.byType(StarCounter), findsOneWidget);
+    });
+  }
 
   for (final size in [compactSize, expandedSize]) {
     testWidgets('at $size it never covers the balls or the alert, and the '

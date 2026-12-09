@@ -26,6 +26,7 @@ import 'package:noisyclass/ui/settings/widgets/reset_settings_button.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
+import 'package:noisyclass/ui/stars/widgets/star_counter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -211,6 +212,9 @@ void main() {
         'Pause': sliderOf('Pause between alerts'),
         // The sounds are one stop too (HU-04).
         'Sound': find.widgetWithText(RadioListTile<AlertSound>, 'Shh'),
+        // Plan 005, HU-02: right after the alert.
+        'Stars': find.widgetWithText(SwitchListTile, 'Stars'),
+        'Star interval': sliderOf('One star every'),
         // One stop per theme, in picker order (HU-08), the pets first (plan
         // 004, HU-01): the fox (HU-13), the bunny (plan 003) and the
         // elephant (plan 004, HU-02). The group titles are not stops.
@@ -295,6 +299,10 @@ void main() {
       expect(
         tester.getSemantics(sliderOf('Pause between alerts')),
         isSemantics(value: '5 seconds'),
+      );
+      expect(
+        tester.getSemantics(sliderOf('One star every')),
+        isSemantics(label: 'One star every', value: '5 minutes'),
       );
     });
 
@@ -416,6 +424,101 @@ void main() {
     expect(sliderOf('Pause between alerts'), findsNothing);
     expect(find.byType(RadioListTile<AlertSound>), findsNothing);
     expect(sliderOf('Threshold'), findsOneWidget);
+  });
+
+  group('stars (plan 005, HU-02)', () {
+    Finder starsSwitch() => find.widgetWithText(SwitchListTile, 'Stars');
+
+    testWidgets('a Stars section after the alert: on, a star every 5 min', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      // The section title, in capitals, and the switch.
+      expect(
+        find.descendant(
+          of: find.byType(SettingsPanel),
+          matching: find.text('STARS'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.widget<SwitchListTile>(starsSwitch()).value, isTrue);
+      expect(sliderOf('One star every'), findsOneWidget);
+      expect(find.text('5 min'), findsOneWidget);
+      expect(
+        tester.getTopLeft(starsSwitch()).dy,
+        greaterThan(tester.getTopLeft(sliderOf('Pause between alerts')).dy),
+      );
+    });
+
+    testWidgets('1 to 30 minutes, one step each; read with its plural', (
+      tester,
+    ) async {
+      await settings.update(settings.settings.copyWith(starIntervalMinutes: 2));
+      await openSettings(tester);
+      await tabTo(tester, sliderOf('One star every'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect(settings.settings.starIntervalMinutes, 1);
+      expect(find.text('1 min'), findsOneWidget);
+      expect(
+        tester.getSemantics(sliderOf('One star every')),
+        isSemantics(value: '1 minute'),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect(settings.settings.starIntervalMinutes, 1);
+      final slider = tester.widget<Slider>(sliderOf('One star every'));
+      expect([slider.min, slider.max, slider.divisions], [1, 30, 29]);
+    });
+
+    testWidgets('off hides the slider, and the counter on the main screen', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      await tester.ensureVisible(starsSwitch());
+      await tester.tap(starsSwitch());
+      await tester.pumpAndSettle();
+      expect(settings.settings.starsEnabled, isFalse);
+      expect(sliderOf('One star every'), findsNothing);
+      expect(find.byType(StarCounter), findsNothing);
+
+      await tester.tap(starsSwitch());
+      await tester.pumpAndSettle();
+      expect(sliderOf('One star every'), findsOneWidget);
+      expect(find.byType(StarCounter), findsOneWidget);
+    });
+
+    testWidgets('reduced motion: the slider goes at once', (tester) async {
+      await openSettings(tester, disableAnimations: true);
+      await tester.ensureVisible(starsSwitch());
+      await tester.tap(starsSwitch());
+      await tester.pump();
+      expect(sliderOf('One star every'), findsNothing);
+    });
+
+    testWidgets('Spanish: Estrellas — Una estrella cada 5 min, «5 minutos»', (
+      tester,
+    ) async {
+      create();
+      await listening.start();
+      await pumpApp(
+        tester,
+        const MainScreen(),
+        listening: listening,
+        playground: playground,
+        settings: settings,
+        settingsModel: panel,
+        locale: const Locale('es'),
+      );
+      await tester.tap(find.bySemanticsLabel('Ajustes'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(SwitchListTile, 'Estrellas'), findsOneWidget);
+      expect(find.text('Una estrella cada'), findsOneWidget);
+      expect(
+        tester.getSemantics(sliderOf('Una estrella cada')),
+        isSemantics(value: '5 minutos'),
+      );
+    });
   });
 
   group('appearance (plan 002, HU-05)', () {
@@ -808,6 +911,8 @@ void main() {
           threshold: 20,
           alertEnabled: false,
           ballCount: () => 40,
+          starsEnabled: false,
+          starIntervalMinutes: 12,
         ),
       );
       await openSettings(tester);

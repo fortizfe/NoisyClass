@@ -12,6 +12,7 @@ import 'package:noisyclass/ui/settings/widgets/appearance_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/language_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/microphone_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/reset_settings_button.dart';
+import 'package:noisyclass/ui/settings/widgets/star_settings_section.dart';
 import 'package:provider/provider.dart';
 
 /// The content of the settings, the same in the sheet (compact) and the
@@ -85,6 +86,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AlertSettingsSection(viewModel: viewModel),
+          StarSettingsSection(viewModel: viewModel),
           AnimationSettingsSection(viewModel: viewModel),
           MicrophonePicker(viewModel: viewModel),
           AppearancePicker(viewModel: viewModel),

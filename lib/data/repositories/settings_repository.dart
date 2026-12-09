@@ -14,7 +14,8 @@ class SettingsRepository extends ChangeNotifier {
     : this._(initial, preferences: null);
 
   new _(this._settings, {required this._preferences})
-    : _saved = _settings.toMap();
+    : _saved = _settings.toMap(),
+      _savedSettings = ValueNotifier(_settings);
 
   /// Opens the device storage and reads the saved settings. A value of the
   /// wrong type or out of range gives that field its default; a storage
@@ -66,8 +67,14 @@ class SettingsRepository extends ChangeNotifier {
 
   /// What the device holds (as `toMap`): an update writes what differs.
   Map<String, Object?> _saved;
+  final ValueNotifier<AppSettings> _savedSettings;
 
   AppSettings get settings => _settings;
+
+  /// The settings as saved: they change with [update] and [reset], never
+  /// with [preview]. For what must wait until a slider is let go (the
+  /// stars' interval, plan 005, HU-02).
+  ValueListenable<AppSettings> get saved => _savedSettings;
 
   /// Shows [next] at once without writing it (a slider on the move);
   /// the next [update] writes it.
@@ -96,12 +103,14 @@ class SettingsRepository extends ChangeNotifier {
         if (_saved[key] != value) key: value,
     };
     _saved = map;
+    _savedSettings.value = next;
     return await _write(changes);
   }
 
   /// Back to the defaults; the saved values are removed.
   Future<void> reset() async {
     _saved = const AppSettings().toMap();
+    _savedSettings.value = const AppSettings();
     if (_settings != const AppSettings()) {
       _settings = const AppSettings();
       notifyListeners();
@@ -110,6 +119,12 @@ class SettingsRepository extends ChangeNotifier {
     // The defaults already have the fox: the migration must not come back
     // and override the theme chosen after the reset.
     await _markFoxDefaultApplied();
+  }
+
+  @override
+  void dispose() {
+    _savedSettings.dispose();
+    super.dispose();
   }
 
   Future<void> _markFoxDefaultApplied() =>

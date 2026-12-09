@@ -8,32 +8,37 @@ import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
 import 'package:noisyclass/ui/stars/view_models/stars_view_model.dart';
 import 'package:noisyclass/ui/stars/widgets/star_counter.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 
 import '../test/fakes/fake_alert_sound_player.dart';
+import '../test/fakes/fake_clock.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 
-/// Plan 005, HU-01 end to end, in real time: the stars are wired to the
-/// microphone and the alert. Earning a star takes 5 minutes; the widget
-/// and view model tests earn them with a fake clock.
+/// Plan 005 end to end. HU-01 in real time: the stars are wired to the
+/// microphone and the alert. HU-02 with the app's stars clock moved by
+/// hand: the interval from the settings earns a star in seconds.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   /// The app, from the start screen to listening.
   Future<AppLocalizations> open(
     WidgetTester tester,
-    FakeMicrophoneService microphone,
-  ) async {
+    FakeMicrophoneService microphone, {
+    FakeClock? clock,
+  }) async {
     await tester.pumpWidget(
       App(
         sounds: FakeAlertSoundPlayer(),
         microphone: microphone,
         tilt: FakeTiltService(),
+        starsClock: clock?.call,
         // Short times so the alert fires quickly.
         settings: SettingsRepository(
           initial: const AppSettings(
@@ -120,6 +125,91 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, FakeMicrophoneService());
     expect(starText('0'), findsOneWidget);
+    expect(stars(tester).progress.value, 0);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HU-02: a star every minute from the settings; a new interval '
+      'empties the progress; off hides the counter, on brings back the '
+      'stars of the session', (tester) async {
+    final microphone = FakeMicrophoneService();
+    final clock = FakeClock();
+    final l10n = await open(tester, microphone, clock: clock);
+
+    /// [seconds] of calm on the stars clock, one sample per second.
+    Future<void> calm(int seconds) async {
+      for (var i = 0; i < seconds; i++) {
+        clock.advance(1);
+        microphone.emit(silentPcm());
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    Future<void> openSettings() async {
+      await tester.ensureVisible(find.bySemanticsLabel(l10n.settingsTitle));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(l10n.settingsTitle).first);
+      await settle(tester);
+      expect(find.byType(SettingsPanel), findsOneWidget);
+    }
+
+    Future<void> closeSettings() async {
+      await tester.tap(find.text(l10n.settingsClose));
+      await settle(tester);
+      expect(find.byType(SettingsPanel), findsNothing);
+    }
+
+    final interval = find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) =>
+            widget is SettingsSliderRow &&
+            widget.label == l10n.settingsStarInterval,
+      ),
+      matching: find.byType(Slider),
+    );
+    final starsSwitch = find.widgetWithText(
+      SwitchListTile,
+      l10n.settingsStarsEnabled,
+    );
+
+    // 1 minute.
+    await openSettings();
+    await tester.ensureVisible(interval);
+    await tester.drag(interval, const Offset(-1000, 0));
+    await settle(tester);
+    await closeSettings();
+    expect(stars(tester).intervalSeconds, 60);
+
+    await calm(61);
+    expect(stars(tester).stars, 1);
+    expect(starText('1'), findsOneWidget);
+
+    // Half way, then a longer interval: the progress goes back to 0.
+    await calm(30);
+    expect(stars(tester).progress.value, greaterThan(0.4));
+    await openSettings();
+    await tester.ensureVisible(interval);
+    await tester.drag(interval, const Offset(1000, 0));
+    await settle(tester);
+    expect(stars(tester).intervalSeconds, 30 * 60);
+    expect(stars(tester).progress.value, 0);
+    expect(stars(tester).stars, 1);
+
+    // Off: no counter, no time.
+    await tester.ensureVisible(starsSwitch);
+    await tester.tap(starsSwitch);
+    await settle(tester);
+    await closeSettings();
+    expect(find.byType(StarCounter), findsNothing);
+    await calm(10);
+
+    // On again: the star of this session, from 0.
+    await openSettings();
+    await tester.ensureVisible(starsSwitch);
+    await tester.tap(starsSwitch);
+    await settle(tester);
+    await closeSettings();
+    expect(starText('1'), findsOneWidget);
     expect(stars(tester).progress.value, 0);
     await tester.pumpWidget(const SizedBox());
   });

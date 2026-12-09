@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/stars/star_progress.dart';
 import 'package:noisyclass/domain/time/stopwatch_clock.dart';
@@ -7,6 +9,11 @@ import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 
 /// The stars of this session (plan 005, HU-01): one for each
 /// [intervalSeconds] of listening without an alert. Never saved.
+///
+/// The interval and the on/off switch are the saved settings (HU-02,
+/// [SettingsRepository.saved]): a slider on the move changes nothing, a new
+/// interval once let go puts the progress back to 0. Off, no time passes
+/// and the progress is 0; the stars of the session stay for when it is on.
 ///
 /// Time passes with the level samples, which only come while listening:
 /// with the microphone off or lost the progress waits. An alert, or one
@@ -17,23 +24,29 @@ import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 /// speaks on every sample by itself, so the counter does not rebuild.
 class StarsViewModel extends ChangeNotifier {
   /// [clock] gives the instant of each sample in seconds (by default, a
-  /// stopwatch started now).
+  /// stopwatch started now). [secondsPerMinute] is shorter in tests only.
   new({
     required ListeningViewModel listening,
     required AlertViewModel alert,
+    required SettingsRepository settings,
     double Function()? clock,
-    this.intervalSeconds = StarProgress.defaultIntervalSeconds,
+    this.secondsPerMinute = 60,
   }) : _listening = listening,
        _alert = alert,
+       _settings = settings.saved,
        _clock = clock ?? stopwatchClock() {
     _seenNoise = alert.noiseSerial;
+    _applied = _settings.value;
     listening.level.addListener(_onSample);
     listening.addListener(_onListening);
     alert.addListener(_onAlert);
+    _settings.addListener(_onSettings);
   }
 
   final ListeningViewModel _listening;
   final AlertViewModel _alert;
+  final ValueListenable<AppSettings> _settings;
+  late AppSettings _applied;
   final double Function() _clock;
   final StarProgress _stars = StarProgress();
   final ValueNotifier<double> _progress = ValueNotifier(0);
@@ -41,8 +54,13 @@ class StarsViewModel extends ChangeNotifier {
   int _starSerial = 0;
   bool _started = false;
 
-  /// Calm seconds per star.
-  final double intervalSeconds;
+  final double secondsPerMinute;
+
+  /// Calm seconds per star: the saved interval.
+  double get intervalSeconds => _applied.starIntervalMinutes * secondsPerMinute;
+
+  /// The counter is shown and counts.
+  bool get enabled => _applied.starsEnabled;
 
   /// Stars since the app opened or the last [reset].
   int get stars => _stars.stars;
@@ -69,7 +87,7 @@ class StarsViewModel extends ChangeNotifier {
   }
 
   void _onSample() {
-    if (_listening.status != ListeningStatus.listening) {
+    if (!enabled || _listening.status != ListeningStatus.listening) {
       _stars.pause();
       return;
     }
@@ -92,8 +110,20 @@ class StarsViewModel extends ChangeNotifier {
     _progress.value = 0;
   }
 
+  void _onSettings() {
+    final previous = _applied;
+    _applied = _settings.value;
+    if (previous.starIntervalMinutes != _applied.starIntervalMinutes ||
+        previous.starsEnabled != _applied.starsEnabled) {
+      _stars.breakCalm();
+      _progress.value = 0;
+    }
+    if (previous.starsEnabled != _applied.starsEnabled) notifyListeners();
+  }
+
   @override
   void dispose() {
+    _settings.removeListener(_onSettings);
     _listening.level.removeListener(_onSample);
     _listening.removeListener(_onListening);
     _alert.removeListener(_onAlert);

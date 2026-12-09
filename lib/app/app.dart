@@ -25,6 +25,7 @@ class App extends StatelessWidget {
     required this.sounds,
     this.screenAwake,
     this.fullscreen,
+    this.starsClock,
     super.key,
   });
 
@@ -37,6 +38,10 @@ class App extends StatelessWidget {
   final FullscreenService? fullscreen;
   final AlertSoundPlayer sounds;
 
+  /// The stars' clock in seconds (plan 005). Null: a real stopwatch
+  /// (integration tests earn stars without waiting minutes).
+  final double Function()? starsClock;
+
   @override
   Widget build(BuildContext context) {
     return AppDependencies(
@@ -46,6 +51,7 @@ class App extends StatelessWidget {
       screenAwake: screenAwake,
       fullscreen: fullscreen,
       sounds: sounds,
+      starsClock: starsClock,
       child: Selector<SettingsRepository, (AppLanguage, bool, AppThemeMode)>(
         selector: (_, settings) => (
           settings.settings.language,
