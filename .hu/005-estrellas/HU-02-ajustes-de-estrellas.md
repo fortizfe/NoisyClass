@@ -88,11 +88,11 @@ Bloqueada por: HU-01 (el contador que se configura) · Bloquea a: —
 - Documentación: README, guía de docentes (tabla de ajustes), `specs/`.
 
 ## Definition of Done
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Buenas prácticas exigidas cumplidas y revisadas
-- [ ] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
-- [ ] Documentación actualizada
-- [ ] Capturas de la sección en compacto y expandido en el PR
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Buenas prácticas exigidas cumplidas y revisadas
+- [x] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
+- [x] Documentación actualizada
+- [x] Capturas de la sección en compacto y expandido en el PR
 
 ## Fuera de alcance
 - Intervalos por debajo de 1 minuto o con segundos: si se pide.

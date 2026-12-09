@@ -123,11 +123,11 @@ Bloqueada por: — · Bloquea a: HU-02 (los ajustes configuran este contador)
 - Documentación: README (funcionalidades), guía de docentes, `specs/005-estrellas/`.
 
 ## Definition of Done
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Buenas prácticas exigidas cumplidas y revisadas
-- [ ] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
-- [ ] Documentación actualizada
-- [ ] Capturas compacto y expandido, claro y oscuro, en el PR
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Buenas prácticas exigidas cumplidas y revisadas
+- [x] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
+- [x] Documentación actualizada
+- [x] Capturas compacto y expandido, claro y oscuro, en el PR
 
 ## Fuera de alcance
 - Configurar o apagar el contador: HU-02.
