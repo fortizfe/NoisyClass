@@ -39,6 +39,7 @@ class StarsViewModel extends ChangeNotifier {
   final ValueNotifier<double> _progress = ValueNotifier(0);
   late int _seenNoise;
   int _starSerial = 0;
+  bool _started = false;
 
   /// Calm seconds per star.
   final double intervalSeconds;
@@ -53,13 +54,16 @@ class StarsViewModel extends ChangeNotifier {
   /// The way to the next star, 0–1.
   ValueListenable<double> get progress => _progress;
 
-  /// Something to reset: stars or progress.
-  bool get canReset => stars > 0 || _stars.elapsedSeconds > 0;
+  /// Something to reset: from the first calm moment until a [reset]. An
+  /// alert that empties the progress does not turn it off (Reset would
+  /// blink off and lose the keyboard focus).
+  bool get canReset => _started;
 
   /// Stars and progress back to 0 (after the user confirms).
   void reset() {
     if (!canReset) return;
     _stars.reset();
+    _started = false;
     _progress.value = 0;
     notifyListeners();
   }
@@ -72,6 +76,7 @@ class StarsViewModel extends ChangeNotifier {
     final couldReset = canReset;
     final earned = _stars.tick(_clock(), intervalSeconds: intervalSeconds);
     _starSerial += earned;
+    _started = _started || _stars.elapsedSeconds > 0 || earned > 0;
     _progress.value = _stars.fraction(intervalSeconds);
     if (earned > 0 || canReset != couldReset) notifyListeners();
   }
@@ -83,10 +88,8 @@ class StarsViewModel extends ChangeNotifier {
   void _onAlert() {
     if (_alert.noiseSerial == _seenNoise) return;
     _seenNoise = _alert.noiseSerial;
-    final couldReset = canReset;
     _stars.breakCalm();
     _progress.value = 0;
-    if (canReset != couldReset) notifyListeners();
   }
 
   @override

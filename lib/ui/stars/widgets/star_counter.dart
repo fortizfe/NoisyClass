@@ -15,9 +15,10 @@ import 'package:provider/provider.dart';
 /// "★ Stars 2" and a labelled "Reset". Reset is disabled with no stars and
 /// no progress.
 ///
-/// Each new star is announced once ("New star! 2 stars"); the reading
-/// "Stars: N" is a live region for Android and the web. Nothing is
-/// announced at 0 or on a reset.
+/// Each new star is announced once ("New star! 2 stars"): by
+/// [AnnounceOnChange] on iOS and the desktops, by a live region of its own
+/// on Android and the web. That region is empty at 0 and after a reset, so
+/// nothing is said then; the reading "Stars: N" is never live.
 class StarCounter extends StatelessWidget {
   const new({this.showLabel = false, super.key});
 
@@ -32,8 +33,9 @@ class StarCounter extends StatelessWidget {
         .select<StarsViewModel, (int, int, bool)>(
           (s) => (s.stars, s.starSerial, s.canReset),
         );
-    return AnnounceOnChange(
-      message: l10n.starCounterEarned(stars),
+    final earned = l10n.starCounterEarned(stars);
+    final counter = AnnounceOnChange(
+      message: earned,
       trigger: serial,
       announceOnAppear: false,
       child: SessionCounter(
@@ -41,7 +43,6 @@ class StarCounter extends StatelessWidget {
         canReset: canReset,
         onReset: model.reset,
         showLabel: showLabel,
-        liveRegion: true,
         leading: StarBadge(progress: model.progress, serial: serial),
         leadingWidth: AppSpacing.starBadge,
         texts: SessionCounterTexts(
@@ -54,6 +55,25 @@ class StarCounter extends StatelessWidget {
           resetConfirm: l10n.starCounterResetConfirm,
         ),
       ),
+    );
+    return Stack(
+      children: [
+        counter,
+        // Android and the web speak a live region when its text changes:
+        // "New star! N stars", or nothing at 0. A point in the corner, so
+        // touch exploration never lands on it instead of the counter.
+        Positioned(
+          left: 0,
+          top: 0,
+          width: 1,
+          height: 1,
+          child: Semantics(
+            liveRegion: true,
+            label: stars > 0 ? earned : '',
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ],
     );
   }
 }

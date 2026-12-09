@@ -203,17 +203,34 @@ void main() {
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
 
-    testWidgets('the reading is a live region (Android and web speak it)', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await pumpCounter(tester);
-      expect(
-        tester.getSemantics(find.text('0')),
-        isSemantics(label: 'Stars: 0', isLiveRegion: true),
-      );
-      handle.dispose();
-    });
+    testWidgets(
+      'Android and web: a live region says "New star! N stars", never '
+      '"Stars: N", and empties at 0 and on a reset',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        final live = find.semantics.byPredicate(
+          (node) => node.flagsCollection.isLiveRegion,
+        );
+        List<String> liveLabels() =>
+            live.evaluate().map((node) => node.label).toList();
+        await pumpCounter(tester);
+        expect(
+          tester.getSemantics(find.text('0')),
+          isSemantics(label: 'Stars: 0', isLiveRegion: false),
+        );
+        expect(liveLabels(), everyElement(isEmpty));
+        await earn(tester, 2);
+        await tester.pumpAndSettle();
+        expect(liveLabels(), ['New star! 2 stars']);
+        await tester.tap(resetButton());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Reset').last);
+        await tester.pumpAndSettle();
+        expect(liveLabels(), everyElement(isEmpty));
+        handle.dispose();
+      },
+      variant: const TargetPlatformVariant({TargetPlatform.android}),
+    );
 
     testWidgets('speaks Spanish', (tester) async {
       await pumpCounter(
@@ -240,6 +257,18 @@ void main() {
       expect(tester.hasRunningAnimations, isTrue);
       await tester.pump(const Duration(seconds: 1));
       expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('reduced motion: the ring moves in steps, not with every '
+        'sample', (tester) async {
+      await pumpCounter(tester, disableAnimations: true);
+      expect(ring(tester).steps, StarRingPainter.reducedMotionSteps);
+      // 0.1 s of a 2 s interval: under one step of 12.
+      await calm(tester, 0.2);
+      expect(ring(tester).progress.value, greaterThan(0));
+      expect(ring(tester).shownFraction, 0);
+      await pumpCounter(tester);
+      expect(ring(tester).steps, isNull);
     });
 
     testWidgets('reduced motion: the number changes, nothing moves', (
@@ -334,6 +363,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
+  });
+
+  test('in steps, the ring shows only the whole steps done', () {
+    final progress = ValueNotifier<double>(0.2);
+    StarRingPainter painter({int? steps}) => StarRingPainter(
+      progress: progress,
+      track: const Color(0xFF000000),
+      color: const Color(0xFFFFFFFF),
+      strokeWidth: 3,
+      steps: steps,
+    );
+    expect(painter().shownFraction, 0.2);
+    expect(painter(steps: 12).shownFraction, closeTo(2 / 12, 1e-9));
+    progress.value = 1;
+    expect(painter(steps: 12).shownFraction, 1);
+    progress.dispose();
   });
 
   test('the ring repaints when its progress changes', () {

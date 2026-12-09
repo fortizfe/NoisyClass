@@ -22,7 +22,7 @@ import 'package:noisyclass/ui/core/widgets/session_counter_texts.dart';
 /// Reset is disabled while [canReset] is false.
 ///
 /// Screen readers hear [SessionCounterTexts.semantics] when they reach it;
-/// unless [liveRegion], it never announces itself when it changes.
+/// it is not a live region and never announces itself when it changes.
 class SessionCounter extends StatefulWidget {
   const new({
     required this.count,
@@ -31,7 +31,6 @@ class SessionCounter extends StatefulWidget {
     required this.texts,
     this.leading,
     this.leadingWidth = 0,
-    this.liveRegion = false,
     this.showLabel = false,
     super.key,
   });
@@ -46,10 +45,6 @@ class SessionCounter extends StatefulWidget {
   /// Before the number (the stars' badge), [leadingWidth] wide.
   final Widget? leading;
   final double leadingWidth;
-
-  /// The reading is a live region: Android and web speak it when it
-  /// changes (the stars, plan 005).
-  final bool liveRegion;
 
   /// Expanded layout: long label and labelled reset button.
   final bool showLabel;
@@ -202,7 +197,6 @@ class _SessionCounterState extends State<SessionCounter> {
     );
     return Semantics(
       container: true,
-      liveRegion: widget.liveRegion,
       label: texts.semantics,
       excludeSemantics: true,
       child: leading == null

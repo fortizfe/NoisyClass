@@ -178,17 +178,17 @@ void main() {
     }),
   );
 
-  testWidgets('Android: the live regions are the alert and the stars, whose '
-      'text an alert does not change', (tester) async {
+  testWidgets('Android: the alert is the only live region that speaks; the '
+      "stars' one is empty until a new star", (tester) async {
     final handle = tester.ensureSemantics();
     await pumpMain(tester);
     await shout(tester);
     final live = find.semantics.byPredicate(
       (node) => node.flagsCollection.isLiveRegion,
     );
-    expect(live, findsExactly(2));
-    expect(find.semantics.byLabel('Stars: 0'), findsOne);
-    expect(live.evaluate().map((node) => node.label), contains('Stars: 0'));
+    final labels = live.evaluate().map((node) => node.label).toList();
+    expect(labels.where((label) => label.isNotEmpty), hasLength(1));
+    expect(labels, everyElement(isNot(contains('Stars'))));
     expect(defaultTargetPlatform, TargetPlatform.android);
     handle.dispose();
   });

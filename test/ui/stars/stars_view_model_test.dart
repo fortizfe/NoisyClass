@@ -127,6 +127,18 @@ void main() {
     },
   );
 
+  test('an alert with no stars yet keeps Reset on (no blink under the '
+      'focus)', () async {
+    await settings.update(const AppSettings(sustainSeconds: 0.5));
+    await sound(3);
+    var heard = 0;
+    stars.addListener(() => heard++);
+    await sound(1, loud: true);
+    expect(alert.alertSerial, 1);
+    expect(stars.canReset, isTrue);
+    expect(heard, 0);
+  });
+
   test('microphone off: the progress stays and no time passes', () async {
     await sound(6);
     await listening.toggleMicrophone();

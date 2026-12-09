@@ -57,10 +57,18 @@ HUs: `.hu/005-estrellas/` · Jira: épica NOISY-28.
   ≥ 3:1 sobre el cristal en claro y oscuro). Al ganar una estrella, un «pop»
   (`MotionTokens.starPop`, escala 1 → `starPopScale` → 1, `starPopCurve`) y
   un halo que se apaga una vez. Con movimiento reducido, nada.
-- Anuncio: `AnnounceOnChange` + `Semantics(liveRegion)` con
-  «¡Nueva estrella! N estrellas» (plural), solo mientras hay estrellas
-  (no se anuncia el 0 ni el reinicio). La lectura enfocable dice
-  «Estrellas: N».
+- Anuncio: `AnnounceOnChange` con «¡Nueva estrella! N estrellas»
+  (plural) en iOS y escritorio, solo con estrellas nuevas
+  (`announceOnAppear: false`). En Android y web, un nodo propio de 1×1 con
+  `liveRegion`, cuyo texto es ese mensaje o vacío a 0 y tras reiniciar: no
+  se dice nada al reiniciar. La lectura enfocable dice «Estrellas: N» y no
+  es live region (review del PR #25).
+- Movimiento reducido: el anillo avanza en 12 pasos por estrella
+  (`StarRingPainter.reducedMotionSteps`, cada 25 s a 5 min), no con cada
+  muestra.
+- `canReset` se enciende con el primer momento de calma y solo se apaga al
+  reiniciar: un aviso a 0 estrellas no hace parpadear Reiniciar ni le quita
+  el foco (review del PR #25).
 - Ubicación (decisión del usuario, 2026-12-09, tras ver que en la barra
   no cabía: a 390 px faltaban 14 px y a 320 px con texto al 200 %, ~70):
   - compacto: `MainCounters`, una cápsula de cristal justo encima de la

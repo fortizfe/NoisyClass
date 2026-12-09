@@ -8,7 +8,8 @@ import 'package:noisyclass/ui/stars/widgets/star_ring_painter.dart';
 
 /// The star inside its progress ring (plan 005, HU-01). When [serial]
 /// grows (a new star) it pops and glows once; with reduced motion it stays
-/// still. Decorative: the counter's reading speaks for it.
+/// still and the ring moves in steps. Decorative: the counter's reading
+/// speaks for it.
 class StarBadge extends StatefulWidget {
   const new({required this.progress, required this.serial, super.key});
 
@@ -71,6 +72,9 @@ class _StarBadgeState extends State<StarBadge>
           track: colors.meterTrackHighContrast,
           color: colors.star,
           strokeWidth: AppSpacing.starRing,
+          steps: isReducedMotion(context)
+              ? StarRingPainter.reducedMotionSteps
+              : null,
         ),
         child: Icon(
           Icons.star_rounded,
