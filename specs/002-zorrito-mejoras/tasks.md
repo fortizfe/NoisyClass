@@ -35,3 +35,12 @@
 - [x] **T04.7 Integration** `fox_theme_test.dart` (aviso → sol triste → calma → sonríe; micro apagado → noche).
 - [x] **T04.8 Docs** README.
 - [x] **T04.9 (manual)** fps en profile (Android de gama media y Chrome).
+
+## HU-05 — Elegir modo claro u oscuro
+- [x] **T05.1 Tests** `app_settings_test.dart`, `settings_view_model_test.dart`, `app_test.dart` (`themeMode` con el sistema claro y oscuro, cambio al momento).
+- [x] **T05.2 Impl.** `AppThemeMode`; `AppSettings.themeMode` (`nc.themeMode`); `setThemeMode`; `App` con `themeMode`.
+- [x] **T05.3 Tests** `settings_panel_test.dart` (sección, Semantics, teclado, español, orden de Tab).
+- [x] **T05.4 Impl.** `AppearancePicker`; ARB ES/EN.
+- [x] **T05.5 Integration** `settings_persistence_test.dart` (Oscuro → reinicio → abre en oscuro).
+- [x] **T05.6 Docs** README, tabla de ajustes de `specs/001`.
+

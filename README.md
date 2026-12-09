@@ -134,6 +134,12 @@ shows two more rows:
 Both values are kept with the other settings, and "Reset settings" brings
 back the defaults.
 
+### Appearance (plan 002, HU-05)
+The **Appearance** section of the settings chooses **System** (the default:
+the app follows the light or dark mode of the device), **Light** or
+**Dark**. The whole app changes at once, the fox's landscape included (day or
+night), and the choice is kept.
+
 ## Tests and quality gates
 
 ```sh

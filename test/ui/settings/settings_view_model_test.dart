@@ -5,6 +5,7 @@ import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/app_theme_mode.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
@@ -78,6 +79,17 @@ void main() {
       expect(settings.settings.foxSize, 0.2);
       await viewModel.setFoxSize(0.9);
       expect(settings.settings.foxSize, 0.6);
+    });
+
+    test('light, dark or the system (plan 002, HU-05)', () async {
+      for (final mode in [
+        AppThemeMode.dark,
+        AppThemeMode.light,
+        AppThemeMode.system,
+      ]) {
+        await viewModel.setThemeMode(mode);
+        expect(settings.settings.themeMode, mode);
+      }
     });
 
     test('animated background on and off (plan 002, HU-04)', () async {

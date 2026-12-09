@@ -8,6 +8,7 @@ import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:noisyclass/ui/settings/widgets/alert_settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/animation_settings_section.dart';
+import 'package:noisyclass/ui/settings/widgets/appearance_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/language_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/microphone_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/reset_settings_button.dart';
@@ -86,6 +87,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
           AlertSettingsSection(viewModel: viewModel),
           AnimationSettingsSection(viewModel: viewModel),
           MicrophonePicker(viewModel: viewModel),
+          AppearancePicker(viewModel: viewModel),
           LanguagePicker(viewModel: viewModel),
           ResetSettingsButton(onReset: viewModel.reset),
         ],

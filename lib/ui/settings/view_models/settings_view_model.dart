@@ -6,6 +6,7 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/app_theme_mode.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/domain/physics/ball_count.dart';
@@ -115,6 +116,10 @@ class SettingsViewModel extends ChangeNotifier {
 
   Future<void> setReduceMotion(bool value) =>
       _update(settings.copyWith(reduceMotion: value));
+
+  /// Light, dark or the system's look (plan 002, HU-05).
+  Future<void> setThemeMode(AppThemeMode value) =>
+      _update(settings.copyWith(themeMode: value));
 
   Future<void> setLanguage(AppLanguage value) =>
       _update(settings.copyWith(language: value));

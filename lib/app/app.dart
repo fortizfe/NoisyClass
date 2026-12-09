@@ -9,6 +9,7 @@ import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/data/services/screen_awake_service.dart';
 import 'package:noisyclass/data/services/tilt_service.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
+import 'package:noisyclass/domain/models/app_theme_mode.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
 import 'package:provider/provider.dart';
@@ -45,14 +46,23 @@ class App extends StatelessWidget {
       screenAwake: screenAwake,
       fullscreen: fullscreen,
       sounds: sounds,
-      child: Selector<SettingsRepository, (AppLanguage, bool)>(
-        selector: (_, settings) =>
-            (settings.settings.language, settings.settings.reduceMotion),
+      child: Selector<SettingsRepository, (AppLanguage, bool, AppThemeMode)>(
+        selector: (_, settings) => (
+          settings.settings.language,
+          settings.settings.reduceMotion,
+          settings.settings.themeMode,
+        ),
         builder: (context, preferences, _) => MaterialApp(
           onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
+          // Plan 002, HU-05: the system's look unless one is chosen.
+          themeMode: switch (preferences.$3) {
+            AppThemeMode.system => ThemeMode.system,
+            AppThemeMode.light => ThemeMode.light,
+            AppThemeMode.dark => ThemeMode.dark,
+          },
           localizationsDelegates: appLocalizationsDelegates,
           // English first: the fallback for any other system language.
           supportedLocales: AppLocalizations.supportedLocales,

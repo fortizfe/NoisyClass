@@ -5,9 +5,11 @@ import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/app_theme_mode.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
+import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
@@ -160,5 +162,66 @@ void main() {
     final reloaded = await SettingsRepository.load();
     expect(reloaded.settings.foxSize, AppSettings.maxFoxSize);
     expect(reloaded.settings.themeId, BallThemeId.fox);
+  });
+
+  testWidgets('Dark chosen in the panel turns the whole app dark at once, '
+      'and it opens dark after a restart (plan 002, HU-05)', (tester) async {
+    await (await SettingsRepository.load()).reset();
+    if (!_keep) {
+      addTearDown(() async => await (await SettingsRepository.load()).reset());
+    }
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+    Future<void> wait() => tester.pump(const Duration(milliseconds: 600));
+    Brightness brightness(Type screen) =>
+        Theme.of(tester.element(find.byType(screen))).brightness;
+
+    final first = await SettingsRepository.load();
+    expect(first.settings.themeMode, AppThemeMode.system);
+    await tester.pumpWidget(
+      App(
+        tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
+        microphone: FakeMicrophoneService(),
+        settings: first,
+      ),
+    );
+    await wait();
+    final l10n = AppLocalizations.of(tester.element(find.byType(StartScreen)));
+    expect(brightness(StartScreen), Brightness.light);
+    await tester.tap(find.text(l10n.startButton));
+    await wait();
+    await wait();
+
+    await tester.tap(find.bySemanticsLabel(l10n.settingsTitle).first);
+    await wait();
+    final dark = find.widgetWithText(
+      RadioListTile<AppThemeMode>,
+      l10n.settingsAppearanceDark,
+    );
+    await tester.ensureVisible(dark);
+    await wait();
+    await tester.tap(dark);
+    await wait();
+    expect(first.settings.themeMode, AppThemeMode.dark);
+    expect(brightness(MainScreen), Brightness.dark);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    final reloaded = await SettingsRepository.load();
+    expect(reloaded.settings.themeMode, AppThemeMode.dark);
+    await tester.pumpWidget(
+      App(
+        tilt: FakeTiltService(),
+        sounds: FakeAlertSoundPlayer(),
+        microphone: FakeMicrophoneService(),
+        settings: reloaded,
+      ),
+    );
+    await tester.pump();
+    expect(brightness(StartScreen), Brightness.dark, reason: 'first frame');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
   });
 }
