@@ -41,13 +41,14 @@ funcional bouncyballs.org, pero con nombre, arte, sonidos y textos propios.
 | [HU-09](HU-09-tema-burbujas.md) | Tema burbujas | P3 | 3 | todos | HU-07, HU-08 | animación, temas | [NOISY-10](https://fortizfe.atlassian.net/browse/NOISY-10) |
 | [HU-10](HU-10-modo-aula.md) | Modo aula: pantalla completa y siempre encendida | P2 | 3 | todos | HU-02 | plataforma | [NOISY-11](https://fortizfe.atlassian.net/browse/NOISY-11) |
 | [HU-11](HU-11-web-en-vercel.md) | NoisyClass web accesible por URL (Vercel) | P2 | 3 | web | HU-01 | web, entrega | [NOISY-12](https://fortizfe.atlassian.net/browse/NOISY-12) |
-| [HU-12](HU-12-guia-docentes.md) | Guía breve para docentes | P3 | 2 | todos | HU-01…HU-11 | docs | [NOISY-13](https://fortizfe.atlassian.net/browse/NOISY-13) |
+| [HU-12](HU-12-guia-docentes.md) | Guía breve para docentes | P3 | 2 | todos | HU-01…HU-11, HU-13 | docs | [NOISY-13](https://fortizfe.atlassian.net/browse/NOISY-13) |
+| [HU-13](HU-13-tema-zorrito.md) | Tema Zorrito kawaii | P3 | 5 | todos | HU-03, HU-07, HU-08 | animación, temas | [NOISY-14](https://fortizfe.atlassian.net/browse/NOISY-14) |
 
 ## Orden de ejecución
 1. HU-01 → HU-02 → HU-03 (camino crítico). HU-11 puede ir en paralelo justo después de HU-01.
 2. Tras HU-03, en paralelo: HU-04 y HU-05.
 3. Tras HU-02, en paralelo: HU-06, HU-07, HU-08 y HU-10.
-4. Después de HU-07 y HU-08 va HU-09, y HU-12 cierra el plan.
+4. Después de HU-07 y HU-08 van HU-09 y HU-13 (en paralelo), y HU-12 cierra el plan.
 
 ## Buenas prácticas del plan (aplican a todas las HUs) — fuente: usuario
 - **Tests:** Test-First / TDD con la skill `test-first`: rojo, verde, refactor. Capas unit, widget e integration_test.
@@ -89,6 +90,7 @@ funcional bouncyballs.org, pero con nombre, arte, sonidos y textos propios.
 - El contador de avisos es solo de la sesión y se reinicia a mano. — usuario
 - Idioma: el del sistema (si no es ES ni EN, inglés), con selector manual en ajustes. — usuario
 - Temas v1: bolas de colores, caras/emojis, números, ojos y burbujas. — usuario
+- Tema Zorrito (HU-13, añadido el 2026-12-08): un zorrito kawaii dibujado en código, sin bolas, que pasea feliz, hace gracias y llora mientras el nivel está por encima del umbral tras un aviso. — usuario
 - Interacciones: arrastrar y lanzar, tocar para rebotar, reventar burbujas e inclinar el dispositivo. — usuario
 - Ajustes: umbral, sensibilidad, número de bolas, selector de micrófono, alerta on/off, sonido, tiempos, tema, movimiento reducido e idioma. Se guardan en el dispositivo. — usuario
 - Pantalla: pantalla de inicio que pide el micrófono, pantalla completa, siempre encendida y pausa en segundo plano. — usuario

@@ -94,6 +94,18 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-01.
 <!-- /HU-08 -->
 
+<!-- HU-13 -->
+### Fox art, theme "Little fox" (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/fox/widgets/fox_drawing.dart`](lib/ui/fox/widgets/fox_drawing.dart)
+  with the colours of `FoxArtColors`, from the sketch the user approved on
+  2026-12-08. A cartoon fox made of simple shapes (ellipses, curves, lines):
+  no image, font, icon set, animation file or third-party drawing is used or
+  traced, and nothing comes from bouncyballs.org.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-08.
+<!-- /HU-13 -->
+
 <!-- HU-04 -->
 ## Sounds
 

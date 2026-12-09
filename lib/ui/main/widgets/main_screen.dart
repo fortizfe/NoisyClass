@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
@@ -6,12 +7,16 @@ import 'package:noisyclass/ui/classroom/widgets/fullscreen_shortcuts.dart';
 import 'package:noisyclass/ui/classroom/widgets/screen_on_warning.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
+import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
+import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
 import 'package:noisyclass/ui/main/widgets/missing_microphone_notice.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
+import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:provider/provider.dart';
 
 /// The meter screen with the bouncing balls, the threshold marker and the
@@ -48,9 +53,26 @@ class _MainScreenState extends State<MainScreen> {
     final status = listening.status;
     void onToggleMicrophone() => listening.toggleMicrophone();
     final onRetry = listening.isStarting ? null : listening.start;
-    // Read, not watched: the balls repaint by themselves, never the screen.
-    final playground = PlaygroundView(
-      viewModel: context.read<PlaygroundViewModel>(),
+    // Read, not watched: the balls and the fox repaint by themselves,
+    // never the screen. HU-13: the fox replaces the balls, with a short
+    // cross-fade (opacity only, also with reduced motion).
+    final fox = context.select<SettingsViewModel, bool>(
+      (settings) => settings.settings.themeId == BallThemeId.fox,
+    );
+    final playground = AnimatedSwitcher(
+      duration: MotionTokens.themeSwapIn,
+      reverseDuration: MotionTokens.themeSwapOut,
+      switchInCurve: MotionTokens.themeSwapCurve,
+      switchOutCurve: MotionTokens.themeSwapCurve,
+      child: fox
+          ? FoxView(
+              key: const ValueKey('fox'),
+              viewModel: context.read<FoxViewModel>(),
+            )
+          : PlaygroundView(
+              key: const ValueKey('balls'),
+              viewModel: context.read<PlaygroundViewModel>(),
+            ),
     );
 
     // HU-03: the threshold marker and the alert message over the balls.

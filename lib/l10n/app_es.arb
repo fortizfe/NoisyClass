@@ -109,5 +109,7 @@
   "themeFaces": "Caras",
   "themeFaces": "Caras",
   "themeNumbers": "Números",
-  "themeEyes": "Ojos"
+  "themeEyes": "Ojos",
+  "themeFox": "Zorrito",
+  "foxSemantics": "Animación decorativa: un zorrito que pasea feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor."
 }

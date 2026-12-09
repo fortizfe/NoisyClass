@@ -298,3 +298,25 @@ Revisado con las capturas del PR de HU-08 (los 4 temas, claro/oscuro, calma/avis
 4. **Ojos:** el aviso es el **párpado oblicuo** con pupila más pequeña, sin las dos cejas comunes: **aprobado**.
 5. Resto del arte de Caras, Números y Ojos (expresiones, colores de iris, "z" de la cara dormida): **aprobado**.
 6. Criterio de 60 fps por tema: el **máximo de bolas de cada tema** en la pantalla medida más una prueba de estrés con **250 bolas**: **aprobado**.
+
+## 10. Tema Zorrito (HU-13, decisiones del usuario 2026-12-08)
+Boceto animado aprobado sin cambios el 2026-12-08: https://claude.ai/artifact/C9oy5wYk5jzHhPUxFZWito
+1. **Personaje:** zorrito kawaii hecho de formas simples. Cabeza grande (~60 % del alto), ojos oscuros con dos brillos, mejillas rosadas, boca en «ω», calcetines oscuros y cola con la punta crema.
+2. **Paleta** (`FoxArtColors`): pelo `#FF8A3D`, crema `#FFF3E3`, interior de las orejas `#FFB89A`, patitas `#5B3A2E`, ojos y trazos `#3B2A25`, mejillas `#FF9AA8` al 75 %, lágrimas `#8FD3FF`, lengua `#FF7A93`, corazón `#FF5A7A` y "z" `#8E8E93`. Es decorativo, así que no exige contraste.
+3. **Estados:**
+   - Paseando: saltitos con aplastamiento al caer, cola que se mueve y parpadeo.
+   - Gracias, con ojos sonrientes y boca abierta:
+     - saludo con la patita en alto junto a la cara;
+     - giro;
+     - salto con corazón;
+     - sentarse y menear la cola.
+   - Triste: sentado, orejas caídas a los lados, cejas tristes, ojos cerrados hacia abajo, boca temblorosa y dos lágrimas que caen.
+   - Dormido: sentado, ojos cerrados, boca en «o», respiración lenta y tres "z" que suben.
+4. **Movimiento reducido:**
+   - Pasea despacio sin saltitos.
+   - La cola no se mueve.
+   - La única gracia es el saludo, más suave.
+   - Las lágrimas y las "z" se quedan quietas.
+   - No hay temblor.
+5. **Sin destellos:** las lágrimas, el corazón y las "z" aparecen y se desvanecen de forma gradual, y nada cambia de brillo de golpe.
+

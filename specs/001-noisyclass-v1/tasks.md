@@ -18,8 +18,8 @@ Cada PR: `reviewer-agent` antes de fusionar.
 | 1 | HU-02 ∥ HU-11 | HU-01 fusionada; HU-11 además necesita los secretos de Vercel creados por el usuario (D4) |
 | 2 | HU-03 ∥ HU-06 ∥ HU-07 ∥ HU-10 | HU-02 fusionada |
 | 3 | HU-04 ∥ HU-05 ∥ HU-08 | HU-03 fusionada; HU-04 además HU-06 |
-| 4 | HU-09 | HU-07 y HU-08 fusionadas |
-| 5 | HU-12 | HU-01…HU-11 fusionadas |
+| 4 | HU-09 ∥ HU-13 | HU-07 y HU-08 fusionadas (HU-13 además HU-03) |
+| 5 | HU-12 | HU-01…HU-11 y HU-13 fusionadas |
 
 Cambios frente al README, **aprobados por el usuario (D10)**: HU-08 pasa de la oleada 2 a la 3 (usa la API de
 aspecto "enfadado" de HU-03) y HU-04 espera también a HU-06 (su selector vive en el panel).
@@ -148,6 +148,18 @@ Acciones del usuario antes (D4): crear el token de Vercel y el secreto de "Prote
 - [ ] **T09.1 Tests** `ball_world_test.dart` ampliado (gravedad −1: reposo en el techo e impulso hacia abajo; `respawn` fuera del área y el total no cambia); `ball_grab_controller_test.dart` (down sobre burbuja → reventar); widget de reventado (anillo; fundido con movimiento reducido); el selector muestra "Burbujas"/"Bubbles".
 - [ ] **T09.2 Impl.** `respawn` en `ball_world.dart`; `lib/ui/playground/skins/bubble_skin.dart` (+ fondo acuático); 1 línea en `ball_skins.dart`; animación de reventado en `playground_painter.dart`; rama `popsOnTouch` en `ball_grab_controller.dart`; ARB.
 - [ ] **T09.3** Capturas para validación del arte; 60 fps con el máximo; en el PR.
+
+## HU-13 — Tema Zorrito kawaii (FA) · oleada 4 (añadida el 2026-12-08)
+- [x] **T13.1** Boceto animado (paseando, saludando, triste, dormido) aprobado por el usuario el 2026-12-08.
+- [x] **T13.2 Tests** `test/domain/fox/{fox_sadness,fox_brain}_test.dart`: triste desde el aviso hasta 1 s por debajo; aviso apagado o sin escuchar → feliz; paseo y giros en los bordes; gracias cada 20–40 s sin repetir; toque; triste y dormido sin gracias; movimiento reducido → solo saludo.
+- [x] **T13.3 Impl.** `lib/domain/fox/{fox_activity,fox_trick,fox_sadness,fox_brain}.dart`.
+- [x] **T13.4 Tests** `test/ui/fox/fox_view_model_test.dart`: con aviso, micro, umbral y reloj falsos reales; tamaño y sitio; toques; postura; temblor.
+- [x] **T13.5 Impl.** `lib/ui/fox/view_models/{fox_view_model,fox_pose}.dart`; `lib/ui/alert/alert_shake.dart` (compartido con las bolas); tokens `AppSpacing.fox*`, `MotionTokens.fox*` y `FoxArtColors`.
+- [x] **T13.6 Tests** `test/ui/fox/{fox_drawing,fox_view}_test.dart`; `theme_picker_test.dart` (5 temas, zorrito, filas ocultas); orden de Tab del panel.
+- [x] **T13.7 Impl.** `lib/ui/fox/widgets/{fox_drawing,fox_painter,fox_view,fox_preview_painter}.dart`; `BallThemeId.fox`; `ThemeCard` con etiqueta y vista previa; zorrito en `theme_picker.dart`; filas ocultas en `animation_settings_section.dart`; fundido en `main_screen.dart`; provider; ARB.
+- [x] **T13.8 Integration** `integration_test/fox_theme_test.dart` (aviso → triste → feliz, toque, micro apagado) en verde en macOS; capturas (`fox_screenshots_test.dart`) y fps (`fox_performance_test.dart`) en el PR.
+- [x] **T13.9** Arte en `ASSETS_LICENSES.md`; plan.md §HU-13 y design.md §10.
+- [ ] **T13.10 (manual)** 60 fps en un Android de gama media y en Chrome; prueba en iPhone.
 
 ## HU-12 — Guía para docentes (DA) · oleada 5
 - [ ] **T12.1** `docs/guia-docentes.es.md` y `docs/teacher-guide.en.md` con los apartados de la HU (incluye URL de producción, permisos por plataforma, requisitos de Linux, escala 0–100 y umbrales orientativos por actividad, aviso/pausa/sonido/contador, temas e interacción, modo aula, privacidad).

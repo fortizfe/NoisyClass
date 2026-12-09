@@ -63,4 +63,15 @@ abstract final class AppSpacing {
 
   /// Height of a theme preview in the theme picker.
   static const double themePreviewHeight = 64;
+
+  // HU-13: the fox of the "Little fox" theme.
+
+  /// Height of the fox as a share of the play area's height…
+  static const double foxHeightShare = 0.3;
+
+  /// …never under this (a phone)…
+  static const double foxMinHeight = 120;
+
+  /// …nor over this (a classroom board).
+  static const double foxMaxHeight = 320;
 }
