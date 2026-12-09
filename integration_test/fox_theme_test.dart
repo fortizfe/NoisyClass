@@ -3,9 +3,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
-import 'package:noisyclass/domain/fox/sky_mood.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
@@ -57,7 +57,7 @@ void main() {
       tester.element(find.byType(MainScreen)),
       listen: false,
     );
-    expect(fox.activity, FoxActivity.walking);
+    expect(fox.activity, PetActivity.walking);
 
     /// [seconds] of loud or silent chunks, one every 100 ms.
     Future<void> sound(double seconds, {required bool loud}) async {
@@ -68,13 +68,13 @@ void main() {
     }
 
     await sound(2, loud: true);
-    expect(fox.activity, FoxActivity.sad);
+    expect(fox.activity, PetActivity.sad);
     await sound(4, loud: true);
-    expect(fox.activity, FoxActivity.sad, reason: 'still loud');
+    expect(fox.activity, PetActivity.sad, reason: 'still loud');
     expect(fox.sky.weight(SkyMood.sad), 1, reason: 'the sun is sad too');
 
     await sound(2, loud: false);
-    expect(fox.activity, FoxActivity.walking);
+    expect(fox.activity, PetActivity.walking);
     expect(fox.sky.weight(SkyMood.happy), 1, reason: 'the sun smiles');
 
     // A tap on the fox: a trick.
@@ -84,16 +84,16 @@ void main() {
         (w) => w is CustomPaint && w.painter is FoxPainter,
       ),
     );
-    await tester.tapAt(area + fox.foxRect.center);
+    await tester.tapAt(area + fox.petRect.center);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(fox.activity, FoxActivity.trick);
+    expect(fox.activity, PetActivity.trick);
 
     // Microphone off: asleep.
     await tester.tap(find.bySemanticsLabel(l10n.micTurnOff));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(fox.activity, FoxActivity.sleeping);
+    expect(fox.activity, PetActivity.sleeping);
     // Night comes in 3 s.
     for (var i = 0; i < 32; i++) {
       await tester.pump(const Duration(milliseconds: 100));

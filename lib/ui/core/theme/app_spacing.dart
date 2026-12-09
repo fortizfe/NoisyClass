@@ -67,6 +67,6 @@ abstract final class AppSpacing {
   // HU-13: the fox of the "Little fox" theme.
 
   /// The fox is never shorter than this (a phone). Its height is a share
-  /// of the play area's height, the "Fox size" setting (plan 002, HU-02).
-  static const double foxMinHeight = 80;
+  /// of the play area's height, the "Pet size" setting (plan 002, HU-02).
+  static const double petMinHeight = 80;
 }

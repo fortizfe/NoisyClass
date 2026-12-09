@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/fox/fox_trick.dart';
-import 'package:noisyclass/domain/fox/sky_mood.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
@@ -74,7 +74,7 @@ void main() {
   }
 
   test('starts happy, walking', () {
-    expect(fox.activity, FoxActivity.walking);
+    expect(fox.activity, PetActivity.walking);
     expect(fox.pose.sit, 0);
   });
 
@@ -83,36 +83,36 @@ void main() {
     'after the alert message; 1 s under the threshold makes it happy',
     () async {
       await run(0.4, loud: true);
-      expect(fox.activity, FoxActivity.walking, reason: 'no alert yet');
+      expect(fox.activity, PetActivity.walking, reason: 'no alert yet');
       await run(0.3, loud: true);
       expect(alert.alertSerial, 1);
-      expect(fox.activity, FoxActivity.sad);
+      expect(fox.activity, PetActivity.sad);
 
       await run(10, loud: true);
-      expect(fox.activity, FoxActivity.sad);
+      expect(fox.activity, PetActivity.sad);
 
       // The meter falls back under 60 within ~0.4 s; then 1 s more.
       await run(0.5);
-      expect(fox.activity, FoxActivity.sad);
+      expect(fox.activity, PetActivity.sad);
       await run(1.2);
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.activity, PetActivity.walking);
     },
   );
 
   test('with the alert off it is never sad', () async {
     await settings.update(settings.settings.copyWith(alertEnabled: false));
     await run(5, loud: true);
-    expect(fox.activity, FoxActivity.walking);
+    expect(fox.activity, PetActivity.walking);
   });
 
   test('microphone off: asleep; on again: awake and walking', () async {
     await listening.toggleMicrophone();
     fox.advance(0.1);
-    expect(fox.activity, FoxActivity.sleeping);
-    expect(fox.pose.activity, FoxActivity.sleeping);
+    expect(fox.activity, PetActivity.sleeping);
+    expect(fox.pose.activity, PetActivity.sleeping);
     await listening.toggleMicrophone();
     await run(0.2);
-    expect(fox.activity, FoxActivity.walking);
+    expect(fox.activity, PetActivity.walking);
   });
 
   test('an alert while another theme is shown is forgotten when the fox '
@@ -133,14 +133,14 @@ void main() {
     fox
       ..show()
       ..advance(0.016);
-    expect(fox.activity, FoxActivity.walking);
+    expect(fox.activity, PetActivity.walking);
     expect(fox.pose.shake, 0);
     expect(fox.pose.sit, 0);
   });
 
   group('size and place', () {
     test('about 30 % of the area high, standing on its floor, inside it', () {
-      final rect = fox.foxRect;
+      final rect = fox.petRect;
       expect(rect.height, closeTo(600 * 0.3, 1e-9));
       expect(rect.bottom, closeTo(600, 1e-9));
       expect(rect.left, greaterThanOrEqualTo(0));
@@ -149,24 +149,24 @@ void main() {
 
     test('never smaller than the minimum; no maximum in pixels', () {
       fox.resize(390, 200);
-      expect(fox.foxRect.height, AppSpacing.foxMinHeight);
+      expect(fox.petRect.height, AppSpacing.petMinHeight);
       fox.resize(3840, 2000);
-      expect(fox.foxRect.height, closeTo(2000 * 0.3, 1e-9));
+      expect(fox.petRect.height, closeTo(2000 * 0.3, 1e-9));
     });
 
-    test('follows the "Fox size" setting at once, also while a slider '
+    test('follows the "Pet size" setting at once, also while a slider '
         'previews it (plan 002, HU-02)', () async {
-      await settings.update(settings.settings.copyWith(foxSize: 0.6));
-      expect(fox.foxRect.height, closeTo(600 * 0.6, 1e-9));
-      settings.preview(settings.settings.copyWith(foxSize: 0.2));
-      expect(fox.foxRect.height, closeTo(600 * 0.2, 1e-9));
-      expect(fox.foxRect.bottom, closeTo(600, 1e-9));
+      await settings.update(settings.settings.copyWith(petSize: 0.6));
+      expect(fox.petRect.height, closeTo(600 * 0.6, 1e-9));
+      settings.preview(settings.settings.copyWith(petSize: 0.2));
+      expect(fox.petRect.height, closeTo(600 * 0.2, 1e-9));
+      expect(fox.petRect.bottom, closeTo(600, 1e-9));
     });
 
     test('at any size, its highest jump stays inside the area', () async {
-      await settings.update(settings.settings.copyWith(foxSize: 0.6));
+      await settings.update(settings.settings.copyWith(petSize: 0.6));
       fox.resize(800, 150);
-      final rect = fox.foxRect;
+      final rect = fox.petRect;
       expect(
         rect.height * (1 + MotionTokens.foxHeartJumpHeight),
         lessThanOrEqualTo(150 + 1e-9),
@@ -176,7 +176,7 @@ void main() {
 
     test('a big fox in a narrow area walks calmly: it does not turn round '
         'several times a second (PR #14 review)', () async {
-      await settings.update(settings.settings.copyWith(foxSize: 0.6));
+      await settings.update(settings.settings.copyWith(petSize: 0.6));
       // A phone: the fox nearly fills the width, so its track is short.
       fox.resize(390, 600);
       var turns = 0;
@@ -194,42 +194,42 @@ void main() {
 
     test('a new size while walking keeps it inside the area', () async {
       await run(5);
-      await settings.update(settings.settings.copyWith(foxSize: 0.6));
+      await settings.update(settings.settings.copyWith(petSize: 0.6));
       await run(0.1);
-      expect(fox.foxRect.left, greaterThanOrEqualTo(0));
-      expect(fox.foxRect.right, lessThanOrEqualTo(800));
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.petRect.left, greaterThanOrEqualTo(0));
+      expect(fox.petRect.right, lessThanOrEqualTo(800));
+      expect(fox.activity, PetActivity.walking);
     });
 
     test('a new size keeps it inside the area', () async {
       await run(30);
       fox.resize(420, 400);
-      expect(fox.foxRect.left, greaterThanOrEqualTo(0));
-      expect(fox.foxRect.right, lessThanOrEqualTo(420));
-      expect(fox.foxRect.bottom, closeTo(400, 1e-9));
+      expect(fox.petRect.left, greaterThanOrEqualTo(0));
+      expect(fox.petRect.right, lessThanOrEqualTo(420));
+      expect(fox.petRect.bottom, closeTo(400, 1e-9));
     });
 
     test('it walks: the fox moves along the floor', () async {
-      final start = fox.foxRect.center.dx;
+      final start = fox.petRect.center.dx;
       await run(1);
-      expect(fox.foxRect.center.dx, isNot(closeTo(start, 1)));
+      expect(fox.petRect.center.dx, isNot(closeTo(start, 1)));
     });
   });
 
   group('taps', () {
     test('a tap on the fox makes it do a trick', () {
-      expect(fox.tap(fox.foxRect.center), isTrue);
-      expect(fox.activity, FoxActivity.trick);
+      expect(fox.tap(fox.petRect.center), isTrue);
+      expect(fox.activity, PetActivity.trick);
     });
 
     test('a tap elsewhere does nothing', () {
       expect(fox.tap(const Offset(1, 1)), isFalse);
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.activity, PetActivity.walking);
     });
 
     test('with reduced motion, a tap waves', () {
       fox.reducedMotion = true;
-      fox.tap(fox.foxRect.center);
+      fox.tap(fox.petRect.center);
       expect(fox.trick, FoxTrick.wave);
     });
   });
@@ -238,14 +238,14 @@ void main() {
     test('sad: sits, ears down, sad eyes and mouth, tears; reached '
         'smoothly', () async {
       await run(0.7, loud: true);
-      expect(fox.activity, FoxActivity.sad);
+      expect(fox.activity, PetActivity.sad);
       final firstFrame = fox.pose.sit;
       expect(firstFrame, inExclusiveRange(0, 1), reason: 'no jump');
       await run(1, loud: true);
       final pose = fox.pose;
       expect(pose.sit, closeTo(1, 0.01));
       expect(pose.earDroop, closeTo(1, 0.01));
-      expect(pose.activity, FoxActivity.sad);
+      expect(pose.activity, PetActivity.sad);
       expect(pose.tears, isTrue);
     });
 
@@ -265,10 +265,10 @@ void main() {
 
     test('a wave raises a paw (and the fox smiles: a trick)', () async {
       fox.reducedMotion = true;
-      fox.tap(fox.foxRect.center);
+      fox.tap(fox.petRect.center);
       await run(0.3);
       expect(fox.pose.armRaise, greaterThan(0));
-      expect(fox.pose.activity, FoxActivity.trick);
+      expect(fox.pose.activity, PetActivity.trick);
     });
 
     test('the frame counter grows on every advance', () {
@@ -307,10 +307,10 @@ void main() {
     test('an alert: the sun looks sad with the fox, and smiles again with '
         'it', () async {
       await run(1.5, loud: true);
-      expect(fox.activity, FoxActivity.sad);
+      expect(fox.activity, PetActivity.sad);
       expect(fox.sky.weight(SkyMood.sad), 1);
       await run(2);
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.activity, PetActivity.walking);
       expect(fox.sky.weight(SkyMood.happy), 1);
     });
 
@@ -338,10 +338,10 @@ void main() {
     });
 
     test('the clouds drift slowly: about a tenth of the walk of the fox', () {
-      final x = fox.foxRect.left;
+      final x = fox.petRect.left;
       final shift = fox.sky.cloudShift;
       fox.advance(0.5);
-      final foxMoved = (fox.foxRect.left - x).abs();
+      final foxMoved = (fox.petRect.left - x).abs();
       // A trip across the area is about its width (800 px).
       final cloudMoved = (fox.sky.cloudShift - shift) * 800;
       expect(cloudMoved, greaterThan(0));
@@ -361,7 +361,7 @@ void main() {
           'for no repaint once settled', () async {
         await still();
         await run(1.5, loud: true);
-        expect(fox.activity, FoxActivity.sad);
+        expect(fox.activity, PetActivity.sad);
         expect(fox.sky.weight(SkyMood.happy), 1);
         await listening.toggleMicrophone();
         final shift = fox.sky.cloudShift;

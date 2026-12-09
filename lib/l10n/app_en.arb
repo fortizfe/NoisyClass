@@ -169,9 +169,9 @@
   "@settingsAnimatedBackground": {
     "description": "Switch in the Animation section, only with the fox theme: the mountain landscape behind the fox comes alive (drifting clouds, the sun's faces, night while the fox sleeps) or stays still."
   },
-  "settingsFoxSize": "Fox size",
-  "@settingsFoxSize": {
-    "description": "Settings row (plan 002, HU-02): height of the fox of the \"Little fox\" theme, as a share of the play area."
+  "settingsPetSize": "Pet size",
+  "@settingsPetSize": {
+    "description": "Settings row (plan 002, HU-02): height of the pet of the pet themes (the fox, the bunny), as a share of the play area; one value for every pet (plan 003)."
   },
   "settingsPercent": "{value}%",
   "@settingsPercent": {
@@ -354,5 +354,13 @@
   "foxSemantics": "Decorative animation: a little fox that walks happily and cries when it is too noisy. The level is on the meter.",
   "@foxSemantics": {
     "description": "HU-13 screen reader label of the play area with the fox theme: one decorative node; the meter gives the level."
+  },
+  "themeBunny": "Little bunny",
+  "@themeBunny": {
+    "description": "Plan 003 HU-01. Name of the theme with a kawaii bunny instead of balls (theme picker), just after the fox."
+  },
+  "bunnySemantics": "Decorative animation: a little bunny that hops happily and cries when it is too noisy. The level is on the meter.",
+  "@bunnySemantics": {
+    "description": "Plan 003 HU-01 screen reader label of the play area with the bunny theme: one decorative node; the meter gives the level."
   }
 }

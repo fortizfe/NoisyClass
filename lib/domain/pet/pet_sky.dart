@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:noisyclass/domain/fox/fox_activity.dart';
-import 'package:noisyclass/domain/fox/sky_mood.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/domain/pet/sky_mood.dart';
 
 /// The living sky of the fox's landscape (plan 002, HU-04), derived from
 /// what the fox does, never from rules of its own:
@@ -16,7 +16,7 @@ import 'package:noisyclass/domain/fox/sky_mood.dart';
 /// Not animated (the "Animated background" setting off, or reduced
 /// motion): it goes back to a smiling day with the same smooth changes,
 /// and the clouds stay where they are.
-class FoxSky {
+class PetSky {
   new({required this.faceSeconds, required this.nightSeconds});
 
   final double faceSeconds;
@@ -43,7 +43,7 @@ class FoxSky {
   /// [cloudRate] trips a second. Whether anything changed.
   bool advance(
     double dt, {
-    required FoxActivity activity,
+    required PetActivity activity,
     required bool animated,
     required double cloudRate,
   }) {
@@ -71,7 +71,7 @@ class FoxSky {
 
   /// Straight to where [activity] leads, with no change in between (the
   /// fox comes on screen). The clouds stay where they are.
-  void settle({required FoxActivity activity, required bool animated}) {
+  void settle({required PetActivity activity, required bool animated}) {
     final target = _mood(activity, animated);
     for (final mood in SkyMood.values) {
       _weights[mood] = mood == target ? 1 : 0;
@@ -79,16 +79,16 @@ class FoxSky {
     _night = _nightTarget(activity, animated);
   }
 
-  static SkyMood _mood(FoxActivity activity, bool animated) => !animated
+  static SkyMood _mood(PetActivity activity, bool animated) => !animated
       ? SkyMood.happy
       : switch (activity) {
-          FoxActivity.sad => SkyMood.sad,
-          FoxActivity.sleeping => SkyMood.asleep,
-          FoxActivity.walking || FoxActivity.trick => SkyMood.happy,
+          PetActivity.sad => SkyMood.sad,
+          PetActivity.sleeping => SkyMood.asleep,
+          PetActivity.walking || PetActivity.trick => SkyMood.happy,
         };
 
-  static double _nightTarget(FoxActivity activity, bool animated) =>
-      animated && activity == FoxActivity.sleeping ? 1 : 0;
+  static double _nightTarget(PetActivity activity, bool animated) =>
+      animated && activity == PetActivity.sleeping ? 1 : 0;
 
   static double _towards(double value, double target, double step) =>
       value < target

@@ -121,7 +121,7 @@ Without them the app shows "No microphone found" with the install command.
 The fox is the default theme. With it, the Animation section of the settings
 shows two more rows:
 
-- **Fox size**: 20–60 % of the play area's height (30 % by default, never
+- **Pet size**: 20–60 % of the play area's height (30 % by default, never
   under 80 px).
 - **Animated background**: on by default. The fox walks over a kawaii
   mountain landscape (day in the light theme, night in the dark one). With
@@ -133,6 +133,17 @@ shows two more rows:
 
 Both values are kept with the other settings, and "Reset settings" brings
 back the defaults.
+
+### The "Little bunny" theme (plan 003)
+A second pet, after the fox in the theme picker: a kawaii cream-white bunny
+with pink ears. It behaves like the fox (sad with an alert until a second of
+quiet, asleep with the microphone off, a trick when tapped) but in its own
+way: it moves on in hops with short rests, and its tricks are a binky (a
+twisting jump with a heart), washing its face, wiggling its ears and nose,
+and a wave (the only one with reduced motion, when it also stops hopping).
+**Pet size** and **Animated background** are shared by both pets: whatever
+is chosen with one is kept with the other. For now it walks over the fox's
+mountain landscape.
 
 ### Appearance (plan 002, HU-05)
 The **Appearance** section of the settings chooses **System** (the default:

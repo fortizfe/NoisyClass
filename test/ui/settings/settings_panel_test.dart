@@ -207,13 +207,15 @@ void main() {
         'Pause': sliderOf('Pause between alerts'),
         // The sounds are one stop too (HU-04).
         'Sound': find.widgetWithText(RadioListTile<AlertSound>, 'Shh'),
-        // One stop per theme, in picker order (HU-08), the fox last (HU-13).
+        // One stop per theme, in picker order (HU-08), the pets last: the
+        // fox (HU-13) and the bunny (plan 003).
         for (final name in [
           'Colored balls',
           'Faces',
           'Numbers',
           'Eyes',
           'Little fox',
+          'Little bunny',
         ])
           'Theme $name': find.widgetWithText(ThemeCard, name),
         'Sensitivity': sliderOf('Sensitivity'),

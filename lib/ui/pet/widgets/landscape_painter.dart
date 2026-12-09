@@ -2,13 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/domain/fox/fox_sky.dart';
-import 'package:noisyclass/domain/fox/landscape_layout.dart';
-import 'package:noisyclass/domain/fox/sky_mood.dart';
+import 'package:noisyclass/domain/pet/landscape_layout.dart';
+import 'package:noisyclass/domain/pet/pet_sky.dart';
+import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
-import 'package:noisyclass/ui/fox/widgets/landscape_layer.dart';
+import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 
 /// The mountain landscape of the "Little fox" theme (plan 002, HU-03), as
 /// in the approved sketch: a soft sky, a sun (or moon) with a little face,
@@ -34,7 +34,7 @@ class LandscapePainter extends CustomPainter {
   final LandscapePalette palette;
 
   /// The living sky; none: a smiling, still sky in [palette].
-  final FoxSky? sky;
+  final PetSky? sky;
 
   final Set<LandscapeLayer> layers;
 

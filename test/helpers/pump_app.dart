@@ -9,6 +9,7 @@ import 'package:noisyclass/data/repositories/screen_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
@@ -93,6 +94,19 @@ FoxViewModel foxViewModel(
   random: math.Random(1),
 );
 
+/// The bunny of [listening] and [alert] (plan 003, HU-01), sized by
+/// [settings], with a fixed seed.
+BunnyViewModel bunnyViewModel(
+  ListeningViewModel listening,
+  AlertViewModel alert,
+  SettingsRepository settings,
+) => BunnyViewModel(
+  listening: listening,
+  alert: alert,
+  settings: settings,
+  random: math.Random(1),
+);
+
 /// Classroom mode over fake services (HU-10).
 ClassroomModeViewModel classroomViewModel(
   ListeningViewModel listening, {
@@ -113,7 +127,8 @@ ClassroomModeViewModel classroomViewModel(
 /// shared by the balls, the alert and the panel) and [settingsModel]
 /// (default: one over [settings] with a single fake microphone) are
 /// provided too, and [classroom] (default: a classroom mode over fake
-/// services) and [fox] (default: one over [listening] and the alert).
+/// services), [fox] and [bunny] (default: one over [listening] and the
+/// alert).
 Future<void> pumpApp(
   WidgetTester tester,
   Widget child, {
@@ -124,6 +139,7 @@ Future<void> pumpApp(
   SettingsViewModel? settingsModel,
   ClassroomModeViewModel? classroom,
   FoxViewModel? fox,
+  BunnyViewModel? bunny,
   Size size = compactSize,
   double devicePixelRatio = 1,
   double textScale = 1,
@@ -154,6 +170,8 @@ Future<void> pumpApp(
   if (classroom == null) addTearDown(screen.dispose);
   final foxModel = fox ?? foxViewModel(listening, alerts, repository);
   if (fox == null) addTearDown(foxModel.dispose);
+  final bunnyModel = bunny ?? bunnyViewModel(listening, alerts, repository);
+  if (bunny == null) addTearDown(bunnyModel.dispose);
 
   await tester.pumpWidget(
     MultiProvider(
@@ -165,6 +183,7 @@ Future<void> pumpApp(
         ChangeNotifierProvider<SettingsViewModel>.value(value: panel),
         ChangeNotifierProvider<ClassroomModeViewModel>.value(value: screen),
         Provider<FoxViewModel>.value(value: foxModel),
+        Provider<BunnyViewModel>.value(value: bunnyModel),
       ],
       child: MaterialApp(
         theme: brightness == Brightness.light

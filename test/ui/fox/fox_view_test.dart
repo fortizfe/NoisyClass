@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/localization_delegates.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
-import 'package:noisyclass/domain/fox/sky_mood.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_radii.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
@@ -15,10 +15,10 @@ import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
-import 'package:noisyclass/ui/fox/widgets/landscape_layer.dart';
-import 'package:noisyclass/ui/fox/widgets/landscape_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
+import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 
@@ -95,10 +95,10 @@ void main() {
   testWidgets('it walks: frames keep coming', (tester) async {
     await pumpMain(tester);
     final before = fox!.frame.value;
-    final x = fox!.foxRect.left;
+    final x = fox!.petRect.left;
     await tester.pump(const Duration(milliseconds: 500));
     expect(fox!.frame.value, greaterThan(before));
-    expect(fox!.foxRect.left, isNot(x));
+    expect(fox!.petRect.left, isNot(x));
   });
 
   testWidgets('a tap on the fox makes it do a trick; elsewhere, nothing', (
@@ -112,10 +112,10 @@ void main() {
     );
     await tester.tapAt(area + const Offset(4, 4));
     await tester.pump();
-    expect(fox!.activity, FoxActivity.walking);
-    await tester.tapAt(area + fox!.foxRect.center);
+    expect(fox!.activity, PetActivity.walking);
+    await tester.tapAt(area + fox!.petRect.center);
     await tester.pump();
-    expect(fox!.activity, FoxActivity.trick);
+    expect(fox!.activity, PetActivity.trick);
   });
 
   testWidgets('another theme brings the balls back', (tester) async {
@@ -157,7 +157,7 @@ void main() {
       );
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 500));
-        final rect = fox!.foxRect.shift(area.topLeft);
+        final rect = fox!.petRect.shift(area.topLeft);
         expect(rect.left, greaterThanOrEqualTo(area.left - 0.5));
         expect(rect.right, lessThanOrEqualTo(area.right + 0.5));
         expect(rect.bottom, closeTo(area.bottom, 0.5));
@@ -397,10 +397,10 @@ void main() {
     await pumpMain(tester, disableAnimations: true);
     await listening!.toggleMicrophone();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(fox!.activity, FoxActivity.sleeping);
+    expect(fox!.activity, PetActivity.sleeping);
     // While another theme is shown the sky does not move; coming back, it
     // must not start from the old, animated look.
-    fox!.sky.settle(activity: FoxActivity.sleeping, animated: true);
+    fox!.sky.settle(activity: PetActivity.sleeping, animated: true);
     fox!.reducedMotion = false;
     await settings.update(
       settings.settings.copyWith(themeId: BallThemeId.colorBalls),

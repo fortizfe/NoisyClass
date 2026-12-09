@@ -3,13 +3,13 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
-import 'package:noisyclass/domain/fox/fox_sky.dart';
-import 'package:noisyclass/domain/fox/landscape_layout.dart';
+import 'package:noisyclass/domain/pet/landscape_layout.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/domain/pet/pet_sky.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
-import 'package:noisyclass/ui/fox/widgets/landscape_layer.dart';
-import 'package:noisyclass/ui/fox/widgets/landscape_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
+import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 
 /// The fox's landscape painter with its living sky (plan 002, HU-04),
 /// read back as pixels.
@@ -38,8 +38,8 @@ void main() {
     );
   }
 
-  FoxSky settled(FoxActivity activity, {bool animated = true}) =>
-      FoxSky(faceSeconds: 0.4, nightSeconds: 3)
+  PetSky settled(PetActivity activity, {bool animated = true}) =>
+      PetSky(faceSeconds: 0.4, nightSeconds: 3)
         ..settle(activity: activity, animated: animated);
 
   void expectColor(Color actual, Color expected) {
@@ -57,7 +57,7 @@ void main() {
     final bytes = await render(
       LandscapePainter(
         palette: FoxLandscapeColors.day,
-        sky: settled(FoxActivity.sleeping),
+        sky: settled(PetActivity.sleeping),
         layers: const {LandscapeLayer.sky},
       ),
     );
@@ -75,7 +75,7 @@ void main() {
     final bytes = await render(
       LandscapePainter(
         palette: FoxLandscapeColors.day,
-        sky: settled(FoxActivity.walking),
+        sky: settled(PetActivity.walking),
         layers: const {LandscapeLayer.sky},
       ),
     );
@@ -83,7 +83,7 @@ void main() {
   });
 
   test('dark theme: night whatever the fox does', () async {
-    for (final activity in FoxActivity.values) {
+    for (final activity in PetActivity.values) {
       final bytes = await render(
         LandscapePainter(
           palette: FoxLandscapeColors.night,
@@ -105,7 +105,7 @@ void main() {
       (layout.sunX - layout.sunRadius * 0.32).round(),
       (layout.sunY - layout.sunRadius * 0.1 - layout.sunRadius * 0.08).round(),
     );
-    Future<(Color, Color)> face(FoxActivity activity) async {
+    Future<(Color, Color)> face(PetActivity activity) async {
       final bytes = await render(
         LandscapePainter(
           palette: FoxLandscapeColors.day,
@@ -116,9 +116,9 @@ void main() {
       return (pixel(bytes, mouth.$1, mouth.$2), pixel(bytes, eye.$1, eye.$2));
     }
 
-    final happy = await face(FoxActivity.walking);
-    final sad = await face(FoxActivity.sad);
-    final asleep = await face(FoxActivity.sleeping);
+    final happy = await face(PetActivity.walking);
+    final sad = await face(PetActivity.sad);
+    final asleep = await face(PetActivity.sleeping);
     // The eyes: open (ink) when awake, closed (the sun shows) asleep.
     expect(happy.$2, isNot(asleep.$2));
     // The mouth's middle: low in a smile, high in a frown.
@@ -136,7 +136,7 @@ void main() {
   });
 
   test('the clouds drift and come back round', () async {
-    final sky = FoxSky(faceSeconds: 0.4, nightSeconds: 3);
+    final sky = PetSky(faceSeconds: 0.4, nightSeconds: 3);
     Future<ByteData> clouds() => render(
       LandscapePainter(
         palette: FoxLandscapeColors.day,
@@ -147,7 +147,7 @@ void main() {
     final start = await clouds();
     sky.advance(
       2.5,
-      activity: FoxActivity.walking,
+      activity: PetActivity.walking,
       animated: true,
       cloudRate: 0.2,
     );
@@ -155,7 +155,7 @@ void main() {
     expect(halfway.buffer.asUint8List(), isNot(start.buffer.asUint8List()));
     sky.advance(
       2.5,
-      activity: FoxActivity.walking,
+      activity: PetActivity.walking,
       animated: true,
       cloudRate: 0.2,
     );
@@ -164,11 +164,11 @@ void main() {
   });
 
   test('repaints for a new look, sky or layers', () {
-    final sky = FoxSky(faceSeconds: 0.4, nightSeconds: 3);
+    final sky = PetSky(faceSeconds: 0.4, nightSeconds: 3);
     final painter = LandscapePainter(palette: FoxLandscapeColors.day, sky: sky);
     LandscapePainter with_({
       LandscapePalette palette = FoxLandscapeColors.day,
-      FoxSky? sky,
+      PetSky? sky,
       Set<LandscapeLayer> layers = const {...LandscapeLayer.values},
     }) => LandscapePainter(palette: palette, sky: sky, layers: layers);
     expect(painter.shouldRepaint(with_(sky: sky)), isFalse);

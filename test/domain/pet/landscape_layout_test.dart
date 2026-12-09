@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noisyclass/domain/fox/landscape_layout.dart';
+import 'package:noisyclass/domain/pet/landscape_layout.dart';
 
 /// Where the mountain landscape of the fox (plan 002, HU-03) goes in a
 /// play area of any shape.

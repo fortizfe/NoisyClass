@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_drawing.dart';
-import 'package:noisyclass/ui/fox/widgets/landscape_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 
 /// The still preview of the "Little fox" theme in the theme picker
 /// (HU-13): the happy fox, standing in the middle, on a small copy of its
@@ -34,7 +34,7 @@ class FoxPreviewPainter extends CustomPainter {
         sit: 0,
         earDroop: 0,
         tailAngle: 0,
-        activity: FoxActivity.walking,
+        activity: PetActivity.walking,
         eyeOpen: 1,
         armRaise: 0,
         tears: false,

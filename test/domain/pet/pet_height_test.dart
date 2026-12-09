@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noisyclass/domain/fox/fox_height.dart';
+import 'package:noisyclass/domain/pet/pet_height.dart';
 
-/// Height of the fox from the "Fox size" setting (plan 002, HU-02).
+/// Height of the fox from the "Pet size" setting (plan 002, HU-02).
 void main() {
   // A fox twice as tall as wide that jumps up to 35 % of its height.
   double height(double width, double areaHeight, {double share = 0.3}) =>
-      foxHeight(
+      petHeight(
         areaWidth: width,
         areaHeight: areaHeight,
         share: share,

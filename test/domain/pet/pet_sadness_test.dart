@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noisyclass/domain/fox/fox_sadness.dart';
+import 'package:noisyclass/domain/pet/pet_sadness.dart';
 
 void main() {
-  late FoxSadness sadness;
+  late PetSadness sadness;
 
-  setUp(() => sadness = FoxSadness());
+  setUp(() => sadness = PetSadness());
 
   /// [seconds] in steps of 0.1 s with the level [over] the threshold or not.
   void run(

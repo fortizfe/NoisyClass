@@ -1,16 +1,21 @@
 import 'dart:math' as math;
 
-import 'package:noisyclass/domain/fox/fox_activity.dart';
-import 'package:noisyclass/domain/fox/fox_trick.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
 
-/// The fox of the "Little fox" theme (HU-13), without any drawing: what it
-/// does and where it is on its track. Asleep while not listening, else sad
-/// while told so, else walking from side to side with a trick every
-/// [minTrickGapSeconds] to [maxTrickGapSeconds] (never the same twice in a
-/// row), or when tapped. How long each trick lasts is the caller's
+/// A pet of the pet themes (the fox, HU-13; the bunny, plan 003), without
+/// any drawing: what it does and where it is on its track. Asleep while not
+/// listening, else sad while told so, else walking from side to side with
+/// one of its [_tricks] every [minTrickGapSeconds] to [maxTrickGapSeconds]
+/// (never the same twice in a row), or when tapped; with reduced motion
+/// only its [_gentleTrick]. How long each trick lasts is the caller's
 /// (`trickSeconds`): it is animation timing.
-class FoxBrain {
-  new({required this._random, required this._trickSeconds}) {
+class PetBrain<T extends Object> {
+  new({
+    required this._random,
+    required this._tricks,
+    required this._gentleTrick,
+    required this._trickSeconds,
+  }) : assert(_tricks.length > 1, 'never twice in a row needs two tricks') {
     _scheduleTrick();
   }
 
@@ -19,20 +24,22 @@ class FoxBrain {
   static const double maxTrickGapSeconds = 40;
 
   final math.Random _random;
-  final double Function(FoxTrick trick) _trickSeconds;
+  final List<T> _tricks;
+  final T _gentleTrick;
+  final double Function(T trick) _trickSeconds;
 
-  FoxActivity _activity = FoxActivity.walking;
-  FoxTrick? _trick;
-  FoxTrick? _lastTrick;
+  PetActivity _activity = PetActivity.walking;
+  T? _trick;
+  T? _lastTrick;
   double _trickElapsed = 0;
   double _untilTrick = 0;
   double _x = 0.5;
   int _facing = 1;
 
-  FoxActivity get activity => _activity;
+  PetActivity get activity => _activity;
 
-  /// The trick being done; null unless [activity] is [FoxActivity.trick].
-  FoxTrick? get trick => _trick;
+  /// The trick being done; null unless [activity] is [PetActivity.trick].
+  T? get trick => _trick;
 
   /// How far the trick is, 0 to 1.
   double get trickProgress =>
@@ -45,7 +52,7 @@ class FoxBrain {
   int get facing => _facing;
 
   /// [dt] seconds went by. [speed] is how much of the track it walks per
-  /// second. With [reducedMotion] the only trick is the wave.
+  /// second. With [reducedMotion] the only trick is the gentle one.
   void advance(
     double dt, {
     required bool listening,
@@ -54,12 +61,12 @@ class FoxBrain {
     required double speed,
   }) {
     if (!listening || sad) {
-      _activity = listening ? FoxActivity.sad : FoxActivity.sleeping;
+      _activity = listening ? PetActivity.sad : PetActivity.sleeping;
       _trick = null;
       return;
     }
-    if (_activity == FoxActivity.sad || _activity == FoxActivity.sleeping) {
-      _activity = FoxActivity.walking;
+    if (_activity == PetActivity.sad || _activity == PetActivity.sleeping) {
+      _activity = PetActivity.walking;
       _scheduleTrick();
       return;
     }
@@ -74,10 +81,10 @@ class FoxBrain {
     if (_untilTrick <= 1e-9) _startTrick(reducedMotion: reducedMotion);
   }
 
-  /// A tap on the fox: a trick at once, if it is walking. Returns whether
+  /// A tap on the pet: a trick at once, if it is walking. Returns whether
   /// it started one.
   bool tap({required bool reducedMotion}) {
-    if (_activity != FoxActivity.walking) return false;
+    if (_activity != PetActivity.walking) return false;
     _startTrick(reducedMotion: reducedMotion);
     return true;
   }
@@ -94,12 +101,12 @@ class FoxBrain {
   }
 
   void _startTrick({required bool reducedMotion}) {
-    final FoxTrick trick;
+    final T trick;
     if (reducedMotion) {
-      trick = FoxTrick.wave;
+      trick = _gentleTrick;
     } else {
       final choices = [
-        for (final t in FoxTrick.values)
+        for (final t in _tricks)
           if (t != _lastTrick) t,
       ];
       trick = choices[_random.nextInt(choices.length)];
@@ -107,12 +114,12 @@ class FoxBrain {
     _trick = trick;
     _lastTrick = trick;
     _trickElapsed = 0;
-    _activity = FoxActivity.trick;
+    _activity = PetActivity.trick;
   }
 
   void _endTrick() {
     _trick = null;
-    _activity = FoxActivity.walking;
+    _activity = PetActivity.walking;
     _scheduleTrick();
   }
 

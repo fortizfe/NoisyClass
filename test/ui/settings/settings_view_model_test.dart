@@ -73,12 +73,12 @@ void main() {
 
     test('fox size 20–60 % in steps of 5 %, exact doubles (plan 002, '
         'HU-02)', () async {
-      await viewModel.setFoxSize(0.43);
-      expect(settings.settings.foxSize, 0.45);
-      await viewModel.setFoxSize(0.05);
-      expect(settings.settings.foxSize, 0.2);
-      await viewModel.setFoxSize(0.9);
-      expect(settings.settings.foxSize, 0.6);
+      await viewModel.setPetSize(0.43);
+      expect(settings.settings.petSize, 0.45);
+      await viewModel.setPetSize(0.05);
+      expect(settings.settings.petSize, 0.2);
+      await viewModel.setPetSize(0.9);
+      expect(settings.settings.petSize, 0.6);
     });
 
     test('light, dark or the system (plan 002, HU-05)', () async {
@@ -138,9 +138,9 @@ void main() {
       await local.setSustainSeconds(3, save: false);
       await local.setCooldownSeconds(9, save: false);
       await local.setBallCount(60, save: false);
-      await local.setFoxSize(0.45, save: false);
+      await local.setPetSize(0.45, save: false);
       expect(saved.settings.threshold, 70);
-      expect(saved.settings.foxSize, 0.45);
+      expect(saved.settings.petSize, 0.45);
       expect(await SharedPreferencesAsync().getAll(), migrated);
 
       await local.setThreshold(70);

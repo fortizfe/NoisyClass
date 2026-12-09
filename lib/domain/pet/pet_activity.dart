@@ -1,5 +1,5 @@
 /// What the fox of the "Little fox" theme is doing (HU-13).
-enum FoxActivity {
+enum PetActivity {
   /// Walking from side to side: happy, listening, no alert.
   walking,
 

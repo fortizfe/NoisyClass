@@ -62,13 +62,13 @@ class SettingsViewModel extends ChangeNotifier {
   );
 
   /// Height of the fox (plan 002, HU-02), 20–60 % of the play area.
-  Future<void> setFoxSize(double value, {bool save = true}) => _update(
+  Future<void> setPetSize(double value, {bool save = true}) => _update(
     settings.copyWith(
-      foxSize: _step(
+      petSize: _step(
         value,
-        AppSettings.minFoxSize,
-        AppSettings.maxFoxSize,
-        AppSettings.foxSizeStep,
+        AppSettings.minPetSize,
+        AppSettings.maxPetSize,
+        AppSettings.petSizeStep,
       ),
     ),
     save: save,

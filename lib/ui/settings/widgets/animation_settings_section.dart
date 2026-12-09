@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
-import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:noisyclass/ui/settings/widgets/ball_count_row.dart';
@@ -26,7 +25,7 @@ class AnimationSettingsSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final settings = viewModel.settings;
     String percent(double value) => l10n.settingsPercent((value * 100).round());
-    final balls = settings.themeId != BallThemeId.fox;
+    final balls = !settings.themeId.isPet;
 
     return SettingsSection(
       title: l10n.settingsSectionAnimation,
@@ -37,16 +36,16 @@ class AnimationSettingsSection extends StatelessWidget {
         ),
         if (!balls)
           SettingsSliderRow(
-            label: l10n.settingsFoxSize,
-            valueText: percent(settings.foxSize),
+            label: l10n.settingsPetSize,
+            valueText: percent(settings.petSize),
             semanticValue: percent,
-            value: settings.foxSize,
-            min: AppSettings.minFoxSize,
-            max: AppSettings.maxFoxSize,
-            step: AppSettings.foxSizeStep,
+            value: settings.petSize,
+            min: AppSettings.minPetSize,
+            max: AppSettings.maxPetSize,
+            step: AppSettings.petSizeStep,
             onChanged: (value) =>
-                unawaited(viewModel.setFoxSize(value, save: false)),
-            onChangeEnd: (value) => unawaited(viewModel.setFoxSize(value)),
+                unawaited(viewModel.setPetSize(value, save: false)),
+            onChangeEnd: (value) => unawaited(viewModel.setPetSize(value)),
           ),
         if (!balls)
           SettingsSwitchRow(

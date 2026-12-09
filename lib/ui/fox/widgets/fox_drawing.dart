@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/ui/core/theme/fox_art_colors.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
 
@@ -237,10 +237,10 @@ abstract final class FoxDrawing {
 
   /// Open and shiny walking, smiling (∩) in a trick, closed downwards (∪)
   /// under sad brows crying, closed and relaxed asleep.
-  static void _paintEyes(Canvas canvas, FoxActivity activity, double open) {
+  static void _paintEyes(Canvas canvas, PetActivity activity, double open) {
     for (final x in [78.0, 122.0]) {
       switch (activity) {
-        case FoxActivity.walking:
+        case PetActivity.walking:
           canvas.drawOval(
             Rect.fromCenter(
               center: Offset(x, 102),
@@ -262,9 +262,9 @@ abstract final class FoxDrawing {
                 _fill(FoxArtColors.eyeShine),
               );
           }
-        case FoxActivity.trick:
+        case PetActivity.trick:
           canvas.drawPath(_arc(x, 104, -10), _stroke);
-        case FoxActivity.sad:
+        case PetActivity.sad:
           canvas
             ..drawPath(_arc(x, 104, 6), _stroke)
             // Sad brows: higher towards the middle.
@@ -273,7 +273,7 @@ abstract final class FoxDrawing {
               Offset(x < 100 ? 86 : 114, 86),
               _stroke,
             );
-        case FoxActivity.sleeping:
+        case PetActivity.sleeping:
           canvas.drawPath(_arc(x, 108, 7), _stroke);
       }
     }
@@ -286,9 +286,9 @@ abstract final class FoxDrawing {
 
   /// A small "ω" walking, open and laughing in a trick, a wobbly frown
   /// crying, a tiny "o" asleep.
-  static void _paintMouth(Canvas canvas, FoxActivity activity) {
+  static void _paintMouth(Canvas canvas, PetActivity activity) {
     switch (activity) {
-      case FoxActivity.walking:
+      case PetActivity.walking:
         canvas.drawPath(
           Path()
             ..moveTo(92, 128)
@@ -296,7 +296,7 @@ abstract final class FoxDrawing {
             ..quadraticBezierTo(104, 133, 108, 128),
           _stroke,
         );
-      case FoxActivity.trick:
+      case PetActivity.trick:
         canvas
           ..drawPath(
             Path()
@@ -313,7 +313,7 @@ abstract final class FoxDrawing {
               ..close(),
             _fill(FoxArtColors.tongue),
           );
-      case FoxActivity.sad:
+      case PetActivity.sad:
         canvas.drawPath(
           Path()
             ..moveTo(90, 136)
@@ -321,7 +321,7 @@ abstract final class FoxDrawing {
             ..quadraticBezierTo(105, 130, 110, 136),
           _stroke,
         );
-      case FoxActivity.sleeping:
+      case PetActivity.sleeping:
         canvas.drawOval(
           Rect.fromCenter(center: const Offset(100, 135), width: 6, height: 7),
           _fill(FoxArtColors.ink),

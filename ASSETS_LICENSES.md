@@ -109,7 +109,7 @@ licence; Roboto declares no Reserved Font Name).
 <!-- plan 002, HU-03 and HU-04 -->
 ### Mountain landscape of the fox (no files: drawn at run time)
 - Author: NoisyClass project (own work), drawn in code by
-  [`lib/ui/fox/widgets/landscape_painter.dart`](lib/ui/fox/widgets/landscape_painter.dart)
+  [`lib/ui/pet/widgets/landscape_painter.dart`](lib/ui/pet/widgets/landscape_painter.dart)
   with the colours of `FoxLandscapeColors`, from the sketches the user
   approved on 2026-12-09: a sky gradient, a sun and a moon with faces
   (smiling, sad, asleep), clouds, stars, round mountains with snow, hills and
@@ -119,6 +119,18 @@ licence; Roboto declares no Reserved Font Name).
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
 - Created: 2026-12-09.
 <!-- /plan 002 -->
+
+<!-- plan 003, HU-01 -->
+### Bunny art, theme "Little bunny" (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/bunny/widgets/bunny_drawing.dart`](lib/ui/bunny/widgets/bunny_drawing.dart)
+  with the colours of `BunnyArtColors`, from the sketch the user approved on
+  2026-12-09. A kawaii cartoon bunny made of simple shapes (ovals, curves,
+  lines): no image, font, icon set, animation file or third-party drawing is
+  used or traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-09.
+<!-- /plan 003 -->
 
 <!-- HU-04 -->
 ## Sounds

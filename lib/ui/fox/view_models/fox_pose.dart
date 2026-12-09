@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
 
 /// Everything the painter needs to draw one frame of the fox (HU-13).
 /// Lengths are logical px; angles radians; shares 0–1.
@@ -51,7 +51,7 @@ class FoxPose {
 
   /// What it is doing: it sets the eyes and the mouth (open and "ω"
   /// walking, smiling with the mouth open in a trick, crying, asleep).
-  final FoxActivity activity;
+  final PetActivity activity;
 
   /// How open the eyes are while walking: 1 open, near 0 in a blink.
   final double eyeOpen;

@@ -3,6 +3,8 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
+import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
+import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
 import 'package:noisyclass/ui/classroom/widgets/fullscreen_shortcuts.dart';
 import 'package:noisyclass/ui/classroom/widgets/screen_on_warning.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
@@ -53,26 +55,31 @@ class _MainScreenState extends State<MainScreen> {
     final status = listening.status;
     void onToggleMicrophone() => listening.toggleMicrophone();
     final onRetry = listening.isStarting ? null : listening.start;
-    // Read, not watched: the balls and the fox repaint by themselves,
-    // never the screen. HU-13: the fox replaces the balls, with a short
-    // cross-fade (opacity only, also with reduced motion).
-    final fox = context.select<SettingsViewModel, bool>(
-      (settings) => settings.settings.themeId == BallThemeId.fox,
+    // Read, not watched: the balls and the pets repaint by themselves,
+    // never the screen. HU-13 and plan 003: a pet replaces the balls, with
+    // a short cross-fade (opacity only, also with reduced motion).
+    final theme = context.select<SettingsViewModel, BallThemeId>(
+      (settings) => settings.settings.themeId,
     );
     final playground = AnimatedSwitcher(
       duration: MotionTokens.themeSwapIn,
       reverseDuration: MotionTokens.themeSwapOut,
       switchInCurve: MotionTokens.themeSwapCurve,
       switchOutCurve: MotionTokens.themeSwapCurve,
-      child: fox
-          ? FoxView(
-              key: const ValueKey('fox'),
-              viewModel: context.read<FoxViewModel>(),
-            )
-          : PlaygroundView(
-              key: const ValueKey('balls'),
-              viewModel: context.read<PlaygroundViewModel>(),
-            ),
+      child: switch (theme) {
+        BallThemeId.fox => FoxView(
+          key: const ValueKey('fox'),
+          viewModel: context.read<FoxViewModel>(),
+        ),
+        BallThemeId.bunny => BunnyView(
+          key: const ValueKey('bunny'),
+          viewModel: context.read<BunnyViewModel>(),
+        ),
+        _ => PlaygroundView(
+          key: const ValueKey('balls'),
+          viewModel: context.read<PlaygroundViewModel>(),
+        ),
+      },
     );
 
     // HU-03: the threshold marker and the alert message over the balls.
