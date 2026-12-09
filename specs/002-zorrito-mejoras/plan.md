@@ -67,13 +67,15 @@ HUs: [.hu/002-zorrito-mejoras/](../../.hu/002-zorrito-mejoras/README.md). Parte 
   margen de la franja del medidor (`screenCompact` / `screenExpanded`), sobre el paisaje (decisión del usuario).
   El zorro y el paisaje comparten el rectángulo: el suelo del zorro es el borde inferior de la pradera.
 - **Composición (dominio puro):** `LandscapeLayout.of(w, h)` elige la escena ancha (800 × 450) o la alta
-  (360 × 640), la escala con un único factor hasta cubrir el área (sin deformar), centrada en horizontal y apoyada
-  abajo. El sol o la luna, las nubes y las estrellas van en coordenadas del área (arriba a la derecha el sol, con su
+  (360 × 640) y la escala con un único factor a la altura del área (sin deformar): montañas, nieve y pradera siempre
+  enteras. Si el área es más ancha, se repiten copias una al lado de otra, centradas (las colinas empiezan y acaban a
+  la misma altura y se pintan capa a capa, sin costuras); si es más estrecha, solo se recortan los lados. El sol o la luna, las nubes y las estrellas van en coordenadas del área (arriba a la derecha el sol, con su
   halo): nunca quedan cortados.
 - **Colores:** `LandscapePalette` (día y noche, `lerp`) y `FoxLandscapeColors` en `lib/ui/core/theme/`, los del
   boceto aprobado. Tests: el pelaje del zorro es más saturado que montañas y pradera, la luna es lo más claro de la
   noche, y el texto sobre el cristal del aviso cumple 4,5:1 (el icono rojo, 3:1) sobre cualquier color del fondo.
-- **Día ↔ noche:** el brillo del `Theme`. Un `TweenAnimationBuilder` funde los colores en
+- **Día ↔ noche:** el brillo del `Theme` (que `MaterialApp` cambia a mitad de su propia transición: el fundido del
+  paisaje empieza unos 100 ms tarde, sin destellos). Un `TweenAnimationBuilder` funde los colores en
   `MotionTokens.landscapeFade` (300 ms); el cambio hacia o desde el Zorrito usa el fundido de temas de HU-08.
 - **Rendimiento:** el paisaje está en su propio `RepaintBoundary` y no escucha los frames del zorro.
 - **Miniatura del selector:** `FoxPreviewPainter(palette:)` pinta el paisaje y el zorro encima.

@@ -313,23 +313,33 @@ void main() {
       );
     });
 
-    testWidgets('the still landscape is not repainted with every fox '
-        'frame', (tester) async {
+    testWidgets('the still landscape has its own layer inside the fox '
+        'view, apart from the fox: the fox frames do not repaint it', (
+      tester,
+    ) async {
       await pumpMain(tester);
-      final scene = find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.painter is LandscapePainter,
+      Finder boundaryOf(bool Function(CustomPainter?) painter) => find.ancestor(
+        of: find.byWidgetPredicate(
+          (w) => w is CustomPaint && painter(w.painter),
+        ),
+        matching: find.descendant(
+          of: find.byType(FoxView),
+          matching: find.byType(RepaintBoundary),
+        ),
       );
+      final scene = boundaryOf((p) => p is LandscapePainter);
+      final walker = boundaryOf((p) => p is FoxPainter);
+      expect(scene, findsOneWidget);
+      expect(walker, findsOneWidget);
       expect(
-        find.ancestor(of: scene, matching: find.byType(RepaintBoundary)),
-        findsWidgets,
+        tester.renderObject(scene),
+        isNot(same(tester.renderObject(walker))),
       );
+      // The fox's frames repaint only its painter: the landscape's widget
+      // is not even rebuilt.
       final before = landscape(tester);
       await tester.pump(const Duration(milliseconds: 200));
-      expect(identical(landscape(tester), before), isTrue);
-      expect(
-        before.shouldRepaint(LandscapePainter(palette: before.palette)),
-        isFalse,
-      );
+      expect(landscape(tester), same(before));
     });
   });
 }

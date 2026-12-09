@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// The colours of one look of the fox's mountain landscape (plan 002,
 /// HU-03): day or night, or a blend of both ([lerp]).
+/// Compared by identity: the two palettes are `const`, and [lerp] returns
+/// them as they are at 0 and 1.
 @immutable
 class LandscapePalette {
   const new({
@@ -18,7 +20,6 @@ class LandscapePalette {
     required this.meadow,
     required this.flower,
     required this.flowerCentre,
-    required this.starColor,
     required this.stars,
   });
 
@@ -45,7 +46,6 @@ class LandscapePalette {
       meadow: mix(a.meadow, b.meadow),
       flower: mix(a.flower, b.flower),
       flowerCentre: mix(a.flowerCentre, b.flowerCentre),
-      starColor: mix(a.starColor, b.starColor),
       stars: lerpDouble(a.stars, b.stars, t)!,
     );
   }
@@ -72,41 +72,6 @@ class LandscapePalette {
   final Color flower;
   final Color flowerCentre;
 
-  /// The stars and how much they show (0 by day, 1 at night).
-  final Color starColor;
+  /// How much the stars show: 0 by day, 1 at night.
   final double stars;
-
-  @override
-  bool operator ==(Object other) =>
-      other is LandscapePalette &&
-      other.skyTop == skyTop &&
-      other.skyBottom == skyBottom &&
-      other.orb == orb &&
-      other.glow == glow &&
-      other.cloud == cloud &&
-      other.far == far &&
-      other.snow == snow &&
-      other.mid == mid &&
-      other.meadow == meadow &&
-      other.flower == flower &&
-      other.flowerCentre == flowerCentre &&
-      other.starColor == starColor &&
-      other.stars == stars;
-
-  @override
-  int get hashCode => Object.hash(
-    skyTop,
-    skyBottom,
-    orb,
-    glow,
-    cloud,
-    far,
-    snow,
-    mid,
-    meadow,
-    flower,
-    flowerCentre,
-    starColor,
-    stars,
-  );
 }

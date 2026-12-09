@@ -20,8 +20,8 @@ class LandscapePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     final layout = LandscapeLayout.of(size.width, size.height);
-    if (layout.scale <= 0) return;
     final area = Offset.zero & size;
 
     canvas.drawRect(
@@ -37,13 +37,15 @@ class LandscapePainter extends CustomPainter {
     // however the scene is cropped.
     _paintStars(canvas, size);
     _paintClouds(canvas, size);
+    final scene = layout.wide ? _wide : _tall;
     canvas
       ..save()
       ..clipRect(area)
-      ..translate(layout.dx, layout.dy)
+      ..translate(layout.dx, 0)
       ..scale(layout.scale);
-    final scene = layout.wide ? _wide : _tall;
-    _paintScene(canvas, scene, layout.sceneHeight);
+    _paintScene(canvas, scene, layout.sceneHeight, [
+      for (var i = 0; i < layout.tiles; i++) i * layout.sceneWidth,
+    ]);
     canvas.restore();
 
     // Last, in the area's coordinates: always whole, never behind a
@@ -55,8 +57,8 @@ class LandscapePainter extends CustomPainter {
     if (palette.stars <= 0) return;
     final unit = _unit(size);
     final paint = Paint()
-      ..color = palette.starColor.withValues(
-        alpha: palette.starColor.a * palette.stars,
+      ..color = FoxLandscapeColors.star.withValues(
+        alpha: FoxLandscapeColors.star.a * palette.stars,
       );
     for (final (x, y, r) in _stars) {
       canvas.drawCircle(
@@ -154,34 +156,57 @@ class LandscapePainter extends CustomPainter {
     );
   }
 
-  void _paintScene(Canvas canvas, _Scene scene, double bottom) {
-    canvas.drawPath(_curve(scene.far, bottom), Paint()..color = palette.far);
-    final snow = Paint()..color = palette.snow;
-    for (final (x, y, w) in scene.snowCaps) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(x - w, y)
-          ..quadraticBezierTo(x, y - w * 1.1, x + w, y)
-          ..quadraticBezierTo(x + w / 2, y - w * 0.25, x, y)
-          ..quadraticBezierTo(x - w / 2, y - w * 0.25, x - w, y)
-          ..close(),
-        snow,
-      );
+  /// The scene, once at each of [starts] (side by side), layer by layer:
+  /// a copy never covers its neighbour's meadow where they join.
+  void _paintScene(
+    Canvas canvas,
+    _Scene scene,
+    double bottom,
+    List<double> starts,
+  ) {
+    Path tiled(List<(double, double)> hill) {
+      final one = _curve(hill, bottom);
+      final path = Path();
+      for (final x in starts) {
+        path.addPath(one, Offset(x, 0));
+      }
+      return path;
     }
-    canvas
-      ..drawPath(_curve(scene.mid, bottom), Paint()..color = palette.mid)
-      ..drawPath(_curve(scene.meadow, bottom), Paint()..color = palette.meadow);
+
+    canvas.drawPath(tiled(scene.far), Paint()..color = palette.far);
+    final snow = Paint()..color = palette.snow;
     final flower = Paint()..color = palette.flower;
     final centre = Paint()..color = palette.flowerCentre;
-    for (final (x, y, r) in scene.flowers) {
-      canvas
-        ..drawCircle(Offset(x, y), r, flower)
-        ..drawCircle(Offset(x, y), r * 0.4, centre);
+    for (final start in starts) {
+      for (final (cx, y, w) in scene.snowCaps) {
+        final x = start + cx;
+        canvas.drawPath(
+          Path()
+            ..moveTo(x - w, y)
+            ..quadraticBezierTo(x, y - w * 1.1, x + w, y)
+            ..quadraticBezierTo(x + w / 2, y - w * 0.25, x, y)
+            ..quadraticBezierTo(x - w / 2, y - w * 0.25, x - w, y)
+            ..close(),
+          snow,
+        );
+      }
+    }
+    canvas
+      ..drawPath(tiled(scene.mid), Paint()..color = palette.mid)
+      ..drawPath(tiled(scene.meadow), Paint()..color = palette.meadow);
+    for (final start in starts) {
+      for (final (x, y, r) in scene.flowers) {
+        canvas
+          ..drawCircle(Offset(start + x, y), r, flower)
+          ..drawCircle(Offset(start + x, y), r * 0.4, centre);
+      }
     }
   }
 
   /// A hill: a start point, then quadratic curves (control, end), closed
-  /// down to the scene's [bottom] so nothing shows below it.
+  /// down to the scene's [bottom] so nothing shows below it. Each hill
+  /// starts and ends at the same height, 1 unit past the scene's sides, so
+  /// copies side by side join without a seam.
   static Path _curve(List<(double, double)> points, double bottom) {
     final path = Path()..moveTo(points.first.$1, points.first.$2);
     for (var i = 1; i + 1 < points.length; i += 2) {
@@ -201,38 +226,30 @@ class LandscapePainter extends CustomPainter {
 }
 
 /// The shapes of one scene, in its own coordinates.
-class _Scene {
-  const new({
-    required this.far,
-    required this.snowCaps,
-    required this.mid,
-    required this.meadow,
-    required this.flowers,
-  });
-
-  final List<(double, double)> far;
-  final List<(double, double, double)> snowCaps;
-  final List<(double, double)> mid;
-  final List<(double, double)> meadow;
-  final List<(double, double, double)> flowers;
-}
+typedef _Scene = ({
+  List<(double, double)> far,
+  List<(double, double, double)> snowCaps,
+  List<(double, double)> mid,
+  List<(double, double)> meadow,
+  List<(double, double, double)> flowers,
+});
 
 /// 800 × 450, for landscape areas (the sketch's wide scenes).
-const _wide = _Scene(
+const _Scene _wide = (
   far: [
-    (-20, 390), (60, 230), (150, 220), (230, 212), (300, 310), //
-    (370, 200), (470, 190), (570, 182), (640, 300), (700, 240), //
-    (760, 236), (830, 232), (840, 390),
+    (-1, 300), (60, 230), (150, 220), (230, 212), (300, 310), //
+    (370, 200), (470, 190), (570, 182), (640, 300), (720, 190), //
+    (801, 300),
   ],
   snowCaps: [(150, 256, 32), (470, 226, 34)],
   mid: [
-    (-20, 400), (90, 270), (210, 280), (300, 290), (380, 360), //
-    (470, 260), (590, 266), (700, 272), (840, 400),
+    (-1, 340), (90, 270), (210, 280), (300, 290), (380, 360), //
+    (470, 260), (590, 266), (700, 272), (801, 340),
   ],
   meadow: [
-    (-20, 450), (-20, 410), (-20, 370), (120, 330), (260, 352), //
-    (400, 376), (520, 350), (660, 322), (840, 362), (840, 410), //
-    (840, 450),
+    (-1, 450), (-1, 410), (-1, 366), (120, 330), (260, 352), //
+    (400, 376), (520, 350), (660, 322), (801, 366), (801, 410), //
+    (801, 450),
   ],
   flowers: [
     (70, 400, 4),
@@ -244,16 +261,13 @@ const _wide = _Scene(
 );
 
 /// 360 × 640, for portrait areas (the sketch's compact scenes).
-const _tall = _Scene(
-  far: [
-    (-20, 470), (40, 330), (110, 320), (170, 312), (210, 400), //
-    (260, 300), (320, 296), (370, 292), (380, 470),
-  ],
-  snowCaps: [(110, 340, 24)],
-  mid: [(-20, 500), (70, 400), (160, 420), (230, 436), (380, 500)],
+const _Scene _tall = (
+  far: [(-1, 400), (110, 240), (200, 380), (290, 230), (361, 400)],
+  snowCaps: [(105, 330, 22)],
+  mid: [(-1, 450), (70, 400), (160, 420), (230, 436), (361, 450)],
   meadow: [
-    (-20, 640), (-20, 575), (-20, 510), (90, 480), (190, 500), //
-    (290, 520), (380, 500), (380, 570), (380, 640),
+    (-1, 640), (-1, 575), (-1, 505), (90, 480), (190, 500), //
+    (290, 520), (361, 505), (361, 570), (361, 640),
   ],
   flowers: [(50, 560, 3.5), (170, 590, 3), (300, 560, 3.5)],
 );

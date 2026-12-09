@@ -26,16 +26,16 @@ void main() {
     group('${w.toInt()}×${h.toInt()}', () {
       final layout = LandscapeLayout.of(w, h);
 
-      test('the scene fills the area without deforming: one scale, no gaps, '
-          'standing on the bottom edge', () {
-        final sceneW = layout.sceneWidth * layout.scale;
-        final sceneH = layout.sceneHeight * layout.scale;
-        expect(sceneW, greaterThanOrEqualTo(w - 1e-9));
-        expect(sceneH, greaterThanOrEqualTo(h - 1e-9));
-        // Centred across, anchored to the bottom (the meadow, where the
-        // fox walks, is always in view).
-        expect(layout.dx, closeTo((w - sceneW) / 2, 1e-9));
-        expect(layout.dy + sceneH, closeTo(h, 1e-9));
+      test('the scene fills the area without deforming: one scale, its '
+          'whole height (peaks and snow included), no gaps', () {
+        final tile = layout.sceneWidth * layout.scale;
+        expect(layout.sceneHeight * layout.scale, closeTo(h, 1e-9));
+        // Side by side copies cover the width, centred: wide areas repeat
+        // the mountains, narrow ones cut only the sides.
+        expect(layout.dx, lessThanOrEqualTo(0));
+        expect(layout.dx + layout.tiles * tile, greaterThanOrEqualTo(w - 1e-9));
+        expect(layout.dx + layout.tiles * tile / 2, closeTo(w / 2, 1e-9));
+        expect(layout.tiles, greaterThanOrEqualTo(1));
       });
 
       test('the sun (or moon) is whole, glow included, in the top part', () {
@@ -53,9 +53,10 @@ void main() {
     });
   }
 
-  test('an empty area gives an empty layout, without failing', () {
-    final layout = LandscapeLayout.of(0, 0);
-    expect(layout.scale, 0);
-    expect(layout.sunRadius, 0);
+  test('a very wide area repeats the scene instead of cutting the '
+      'mountains (PR #15 review)', () {
+    expect(LandscapeLayout.of(900, 160).tiles, greaterThan(1));
+    expect(LandscapeLayout.of(1232, 560).tiles, greaterThan(1));
+    expect(LandscapeLayout.of(400, 400).tiles, 1);
   });
 }

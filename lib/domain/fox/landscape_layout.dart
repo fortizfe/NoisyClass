@@ -5,9 +5,10 @@ import 'dart:math' as math;
 ///
 /// The scene is drawn in its own coordinates ([sceneWidth] ×
 /// [sceneHeight]: a wide one, or a tall one for portrait areas) and scaled
-/// by one factor ([scale], never deformed) until it covers the area, centred
-/// across and standing on the bottom edge ([dx], [dy]), so the meadow where
-/// the fox walks is always in view and only the sides or the sky are cut.
+/// by one factor ([scale], never deformed) to the area's height, so its
+/// mountains and meadow are always whole. [tiles] copies side by side,
+/// starting at [dx], cover the width, centred: a wide area repeats the
+/// mountains, a narrow one cuts only the sides.
 ///
 /// The sun (or the moon at night) is placed in the area's own coordinates,
 /// not the scene's, so it is always whole: top right, its glow included.
@@ -16,28 +17,20 @@ class LandscapeLayout {
     required this.wide,
     required this.scale,
     required this.dx,
-    required this.dy,
+    required this.tiles,
     required this.sunX,
     required this.sunY,
     required this.sunRadius,
   });
 
+  /// [width] and [height] must be positive.
   factory of(double width, double height) {
     final wide = width >= height;
     final sceneWidth = wide ? wideWidth : tallWidth;
     final sceneHeight = wide ? wideHeight : tallHeight;
-    if (width <= 0 || height <= 0) {
-      return LandscapeLayout._(
-        wide: wide,
-        scale: 0,
-        dx: 0,
-        dy: 0,
-        sunX: 0,
-        sunY: 0,
-        sunRadius: 0,
-      );
-    }
-    final scale = math.max(width / sceneWidth, height / sceneHeight);
+    final scale = height / sceneHeight;
+    final tile = sceneWidth * scale;
+    final tiles = math.max(1, (width / tile).ceil());
     final shorter = math.min(width, height);
     final radius = math.min(shorter * sunShare, maxSunRadius);
     final margin = shorter * sunMarginShare;
@@ -45,8 +38,8 @@ class LandscapeLayout {
     return LandscapeLayout._(
       wide: wide,
       scale: scale,
-      dx: (width - sceneWidth * scale) / 2,
-      dy: height - sceneHeight * scale,
+      dx: (width - tiles * tile) / 2,
+      tiles: tiles,
       sunX: width - margin - reach,
       sunY: margin + reach,
       sunRadius: radius,
@@ -82,7 +75,9 @@ class LandscapeLayout {
   /// From the scene's coordinates to the area's: scale, then shift.
   final double scale;
   final double dx;
-  final double dy;
+
+  /// How many copies of the scene, side by side, cover the width.
+  final int tiles;
 
   /// Centre and radius of the sun (or moon), in the area's coordinates.
   final double sunX;

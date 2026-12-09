@@ -18,7 +18,6 @@ abstract final class FoxLandscapeColors {
     meadow: Color(0xFFBDE7A2),
     flower: Color(0xFFFFB3C7),
     flowerCentre: Color(0xFFFFFFFF),
-    starColor: Color(0xFFFFF3C4),
     stars: 0,
   );
 
@@ -34,9 +33,11 @@ abstract final class FoxLandscapeColors {
     meadow: Color(0xFF2E4F3F),
     flower: Color(0xFF8E7FB8),
     flowerCentre: Color(0x80FFFFFF),
-    starColor: Color(0xFFFFF3C4),
     stars: 1,
   );
+
+  /// The stars, by night (they fade in with the palette's `stars`).
+  static const Color star = Color(0xFFFFF3C4);
 
   /// The face of the sun and the moon: eyes and smile, and its cheeks.
   static const Color faceInk = Color(0xFF5B3A2E);
