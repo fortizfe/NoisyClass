@@ -469,6 +469,9 @@ void main() {
               greaterThanOrEqualTo(48),
             );
           }
+          // Reset settings, the red text over the glass, is measured too.
+          await tester.ensureVisible(find.text('Reset settings'));
+          await tester.pumpAndSettle();
           await expectAccessibilityGuidelines(tester);
         });
       }

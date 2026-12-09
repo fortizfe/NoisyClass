@@ -27,7 +27,7 @@ Vidrio = relleno translúcido sobre el fondo. Los ratios se calculan con el colo
 | `labelSecondary` | `#3C3C43` α 0,78 | `#EBEBF5` α 0,70 | 5,56 / 7,92 · acuático 5,34 / 7,20 |
 | `accent` (azul del sistema) | `#0066D6` | `#409CFF` | texto sobre vidrio 5,29 / 6,38 · acuático 4,98 / 5,53 · contra `canvas` 4,86 / 7,42 · contra `meterTrack` 4,19 / 4,06 |
 | `onAccent` (texto sobre botón) | `#FFFFFF` | `#000000` | 5,42 / 7,42 |
-| `over` (por encima del umbral) | `#D70015` | `#FF6961` | sobre vidrio 5,25 / 6,41 · acuático 4,94 / 5,55 |
+| `over` (por encima del umbral) | `#D70015` | `#FF6961` | sobre vidrio con el lienzo detrás 5,25 / 6,41 · acuático 4,94 / 5,55. No sirve como texto sobre vidrio con bolas detrás: para eso, `destructiveOnGlass` |
 | `onOver` | `#FFFFFF` | `#000000` | 5,38 / 7,45 |
 | `destructiveOnGlass` (texto destructivo sobre vidrio: "Restablecer ajustes") | `#AD000E` | `#FFA8A1` | sobre vidrio con negro o blanco detrás (las bolas se amontonan ahí): 4,70–7,55 / 4,86–9,78. Antes en `over`: 4,29:1 en claro y 3,18:1 en oscuro sobre las bolas (2026-12-09) |
 | `meterTrack` | `#787880` α 0,20 | `#787880` α 0,36 | decorativo: la información la dan el relleno y el número |

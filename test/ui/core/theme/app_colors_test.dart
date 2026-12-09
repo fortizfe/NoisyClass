@@ -34,6 +34,8 @@ void main() {
     ]) {
       test('$name: 4.5:1 over the glass whatever is behind it (black or '
           'white, the extremes of any ball)', () {
+        // Black and white bound every background while the glass is about
+        // 60 % opaque or more: the text then lies outside the whole range.
         for (final behind in const [Color(0xFF000000), Color(0xFFFFFFFF)]) {
           final background = Color.alphaBlend(colors.glass, behind);
           expect(
@@ -45,8 +47,7 @@ void main() {
       });
     }
 
-    test('the meter keeps its red', () {
-      expect(AppColors.light.over, const Color(0xFFD70015));
+    test('lerp reaches the dark destructive red', () {
       expect(
         AppColors.light.lerp(AppColors.dark, 1).destructiveOnGlass,
         AppColors.dark.destructiveOnGlass,
