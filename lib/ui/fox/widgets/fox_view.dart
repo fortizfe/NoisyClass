@@ -40,8 +40,21 @@ class _FoxViewState extends State<FoxView> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.show();
     _ticker = createTicker(_onTick)..start();
+  }
+
+  bool _shown = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion first: coming on screen, the sky settles where the
+    // fox and the current settings lead (plan 002, HU-04).
+    widget.viewModel.reducedMotion = isReducedMotion(context);
+    if (!_shown) {
+      _shown = true;
+      widget.viewModel.show();
+    }
   }
 
   void _onTick(Duration elapsed) {

@@ -7,6 +7,7 @@ import 'package:noisyclass/domain/fox/landscape_layout.dart';
 import 'package:noisyclass/domain/fox/sky_mood.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/fox/widgets/landscape_layer.dart';
 
 /// The mountain landscape of the "Little fox" theme (plan 002, HU-03), as
@@ -46,7 +47,8 @@ class LandscapePainter extends CustomPainter {
         : LandscapePalette.lerp(
             palette,
             FoxLandscapeColors.night,
-            Curves.easeInOut.transform(night) * FoxLandscapeColors.sleepNight,
+            MotionTokens.skyNightCurve.transform(night) *
+                FoxLandscapeColors.sleepNight,
           );
   }
 
@@ -177,15 +179,12 @@ class LandscapePainter extends CustomPainter {
       )
       ..drawCircle(c, r, Paint()..color = palette.orb);
     final ink = Paint()..color = FoxLandscapeColors.faceInk;
-    final line = Paint()
-      ..color = FoxLandscapeColors.faceInk
+    Paint stroke([double alpha = 1]) => Paint()
+      ..color = FoxLandscapeColors.faceInk.withValues(
+        alpha: FoxLandscapeColors.faceInk.a * alpha,
+      )
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(1.5, r * 0.065)
-      ..strokeCap = StrokeCap.round;
-    Paint faded(double alpha) => Paint()
-      ..color = line.color.withValues(alpha: line.color.a * alpha)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = line.strokeWidth
       ..strokeCap = StrokeCap.round;
     final cheeks = Paint()..color = FoxLandscapeColors.cheeks;
     final open = 1 - asleep;
@@ -208,7 +207,7 @@ class LandscapePainter extends CustomPainter {
               eye.dx + r * 0.11,
               eye.dy,
             ),
-          faded(asleep),
+          stroke(asleep),
         );
       }
       if (sad > 0) {
@@ -216,7 +215,7 @@ class LandscapePainter extends CustomPainter {
         canvas.drawLine(
           c + Offset(side * r * 0.44, -r * 0.3),
           c + Offset(side * r * 0.2, -r * 0.4),
-          faded(sad),
+          stroke(sad),
         );
       }
       canvas.drawOval(
@@ -236,7 +235,7 @@ class LandscapePainter extends CustomPainter {
       Path()
         ..moveTo(c.dx - halfWidth, ends)
         ..quadraticBezierTo(c.dx, middle, c.dx + halfWidth, ends),
-      line,
+      stroke(),
     );
   }
 

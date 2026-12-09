@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/localization_delegates.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/fox/fox_activity.dart';
+import 'package:noisyclass/domain/fox/sky_mood.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_radii.dart';
@@ -387,5 +388,30 @@ void main() {
         );
       }
     });
+  });
+
+  testWidgets('asleep, back on screen with reduced motion: the sky is a '
+      'still, smiling day from the first frame (PR #16 review)', (
+    tester,
+  ) async {
+    await pumpMain(tester, disableAnimations: true);
+    await listening!.toggleMicrophone();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(fox!.activity, FoxActivity.sleeping);
+    // While another theme is shown the sky does not move; coming back, it
+    // must not start from the old, animated look.
+    fox!.sky.settle(activity: FoxActivity.sleeping, animated: true);
+    fox!.reducedMotion = false;
+    await settings.update(
+      settings.settings.copyWith(themeId: BallThemeId.colorBalls),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    expect(find.byType(FoxView), findsNothing);
+    await settings.update(settings.settings.copyWith(themeId: BallThemeId.fox));
+    await tester.pump();
+    expect(fox!.sky.night, 0);
+    expect(fox!.sky.weight(SkyMood.happy), 1);
   });
 }

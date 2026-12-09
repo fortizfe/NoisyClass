@@ -6,6 +6,7 @@ import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_art_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 
 /// The mountain landscape of the fox (plan 002, HU-03): the approved
 /// sketch's colours, and what can be read over them.
@@ -79,11 +80,17 @@ void main() {
       ('night', AppColors.dark, night),
       // Plan 002, HU-04: the light theme turning to night while the fox
       // sleeps, and the night itself, with the light theme's glass.
-      for (final t in [0.25, 0.5, 0.75, 1.0])
+      // Through the painter's own curve, every 5 % of the night.
+      for (var i = 1; i <= 20; i++)
         (
-          'light theme, asleep, night at $t',
+          'light theme, asleep, night at ${i * 5} %',
           AppColors.light,
-          LandscapePalette.lerp(day, night, t * FoxLandscapeColors.sleepNight),
+          LandscapePalette.lerp(
+            day,
+            night,
+            MotionTokens.skyNightCurve.transform(i / 20) *
+                FoxLandscapeColors.sleepNight,
+          ),
         ),
     ]) {
       test(name, () {

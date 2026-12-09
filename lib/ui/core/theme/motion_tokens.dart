@@ -74,6 +74,9 @@ abstract final class MotionTokens {
   /// Day to night while the fox sleeps, and back: gradual, reversible.
   static const Duration skyNight = Duration(seconds: 3);
 
+  /// How the colours follow the night: gentle at both ends, never past it.
+  static const Curve skyNightCurve = Curves.easeInOut;
+
   /// The clouds drift at this share of the fox's walking speed.
   static const double cloudDriftShare = 0.1;
 
