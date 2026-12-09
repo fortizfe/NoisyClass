@@ -5,11 +5,11 @@ import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
-import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
+import 'package:noisyclass/ui/core/theme/elephant_landscape_colors.dart';
 import 'package:noisyclass/ui/elephant/view_models/elephant_view_model.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_painter.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
-import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
+import 'package:noisyclass/ui/elephant/widgets/savanna_scenery.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/pet/pets.dart';
@@ -88,11 +88,12 @@ void main() {
   );
 
   for (final (brightness, palette) in [
-    (Brightness.light, FoxLandscapeColors.day),
-    (Brightness.dark, FoxLandscapeColors.night),
+    (Brightness.light, ElephantLandscapeColors.day),
+    (Brightness.dark, ElephantLandscapeColors.night),
   ]) {
-    testWidgets('${brightness.name}: the elephant on the mountains of the '
-        'fox, until its savanna (HU-03)', (tester) async {
+    testWidgets('${brightness.name}: the elephant on its savanna (HU-03)', (
+      tester,
+    ) async {
       await pumpMain(tester, brightness: brightness);
       expect(find.byType(ElephantView), findsOneWidget);
       expect(painter(), findsOneWidget);
@@ -103,7 +104,7 @@ void main() {
           .toList();
       expect(painters, hasLength(LandscapeLayer.values.length));
       for (final painter in painters) {
-        expect(painter.landscape, same(MountainScenery.landscape));
+        expect(painter.landscape, same(SavannaScenery.landscape));
         expect(painter.palette, palette);
       }
     });

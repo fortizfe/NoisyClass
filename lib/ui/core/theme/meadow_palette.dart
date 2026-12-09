@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/ui/core/theme/landscape_details.dart';
 
 /// The colours only the bunny's carrot meadow has (plan 003, HU-02), by day
-/// or by night, or a blend of both ([lerp]): its carrots, its burrow and
+/// or by night, or a blend of both ([lerpTo]): its carrots, its burrow and
 /// its tufts of grass. The rest (sky, hills, daisies) is in the
 /// `LandscapePalette` that holds it.
-@immutable
-class MeadowPalette {
+class MeadowPalette extends LandscapeDetails {
   const new({
     required this.carrot,
     required this.carrotLine,
@@ -16,21 +16,22 @@ class MeadowPalette {
     required this.blossom,
   });
 
-  /// [a] at 0, [b] at 1, every colour in between.
-  // A static `lerp`, like Color.lerp and the rest of Flutter's.
-  // ignore: prefer_constructors_over_static_methods
-  static MeadowPalette lerp(MeadowPalette a, MeadowPalette b, double t) {
-    if (t <= 0) return a;
+  /// This at 0, [other] (of the same landscape) at 1, every colour in
+  /// between.
+  @override
+  MeadowPalette lerpTo(LandscapeDetails other, double t) {
+    final b = other as MeadowPalette;
+    if (t <= 0) return this;
     if (t >= 1) return b;
     Color mix(Color x, Color y) => Color.lerp(x, y, t)!;
     return MeadowPalette(
-      carrot: mix(a.carrot, b.carrot),
-      carrotLine: mix(a.carrotLine, b.carrotLine),
-      leaf: mix(a.leaf, b.leaf),
-      burrow: mix(a.burrow, b.burrow),
-      burrowRim: mix(a.burrowRim, b.burrowRim),
-      tuft: mix(a.tuft, b.tuft),
-      blossom: mix(a.blossom, b.blossom),
+      carrot: mix(carrot, b.carrot),
+      carrotLine: mix(carrotLine, b.carrotLine),
+      leaf: mix(leaf, b.leaf),
+      burrow: mix(burrow, b.burrow),
+      burrowRim: mix(burrowRim, b.burrowRim),
+      tuft: mix(tuft, b.tuft),
+      blossom: mix(blossom, b.blossom),
     );
   }
 

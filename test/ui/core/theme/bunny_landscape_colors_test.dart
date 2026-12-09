@@ -10,11 +10,15 @@ import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/meadow_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 
+import '../../../helpers/contrast.dart';
+
 /// The carrot meadow of the bunny (plan 003, HU-02): the approved sketch's
 /// colours, and what can be read over them.
 void main() {
   const day = BunnyLandscapeColors.day;
   const night = BunnyLandscapeColors.night;
+  final dayMeadow = day.details! as MeadowPalette;
+  final nightMeadow = night.details! as MeadowPalette;
 
   /// Everything the meadow paints.
   List<Color> ground(LandscapePalette p) => [
@@ -36,10 +40,10 @@ void main() {
     expect(day.meadow, const Color(0xFFC6EDA8));
     expect(day.flower, const Color(0xFFFFFFFF));
     expect(day.flowerCentre, const Color(0xFFFFD36B));
-    expect(day.details!.carrot, const Color(0xFFFF9A3C));
-    expect(day.details!.burrow, const Color(0xFF7A5544));
+    expect(dayMeadow.carrot, const Color(0xFFFF9A3C));
+    expect(dayMeadow.burrow, const Color(0xFF7A5544));
     expect(night.meadow, const Color(0xFF2E4F3F));
-    expect(night.details!.burrowRim, const Color(0xFF66525C));
+    expect(nightMeadow.burrowRim, const Color(0xFF66525C));
   });
 
   test('the same sky as the fox: sun, moon, clouds and stars', () {
@@ -59,14 +63,12 @@ void main() {
   test('lerp: the carrots and the burrow go to night with the rest', () {
     expect(LandscapePalette.lerp(day, night, 0), day);
     expect(LandscapePalette.lerp(day, night, 1), night);
-    final half = LandscapePalette.lerp(day, night, 0.5).details!;
+    final half =
+        LandscapePalette.lerp(day, night, 0.5).details! as MeadowPalette;
+    expect(half.carrot, Color.lerp(dayMeadow.carrot, nightMeadow.carrot, 0.5));
     expect(
-      half.carrot,
-      Color.lerp(day.details!.carrot, night.details!.carrot, 0.5),
-    );
-    expect(
-      MeadowPalette.lerp(day.details!, night.details!, 0.5).leaf,
-      Color.lerp(day.details!.leaf, night.details!.leaf, 0.5),
+      dayMeadow.lerpTo(nightMeadow, 0.5).leaf,
+      Color.lerp(dayMeadow.leaf, nightMeadow.leaf, 0.5),
     );
   });
 
@@ -98,8 +100,8 @@ void main() {
       ]) {
         expect(
           math.max(
-            _contrast(BunnyArtColors.outline, colour),
-            _contrast(BunnyArtColors.fur, colour),
+            contrast(BunnyArtColors.outline, colour),
+            contrast(BunnyArtColors.fur, colour),
           ),
           greaterThanOrEqualTo(3),
           reason: '$colour at $t',
@@ -136,7 +138,7 @@ void main() {
             (colors.over, 3.0),
           ]) {
             expect(
-              _contrast(Color.alphaBlend(ink, glass), glass),
+              contrast(Color.alphaBlend(ink, glass), glass),
               greaterThanOrEqualTo(minimum),
               reason: '$ink over glass over $behind',
             );
@@ -148,7 +150,7 @@ void main() {
 }
 
 List<Color> _details(LandscapePalette p) {
-  final d = p.details!;
+  final d = p.details! as MeadowPalette;
   return [
     d.carrot,
     d.carrotLine,
@@ -158,15 +160,4 @@ List<Color> _details(LandscapePalette p) {
     d.tuft,
     d.blossom,
   ];
-}
-
-/// WCAG 2.x contrast ratio, computed here (not with the app's code).
-double _contrast(Color a, Color b) {
-  double channel(double c) =>
-      c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
-  double luminance(Color c) =>
-      0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
-  final la = luminance(a);
-  final lb = luminance(b);
-  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }

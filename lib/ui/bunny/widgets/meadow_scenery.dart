@@ -30,7 +30,7 @@ class MeadowScenery extends LandscapeScenery {
     required List<double> starts,
   }) {
     final scene = wide ? _wide : _tall;
-    final details = palette.details!;
+    final details = palette.details! as MeadowPalette;
     Path tiled(List<(double, double)> hill) =>
         LandscapeScenery.tiled(hill, bottom, starts);
 

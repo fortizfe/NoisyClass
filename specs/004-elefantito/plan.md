@@ -61,10 +61,32 @@ completo).
 - Colores en `ElephantArtColors`. El contorno es #2F3A52, más oscuro que
   el #5B6A84 del boceto, para que la silueta llegue a 3:1 sobre las nubes
   de la noche al dormir en modo claro (test de contraste).
-- `ElephantView.landscape` = montañas del zorro hasta la HU-03; la
+- `ElephantView.landscape`: las montañas del zorro en la HU-02 (su sabana
+  llega en la HU-03); la
   miniatura lo usa también.
 - Textos `themeElephant` y `elephantSemantics` (ES/EN).
 
 
 ## HU-03 — Sabana con charca (NOISY-27)
-Pendiente de diseño.
+- Boceto aprobado por el usuario (2026-12-09), tablero «Plan 004 HU-03:
+  sabana con charca» del lienzo de bocetos.
+- `LandscapeDetails` (`lib/ui/core/theme/`): los colores que solo tiene un
+  paisaje, con `lerpTo`. `LandscapePalette.details` pasa a ser de este tipo
+  (antes `MeadowPalette`), para N paisajes: `MeadowPalette` y
+  `SavannaPalette` lo extienden. Solo se funden el día y la noche de un
+  mismo paisaje, así que `lerpTo` convierte el otro a su propia clase (si
+  algún día se mezclaran dos paisajes, fallaría a la vista). Cada escena lee
+  los suyos.
+- `SavannaPalette`: tronco, copa y su sombra, matorral y su sombra, matas
+  secas, orilla, agua y ondas.
+- `ElephantLandscapeColors.day/night`: los del boceto, con el cielo del
+  zorro; sin nieve ni flores (sus campos llevan el color de la colina y del
+  suelo).
+- `SavannaScenery` (`lib/ui/elephant/widgets/`): colinas lejanas con
+  acacias, colinas doradas con matorrales, suelo con la charca y matas, en
+  sus escenas ancha (800 × 450) y alta (360 × 640), repetidas sin costuras
+  como las demás. El agua está quieta: no hay animación nueva.
+- `ElephantView.landscape = SavannaScenery.landscape` (la miniatura
+  también).
+- Sin cambios en el cielo, las capas ni el pintor común.
+
