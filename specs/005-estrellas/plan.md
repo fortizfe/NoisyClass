@@ -90,3 +90,49 @@ Tests: `star_progress_test.dart`, `alert_view_model_test.dart`
 (`noiseSerial`), `stars_view_model_test.dart`, `session_counter` vía
 `alert_counter_test.dart` (sin cambios) y `star_counter_test.dart`,
 `main_screen` (dónde aparece), integración `stars_test.dart`.
+
+## HU-02 — Ajustes de estrellas (NOISY-30)
+
+### Modelo (`AppSettings`)
+- `starsEnabled` (bool, por defecto `true`, clave `nc.starsEnabled`) y
+  `starIntervalMinutes` (int 1–30, por defecto 5, clave
+  `nc.starIntervalMinutes`). Rango en `minStarIntervalMinutes` /
+  `maxStarIntervalMinutes`. Lectura tolerante como el resto: un valor
+  inválido da el valor por defecto de ese campo. «Restablecer ajustes» los
+  devuelve a encendido y 5 min (`reset` del repositorio).
+- `StarProgress.defaultIntervalSeconds` desaparece: el valor por defecto
+  vive en `AppSettings`.
+
+### «Al soltar», no en cada paso (`SettingsRepository.saved`)
+- El deslizador usa `preview` mientras se arrastra y `update` al soltar
+  (como todos). El repositorio no avisa a sus oyentes al soltar si el valor
+  ya se veía (contrato de `preview`), así que se añade
+  `ValueListenable<AppSettings> saved`: los ajustes tal y como están
+  guardados, que cambia con `update` y `reset`, nunca con `preview`.
+- `StarsViewModel` escucha solo `saved`: el intervalo en vigor es el
+  guardado. Arrastrar de 5 a 7 y volver a 5 no reinicia nada.
+
+### ViewModel (`StarsViewModel`)
+- Recibe `settings: SettingsRepository` en lugar de `intervalSeconds`.
+  `intervalSeconds = starIntervalMinutes × secondsPerMinute`;
+  `secondsPerMinute` (60) es una costura para tests (minutos cortos con el
+  reloj falso), como `clock`.
+- `enabled` (= `saved.starsEnabled`). Apagado: no corre el tiempo
+  (`pause` en cada muestra) y el progreso vuelve a 0; las estrellas y
+  `canReset` se quedan. Al encender, progreso 0 y sigue contando.
+- Cambio del intervalo guardado: `breakCalm` (progreso a 0, estrellas
+  iguales). Notifica cuando cambia `enabled`.
+
+### UI
+- `StarSettingsSection` (`lib/ui/settings/widgets/`), justo después de
+  «Aviso» (las dos hablan de ruido y calma): `SettingsSwitchRow`
+  «Estrellas» y, encendido, `SettingsSliderRow` «Una estrella cada»
+  («5 min»; lector: «5 minutos» con plural), en el mismo `AnimatedSwitcher`
+  con fundido que los tiempos del aviso (sin duración con movimiento
+  reducido).
+- `SettingsViewModel.setStarsEnabled` y `setStarIntervalMinutes(value,
+  save:)`.
+- Contador oculto: `MainCounters` (compacto) y la columna derecha del
+  expandido muestran `StarCounter` solo con `StarsViewModel.enabled`
+  (`context.select`). Con las estrellas apagadas el compacto vuelve a la
+  cápsula con solo los avisos.

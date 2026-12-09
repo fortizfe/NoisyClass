@@ -40,19 +40,23 @@ void main() {
     settings,
     clock: clock.call,
   );
-  // A star every 2 s of calm: quick to earn.
+  // A star every minute, minutes of 2 s: quick to earn.
   StarsViewModel stars() => starsCreated ??= StarsViewModel(
     listening: listening(),
     alert: alert(),
+    settings: settings,
     clock: clock.call,
-    intervalSeconds: 2,
+    secondsPerMinute: 2,
   );
 
   setUp(() {
     microphone = FakeMicrophoneService();
     clock = FakeClock();
     settings = SettingsRepository(
-      initial: const AppSettings(themeId: BallThemeId.colorBalls),
+      initial: const AppSettings(
+        themeId: BallThemeId.colorBalls,
+        starIntervalMinutes: 1,
+      ),
     );
     listeningCreated = null;
     playgroundCreated = null;

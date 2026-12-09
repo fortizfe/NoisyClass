@@ -29,12 +29,13 @@ void main() {
     listening = listeningViewModel(microphone);
     playground = playgroundViewModel(listening, settings: settings);
     alert = alertViewModel(listening, playground, settings, clock: clock.call);
-    // A star every 10 s of calm: quick to earn.
+    // Minutes of 2 s: the default 5 minutes are a star every 10 s of calm.
     stars = StarsViewModel(
       listening: listening,
       alert: alert,
+      settings: settings,
       clock: clock.call,
-      intervalSeconds: 10,
+      secondsPerMinute: 2,
     );
     await listening.start();
   });
@@ -55,10 +56,15 @@ void main() {
     }
   }
 
-  test('the default interval is 5 minutes', () {
-    final defaults = StarsViewModel(listening: listening, alert: alert);
+  test('the default interval is 5 minutes, and the stars are on', () {
+    final defaults = StarsViewModel(
+      listening: listening,
+      alert: alert,
+      settings: settings,
+    );
     addTearDown(defaults.dispose);
     expect(defaults.intervalSeconds, 300);
+    expect(defaults.enabled, isTrue);
   });
 
   test('starts at 0 stars, no progress, nothing to reset', () {
@@ -171,6 +177,95 @@ void main() {
   test('after dispose it hears nothing', () async {
     stars.dispose();
     await sound(1);
-    stars = StarsViewModel(listening: listening, alert: alert);
+    stars = StarsViewModel(
+      listening: listening,
+      alert: alert,
+      settings: settings,
+    );
+  });
+
+  group('settings (plan 005, HU-02)', () {
+    AppSettings saved() => settings.settings;
+
+    test('the saved interval sets the time per star', () async {
+      await settings.update(saved().copyWith(starIntervalMinutes: 1));
+      expect(stars.intervalSeconds, 2);
+      await sound(2.1);
+      expect(stars.stars, 1);
+    });
+
+    test('a new interval, once saved, puts the progress back to 0; the '
+        'stars stay', () async {
+      await sound(15);
+      expect(stars.stars, 1);
+      expect(stars.progress.value, closeTo(0.49, 0.02));
+      await settings.update(saved().copyWith(starIntervalMinutes: 6));
+      expect(stars.progress.value, 0);
+      expect(stars.stars, 1);
+      expect(stars.intervalSeconds, 12);
+    });
+
+    test('while the slider moves nothing restarts; back to the same value '
+        'and let go, nothing restarts either', () async {
+      await sound(5);
+      final before = stars.progress.value;
+      settings
+        ..preview(saved().copyWith(starIntervalMinutes: 6))
+        ..preview(saved().copyWith(starIntervalMinutes: 7));
+      expect(stars.intervalSeconds, 10, reason: 'the saved one');
+      await sound(1);
+      expect(stars.progress.value, greaterThan(before));
+      settings.preview(saved().copyWith(starIntervalMinutes: 5));
+      await settings.update(saved());
+      expect(stars.progress.value, greaterThan(before));
+    });
+
+    test('off: no time passes and the progress is 0; the stars stay; it '
+        'is heard', () async {
+      await sound(15);
+      var heard = 0;
+      stars.addListener(() => heard++);
+      await settings.update(saved().copyWith(starsEnabled: false));
+      expect(stars.enabled, isFalse);
+      expect(heard, 1);
+      expect(stars.progress.value, 0);
+      await sound(20);
+      expect(stars.stars, 1);
+      expect(stars.progress.value, 0);
+      expect(stars.canReset, isTrue);
+    });
+
+    test('on again: the stars of this session, counting from 0', () async {
+      await sound(15);
+      await settings.update(saved().copyWith(starsEnabled: false));
+      await sound(5);
+      await settings.update(saved().copyWith(starsEnabled: true));
+      expect(stars.enabled, isTrue);
+      expect(stars.stars, 1);
+      expect(stars.progress.value, 0);
+      await sound(5);
+      expect(stars.progress.value, closeTo(0.49, 0.02));
+      await sound(5.1);
+      expect(stars.stars, 2);
+    });
+
+    test('noise while off does not count against the progress after', () async {
+      await settings.update(
+        saved().copyWith(starsEnabled: false, sustainSeconds: 0.5),
+      );
+      await sound(1, loud: true);
+      await settings.update(saved().copyWith(starsEnabled: true));
+      await sound(3);
+      expect(stars.progress.value, closeTo(0.29, 0.02));
+    });
+
+    test('Reset settings: on and 5 minutes again', () async {
+      await settings.update(
+        saved().copyWith(starsEnabled: false, starIntervalMinutes: 1),
+      );
+      await settings.reset();
+      expect(stars.enabled, isTrue);
+      expect(stars.intervalSeconds, 10);
+    });
   });
 }

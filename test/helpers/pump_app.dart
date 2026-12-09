@@ -162,7 +162,8 @@ Future<void> pumpApp(
   final screen = classroom ?? classroomViewModel(listening);
   if (classroom == null) addTearDown(screen.dispose);
   final starsModel =
-      stars ?? StarsViewModel(listening: listening, alert: alerts);
+      stars ??
+      StarsViewModel(listening: listening, alert: alerts, settings: repository);
   if (stars == null) addTearDown(starsModel.dispose);
   // The pets made here are disposed here; the given ones, by their tests.
   final petModels = PetModels(

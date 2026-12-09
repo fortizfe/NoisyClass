@@ -29,10 +29,6 @@ void main() {
     expect(stars.fraction(10), 0);
   });
 
-  test('the default interval is 5 minutes', () {
-    expect(StarProgress.defaultIntervalSeconds, 300);
-  });
-
   test('a star for each full interval of samples, progress back to 0', () {
     expect(feed(from: 0, to: 9.9), 0);
     expect(stars.fraction(10), closeTo(0.99, 1e-9));

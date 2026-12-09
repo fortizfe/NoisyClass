@@ -19,7 +19,9 @@ import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
 import 'package:noisyclass/ui/main/widgets/play_area_scroll_view.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_anchor.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_button.dart';
+import 'package:noisyclass/ui/stars/view_models/stars_view_model.dart';
 import 'package:noisyclass/ui/stars/widgets/star_counter.dart';
+import 'package:provider/provider.dart';
 
 /// Board, desktop or tablet: a full-width glass strip with a huge number,
 /// a long bar and labelled controls, readable from the back of the room;
@@ -56,6 +58,7 @@ class MainExpandedLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stars = context.select<StarsViewModel, bool>((s) => s.enabled);
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final textTheme = Theme.of(context).textTheme;
@@ -146,10 +149,10 @@ class MainExpandedLayout extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         // HU-05: "Alerts this session 2" and Reset; plan
-                        // 005: "★ Stars 2" and Reset below it. Above the
-                        // controls.
+                        // 005: "★ Stars 2" and Reset below it, unless the
+                        // stars are off (HU-02). Above the controls.
                         const AlertCounter(showLabel: true),
-                        const StarCounter(showLabel: true),
+                        if (stars) const StarCounter(showLabel: true),
                         const SizedBox(height: AppSpacing.xs),
                         Wrap(
                           alignment: WrapAlignment.end,

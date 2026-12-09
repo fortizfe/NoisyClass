@@ -67,6 +67,27 @@ void main() {
       find.widgetWithText(SwitchListTile, l10n.settingsAlertEnabled),
     );
     await tester.pumpAndSettle();
+    // Plan 005, HU-02: a star every minute, then the stars off.
+    final interval = find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) =>
+            widget is SettingsSliderRow &&
+            widget.label == l10n.settingsStarInterval,
+      ),
+      matching: find.byType(Slider),
+    );
+    await tester.ensureVisible(interval);
+    await tester.pumpAndSettle();
+    await tester.drag(interval, const Offset(-1000, 0));
+    await tester.pumpAndSettle();
+    final starsSwitch = find.widgetWithText(
+      SwitchListTile,
+      l10n.settingsStarsEnabled,
+    );
+    await tester.ensureVisible(starsSwitch);
+    await tester.pumpAndSettle();
+    await tester.tap(starsSwitch);
+    await tester.pumpAndSettle();
     final automatic = find.widgetWithText(
       SwitchListTile,
       l10n.settingsBallCountAutomatic,
@@ -91,6 +112,8 @@ void main() {
     // Second run: a new storage instance reads what the device kept.
     final reloaded = await SettingsRepository.load();
     expect(reloaded.settings.alertEnabled, isFalse);
+    expect(reloaded.settings.starIntervalMinutes, 1);
+    expect(reloaded.settings.starsEnabled, isFalse);
     expect(reloaded.settings.ballCount, isNotNull);
     expect(reloaded.settings.language, chosen);
     expect(reloaded.settings.threshold, const AppSettings().threshold);

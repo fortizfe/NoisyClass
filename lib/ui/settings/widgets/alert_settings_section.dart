@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
-import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
+import 'package:noisyclass/ui/core/widgets/fade_switcher.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:noisyclass/ui/settings/widgets/alert_sound_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_section.dart';
@@ -43,12 +42,7 @@ class AlertSettingsSection extends StatelessWidget {
           onChangeEnd: (value) =>
               unawaited(viewModel.setThreshold(value.round())),
         ),
-        AnimatedSwitcher(
-          duration: isReducedMotion(context)
-              ? Duration.zero
-              : MotionTokens.fade,
-          switchInCurve: MotionTokens.fadeCurve,
-          switchOutCurve: MotionTokens.fadeCurve,
+        FadeSwitcher(
           child: settings.alertEnabled
               ? Column(
                   key: const ValueKey('alert-on'),

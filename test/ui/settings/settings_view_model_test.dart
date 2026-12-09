@@ -117,6 +117,23 @@ void main() {
       expect(settings.settings.cooldownSeconds, 30);
     });
 
+    test(
+      'stars on and off; a star every 1–30 minutes (plan 005, HU-02)',
+      () async {
+        await viewModel.setStarsEnabled(false);
+        expect(settings.settings.starsEnabled, isFalse);
+        await viewModel.setStarIntervalMinutes(12.4);
+        expect(settings.settings.starIntervalMinutes, 12);
+        await viewModel.setStarIntervalMinutes(0);
+        expect(settings.settings.starIntervalMinutes, 1);
+        await viewModel.setStarIntervalMinutes(31);
+        expect(settings.settings.starIntervalMinutes, 30);
+        await viewModel.setStarIntervalMinutes(7, save: false);
+        expect(settings.settings.starIntervalMinutes, 7);
+        expect(settings.saved.value.starIntervalMinutes, 30);
+      },
+    );
+
     test('while a slider moves the value changes without being saved; '
         'it is saved when the slider is let go', () async {
       // A device already through the fox migration (plan 002, HU-01).
