@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:noisyclass/domain/bunny/bunny_trick.dart';
 import 'package:noisyclass/domain/fox/fox_trick.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/pet_brain.dart';
@@ -214,6 +215,40 @@ void main() {
       run(fox, 1, listening: false);
       run(fox, 0.1);
       expect(fox.activity, PetActivity.walking);
+    });
+  });
+
+  group("another pet's tricks (plan 003)", () {
+    PetBrain<BunnyTrick> bunny() => PetBrain<BunnyTrick>(
+      random: math.Random(3),
+      tricks: BunnyTrick.values,
+      gentleTrick: BunnyTrick.wave,
+      trickSeconds: (_) => 1,
+    );
+
+    test('only its own tricks, never the same twice in a row', () {
+      final brain = bunny();
+      final seen = <BunnyTrick>[];
+      for (var i = 0; i < 40; i++) {
+        brain.tap(reducedMotion: false);
+        seen.add(brain.trick!);
+        brain.advance(
+          1.1,
+          listening: true,
+          sad: false,
+          reducedMotion: false,
+          speed: 0.1,
+        );
+      }
+      expect(seen.toSet(), BunnyTrick.values.toSet());
+      for (var i = 1; i < seen.length; i++) {
+        expect(seen[i], isNot(seen[i - 1]));
+      }
+    });
+
+    test('with reduced motion, only its gentle trick', () {
+      final brain = bunny()..tap(reducedMotion: true);
+      expect(brain.trick, BunnyTrick.wave);
     });
   });
 }

@@ -83,10 +83,10 @@ abstract class PetViewModel<T extends Object> {
   @protected
   double trickSeconds(T trick);
 
-  /// How fast it moves along its track at [time], as a share of its
-  /// walking speed: 1 always for a steady walk.
+  /// How fast it moves along its track on average from [from] to [to]
+  /// seconds, as a share of its walking speed: 1 always for a steady walk.
   @protected
-  double gait(double time) => 1;
+  double gait(double from, double to) => 1;
 
   /// Its posture (sitting, ears…) moves this share (0–1) of the way to
   /// where [activity] and [trick] want it: smooth, never a jump.
@@ -195,6 +195,7 @@ abstract class PetViewModel<T extends Object> {
 
   /// [dt] seconds went by (one frame of the view's ticker).
   void advance(double dt) {
+    final before = _time;
     _time += dt;
     final listening = _listening.status == ListeningStatus.listening;
     _sadness.update(
@@ -206,7 +207,7 @@ abstract class PetViewModel<T extends Object> {
     final track = _width - _petWidth;
     final speed = _reducedMotion
         ? MotionTokens.petReducedWalkSpeed * petHeight
-        : MotionTokens.petWalkSpeed * petHeight * gait(_time);
+        : MotionTokens.petWalkSpeed * petHeight * gait(before, _time);
     _brain.advance(
       dt,
       listening: listening,

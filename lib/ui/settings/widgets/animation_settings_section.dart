@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
-import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:noisyclass/ui/settings/widgets/ball_count_row.dart';
@@ -26,7 +25,7 @@ class AnimationSettingsSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final settings = viewModel.settings;
     String percent(double value) => l10n.settingsPercent((value * 100).round());
-    final balls = settings.themeId != BallThemeId.fox;
+    final balls = !settings.themeId.isPet;
 
     return SettingsSection(
       title: l10n.settingsSectionAnimation,

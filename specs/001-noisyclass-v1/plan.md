@@ -518,7 +518,7 @@ supera el umbral tras un aviso y duerme con el micro apagado. Decisiones del usu
   - El aviso no cambia: `AlertViewModel` sigue llamando a `PlaygroundViewModel.react()`, sin efecto visible
     porque las bolas no se ven.
 - **Rendimiento**: medido en profile en macOS (1440 × 900 lógicos, @2x): p99 6,4 ms y 3 de 1.538 frames
-  por encima de 16,7 ms (`integration_test/fox_performance_test.dart`).
+  por encima de 16,7 ms (`integration_test/pet_performance_test.dart`).
 
 ## HU-10 · Modo aula
 

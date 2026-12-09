@@ -80,10 +80,12 @@ abstract final class MotionTokens {
   /// The clouds drift at this share of the fox's walking speed.
   static const double cloudDriftShare = 0.1;
 
-  // HU-13: the fox of the "Little fox" theme (procedural: everything is a
-  // function of time, no keyframes).
+  // The pets of the pet themes: the fox (HU-13) and the bunny (plan 003).
+  // Procedural: everything is a function of time, no keyframes. The pet*
+  // tokens are shared; the fox* and bunny* ones are each pet's own.
 
-  /// Walking speed, in fox heights per second; slower with reduced motion.
+  /// Walking speed, in pet heights per second (on average for the bunny's
+  /// hops); slower with reduced motion.
   static const double petWalkSpeed = 0.6;
   static const double petReducedWalkSpeed = 0.3;
 
@@ -129,4 +131,34 @@ abstract final class MotionTokens {
   /// Where a tear and the "z" stay with reduced motion (0–1 of their path).
   static const double petStillTear = 0.35;
   static const double petStillSnore = 0.5;
+
+  // Plan 003, HU-01: the bunny of the "Little bunny" theme, as in the
+  // approved sketch.
+
+  /// One hop in the air and the rest on the floor after it; how high, as a
+  /// share of the bunny's height; how far the body squashes when it lands.
+  static const Duration bunnyHop = Duration(milliseconds: 450);
+  static const Duration bunnyHopRest = Duration(milliseconds: 300);
+  static const double bunnyHopHeight = 0.16;
+  static const double bunnyLandingSquash = 0.9;
+
+  /// The ears lean back this much (radians) at the top of a hop.
+  static const double bunnyHopEarSway = 0.2;
+
+  /// The tricks: how long each lasts (the wave is the shared [petWave]).
+  static const Duration bunnyBinky = Duration(milliseconds: 1300);
+  static const Duration bunnyFaceWash = Duration(milliseconds: 2000);
+  static const Duration bunnyEarsNose = Duration(milliseconds: 1800);
+
+  /// The binky: how high (share of the bunny's height) and how far it
+  /// twists in the air (radians).
+  static const double bunnyBinkyHeight = 0.4;
+  static const double bunnyBinkyTwist = 0.5;
+
+  /// Washing its face: paw rubs in the trick. Wiggling: ear swings and nose
+  /// twitches in the trick, and how far the ears swing (radians).
+  static const int bunnyFaceRubs = 4;
+  static const int bunnyEarWiggles = 3;
+  static const int bunnyNoseTwitches = 5;
+  static const double bunnyEarWiggle = 0.3;
 }

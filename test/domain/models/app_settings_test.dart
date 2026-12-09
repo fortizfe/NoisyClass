@@ -50,8 +50,26 @@ void main() {
       'eyes',
       'bubbles',
       'fox',
+      'bunny',
     ]);
     expect(AppLanguage.values.map((v) => v.name), ['system', 'es', 'en']);
+  });
+
+  test('the pets are the fox and the bunny (plan 003)', () {
+    expect(
+      [
+        for (final id in BallThemeId.values)
+          if (id.isPet) id,
+      ],
+      [BallThemeId.fox, BallThemeId.bunny],
+    );
+  });
+
+  test('a saved bunny is read back (plan 003)', () {
+    expect(
+      AppSettings.fromMap(const {'nc.themeId': 'bunny'}).themeId,
+      BallThemeId.bunny,
+    );
   });
 
   test('toMap → fromMap gives the same settings', () {

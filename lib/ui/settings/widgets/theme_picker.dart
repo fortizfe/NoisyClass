@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
+import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
@@ -9,7 +10,8 @@ import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_preview_painter.dart';
 
 /// Every theme of balls in `BallSkins` (HU-08 and HU-09 add theirs there,
-/// nothing to change here) and, last, the fox (HU-13), two per row. A saved
+/// nothing to change here) and, last, the pets: the fox (HU-13) and the
+/// bunny (plan 003, HU-01), two per row. A saved
 /// theme of balls without its skin yet shows coloured balls chosen, as the
 /// play area does.
 class ThemePicker extends StatelessWidget {
@@ -20,11 +22,19 @@ class ThemePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shown = selected == BallThemeId.fox
-        ? BallThemeId.fox
-        : BallSkins.of(selected).id;
+    final shown = selected.isPet ? selected : BallSkins.of(selected).id;
     final l10n = AppLocalizations.of(context);
     final brightness = Theme.of(context).brightness;
+    final landscape = brightness == Brightness.dark
+        ? FoxLandscapeColors.night
+        : FoxLandscapeColors.day;
+    Widget pet(BallThemeId id, String label, CustomPainter preview) =>
+        ThemeCard(
+          label: label,
+          preview: preview,
+          selected: shown == id,
+          onPressed: () => onChanged(id),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -65,15 +75,19 @@ class ThemePicker extends StatelessWidget {
                   // HU-13
                   SizedBox(
                     width: width,
-                    child: ThemeCard(
-                      label: l10n.themeFox,
-                      preview: FoxPreviewPainter(
-                        palette: Theme.of(context).brightness == Brightness.dark
-                            ? FoxLandscapeColors.night
-                            : FoxLandscapeColors.day,
-                      ),
-                      selected: shown == BallThemeId.fox,
-                      onPressed: () => onChanged(BallThemeId.fox),
+                    child: pet(
+                      BallThemeId.fox,
+                      l10n.themeFox,
+                      FoxPreviewPainter(palette: landscape),
+                    ),
+                  ),
+                  // Plan 003, HU-01
+                  SizedBox(
+                    width: width,
+                    child: pet(
+                      BallThemeId.bunny,
+                      l10n.themeBunny,
+                      BunnyPreviewPainter(palette: landscape),
                     ),
                   ),
                 ],

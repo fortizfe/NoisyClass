@@ -17,6 +17,7 @@ import 'package:noisyclass/data/services/microphone_service.dart';
 import 'package:noisyclass/data/services/screen_awake_service.dart';
 import 'package:noisyclass/data/services/tilt_service.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
@@ -117,6 +118,16 @@ class AppDependencies extends StatelessWidget {
             random: math.Random(),
           ),
           dispose: (_, fox) => fox.dispose(),
+        ),
+        // Plan 003, HU-01: the bunny of the "Little bunny" theme.
+        Provider<BunnyViewModel>(
+          create: (context) => BunnyViewModel(
+            listening: context.read<ListeningViewModel>(),
+            alert: context.read<AlertViewModel>(),
+            settings: context.read<SettingsRepository>(),
+            random: math.Random(),
+          ),
+          dispose: (_, bunny) => bunny.dispose(),
         ),
         // HU-06: the settings panel.
         ChangeNotifierProvider<SettingsViewModel>(

@@ -117,5 +117,7 @@
   "themeNumbers": "Números",
   "themeEyes": "Ojos",
   "themeFox": "Zorrito",
-  "foxSemantics": "Animación decorativa: un zorrito que pasea feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor."
+  "foxSemantics": "Animación decorativa: un zorrito que pasea feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor.",
+  "themeBunny": "Conejito",
+  "bunnySemantics": "Animación decorativa: un conejito que salta feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor."
 }

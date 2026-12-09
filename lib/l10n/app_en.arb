@@ -354,5 +354,13 @@
   "foxSemantics": "Decorative animation: a little fox that walks happily and cries when it is too noisy. The level is on the meter.",
   "@foxSemantics": {
     "description": "HU-13 screen reader label of the play area with the fox theme: one decorative node; the meter gives the level."
+  },
+  "themeBunny": "Little bunny",
+  "@themeBunny": {
+    "description": "Plan 003 HU-01. Name of the theme with a kawaii bunny instead of balls (theme picker), just after the fox."
+  },
+  "bunnySemantics": "Decorative animation: a little bunny that hops happily and cries when it is too noisy. The level is on the meter.",
+  "@bunnySemantics": {
+    "description": "Plan 003 HU-01 screen reader label of the play area with the bunny theme: one decorative node; the meter gives the level."
   }
 }

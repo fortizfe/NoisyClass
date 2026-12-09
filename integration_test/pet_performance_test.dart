@@ -7,11 +7,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
+import 'package:noisyclass/ui/bunny/widgets/bunny_painter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
 import 'package:provider/provider.dart';
 
 import '../test/fakes/fake_alert_sound_player.dart';
@@ -20,24 +24,29 @@ import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 import 'frame_percentiles.dart';
 
-/// Frame timing of the "Little fox" theme (HU-13: 60 fps in profile mode)
-/// through all it does: walking with tricks, the alert with the fox
-/// crying, and back to walking. Off unless asked for:
+/// Frame timing of a pet theme (60 fps in profile mode: the fox, HU-13;
+/// the bunny, plan 003) through all it does: walking with tricks, the
+/// alert with the pet crying, and back to walking. Off unless asked for:
 ///
 /// ```sh
 /// NOISYCLASS_REPORT_DIR=build/perf flutter drive --profile -d macos \
 ///   --driver=test_driver/integration_test.dart \
-///   --target=integration_test/fox_performance_test.dart \
-///   --dart-define=NOISYCLASS_PERF=true
+///   --target=integration_test/pet_performance_test.dart \
+///   --dart-define=NOISYCLASS_PERF=true --dart-define=NOISYCLASS_PET=bunny
 /// ```
-/// The app is laid out at 1440×900 logical px (a classroom board), scaled
-/// into the window; the report goes to `report.json` in that directory.
+/// `NOISYCLASS_PET` is `fox` (the default) or `bunny`. The app is laid out
+/// at 1440×900 logical px (a classroom board), scaled into the window; the
+/// report goes to `report.json` in that directory.
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_PERF');
+const String _pet = String.fromEnvironment(
+  'NOISYCLASS_PET',
+  defaultValue: 'fox',
+);
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('the fox walking, doing tricks, crying: frame times', (
+  testWidgets('the $_pet walking, doing tricks, crying: frame times', (
     tester,
   ) async {
     binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
@@ -54,20 +63,26 @@ void main() {
         sounds: FakeAlertSoundPlayer(),
         microphone: microphone,
         settings: SettingsRepository(
-          initial: const AppSettings(sustainSeconds: 0.5),
+          initial: AppSettings(
+            sustainSeconds: 0.5,
+            themeId: BallThemeId.values.byName(_pet),
+          ),
         ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byType(CapsuleButton));
     await tester.pump(const Duration(milliseconds: 500));
-    final fox = Provider.of<FoxViewModel>(
-      tester.element(find.byType(MainScreen)),
-      listen: false,
-    );
+    final screen = tester.element(find.byType(MainScreen));
+    final pet = _pet == 'bunny'
+        ? Provider.of<BunnyViewModel>(screen, listen: false)
+        : Provider.of<FoxViewModel>(screen, listen: false)
+              as PetViewModel<Object>;
     final area = tester.getTopLeft(
       find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.painter is FoxPainter,
+        (w) =>
+            w is CustomPaint &&
+            (w.painter is FoxPainter || w.painter is BunnyPainter),
       ),
     );
 
@@ -76,7 +91,7 @@ void main() {
     SchedulerBinding.instance.addTimingsCallback(collect);
     final seen = <PetActivity>{};
 
-    /// [seconds] of chunks every 100 ms, loud or quiet; a tap on the fox
+    /// [seconds] of chunks every 100 ms, loud or quiet; a tap on the pet
     /// every [tapEvery] chunks if given.
     Future<void> phase(
       double seconds, {
@@ -86,10 +101,10 @@ void main() {
       for (var i = 0; i < (seconds * 10).round(); i++) {
         microphone.emit(loud ? loudPcm(rms: 0.3) : silentPcm());
         if (tapEvery != null && i % tapEvery == 0) {
-          await tester.tapAt(area + fox.petRect.center);
+          await tester.tapAt(area + pet.petRect.center);
         }
         await tester.pump(const Duration(milliseconds: 100));
-        seen.add(fox.activity);
+        seen.add(pet.activity);
       }
     }
 
@@ -103,13 +118,13 @@ void main() {
     final view = tester.view;
     binding.reportData = <String, dynamic>{
       'setup': {
-        'theme': 'fox',
+        'theme': _pet,
         'windowLogical': [
           view.physicalSize.width / view.devicePixelRatio,
           view.physicalSize.height / view.devicePixelRatio,
         ],
         'devicePixelRatio': view.devicePixelRatio,
-        'foxHeight': fox.petRect.height,
+        'foxHeight': pet.petRect.height,
         'activities': [for (final a in seen) a.name],
       },
       'percentiles_ms': framePercentiles(timings),

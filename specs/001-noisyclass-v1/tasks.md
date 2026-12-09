@@ -157,7 +157,7 @@ Acciones del usuario antes (D4): crear el token de Vercel y el secreto de "Prote
 - [x] **T13.5 Impl.** `lib/ui/fox/view_models/{fox_view_model,fox_pose}.dart`; `lib/ui/alert/alert_shake.dart` (compartido con las bolas); tokens `AppSpacing.fox*`, `MotionTokens.fox*` y `FoxArtColors`.
 - [x] **T13.6 Tests** `test/ui/fox/{fox_drawing,fox_view}_test.dart`; `theme_picker_test.dart` (5 temas, zorrito, filas ocultas); orden de Tab del panel.
 - [x] **T13.7 Impl.** `lib/ui/fox/widgets/{fox_drawing,fox_painter,fox_view,fox_preview_painter}.dart`; `BallThemeId.fox`; `ThemeCard` con etiqueta y vista previa; zorrito en `theme_picker.dart`; filas ocultas en `animation_settings_section.dart`; fundido en `main_screen.dart`; provider; ARB.
-- [x] **T13.8 Integration** `integration_test/fox_theme_test.dart` (aviso → triste → feliz, toque, micro apagado) en verde en macOS; capturas (`fox_screenshots_test.dart`) y fps (`fox_performance_test.dart`) en el PR.
+- [x] **T13.8 Integration** `integration_test/fox_theme_test.dart` (aviso → triste → feliz, toque, micro apagado) en verde en macOS; capturas (`fox_screenshots_test.dart`) y fps (`fox_performance_test.dart`) en el PR (desde el plan 003, `pet_screenshots_test.dart` y `pet_performance_test.dart`, para cualquier mascota).
 - [x] **T13.9** Arte en `ASSETS_LICENSES.md`; plan.md §HU-13 y design.md §10.
 - [ ] **T13.10 (manual)** 60 fps en un Android de gama media y en Chrome; prueba en iPhone.
 
