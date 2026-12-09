@@ -109,14 +109,13 @@ class _PetViewState extends State<PetView> with SingleTickerProviderStateMixin {
                   duration: MotionTokens.landscapeFade,
                   curve: MotionTokens.themeSwapCurve,
                   builder: (context, t, _) {
-                    final palette = widget.landscape.palette(t);
                     Widget layer(LandscapeLayer layer, Listenable repaint) =>
                         RepaintBoundary(
                           child: CustomPaint(
                             size: Size.infinite,
                             painter: LandscapePainter(
                               landscape: widget.landscape,
-                              palette: palette,
+                              night: t,
                               sky: viewModel.sky,
                               layers: {layer},
                               repaint: repaint,

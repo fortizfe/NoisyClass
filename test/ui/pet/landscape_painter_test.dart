@@ -7,7 +7,6 @@ import 'package:noisyclass/domain/pet/landscape_layout.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/pet_sky.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
-import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
@@ -58,7 +57,7 @@ void main() {
     final bytes = await render(
       LandscapePainter(
         landscape: MountainScenery.landscape,
-        palette: FoxLandscapeColors.day,
+        night: 0,
         sky: settled(PetActivity.sleeping),
         layers: const {LandscapeLayer.sky},
       ),
@@ -77,7 +76,7 @@ void main() {
     final bytes = await render(
       LandscapePainter(
         landscape: MountainScenery.landscape,
-        palette: FoxLandscapeColors.day,
+        night: 0,
         sky: settled(PetActivity.walking),
         layers: const {LandscapeLayer.sky},
       ),
@@ -90,7 +89,7 @@ void main() {
       final bytes = await render(
         LandscapePainter(
           landscape: MountainScenery.landscape,
-          palette: FoxLandscapeColors.night,
+          night: 1,
           sky: settled(activity),
           layers: const {LandscapeLayer.sky},
         ),
@@ -113,7 +112,7 @@ void main() {
       final bytes = await render(
         LandscapePainter(
           landscape: MountainScenery.landscape,
-          palette: FoxLandscapeColors.day,
+          night: 0,
           sky: settled(activity),
           layers: const {LandscapeLayer.orb},
         ),
@@ -134,7 +133,7 @@ void main() {
     final bytes = await render(
       const LandscapePainter(
         landscape: MountainScenery.landscape,
-        palette: FoxLandscapeColors.day,
+        night: 0,
         layers: {LandscapeLayer.orb},
       ),
     );
@@ -146,7 +145,7 @@ void main() {
     Future<ByteData> clouds() => render(
       LandscapePainter(
         landscape: MountainScenery.landscape,
-        palette: FoxLandscapeColors.day,
+        night: 0,
         sky: sky,
         layers: const {LandscapeLayer.sky},
       ),
@@ -174,24 +173,21 @@ void main() {
     final sky = PetSky(faceSeconds: 0.4, nightSeconds: 3);
     final painter = LandscapePainter(
       landscape: MountainScenery.landscape,
-      palette: FoxLandscapeColors.day,
+      night: 0,
       sky: sky,
     );
     LandscapePainter with_({
-      LandscapePalette palette = FoxLandscapeColors.day,
+      double night = 0,
       PetSky? sky,
       Set<LandscapeLayer> layers = const {...LandscapeLayer.values},
     }) => LandscapePainter(
       landscape: MountainScenery.landscape,
-      palette: palette,
+      night: night,
       sky: sky,
       layers: layers,
     );
     expect(painter.shouldRepaint(with_(sky: sky)), isFalse);
-    expect(
-      painter.shouldRepaint(with_(palette: FoxLandscapeColors.night, sky: sky)),
-      isTrue,
-    );
+    expect(painter.shouldRepaint(with_(night: 1, sky: sky)), isTrue);
     expect(painter.shouldRepaint(with_()), isTrue);
     expect(
       painter.shouldRepaint(with_(sky: sky, layers: {LandscapeLayer.sky})),

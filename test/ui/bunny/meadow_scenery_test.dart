@@ -53,7 +53,7 @@ void main() {
   LandscapePainter meadow(LandscapePalette palette, {PetSky? sky}) =>
       LandscapePainter(
         landscape: MeadowScenery.landscape,
-        palette: palette,
+        night: palette == BunnyLandscapeColors.night ? 1 : 0,
         sky: sky,
         layers: const {LandscapeLayer.hills},
       );
@@ -130,7 +130,6 @@ void main() {
     final image = await render(
       const LandscapePainter(
         landscape: MountainScenery.landscape,
-        palette: FoxLandscapeColors.day,
         layers: {LandscapeLayer.hills},
       ),
       const Size(800, 450),
@@ -145,7 +144,6 @@ void main() {
       bunny.shouldRepaint(
         const LandscapePainter(
           landscape: MountainScenery.landscape,
-          palette: BunnyLandscapeColors.day,
           layers: {LandscapeLayer.hills},
         ),
       ),

@@ -106,7 +106,8 @@ cambiar nada de lo que se ve:
 - **Un paisaje por mascota** (`lib/ui/pet/widgets/pet_landscape.dart`): `PetLandscape` reúne la
   escena de colinas (`scenery`) y las paletas de día y de noche. El cielo, el sol y la luna con
   cara, las nubes, las estrellas, las capas, el fundido día ↔ noche y la noche al dormir siguen en
-  `LandscapePainter`, comunes a las dos mascotas. `LandscapePainter` recibe `landscape` y va hacia
+  `LandscapePainter`, comunes a las dos mascotas. `LandscapePainter` recibe `landscape` y `night` (0 día, 1 noche: la paleta
+  sale siempre del propio paisaje, así una escena nunca recibe colores de otra) y va hacia
   `landscape.night` mientras la mascota duerme, con el mismo tope `FoxLandscapeColors.sleepNight`.
 - `LandscapeScenery` (abstracta, `lib/ui/pet/widgets/`) pinta las colinas en las coordenadas de la
   escena (`LandscapeLayout`: 800×450 o 360×640), una vez por copia y capa a capa. Sus ayudas

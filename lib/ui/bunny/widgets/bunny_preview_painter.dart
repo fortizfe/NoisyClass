@@ -8,17 +8,21 @@ import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 
 /// The still preview of the "Little bunny" theme in the theme picker
 /// (plan 003, HU-01): the happy bunny, sitting up in the middle, on a small
-/// copy of its meadow (plan 003, HU-02) in [palette] (day or night).
+/// copy of its meadow (plan 003, HU-02) ([night]: day or night).
 class BunnyPreviewPainter extends CustomPainter {
-  const new({required this.palette});
+  const new({this.night = 0});
 
-  final LandscapePalette palette;
+  /// 0: by day (light theme); 1: by night (dark theme).
+  final double night;
+
+  /// The landscape's palette at [night].
+  LandscapePalette get palette => MeadowScenery.landscape.palette(night);
 
   @override
   void paint(Canvas canvas, Size size) {
     LandscapePainter(
       landscape: MeadowScenery.landscape,
-      palette: palette,
+      night: night,
     ).paint(canvas, size);
     final height = size.height * 0.85;
     final width = height * BunnyDrawing.aspectRatio;
@@ -56,5 +60,5 @@ class BunnyPreviewPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(BunnyPreviewPainter oldDelegate) =>
-      oldDelegate.palette != palette;
+      oldDelegate.night != night;
 }

@@ -27,7 +27,7 @@ import 'package:noisyclass/ui/pet/widgets/pet_landscape.dart';
 class LandscapePainter extends CustomPainter {
   const new({
     required this.landscape,
-    required this.palette,
+    this.night = 0,
     this.sky,
     this.layers = const {...LandscapeLayer.values},
     super.repaint,
@@ -36,9 +36,13 @@ class LandscapePainter extends CustomPainter {
   /// The pet's hills and its palettes.
   final PetLandscape landscape;
 
-  /// The theme's look: [landscape]'s day (light theme) or night (dark
-  /// theme), or on the way between them.
-  final LandscapePalette palette;
+  /// The theme's look: 0 is [landscape]'s day (light theme), 1 its night
+  /// (dark theme), in between on the way.
+  final double night;
+
+  /// [landscape]'s palette at [night]: always one of its own, so its
+  /// scenery has every colour it needs.
+  LandscapePalette get palette => landscape.palette(night);
 
   /// The living sky; none: a smiling, still sky in [palette].
   final PetSky? sky;
@@ -48,13 +52,13 @@ class LandscapePainter extends CustomPainter {
   /// [palette], or on its way to night while the pet sleeps (in the
   /// light theme, up to [FoxLandscapeColors.sleepNight]).
   LandscapePalette get _palette {
-    final night = sky?.night ?? 0;
-    return night <= 0
+    final asleep = sky?.night ?? 0;
+    return asleep <= 0
         ? palette
         : LandscapePalette.lerp(
             palette,
             landscape.night,
-            MotionTokens.skyNightCurve.transform(night) *
+            MotionTokens.skyNightCurve.transform(asleep) *
                 FoxLandscapeColors.sleepNight,
           );
   }
@@ -252,7 +256,7 @@ class LandscapePainter extends CustomPainter {
   @override
   bool shouldRepaint(LandscapePainter oldDelegate) =>
       oldDelegate.landscape != landscape ||
-      oldDelegate.palette != palette ||
+      oldDelegate.night != night ||
       oldDelegate.sky != sky ||
       !setEquals(oldDelegate.layers, layers);
 }

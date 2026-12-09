@@ -33,24 +33,23 @@ class MeadowScenery extends LandscapeScenery {
     final details = palette.details!;
     Path tiled(List<(double, double)> hill) =>
         LandscapeScenery.tiled(hill, bottom, starts);
-    void each(void Function(double start) paint) => starts.forEach(paint);
 
     final tuft = Paint()..color = details.tuft;
     canvas
       ..drawPath(tiled(scene.far), Paint()..color = palette.far)
       ..drawPath(tiled(scene.mid), Paint()..color = palette.mid);
-    each((start) {
+    for (final start in starts) {
       final (x, y, w) = scene.burrow;
       _burrow(canvas, details, start + x, y, w);
       for (final (x, y, s) in scene.hillTufts) {
         canvas.drawPath(_tuft(start + x, y, s), tuft);
       }
-    });
+    }
     canvas.drawPath(tiled(scene.meadow), Paint()..color = palette.meadow);
     final petal = Paint()..color = palette.flower;
     final heart = Paint()..color = palette.flowerCentre;
     final blossom = Paint()..color = details.blossom;
-    each((start) {
+    for (final start in starts) {
       for (final (x, y, s) in scene.carrots) {
         _carrot(canvas, details, start + x, y, s);
       }
@@ -63,7 +62,7 @@ class MeadowScenery extends LandscapeScenery {
       for (final (x, y, s) in scene.tufts) {
         canvas.drawPath(_tuft(start + x, y, s), tuft);
       }
-    });
+    }
   }
 
   /// A mound of earth [w] wide each side of [x], with the dark hole of the

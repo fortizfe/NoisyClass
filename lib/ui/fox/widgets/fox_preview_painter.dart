@@ -10,15 +10,19 @@ import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 /// (HU-13): the happy fox, standing in the middle, on a small copy of its
 /// landscape in [palette] (plan 002, HU-03: day or night).
 class FoxPreviewPainter extends CustomPainter {
-  const new({required this.palette});
+  const new({this.night = 0});
 
-  final LandscapePalette palette;
+  /// 0: by day (light theme); 1: by night (dark theme).
+  final double night;
+
+  /// The landscape's palette at [night].
+  LandscapePalette get palette => MountainScenery.landscape.palette(night);
 
   @override
   void paint(Canvas canvas, Size size) {
     LandscapePainter(
       landscape: MountainScenery.landscape,
-      palette: palette,
+      night: night,
     ).paint(canvas, size);
     final height = size.height * 0.8;
     final width = height * FoxDrawing.aspectRatio;
@@ -53,5 +57,5 @@ class FoxPreviewPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(FoxPreviewPainter oldDelegate) =>
-      oldDelegate.palette != palette;
+      oldDelegate.night != night;
 }
