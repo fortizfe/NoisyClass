@@ -38,7 +38,6 @@ class AlertSettingsSection extends StatelessWidget {
           value: settings.threshold.toDouble(),
           min: AppSettings.minThreshold.toDouble(),
           max: AppSettings.maxThreshold.toDouble(),
-          divisions: AppSettings.maxThreshold - AppSettings.minThreshold,
           onChanged: (value) =>
               unawaited(viewModel.setThreshold(value.round(), save: false)),
           onChangeEnd: (value) =>
@@ -64,11 +63,7 @@ class AlertSettingsSection extends StatelessWidget {
                       value: settings.sustainSeconds,
                       min: AppSettings.minSustainSeconds,
                       max: AppSettings.maxSustainSeconds,
-                      divisions: _divisions(
-                        AppSettings.minSustainSeconds,
-                        AppSettings.maxSustainSeconds,
-                        AppSettings.sustainStep,
-                      ),
+                      step: AppSettings.sustainStep,
                       onChanged: (value) => unawaited(
                         viewModel.setSustainSeconds(value, save: false),
                       ),
@@ -84,11 +79,6 @@ class AlertSettingsSection extends StatelessWidget {
                       value: settings.cooldownSeconds,
                       min: AppSettings.minCooldownSeconds,
                       max: AppSettings.maxCooldownSeconds,
-                      divisions: _divisions(
-                        AppSettings.minCooldownSeconds,
-                        AppSettings.maxCooldownSeconds,
-                        AppSettings.cooldownStep,
-                      ),
                       onChanged: (value) => unawaited(
                         viewModel.setCooldownSeconds(value, save: false),
                       ),
@@ -104,7 +94,4 @@ class AlertSettingsSection extends StatelessWidget {
       ],
     );
   }
-
-  static int _divisions(double min, double max, double step) =>
-      ((max - min) / step).round();
 }

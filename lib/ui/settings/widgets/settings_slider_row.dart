@@ -14,9 +14,9 @@ class SettingsSliderRow extends StatelessWidget {
     required this.value,
     required this.min,
     required this.max,
-    required this.divisions,
     required this.onChanged,
     required this.onChangeEnd,
+    this.step = 1,
     super.key,
   });
 
@@ -30,7 +30,9 @@ class SettingsSliderRow extends StatelessWidget {
   final double value;
   final double min;
   final double max;
-  final int divisions;
+
+  /// The value moves in steps of this size from [min] to [max].
+  final double step;
 
   /// Every step while the slider moves: shown at once, not saved.
   final ValueChanged<double> onChanged;
@@ -64,7 +66,7 @@ class SettingsSliderRow extends StatelessWidget {
                   value: value.clamp(min, max),
                   min: min,
                   max: max,
-                  divisions: divisions,
+                  divisions: ((max - min) / step).round(),
                   semanticFormatterCallback: semanticValue,
                   onChanged: onChanged,
                   onChangeEnd: onChangeEnd,

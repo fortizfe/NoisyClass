@@ -151,7 +151,10 @@ class FoxViewModel {
       listening: listening,
       sad: _sadness.isSad,
       reducedMotion: _reducedMotion,
-      speed: track > 0 ? speed / track : 0,
+      // A big fox in a narrow area has a short track: crossing it takes
+      // at least as long as walking its own width, so it never turns round
+      // several times a second (plan 002, HU-02).
+      speed: track > 0 ? speed / math.max(track, _foxWidth) : 0,
     );
     _blendPosture(dt);
     final shake = _shakeElapsed;

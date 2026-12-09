@@ -190,7 +190,6 @@ class SettingsViewModel extends ChangeNotifier {
   }
 }
 
-/// [value] cut to [min]–[max] and rounded to the nearest multiple of [step].
 /// [value] within [min]–[max], on the nearest multiple of [step] (divided by
 /// the steps per unit, so 0.45 is the double 0.45, as in `AppSettings`).
 double _step(double value, double min, double max, double step) =>

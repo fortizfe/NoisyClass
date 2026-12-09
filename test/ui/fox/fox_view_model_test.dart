@@ -173,6 +173,24 @@ void main() {
       expect(rect.right, lessThanOrEqualTo(800));
     });
 
+    test('a big fox in a narrow area walks calmly: it does not turn round '
+        'several times a second (PR #14 review)', () async {
+      await settings.update(settings.settings.copyWith(foxSize: 0.6));
+      // A phone: the fox nearly fills the width, so its track is short.
+      fox.resize(390, 600);
+      var turns = 0;
+      var facing = fox.pose.facing;
+      for (var i = 0; i < 30; i++) {
+        await run(0.1);
+        if (fox.pose.facing != facing) {
+          turns++;
+          facing = fox.pose.facing;
+        }
+      }
+      // 3 s: at most one turn every second or so.
+      expect(turns, lessThanOrEqualTo(3));
+    });
+
     test('a new size while walking keeps it inside the area', () async {
       await run(5);
       await settings.update(settings.settings.copyWith(foxSize: 0.6));

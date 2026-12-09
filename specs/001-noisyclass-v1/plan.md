@@ -398,6 +398,7 @@ Ubicación: ver `design.md` (barra de controles en compacto, franja superior en 
 | themeId | BallThemeId | fox (desde el plan 002, HU-01; antes colorBalls) | enum (`name`) | `nc.themeId` |
 | reduceMotion | bool | false | — | `nc.reduceMotion` |
 | language | AppLanguage | system | system/es/en | `nc.language` |
+| foxSize | double | 0.30 (plan 002, HU-02) | 0,20–0,60 (paso 0,05) | `nc.foxSize` |
 
 - `AppSettings.fromMap` es tolerante campo a campo: tipo incorrecto, fuera de rango o enum
   desconocido → defecto de ese campo (no del objeto entero). Test por cada campo.

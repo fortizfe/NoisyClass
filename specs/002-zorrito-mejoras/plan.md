@@ -43,7 +43,12 @@ HUs: [.hu/002-zorrito-mejoras/](../../.hu/002-zorrito-mejoras/README.md). Parte 
   (`preview`) redimensiona el zorro al momento sin reconstruir widgets.
   - El recorrido ya era relativo (`_brain.x` ∈ 0–1), así que un cambio de tamaño lo mantiene dentro del área y
     no interrumpe el estado.
-  - La velocidad del paseo y los saltos ya escalaban con el alto del zorro: no cambian.
+  - La velocidad del paseo y los saltos ya escalaban con el alto del zorro. Para que un zorro grande en un área
+    estrecha no se dé la vuelta varias veces por segundo, la velocidad relativa se calcula como
+    `velocidad / max(recorrido, ancho del zorro)`: cruzar el recorrido tarda al menos lo que tarda en andar su
+    propio ancho.
+- `SettingsSliderRow` recibe `step` (por defecto 1) en lugar de `divisions`. Las divisiones se calculan en un único
+  sitio.
 - **UI:** `AnimationSettingsSection` muestra `SettingsSliderRow` "Tamaño del zorrito" / "Fox size" solo con el
   Zorrito, debajo del selector, en el sitio de las filas de bolas. El valor cambia en vivo al arrastrar y se
   guarda al soltar, como "Sensibilidad".

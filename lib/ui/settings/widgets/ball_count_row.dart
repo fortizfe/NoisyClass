@@ -34,7 +34,6 @@ class BallCountRow extends StatelessWidget {
             value: count.toDouble(),
             min: minBallCount.toDouble(),
             max: max.toDouble(),
-            divisions: max - minBallCount,
             onChanged: (value) =>
                 unawaited(viewModel.setBallCount(value.round(), save: false)),
             onChangeEnd: (value) =>

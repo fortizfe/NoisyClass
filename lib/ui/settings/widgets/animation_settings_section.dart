@@ -42,10 +42,7 @@ class AnimationSettingsSection extends StatelessWidget {
             value: settings.foxSize,
             min: AppSettings.minFoxSize,
             max: AppSettings.maxFoxSize,
-            divisions:
-                ((AppSettings.maxFoxSize - AppSettings.minFoxSize) /
-                        AppSettings.foxSizeStep)
-                    .round(),
+            step: AppSettings.foxSizeStep,
             onChanged: (value) =>
                 unawaited(viewModel.setFoxSize(value, save: false)),
             onChangeEnd: (value) => unawaited(viewModel.setFoxSize(value)),
@@ -58,10 +55,7 @@ class AnimationSettingsSection extends StatelessWidget {
             value: settings.sensitivity,
             min: AppSettings.minSensitivity,
             max: AppSettings.maxSensitivity,
-            divisions:
-                ((AppSettings.maxSensitivity - AppSettings.minSensitivity) /
-                        AppSettings.sensitivityStep)
-                    .round(),
+            step: AppSettings.sensitivityStep,
             onChanged: (value) =>
                 unawaited(viewModel.setSensitivity(value, save: false)),
             onChangeEnd: (value) => unawaited(viewModel.setSensitivity(value)),
