@@ -13,6 +13,7 @@ import 'package:noisyclass/domain/models/alert_sound.dart';
 // /HU-04
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
+import 'package:noisyclass/domain/time/stopwatch_clock.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
@@ -23,7 +24,9 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 ///
 /// Listeners hear each alert ([alertSerial] grows), every change of
 /// [threshold] or [alertEnabled] and each reset of [count] (HU-05). Each
-/// alert plays the chosen sound (HU-04).
+/// alert plays the chosen sound (HU-04). With the alert off, the detector
+/// still runs: [noiseSerial] tells the stars (plan 005) when it would have
+/// fired.
 class AlertViewModel extends ChangeNotifier {
   /// [clock] gives the instant of each sample in seconds (by default, a
   /// stopwatch started now).
@@ -38,7 +41,7 @@ class AlertViewModel extends ChangeNotifier {
     double Function()? clock,
   }) : _listening = listening,
        _settings = settings,
-       _clock = clock ?? _stopwatchClock() {
+       _clock = clock ?? stopwatchClock() {
     _shown = settings.settings;
     listening.level.addListener(_onSample);
     listening.addListener(_onListening);
@@ -73,9 +76,15 @@ class AlertViewModel extends ChangeNotifier {
 
   // HU-05: alerts of this session, in memory only.
   int _count = 0;
+  int _noiseSerial = 0;
 
   /// Grows by one with each alert; 0 before the first.
   int get alertSerial => _alertSerial;
+
+  /// Plan 005: grows by one with each alert and, with the alert off, each
+  /// time it would have fired (same threshold, seconds and pause). Then
+  /// nothing else happens: no message, sound or reaction of the balls.
+  int get noiseSerial => _noiseSerial;
 
   /// Which message the last alert shows, 0 to [messageCount] − 1. Never the
   /// same twice in a row.
@@ -113,8 +122,7 @@ class AlertViewModel extends ChangeNotifier {
 
   void _onSample() {
     final settings = _settings.settings;
-    if (_listening.status != ListeningStatus.listening ||
-        !settings.alertEnabled) {
+    if (_listening.status != ListeningStatus.listening) {
       _detector.reset();
       return;
     }
@@ -125,7 +133,13 @@ class AlertViewModel extends ChangeNotifier {
       sustainSeconds: settings.sustainSeconds,
       cooldownSeconds: settings.cooldownSeconds,
     );
-    if (fired) _fire();
+    if (!fired) return;
+    _noiseSerial++;
+    if (settings.alertEnabled) {
+      _fire();
+    } else {
+      notifyListeners();
+    }
   }
 
   void _fire() {
@@ -174,18 +188,14 @@ class AlertViewModel extends ChangeNotifier {
 
   void _onSettings() {
     final next = _settings.settings;
-    if (!next.alertEnabled) _detector.reset();
+    // Turned off or on: the seconds before do not count.
+    if (next.alertEnabled != _shown.alertEnabled) _detector.reset();
     if (next.threshold == _shown.threshold &&
         next.alertEnabled == _shown.alertEnabled) {
       return;
     }
     _shown = next;
     notifyListeners();
-  }
-
-  static double Function() _stopwatchClock() {
-    final stopwatch = Stopwatch()..start();
-    return () => stopwatch.elapsedMicroseconds / Duration.microsecondsPerSecond;
   }
 
   @override

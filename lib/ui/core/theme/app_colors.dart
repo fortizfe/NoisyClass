@@ -25,6 +25,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.thresholdMarkerOutline,
     required this.groupFill,
     required this.scrim,
+    required this.star,
   });
 
   static const AppColors light = AppColors(
@@ -48,6 +49,7 @@ class AppColors extends ThemeExtension<AppColors> {
     thresholdMarkerOutline: Color(0xFFFFFFFF),
     groupFill: Color(0x1F767680),
     scrim: Color(0x33000000),
+    star: Color(0xFF9A5F00),
   );
 
   static const AppColors dark = AppColors(
@@ -71,6 +73,7 @@ class AppColors extends ThemeExtension<AppColors> {
     thresholdMarkerOutline: Color(0xFF000000),
     groupFill: Color(0x3D767680),
     scrim: Color(0x33000000),
+    star: Color(0xFFFFD60A),
   );
 
   /// A disabled control (busy while asking for the permission).
@@ -158,6 +161,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Dims the screen behind the compact settings sheet (α 0.2).
   final Color scrim;
 
+  /// The stars (plan 005): the star and its progress ring, 3:1 over the
+  /// glass.
+  final Color star;
+
   Color get focusRing => accent;
 
   @override
@@ -194,6 +201,7 @@ class AppColors extends ThemeExtension<AppColors> {
       ),
       groupFill: mix(groupFill, other.groupFill),
       scrim: mix(scrim, other.scrim),
+      star: mix(star, other.star),
     );
   }
 }

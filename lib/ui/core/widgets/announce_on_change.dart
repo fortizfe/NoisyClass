@@ -15,6 +15,7 @@ class AnnounceOnChange extends StatefulWidget {
     required this.trigger,
     required this.child,
     this.assertiveness = Assertiveness.polite,
+    this.announceOnAppear = true,
     super.key,
   });
 
@@ -26,6 +27,10 @@ class AnnounceOnChange extends StatefulWidget {
   /// Anything that should announce again when it changes (e.g. status and
   /// number of failed attempts).
   final Object trigger;
+
+  /// False: silent when it appears, only [trigger] changes speak (the
+  /// stars, plan 005: no "new star" at 0).
+  final bool announceOnAppear;
   final Widget child;
 
   @override
@@ -36,7 +41,7 @@ class _AnnounceOnChangeState extends State<AnnounceOnChange> {
   @override
   void initState() {
     super.initState();
-    _announceAfterFrame();
+    if (widget.announceOnAppear) _announceAfterFrame();
   }
 
   @override

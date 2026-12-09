@@ -8,10 +8,12 @@ import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_controls.dart';
+import 'package:noisyclass/ui/main/widgets/main_counters.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
+import 'package:noisyclass/ui/stars/widgets/star_counter.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_microphone_service.dart';
@@ -19,7 +21,8 @@ import '../../fakes/pcm.dart';
 import '../../helpers/ball_settings.dart';
 import '../../helpers/pump_app.dart';
 
-/// The alert counter on the real main screen (HU-05).
+/// The alert counter (HU-05) and the stars (plan 005) on the real main
+/// screen.
 void main() {
   late FakeMicrophoneService microphone;
   late FakeClock clock;
@@ -100,18 +103,25 @@ void main() {
       .ancestor(of: find.byType(MeterBar), matching: find.byType(GlassSurface))
       .last;
 
-  testWidgets('compact: in the control bar, at 0 when the screen opens', (
-    tester,
-  ) async {
+  testWidgets('compact: alerts and stars together just above the control '
+      'bar, at 0 when the screen opens', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpMain(tester);
-    expect(
-      find.descendant(
-        of: find.byType(MainControls),
-        matching: find.byType(AlertCounter),
-      ),
-      findsOneWidget,
-    );
+    for (final counter in [AlertCounter, StarCounter]) {
+      expect(
+        find.descendant(
+          of: find.byType(MainCounters),
+          matching: find.byType(counter),
+        ),
+        findsOneWidget,
+      );
+    }
+    final counters = tester.getRect(find.byType(MainCounters));
+    final bar = tester.getRect(find.byType(MainControls));
+    expect(counters.bottom, lessThanOrEqualTo(bar.top));
+    expect(counters.center.dx, closeTo(bar.center.dx, 1));
+    expect(find.semantics.byLabel('Stars: 0'), findsOne);
+    expect(tester.getSize(findTooltip('Reset stars')), const Size(48, 48));
     expect(find.semantics.byLabel('Alerts this session: 0'), findsOne);
     expect(tester.getSize(findTooltip('Reset counter')), const Size(48, 48));
     handle.dispose();
@@ -123,8 +133,13 @@ void main() {
       find.descendant(of: strip(), matching: find.byType(AlertCounter)),
       findsOneWidget,
     );
+    expect(
+      find.descendant(of: strip(), matching: find.byType(StarCounter)),
+      findsOneWidget,
+    );
     expect(find.text('Alerts this session'), findsOneWidget);
-    expect(find.text('Reset'), findsOneWidget);
+    expect(find.text('Stars'), findsOneWidget);
+    expect(find.text('Reset'), findsNWidgets(2));
   });
 
   for (final size in [compactSize, expandedSize]) {
@@ -133,8 +148,9 @@ void main() {
       await pumpMain(tester, size: size);
       final stripHeight = tester.getSize(strip()).height;
       final area = tester.getRect(find.byType(PlaygroundView));
-      final counter = tester.getRect(find.byType(AlertCounter));
-      expect(counter.overlaps(area), isFalse);
+      for (final counter in [AlertCounter, StarCounter]) {
+        expect(tester.getRect(find.byType(counter)).overlaps(area), isFalse);
+      }
 
       await shout(tester);
       expect(inCounter('1'), findsOneWidget);
@@ -162,14 +178,17 @@ void main() {
     }),
   );
 
-  testWidgets('Android: the alert is the only live region', (tester) async {
+  testWidgets('Android: the live regions are the alert and the stars, whose '
+      'text an alert does not change', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpMain(tester);
     await shout(tester);
-    expect(
-      find.semantics.byPredicate((node) => node.flagsCollection.isLiveRegion),
-      findsOne,
+    final live = find.semantics.byPredicate(
+      (node) => node.flagsCollection.isLiveRegion,
     );
+    expect(live, findsExactly(2));
+    expect(find.semantics.byLabel('Stars: 0'), findsOne);
+    expect(live.evaluate().map((node) => node.label), contains('Stars: 0'));
     expect(defaultTargetPlatform, TargetPlatform.android);
     handle.dispose();
   });
@@ -241,6 +260,8 @@ void main() {
     for (final control in [
       findTooltip('Apagar micrófono'),
       findTooltip('Reiniciar contador'),
+      findTooltip('Reiniciar estrellas'),
+      find.descendant(of: find.byType(StarCounter), matching: find.text('0')),
       findTooltip('Ajustes'),
       inCounter('1'),
     ]) {
@@ -249,6 +270,26 @@ void main() {
       expect(screen.contains(rect.bottomRight), isTrue);
     }
     expect(tester.getSize(findTooltip('Ajustes')), const Size(48, 48));
+  });
+
+  testWidgets('the counters at 320×640, text at 200 %: both whole, nothing '
+      'overflows', (tester) async {
+    await listening().start();
+    await pumpApp(
+      tester,
+      const MainScreen(),
+      listening: listening(),
+      playground: playground(),
+      alert: alert(),
+      size: const Size(320, 640),
+      textScale: 2,
+    );
+    await shout(tester);
+    expect(tester.takeException(), isNull);
+    final screen = Offset.zero & const Size(320, 640);
+    final counters = tester.getRect(find.byType(MainCounters));
+    expect(screen.contains(counters.topLeft), isTrue);
+    expect(screen.contains(counters.bottomRight), isTrue);
   });
 
   testWidgets('reset from the main screen, after confirming', (tester) async {

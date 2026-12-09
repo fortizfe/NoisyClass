@@ -13,6 +13,17 @@ abstract final class MotionTokens {
 
   /// State changes and texts.
   static const Duration fade = Duration(milliseconds: 200);
+
+  /// A new star (plan 005): a pop up to [starPopScale] and back, and a
+  /// glow that fades out once, all in under a second.
+  static const Duration starPop = Duration(milliseconds: 600);
+  static const double starPopScale = 1.35;
+  static const Curve starPopUpCurve = Curves.easeOut;
+  static const Curve starPopDownCurve = Curves.elasticOut;
+
+  /// The glow's starting opacity and its blur radius.
+  static const double starGlowOpacity = 0.6;
+  static const double starGlowBlur = 12;
   static const Curve fadeCurve = Curves.easeOut;
 
   /// Meter bar between level samples.
