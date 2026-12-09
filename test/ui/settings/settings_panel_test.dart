@@ -456,28 +456,21 @@ void main() {
       ('expanded', expandedSize),
     ]) {
       for (final brightness in Brightness.values) {
-        testWidgets(
-          '$name, ${brightness.name}: Appearance and Language '
-          'meet the guidelines (contrast, 48 px targets)',
-          (tester) async {
-            await openSettings(tester, size: size, brightness: brightness);
-            await tester.ensureVisible(
-              find.widgetWithText(RadioListTile<AppLanguage>, 'English'),
+        testWidgets('$name, ${brightness.name}: Appearance and Language '
+            'meet the guidelines (contrast, 48 px targets)', (tester) async {
+          await openSettings(tester, size: size, brightness: brightness);
+          await tester.ensureVisible(
+            find.widgetWithText(RadioListTile<AppLanguage>, 'English'),
+          );
+          await tester.pumpAndSettle();
+          for (final label in ['System', 'Light', 'Dark']) {
+            expect(
+              tester.getSize(option(label)).height,
+              greaterThanOrEqualTo(48),
             );
-            await tester.pumpAndSettle();
-            for (final label in ['System', 'Light', 'Dark']) {
-              expect(
-                tester.getSize(option(label)).height,
-                greaterThanOrEqualTo(48),
-              );
-            }
-            await expectAccessibilityGuidelines(tester);
-          },
-          // Known bug from before plan 002: in light mode the red "Reset
-          // settings" at the end of the panel, over the glass and the balls
-          // behind it, measures 4.29–4.48:1 (< 4.5:1). Reported separately.
-          skip: brightness == Brightness.light,
-        );
+          }
+          await expectAccessibilityGuidelines(tester);
+        });
       }
     }
 

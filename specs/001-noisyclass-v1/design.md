@@ -29,6 +29,7 @@ Vidrio = relleno translúcido sobre el fondo. Los ratios se calculan con el colo
 | `onAccent` (texto sobre botón) | `#FFFFFF` | `#000000` | 5,42 / 7,42 |
 | `over` (por encima del umbral) | `#D70015` | `#FF6961` | sobre vidrio 5,25 / 6,41 · acuático 4,94 / 5,55 |
 | `onOver` | `#FFFFFF` | `#000000` | 5,38 / 7,45 |
+| `destructiveOnGlass` (texto destructivo sobre vidrio: "Restablecer ajustes") | `#AD000E` | `#FFA8A1` | sobre vidrio con negro o blanco detrás (las bolas se amontonan ahí): 4,70–7,55 / 4,86–9,78. Antes en `over`: 4,29:1 en claro y 3,18:1 en oscuro sobre las bolas (2026-12-09) |
 | `meterTrack` | `#787880` α 0,20 | `#787880` α 0,36 | decorativo: la información la dan el relleno y el número |
 | `thresholdMarker` | `labelPrimary` + contorno opaco 1,5 px `#FFFFFF` | `labelPrimary` + contorno opaco 1,5 px `#000000` | el contorno da el contraste contra el relleno: 5,42 sobre `accent` y 5,38 sobre `over` (claro) / 7,42 y 7,45 (oscuro); contra vidrio 20,5 / 18,1. Atenuada al 60 % (alerta desactivada) solo se atenúa la barra: el contorno sigue opaco, así que sobre el relleno se mantiene ≥ 3:1 (revisión del PR #5, 2026-12-01; antes en claro no había contorno y quedaba a 2,67:1) |
 | `focusRing` (2 px, separación 2 px) | `accent` | `accent` | contra `canvas`: 4,86 / 7,42 |
@@ -241,7 +242,7 @@ Compacto: hoja inferior modal (92 % de alto, asa visible, arrastrable para cerra
 │ │ (•) Sistema ( ) Español      │ │
 │ │ ( ) English                  │ │
 │ ╰──────────────────────────────╯ │
-│        Restablecer ajustes       │  botón de texto en `over`, con diálogo de confirmación
+│        Restablecer ajustes       │  botón de texto en `destructiveOnGlass`, con diálogo de confirmación
 ╰──────────────────────────────────╯
 ```
 - Si "Aviso" está apagado, las filas de tiempos y sonido se ocultan (con `fade`).
