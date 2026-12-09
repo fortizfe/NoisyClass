@@ -20,4 +20,4 @@
 - [x] T02.5 `StarSettingsSection` + textos ES/EN; en el panel tras «Aviso».
 - [x] T02.6 Contador oculto con las estrellas apagadas (compacto y expandido).
 - [x] T02.7 integration_test: cambiar el intervalo y apagar/encender.
-- [x] T02.8 README y guía de docentes; capturas en el PR.
+- [x] T02.8 README, tabla de ajustes (`specs/001-noisyclass-v1/plan.md`) y capturas en el PR (la guía de docentes aún no existe: HU-12 del plan 001).
