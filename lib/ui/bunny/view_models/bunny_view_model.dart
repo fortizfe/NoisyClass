@@ -36,14 +36,25 @@ class BunnyViewModel extends PetViewModel<BunnyTrick> {
   double _droop = 0;
   double _lay = 0;
 
+  /// Its own clock for the hops: it only runs while it hops, so a trick,
+  /// tears or sleep never cut a hop short, and it starts again from the
+  /// floor when it walks on.
+  double _hopTime = 0;
+
+  /// How much of the hop shows (0–1): it fades out when it stops hopping
+  /// and back in when it walks on, so the height, the ears and the squash
+  /// never jump from one frame to the next (PR #20 review).
+  double _hopWeight = 0;
+
   bool get _hopping => activity == PetActivity.walking && !reducedMotion;
 
   @override
   double get aspectRatio => BunnyDrawing.aspectRatio;
 
+  /// A binky can start while a hop is still fading out: room for both.
   @override
   double get maxLift =>
-      math.max(MotionTokens.bunnyBinkyHeight, MotionTokens.bunnyHopHeight);
+      MotionTokens.bunnyBinkyHeight + MotionTokens.bunnyHopHeight;
 
   @override
   double trickSeconds(BunnyTrick trick) => PetViewModel.seconds(switch (trick) {
@@ -55,13 +66,20 @@ class BunnyViewModel extends PetViewModel<BunnyTrick> {
 
   /// It only moves forward in the air: still while resting between hops.
   @override
-  double gait(double from, double to) => _hops.gait(from, to);
+  double gait(double dt) {
+    if (!_hopping) return 1;
+    final from = _hopTime;
+    _hopTime += dt;
+    return _hops.gait(from, _hopTime);
+  }
 
   @override
   void resetPosture() {
     _sit = 0;
     _droop = 0;
     _lay = 0;
+    _hopTime = 0;
+    _hopWeight = 0;
   }
 
   /// Hunching and the ears move towards where the activity wants them.
@@ -72,6 +90,12 @@ class BunnyViewModel extends PetViewModel<BunnyTrick> {
     _sit += ((sad || asleep ? 1 : 0) - _sit) * share;
     _droop += ((sad ? 1 : 0) - _droop) * share;
     _lay += ((asleep ? 1 : 0) - _lay) * share;
+    // With reduced motion there is no hop at all, not even a fading one.
+    _hopWeight = reducedMotion
+        ? 0
+        : _hopWeight + ((_hopping ? 1 : 0) - _hopWeight) * share;
+    // Faded out: the next hop starts on the floor.
+    if (!_hopping && _hopWeight < 0.01) _hopTime = 0;
   }
 
   /// The bunny as it looks now.
@@ -79,20 +103,17 @@ class BunnyViewModel extends PetViewModel<BunnyTrick> {
     final progress = trickProgress;
     final height = petHeight;
 
-    var lift = 0.0;
+    // The hop, as much as it shows, plus the binky's jump.
+    final up = _hopWeight * _hops.height(_hopTime);
+    var lift = up * MotionTokens.bunnyHopHeight * height;
+    final sway = up * MotionTokens.bunnyHopEarSway;
     var stretch = 1.0;
-    var sway = 0.0;
-    if (_hopping) {
-      final up = _hops.height(time);
-      lift = up * MotionTokens.bunnyHopHeight * height;
-      sway = up * MotionTokens.bunnyHopEarSway;
-      if (_hops.restPhase(time) case final rest?) {
-        stretch =
-            MotionTokens.bunnyLandingSquash +
-            (1 - MotionTokens.bunnyLandingSquash) * rest;
-      }
-    } else if (trick == BunnyTrick.binky) {
-      lift =
+    if (_hops.restPhase(_hopTime) case final rest?) {
+      stretch =
+          1 - _hopWeight * (1 - MotionTokens.bunnyLandingSquash) * (1 - rest);
+    }
+    if (trick == BunnyTrick.binky) {
+      lift +=
           math.sin(math.pi * progress) * MotionTokens.bunnyBinkyHeight * height;
     }
 

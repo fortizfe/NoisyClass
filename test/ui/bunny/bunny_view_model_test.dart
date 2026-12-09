@@ -102,7 +102,9 @@ void main() {
         await settings.update(settings.settings.copyWith(petSize: size));
         final rect = bunny.petRect;
         expect(
-          rect.top - MotionTokens.bunnyBinkyHeight * rect.height,
+          rect.top -
+              (MotionTokens.bunnyBinkyHeight + MotionTokens.bunnyHopHeight) *
+                  rect.height,
           greaterThanOrEqualTo(-0.01),
           reason: '$size',
         );
@@ -239,6 +241,47 @@ void main() {
       await run(0.3);
       expect(bunny.pose.armRaise, greaterThan(0));
     });
+  });
+
+  test('no jumps (PR #20 review): from frame to frame, the height of the '
+      'hop, the ears and the squash change only a little, also when a '
+      'trick starts mid-hop, when it ends and with an alert', () async {
+    await settings.update(settings.settings.copyWith(petSize: 0.3));
+    final height = bunny.petRect.height;
+    var before = bunny.pose;
+    var midHopTaps = 0;
+    var landedAfterTrick = false;
+    Future<void> frames(double seconds, {bool loud = false}) async {
+      for (var i = 0; i < (seconds / 0.016).round(); i++) {
+        final hadTrick = bunny.trick != null;
+        if (!loud &&
+            bunny.trick == null &&
+            before.lift > 0.5 * MotionTokens.bunnyHopHeight * height) {
+          // A tap in the air, high up in a hop.
+          bunny.tap(bunny.petRect.center);
+          midHopTaps++;
+        }
+        await run(0.016, loud: loud, step: 0.016);
+        final now = bunny.pose;
+        if (hadTrick && bunny.trick == null) {
+          landedAfterTrick = true;
+          expect(now.lift, lessThan(0.02 * height), reason: 'trick ended');
+        }
+        expect((now.lift - before.lift).abs(), lessThan(0.03 * height));
+        // The ears droop over petPoseBlend (120 ms): an eighth of their
+        // 1.83 rad turn in a frame at most.
+        expect((now.leftEar - before.leftEar).abs(), lessThan(0.3));
+        expect((now.rightEar - before.rightEar).abs(), lessThan(0.3));
+        expect((now.stretch - before.stretch).abs(), lessThan(0.03));
+        before = now;
+      }
+    }
+
+    await frames(12);
+    await frames(2, loud: true);
+    await frames(3);
+    expect(midHopTaps, greaterThan(2));
+    expect(landedAfterTrick, isTrue);
   });
 
   test('an alert shakes the area, as in the other themes', () async {

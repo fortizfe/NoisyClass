@@ -41,10 +41,16 @@ cambiar nada de lo que se ve:
   - `height(t)`: `sin(π·fase)`.
   - `travelled(t)`: lo recorrido, en segundos de paseo constante. En el aire avanza
     ciclo/salto veces más rápido; en el suelo, nada.
-- `PetViewModel` avanza `petWalkSpeed × alto × gait(antes, ahora)`. Para el zorro `gait`
-  vale 1. Para el conejo es la media de `travelled` en el paso, de modo que un frame largo
-  (p. ej. al volver a la pestaña) no pierde ni gana camino. De media va tan rápido como el
-  zorro. Con movimiento reducido no salta: avanza despacio, como el zorro.
+- `PetViewModel` avanza `petWalkSpeed × alto × gait(dt)`. Para el zorro `gait` vale 1.
+  - El conejo lleva su propio reloj de salto, que solo corre mientras salta. `gait` es la
+    media de `travelled` en el paso, de modo que un frame largo (p. ej. al volver a la
+    pestaña) no pierde ni gana camino. De media va tan rápido como el zorro.
+  - Un peso del salto (0–1) se funde en `petPoseBlend` al dejar de saltar (gracia,
+    triste, dormido) y al volver a andar. Así la altura, el balanceo de las orejas y el
+    aplastamiento nunca saltan de un frame a otro (revisión del PR #20).
+  - Con el peso fundido, el reloj vuelve a 0 y el siguiente salto empieza en el suelo.
+  - `maxLift` deja sitio para un binky sobre un salto que aún se funde.
+  - Con movimiento reducido no salta: avanza despacio, como el zorro.
 - **Gracias:** `enum BunnyTrick { binky, faceWash, earsNose, wave }`. `wave` es la suave.
   - binky: 1,3 s, salto de 0,4 alto con giro y corazón;
   - faceWash: 2 s, patas a la cara frotando 4 veces;
