@@ -46,7 +46,7 @@ class ResetSettingsButton extends StatelessWidget {
                 AppLocalizations.of(context).settingsReset,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium!
-                    .copyWith(color: context.appColors.over),
+                    .copyWith(color: context.appColors.destructiveOnGlass),
               ),
             ),
           ),

@@ -16,6 +16,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onAccent,
     required this.over,
     required this.onOver,
+    required this.destructiveOnGlass,
     required this.meterTrack,
     required this.meterTrackHighContrast,
     required this.shadow,
@@ -38,6 +39,7 @@ class AppColors extends ThemeExtension<AppColors> {
     onAccent: Color(0xFFFFFFFF),
     over: Color(0xFFD70015),
     onOver: Color(0xFFFFFFFF),
+    destructiveOnGlass: Color(0xFFAD000E),
     meterTrack: Color(0x33787880),
     meterTrackHighContrast: Color(0x73787880),
     shadow: Color(0x14000000),
@@ -60,6 +62,7 @@ class AppColors extends ThemeExtension<AppColors> {
     onAccent: Color(0xFF000000),
     over: Color(0xFFFF6961),
     onOver: Color(0xFF000000),
+    destructiveOnGlass: Color(0xFFFFA8A1),
     meterTrack: Color(0x5C787880),
     meterTrackHighContrast: Color(0x73787880),
     shadow: Color(0x66000000),
@@ -128,6 +131,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Over the threshold (HU-03) and destructive actions.
   final Color over;
   final Color onOver;
+
+  /// Destructive text over glass ("Reset settings"): 4.5:1 over the glass
+  /// whatever is behind it, black or white (the balls pile up there).
+  final Color destructiveOnGlass;
   final Color meterTrack;
   final Color meterTrackHighContrast;
   final Color shadow;
@@ -172,6 +179,7 @@ class AppColors extends ThemeExtension<AppColors> {
       onAccent: mix(onAccent, other.onAccent),
       over: mix(over, other.over),
       onOver: mix(onOver, other.onOver),
+      destructiveOnGlass: mix(destructiveOnGlass, other.destructiveOnGlass),
       meterTrack: mix(meterTrack, other.meterTrack),
       meterTrackHighContrast: mix(
         meterTrackHighContrast,

@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
@@ -19,5 +20,38 @@ void main() {
 
   test('the focus ring uses the accent', () {
     expect(AppColors.light.focusRing, AppColors.light.accent);
+  });
+
+  group('destructive text on glass', () {
+    double ratio(Color a, Color b) {
+      final (x, y) = (a.computeLuminance(), b.computeLuminance());
+      return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
+    }
+
+    for (final (name, colors) in [
+      ('light', AppColors.light),
+      ('dark', AppColors.dark),
+    ]) {
+      test('$name: 4.5:1 over the glass whatever is behind it (black or '
+          'white, the extremes of any ball)', () {
+        // Black and white bound every background while the glass is about
+        // 60 % opaque or more: the text then lies outside the whole range.
+        for (final behind in const [Color(0xFF000000), Color(0xFFFFFFFF)]) {
+          final background = Color.alphaBlend(colors.glass, behind);
+          expect(
+            ratio(colors.destructiveOnGlass, background),
+            greaterThanOrEqualTo(4.5),
+            reason: '$behind',
+          );
+        }
+      });
+    }
+
+    test('lerp reaches the dark destructive red', () {
+      expect(
+        AppColors.light.lerp(AppColors.dark, 1).destructiveOnGlass,
+        AppColors.dark.destructiveOnGlass,
+      );
+    });
   });
 }
