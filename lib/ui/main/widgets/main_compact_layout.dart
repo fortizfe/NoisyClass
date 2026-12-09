@@ -6,6 +6,7 @@ import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/app_typography.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/main/widgets/main_controls.dart';
+import 'package:noisyclass/ui/main/widgets/main_counters.dart';
 import 'package:noisyclass/ui/main/widgets/meter_caption.dart';
 import 'package:noisyclass/ui/main/widgets/meter_status_line.dart';
 import 'package:noisyclass/ui/main/widgets/meter_track.dart';
@@ -15,9 +16,10 @@ import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
 import 'package:noisyclass/ui/main/widgets/play_area_scroll_view.dart';
 
 /// Phone: meter strip on top, the play area with the balls in the middle
-/// (edge to edge, never under the strip or the bar), control bar at the
-/// bottom. Everything fits without scrolling; only with large text in a
-/// short window do the strip and the balls scroll (the controls stay).
+/// (edge to edge, never under the strip or the bar), the counters (alerts
+/// and stars) and the control bar at the bottom. Everything fits without
+/// scrolling; only with large text in a short window do the strip and the
+/// balls scroll (the controls stay).
 class MainCompactLayout extends StatelessWidget {
   const new({
     required this.status,
@@ -128,11 +130,17 @@ class MainCompactLayout extends StatelessWidget {
             AppSpacing.screenCompact,
             AppSpacing.screenCompact,
           ),
-          child: Center(
-            child: MainControls(
-              status: status,
-              onToggleMicrophone: onToggleMicrophone,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Plan 005: the alerts and the stars, above the bar.
+              const MainCounters(),
+              const SizedBox(height: AppSpacing.xs),
+              MainControls(
+                status: status,
+                onToggleMicrophone: onToggleMicrophone,
+              ),
+            ],
           ),
         ),
       ],

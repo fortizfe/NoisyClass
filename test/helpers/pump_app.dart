@@ -18,6 +18,7 @@ import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
+import 'package:noisyclass/ui/stars/view_models/stars_view_model.dart';
 import 'package:provider/provider.dart';
 
 import '../fakes/fake_alert_sound_player.dart';
@@ -117,7 +118,8 @@ ClassroomModeViewModel classroomViewModel(
 /// shared by the balls, the alert and the panel) and [settingsModel]
 /// (default: one over [settings] with a single fake microphone) are
 /// provided too, and [classroom] (default: a classroom mode over fake
-/// services) and the pets' view models (plan 004, HU-02): those in [pets],
+/// services), [stars] (plan 005; default: over [listening] and the alert)
+/// and the pets' view models (plan 004, HU-02): those in [pets],
 /// by theme, and any other made over [listening] and the alert when its
 /// theme is shown.
 Future<void> pumpApp(
@@ -129,6 +131,7 @@ Future<void> pumpApp(
   SettingsRepository? settings,
   SettingsViewModel? settingsModel,
   ClassroomModeViewModel? classroom,
+  StarsViewModel? stars,
   Map<BallThemeId, PetViewModel<Object>> pets = const {},
   Size size = compactSize,
   double devicePixelRatio = 1,
@@ -158,6 +161,9 @@ Future<void> pumpApp(
   if (settingsModel == null) addTearDown(panel.dispose);
   final screen = classroom ?? classroomViewModel(listening);
   if (classroom == null) addTearDown(screen.dispose);
+  final starsModel =
+      stars ?? StarsViewModel(listening: listening, alert: alerts);
+  if (stars == null) addTearDown(starsModel.dispose);
   // The pets made here are disposed here; the given ones, by their tests.
   final petModels = PetModels(
     create: (pet) {
@@ -177,6 +183,7 @@ Future<void> pumpApp(
         ChangeNotifierProvider<SettingsRepository>.value(value: repository),
         ChangeNotifierProvider<SettingsViewModel>.value(value: panel),
         ChangeNotifierProvider<ClassroomModeViewModel>.value(value: screen),
+        ChangeNotifierProvider<StarsViewModel>.value(value: starsModel),
         Provider<PetModels>.value(value: petModels),
       ],
       child: MaterialApp(

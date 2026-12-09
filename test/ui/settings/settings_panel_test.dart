@@ -94,6 +94,10 @@ void main() {
       brightness: brightness,
       disableAnimations: disableAnimations,
     );
+    // Large text in a short window: the strip scrolls (plan 005 made it
+    // taller with the stars), and Settings may be below the fold.
+    await tester.ensureVisible(find.bySemanticsLabel('Settings'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPanel), findsOneWidget);

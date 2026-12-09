@@ -18,6 +18,12 @@ abstract final class AppSpacing {
   /// Icon inside a control button.
   static const double controlIcon = 22;
 
+  /// The stars' badge (plan 005): the ring's outer size, its stroke and the
+  /// star inside.
+  static const double starBadge = 32;
+  static const double starRing = 3;
+  static const double starIcon = 20;
+
   /// Height of the primary capsule button.
   static const double capsuleButtonHeight = 56;
 

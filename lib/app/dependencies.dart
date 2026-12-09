@@ -22,6 +22,7 @@ import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
+import 'package:noisyclass/ui/stars/view_models/stars_view_model.dart';
 import 'package:provider/provider.dart';
 
 /// Wires services → repositories → view models (the only place that does).
@@ -105,6 +106,13 @@ class AppDependencies extends StatelessWidget {
             sounds: context.read<AlertSoundRepository>(),
             // /HU-04
             random: math.Random(),
+          ),
+        ),
+        // Plan 005: the stars for calm time.
+        ChangeNotifierProvider<StarsViewModel>(
+          create: (context) => StarsViewModel(
+            listening: context.read<ListeningViewModel>(),
+            alert: context.read<AlertViewModel>(),
           ),
         ),
         // The pets of the pet themes (HU-13, plans 003 and 004), from the

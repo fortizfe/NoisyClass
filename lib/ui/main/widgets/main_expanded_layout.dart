@@ -19,6 +19,7 @@ import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
 import 'package:noisyclass/ui/main/widgets/play_area_scroll_view.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_anchor.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_button.dart';
+import 'package:noisyclass/ui/stars/widgets/star_counter.dart';
 
 /// Board, desktop or tablet: a full-width glass strip with a huge number,
 /// a long bar and labelled controls, readable from the back of the room;
@@ -144,9 +145,11 @@ class MainExpandedLayout extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        // HU-05: "Alerts this session 2" and Reset, above
-                        // the controls.
+                        // HU-05: "Alerts this session 2" and Reset; plan
+                        // 005: "★ Stars 2" and Reset below it. Above the
+                        // controls.
                         const AlertCounter(showLabel: true),
+                        const StarCounter(showLabel: true),
                         const SizedBox(height: AppSpacing.xs),
                         Wrap(
                           alignment: WrapAlignment.end,

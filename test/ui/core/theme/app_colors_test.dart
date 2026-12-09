@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
 
+import '../../../helpers/contrast.dart';
+
 void main() {
   test('both themes carry their colour roles', () {
     expect(AppTheme.light().extension<AppColors>(), AppColors.light);
@@ -52,6 +54,29 @@ void main() {
         AppColors.light.lerp(AppColors.dark, 1).destructiveOnGlass,
         AppColors.dark.destructiveOnGlass,
       );
+    });
+  });
+
+  // Plan 005: the star and its progress ring are graphics (WCAG 1.4.11).
+  group('star on glass', () {
+    for (final (name, colors) in [
+      ('light', AppColors.light),
+      ('dark', AppColors.dark),
+    ]) {
+      test('$name: 3:1 over the glass whatever is behind it', () {
+        for (final behind in const [Color(0xFF000000), Color(0xFFFFFFFF)]) {
+          final background = Color.alphaBlend(colors.glass, behind);
+          expect(
+            contrast(colors.star, background),
+            greaterThanOrEqualTo(3),
+            reason: '$behind',
+          );
+        }
+      });
+    }
+
+    test('lerp reaches the dark star', () {
+      expect(AppColors.light.lerp(AppColors.dark, 1).star, AppColors.dark.star);
     });
   });
 }

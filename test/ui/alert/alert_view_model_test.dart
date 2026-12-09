@@ -217,6 +217,55 @@ void main() {
     });
   });
 
+  // Plan 005, HU-01: what breaks the calm for the stars.
+  group('noiseSerial', () {
+    test('grows with each alert', () async {
+      expect(alert.noiseSerial, 0);
+      await sound(2.1);
+      expect(alert.noiseSerial, 1);
+      expect(alert.alertSerial, 1);
+    });
+
+    test('alert off: grows when the alert would have fired, and nothing '
+        'else happens', () async {
+      await settings.update(const AppSettings(alertEnabled: false));
+      playground.resize(390, 600);
+      var heard = 0;
+      alert.addListener(() => heard++);
+      await sound(2.1);
+      expect(alert.noiseSerial, 1);
+      expect(heard, 1);
+      expect(alert.alertSerial, 0);
+      expect(alert.count, 0);
+      expect(player.played, isEmpty);
+      expect(playground.mood.value, BallMood.calm);
+      // The same pause between them as the alert's (5 s).
+      await sound(4.9);
+      expect(alert.noiseSerial, 1);
+      await sound(0.1);
+      expect(alert.noiseSerial, 2);
+    });
+
+    test('alert turned off or on: the seconds before do not count', () async {
+      await sound(1.5);
+      await settings.update(const AppSettings(alertEnabled: false));
+      await sound(1.5);
+      await settings.update(const AppSettings());
+      await sound(1.5);
+      expect(alert.noiseSerial, 0);
+    });
+
+    test('microphone off: nothing grows', () async {
+      await settings.update(const AppSettings(alertEnabled: false));
+      await sound(1.5);
+      await listening.toggleMicrophone();
+      clock.advance(10);
+      await listening.toggleMicrophone();
+      await sound(1.5);
+      expect(alert.noiseSerial, 0);
+    });
+  });
+
   // HU-05: the alerts of this session.
   group('counter', () {
     test('starts at 0', () {

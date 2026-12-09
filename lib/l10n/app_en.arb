@@ -333,6 +333,48 @@
   "@alertCounterResetConfirm": {
     "description": "HU-05 dialog action: put the alert counter back to 0."
   },
+  "starCounterLabel": "Stars",
+  "@starCounterLabel": {
+    "description": "Plan 005 HU-01 visible label next to the number of stars in the expanded meter strip (the compact bar shows only the star)."
+  },
+  "starCounterSemantics": "Stars: {count}",
+  "@starCounterSemantics": {
+    "description": "Plan 005 HU-01 screen reader label of the star counter (read when focused).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "starCounterEarned": "New star! {count, plural, =1{1 star} other{{count} stars}}",
+  "@starCounterEarned": {
+    "description": "Plan 005 HU-01 announced once to screen readers when the group earns a star.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "starCounterReset": "Reset",
+  "@starCounterReset": {
+    "description": "Plan 005 HU-01 visible label of the button that resets the stars (expanded layout)."
+  },
+  "starCounterResetLabel": "Reset stars",
+  "@starCounterResetLabel": {
+    "description": "Plan 005 HU-01 accessible name and tooltip of the button that resets the stars."
+  },
+  "starCounterResetTitle": "Reset stars?",
+  "@starCounterResetTitle": {
+    "description": "Plan 005 HU-01 title of the dialog that confirms resetting the stars."
+  },
+  "starCounterResetCancel": "Cancel",
+  "@starCounterResetCancel": {
+    "description": "Plan 005 HU-01 dialog action: keep the stars."
+  },
+  "starCounterResetConfirm": "Reset",
+  "@starCounterResetConfirm": {
+    "description": "Plan 005 HU-01 dialog action: stars and progress back to 0."
+  },
   "settingsAlertSound": "Sound",
   "@settingsAlertSound": {
     "description": "HU-04 heading of the alert sound options."

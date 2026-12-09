@@ -197,6 +197,21 @@ the app follows the light or dark mode of the device), **Light** or
 **Dark**. The whole app changes at once, the fox's landscape included (day or
 night), and the choice is kept.
 
+## Stars for calm time (plan 005, HU-01)
+Next to the alerts counter, the group earns a **star** for every 5 minutes
+of listening without an alert. A ring around the star shows the way to the
+next one; a new star pops and glows briefly (still with reduced motion) and
+screen readers hear "New star! N stars".
+- Time only runs while listening: with the microphone off or lost, the
+  progress waits, and it never jumps ahead after the app was hidden.
+- An alert puts the progress back to 0 (the stars stay). With the alert
+  turned off, noise that would have fired it does the same, silently.
+- **Reset** (after confirming) puts the stars and the progress back to 0,
+  without touching the alerts. Stars are never saved: each session starts
+  at 0.
+- Phone: both counters sit in a glass row just above the control bar.
+  Board or desktop: in the meter strip, the stars below the alerts.
+
 ## Tests and quality gates
 
 ```sh
