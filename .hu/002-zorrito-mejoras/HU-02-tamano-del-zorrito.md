@@ -102,12 +102,12 @@ de filas de la sección Animación)
 - Documentación: README, guía para docentes y `specs/` (tabla de ajustes).
 
 ## Definition of Done
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Capturas en el PR: 20 %, 30 % y 60 %, en compacto y expandido
-- [ ] 60 fps medidos en profile al 60 % y documentados en el PR
-- [ ] Textos ES/EN
-- [ ] Buenas prácticas cumplidas y revisadas (`reviewer-agent`); CI en verde
-- [ ] Documentación actualizada
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Capturas en el PR: 20 %, 30 % y 60 %, en compacto y expandido
+- [x] 60 fps medidos en profile al 60 % y documentados en el PR
+- [x] Textos ES/EN
+- [x] Buenas prácticas cumplidas y revisadas (`reviewer-agent`); CI en verde
+- [x] Documentación actualizada
 
 ## Fuera de alcance
 - Tamaños fijos (pequeño, mediano, grande): descartado en favor del slider.
