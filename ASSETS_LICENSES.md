@@ -132,6 +132,19 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-09.
 <!-- /plan 003 -->
 
+<!-- plan 003, HU-02 -->
+### Carrot meadow of the bunny (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/bunny/widgets/meadow_scenery.dart`](lib/ui/bunny/widgets/meadow_scenery.dart)
+  with the colours of `BunnyLandscapeColors`, from the sketch the user
+  approved on 2026-12-09: soft green hills, a burrow, carrots, daisies, pink
+  flowers and tufts of grass, made of simple shapes (curves, ovals,
+  circles), under the sky of the fox's landscape. No image, font, icon set
+  or third-party drawing is used or traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-09.
+<!-- /plan 003, HU-02 -->
+
 <!-- HU-04 -->
 ## Sounds
 

@@ -15,6 +15,7 @@ import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
+import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
@@ -212,6 +213,8 @@ void main() {
     testWidgets('light theme: the day scene behind the fox', (tester) async {
       await pumpMain(tester);
       expect(landscape(tester).palette, FoxLandscapeColors.day);
+      // Plan 003, HU-02: the fox keeps its mountains.
+      expect(landscape(tester).landscape, same(MountainScenery.landscape));
     });
 
     testWidgets('dark theme: the night scene', (tester) async {

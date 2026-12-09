@@ -7,7 +7,7 @@ import 'package:noisyclass/ui/bunny/view_models/bunny_pose.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_drawing.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
 import 'package:noisyclass/ui/core/theme/bunny_art_colors.dart';
-import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
+import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
 
 void main() {
   BunnyPose pose({
@@ -133,19 +133,19 @@ void main() {
   test('the preview paints the landscape and a happy bunny, and only '
       'repaints for a new palette', () {
     final recorder = ui.PictureRecorder();
-    const BunnyPreviewPainter(palette: FoxLandscapeColors.day)
+    const BunnyPreviewPainter(palette: BunnyLandscapeColors.day)
         .paint(Canvas(recorder), const Size(120, 64));
     recorder.endRecording().dispose();
-    const day = BunnyPreviewPainter(palette: FoxLandscapeColors.day);
+    const day = BunnyPreviewPainter(palette: BunnyLandscapeColors.day);
     expect(
       day.shouldRepaint(
-        const BunnyPreviewPainter(palette: FoxLandscapeColors.day),
+        const BunnyPreviewPainter(palette: BunnyLandscapeColors.day),
       ),
       isFalse,
     );
     expect(
       day.shouldRepaint(
-        const BunnyPreviewPainter(palette: FoxLandscapeColors.night),
+        const BunnyPreviewPainter(palette: BunnyLandscapeColors.night),
       ),
       isTrue,
     );

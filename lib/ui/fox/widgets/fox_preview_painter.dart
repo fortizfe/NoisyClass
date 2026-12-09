@@ -3,6 +3,7 @@ import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_drawing.dart';
+import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
 
 /// The still preview of the "Little fox" theme in the theme picker
@@ -15,7 +16,10 @@ class FoxPreviewPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    LandscapePainter(palette: palette).paint(canvas, size);
+    LandscapePainter(
+      landscape: MountainScenery.landscape,
+      palette: palette,
+    ).paint(canvas, size);
     final height = size.height * 0.8;
     final width = height * FoxDrawing.aspectRatio;
     FoxDrawing.paint(

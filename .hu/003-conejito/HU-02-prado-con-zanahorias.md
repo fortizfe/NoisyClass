@@ -90,10 +90,10 @@ Bloqueada por: HU-01 (el tema Conejito). · Bloquea a: nada.
 - Documentación: README y `specs/` actualizados.
 
 ## Definition of Done
-- [ ] Boceto del prado (día y noche, compacto y expandido) aprobado por el usuario
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Capturas (claro/oscuro; feliz, triste, dormido) en el PR
-- [ ] Arte registrado en `ASSETS_LICENSES.md`
+- [x] Boceto del prado (día y noche, compacto y expandido) aprobado por el usuario
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Capturas (claro/oscuro; feliz, triste, dormido) en el PR
+- [x] Arte registrado en `ASSETS_LICENSES.md`
 - [ ] Revisión de `reviewer-agent`; CI en verde
 
 ## Fuera de alcance

@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
+import 'package:noisyclass/ui/bunny/widgets/meadow_scenery.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
-import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
+import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_preview_painter.dart';
@@ -25,9 +26,8 @@ class ThemePicker extends StatelessWidget {
     final shown = selected.isPet ? selected : BallSkins.of(selected).id;
     final l10n = AppLocalizations.of(context);
     final brightness = Theme.of(context).brightness;
-    final landscape = brightness == Brightness.dark
-        ? FoxLandscapeColors.night
-        : FoxLandscapeColors.day;
+    // Each pet on its own landscape: day, or night in the dark theme.
+    final night = brightness == Brightness.dark ? 1.0 : 0.0;
     Widget pet(BallThemeId id, String label, CustomPainter preview) =>
         ThemeCard(
           label: label,
@@ -78,7 +78,9 @@ class ThemePicker extends StatelessWidget {
                     child: pet(
                       BallThemeId.fox,
                       l10n.themeFox,
-                      FoxPreviewPainter(palette: landscape),
+                      FoxPreviewPainter(
+                        palette: MountainScenery.landscape.palette(night),
+                      ),
                     ),
                   ),
                   // Plan 003, HU-01
@@ -87,7 +89,9 @@ class ThemePicker extends StatelessWidget {
                     child: pet(
                       BallThemeId.bunny,
                       l10n.themeBunny,
-                      BunnyPreviewPainter(palette: landscape),
+                      BunnyPreviewPainter(
+                        palette: MeadowScenery.landscape.palette(night),
+                      ),
                     ),
                   ),
                 ],
