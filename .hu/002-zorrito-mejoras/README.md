@@ -29,12 +29,14 @@ Fuentes:
 | [HU-02](HU-02-tamano-del-zorrito.md) | Tamaño del zorrito configurable | P2 | todos | — | [NOISY-17](https://fortizfe.atlassian.net/browse/NOISY-17) |
 | [HU-03](HU-03-fondo-montanas.md) | Fondo kawaii de montañas con sol (día y noche) | P2 | todos | — | [NOISY-18](https://fortizfe.atlassian.net/browse/NOISY-18) |
 | [HU-04](HU-04-fondo-con-vida.md) | Fondo con vida: nubes, sol con cara y noche al dormir | P2 | todos | HU-03 | [NOISY-19](https://fortizfe.atlassian.net/browse/NOISY-19) |
+| [HU-05](HU-05-modo-claro-oscuro.md) | Elegir modo claro u oscuro (Sistema / Claro / Oscuro) | P2 | todos | — | [NOISY-20](https://fortizfe.atlassian.net/browse/NOISY-20) |
 
 "Todos" = web, macOS, Windows, Linux, Android e iOS.
 
 ## Orden de ejecución
 1. HU-01, HU-02 y HU-03 son independientes y pueden ir en paralelo. Si van en serie: HU-01 → HU-02 → HU-03.
 2. HU-04 va después de HU-03 (anima el fondo que dibuja HU-03).
+3. HU-05 (añadida el 2026-12-09, tras cerrar HU-01 a HU-04) es independiente.
 
 Si dos PRs tocan a la vez `AppSettings` o `AnimationSettingsSection` (HU-02 y HU-04), el segundo hace rebase sobre el primero.
 

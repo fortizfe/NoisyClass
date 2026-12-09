@@ -214,6 +214,16 @@
     "description": "HU-06 notice on the main screen when the saved microphone is gone."
   },
   "settingsMicrophoneMissingDismiss": "Dismiss",
+  "settingsSectionAppearance": "Appearance",
+  "@settingsSectionAppearance": {
+    "description": "Settings section (plan 002, HU-05) to choose the light or dark look of the app, just before Language."
+  },
+  "settingsAppearanceSystem": "System",
+  "@settingsAppearanceSystem": {
+    "description": "Appearance option: follow the light or dark mode of the system (the default)."
+  },
+  "settingsAppearanceLight": "Light",
+  "settingsAppearanceDark": "Dark",
   "settingsSectionLanguage": "Language",
   "settingsLanguageSystem": "System",
   "settingsLanguageEs": "Español",

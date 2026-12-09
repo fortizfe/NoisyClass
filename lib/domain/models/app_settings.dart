@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
+import 'package:noisyclass/domain/models/app_theme_mode.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/physics/ball_count.dart';
 
@@ -22,6 +23,7 @@ class AppSettings {
     this.language = AppLanguage.system,
     this.foxSize = 0.3,
     this.animatedBackground = true,
+    this.themeMode = AppThemeMode.system,
   });
 
   /// Reads stored settings. Tolerant field by field: a value of the wrong
@@ -68,6 +70,8 @@ class AppSettings {
           defaults.foxSize,
       animatedBackground:
           _bool(map[animatedBackgroundKey]) ?? defaults.animatedBackground,
+      themeMode:
+          _enum(AppThemeMode.values, map[themeModeKey]) ?? defaults.themeMode,
     );
   }
 
@@ -101,6 +105,7 @@ class AppSettings {
   static const String languageKey = 'nc.language';
   static const String foxSizeKey = 'nc.foxSize';
   static const String animatedBackgroundKey = 'nc.animatedBackground';
+  static const String themeModeKey = 'nc.themeMode';
 
   /// Alert threshold, 0–100.
   final int threshold;
@@ -136,6 +141,9 @@ class AppSettings {
   /// still whatever this says.
   final bool animatedBackground;
 
+  /// Light, dark or the system's look (plan 002, HU-05).
+  final AppThemeMode themeMode;
+
   /// The settings with the given fields changed. [ballCount] and
   /// [inputDeviceId] are functions so they can be set back to null
   /// (automatic, default microphone): `copyWith(ballCount: () => null)`.
@@ -153,6 +161,7 @@ class AppSettings {
     AppLanguage? language,
     double? foxSize,
     bool? animatedBackground,
+    AppThemeMode? themeMode,
   }) => AppSettings(
     threshold: threshold ?? this.threshold,
     sensitivity: sensitivity ?? this.sensitivity,
@@ -167,6 +176,7 @@ class AppSettings {
     language: language ?? this.language,
     foxSize: foxSize ?? this.foxSize,
     animatedBackground: animatedBackground ?? this.animatedBackground,
+    themeMode: themeMode ?? this.themeMode,
   );
 
   Map<String, Object?> toMap() => {
@@ -183,6 +193,7 @@ class AppSettings {
     languageKey: language.name,
     foxSizeKey: foxSize,
     animatedBackgroundKey: animatedBackground,
+    themeModeKey: themeMode.name,
   };
 
   @override
@@ -200,7 +211,8 @@ class AppSettings {
       other.reduceMotion == reduceMotion &&
       other.language == language &&
       other.foxSize == foxSize &&
-      other.animatedBackground == animatedBackground;
+      other.animatedBackground == animatedBackground &&
+      other.themeMode == themeMode;
 
   @override
   int get hashCode => Object.hash(
@@ -217,6 +229,7 @@ class AppSettings {
     language,
     foxSize,
     animatedBackground,
+    themeMode,
   );
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/app_theme_mode.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 
 void main() {
@@ -19,6 +20,7 @@ void main() {
     language: AppLanguage.es,
     foxSize: 0.45,
     animatedBackground: false,
+    themeMode: AppThemeMode.dark,
   );
 
   test('defaults of the plan', () {
@@ -36,6 +38,7 @@ void main() {
     expect(settings.language, AppLanguage.system);
     expect(settings.foxSize, 0.3);
     expect(settings.animatedBackground, isTrue);
+    expect(settings.themeMode, AppThemeMode.system);
   });
 
   test('every enum of the plan', () {
@@ -74,6 +77,7 @@ void main() {
       'nc.language': 'es',
       'nc.foxSize': 0.45,
       'nc.animatedBackground': false,
+      'nc.themeMode': 'dark',
     });
   });
 
@@ -97,6 +101,7 @@ void main() {
       'nc.language': ['fr', 2],
       'nc.foxSize': ['0.3', 0.15, 0.65, true],
       'nc.animatedBackground': ['false', 0, 1.0],
+      'nc.themeMode': ['night', 1, true, null],
     };
     final defaults = const AppSettings().toMap();
 

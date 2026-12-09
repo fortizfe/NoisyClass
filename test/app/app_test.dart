@@ -4,6 +4,7 @@ import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_language.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/app_theme_mode.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_overlay.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
@@ -342,5 +343,85 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
     expect(screenAwake.held, isFalse);
+  });
+
+  group('light or dark (plan 002, HU-05)', () {
+    Future<Brightness> brightnessWith(
+      WidgetTester tester,
+      AppThemeMode mode, {
+      required Brightness system,
+    }) async {
+      tester.platformDispatcher.platformBrightnessTestValue = system;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await tester.pumpWidget(
+        App(
+          tilt: FakeTiltService(),
+          sounds: FakeAlertSoundPlayer(),
+          microphone: FakeMicrophoneService(),
+          settings: SettingsRepository(
+            initial: AppSettings(
+              themeMode: mode,
+              themeId: BallThemeId.colorBalls,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return Theme.of(tester.element(find.byType(StartScreen))).brightness;
+    }
+
+    for (final (mode, system, expected) in [
+      (AppThemeMode.system, Brightness.light, Brightness.light),
+      (AppThemeMode.system, Brightness.dark, Brightness.dark),
+      (AppThemeMode.light, Brightness.dark, Brightness.light),
+      (AppThemeMode.dark, Brightness.light, Brightness.dark),
+    ]) {
+      testWidgets('${mode.name} with a ${system.name} system: '
+          '${expected.name}', (tester) async {
+        expect(await brightnessWith(tester, mode, system: system), expected);
+      });
+    }
+
+    testWidgets('a new choice applies at once; System follows the system '
+        'again, also when it changes', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final settings = ballSettingsRepository();
+      await tester.pumpWidget(
+        App(
+          tilt: FakeTiltService(),
+          sounds: FakeAlertSoundPlayer(),
+          microphone: FakeMicrophoneService(),
+          settings: settings,
+        ),
+      );
+      await tester.pumpAndSettle();
+      Brightness now() =>
+          Theme.of(tester.element(find.byType(StartScreen))).brightness;
+      expect(now(), Brightness.light);
+
+      await settings.update(
+        settings.settings.copyWith(themeMode: AppThemeMode.dark),
+      );
+      await tester.pumpAndSettle();
+      expect(now(), Brightness.dark);
+
+      // Chosen: the system's change does not matter.
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await settings.update(
+        settings.settings.copyWith(themeMode: AppThemeMode.light),
+      );
+      await tester.pumpAndSettle();
+      expect(now(), Brightness.light);
+
+      await settings.update(
+        settings.settings.copyWith(themeMode: AppThemeMode.system),
+      );
+      await tester.pumpAndSettle();
+      expect(now(), Brightness.dark);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await tester.pumpAndSettle();
+      expect(now(), Brightness.light);
+    });
   });
 }

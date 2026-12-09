@@ -106,3 +106,14 @@ HUs: [.hu/002-zorrito-mejoras/](../../.hu/002-zorrito-mejoras/README.md). Parte 
 - **Caras:** una sola cara cuyos ojos, cejas y boca se interpolan con los pesos: el cambio es un morph suave, sin
   destellos.
 
+## HU-05 · Elegir modo claro u oscuro
+
+- **Ajuste:** `AppThemeMode { system, light, dark }` en `lib/domain/models/app_theme_mode.dart` (Dart puro, sin
+  depender de `ThemeMode` de Flutter). `AppSettings.themeMode` se guarda en `nc.themeMode` (por defecto `system`);
+  la lectura es tolerante, como los demás enums.
+- **App:** el `Selector` de `App` añade `themeMode` y lo traduce a `MaterialApp.themeMode`. La transición es la
+  animación de tema de `MaterialApp` (un fundido de colores breve, sin destellos), sin token propio.
+- **Ajustes:** `AppearancePicker`, con el mismo patrón que `LanguagePicker` (`RadioGroup` y `RadioListTile`,
+  Material en todas las plataformas por contraste), colocado justo antes de "Idioma". `SettingsViewModel.setThemeMode`.
+- **Zorrito:** sin cambios. `FoxView` ya elige día o noche según el brillo del `Theme`.
+
