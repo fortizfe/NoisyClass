@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:noisyclass/app/app.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
@@ -11,6 +10,7 @@ import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
+import '../test/helpers/ball_settings.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(
       App(
         microphone: microphone,
-        settings: SettingsRepository(),
+        settings: ballSettingsRepository(),
         tilt: FakeTiltService(),
         sounds: FakeAlertSoundPlayer(),
       ),

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
@@ -45,7 +46,11 @@ void main() {
     clock = FakeClock();
     // An alert every 0.5 s of noise, no pause: quick to count.
     settings = SettingsRepository(
-      initial: const AppSettings(sustainSeconds: 0.5, cooldownSeconds: 0),
+      initial: const AppSettings(
+        sustainSeconds: 0.5,
+        cooldownSeconds: 0,
+        themeId: BallThemeId.colorBalls,
+      ),
     );
     listeningCreated = null;
     playgroundCreated = null;

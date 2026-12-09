@@ -29,7 +29,7 @@ void main() {
     expect(settings.alertSound, AlertSound.shh);
     expect(settings.sustainSeconds, 2.0);
     expect(settings.cooldownSeconds, 5.0);
-    expect(settings.themeId, BallThemeId.colorBalls);
+    expect(settings.themeId, BallThemeId.fox);
     expect(settings.reduceMotion, isFalse);
     expect(settings.language, AppLanguage.system);
   });

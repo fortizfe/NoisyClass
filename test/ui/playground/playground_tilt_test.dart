@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/data/repositories/tilt_repository.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
 import '../../fakes/fake_tilt_service.dart';
+import '../../helpers/ball_settings.dart';
 
 /// Standard gravity, m/s².
 const double g = 9.81;
@@ -22,7 +22,7 @@ void main() {
   // widget binding.
   PlaygroundViewModel playground() => created ??= PlaygroundViewModel(
     level: ValueNotifier<double>(0),
-    settings: SettingsRepository(),
+    settings: ballSettingsRepository(),
     random: math.Random(1),
     tilt: TiltRepository(service: sensor),
   )..resize(400, 600);

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:noisyclass/app/app.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -13,6 +12,7 @@ import 'package:window_manager/window_manager.dart';
 import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
+import '../test/helpers/ball_settings.dart';
 
 /// HU-10 with the real plugins: the app window goes full screen and back
 /// (window_manager) and the screen stays on only while listening
@@ -40,7 +40,7 @@ void main() {
       App(
         sounds: FakeAlertSoundPlayer(),
         microphone: FakeMicrophoneService(),
-        settings: SettingsRepository(),
+        settings: ballSettingsRepository(),
         tilt: FakeTiltService(),
       ),
     );

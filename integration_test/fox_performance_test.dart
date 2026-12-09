@@ -8,7 +8,6 @@ import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
-import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
@@ -55,10 +54,7 @@ void main() {
         sounds: FakeAlertSoundPlayer(),
         microphone: microphone,
         settings: SettingsRepository(
-          initial: const AppSettings(
-            themeId: BallThemeId.fox,
-            sustainSeconds: 0.5,
-          ),
+          initial: const AppSettings(sustainSeconds: 0.5),
         ),
       ),
     );

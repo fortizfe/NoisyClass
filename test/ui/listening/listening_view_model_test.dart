@@ -12,6 +12,7 @@ import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
+import '../../helpers/ball_settings.dart';
 
 void main() {
   late FakeMicrophoneService microphone;
@@ -20,7 +21,7 @@ void main() {
 
   setUp(() {
     microphone = FakeMicrophoneService();
-    settings = SettingsRepository();
+    settings = ballSettingsRepository();
     viewModel = ListeningViewModel(
       repository: NoiseLevelRepository(microphone: microphone),
       settings: settings,

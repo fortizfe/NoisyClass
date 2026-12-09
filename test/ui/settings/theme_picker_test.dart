@@ -18,6 +18,7 @@ import 'package:noisyclass/ui/settings/widgets/theme_card.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_preview_painter.dart';
 
 import '../../fakes/fake_microphone_service.dart';
+import '../../helpers/ball_settings.dart';
 import '../../helpers/pump_app.dart';
 
 /// The theme picker of the settings (HU-06) with the four themes of balls
@@ -35,7 +36,7 @@ void main() {
 
   setUp(() {
     microphone = FakeMicrophoneService();
-    settings = SettingsRepository();
+    settings = ballSettingsRepository();
     created = false;
   });
 
@@ -141,7 +142,9 @@ void main() {
         'of balls hide, and come back unchanged with another theme', (
       tester,
     ) async {
-      await settings.update(const AppSettings(sensitivity: 1.5, ballCount: 40));
+      await settings.update(
+        ballDefaults.copyWith(sensitivity: 1.5, ballCount: () => 40),
+      );
       await openThemes(tester);
       expect(find.text('Sensitivity', skipOffstage: false), findsOneWidget);
 

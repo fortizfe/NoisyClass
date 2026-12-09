@@ -1,12 +1,12 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
+import '../../helpers/ball_settings.dart';
 import '../../helpers/flash_meter.dart';
 import '../../helpers/pump_app.dart';
 
@@ -25,7 +25,7 @@ void main() {
           (tester) async {
             final microphone = FakeMicrophoneService();
             final clock = FakeClock();
-            final settings = SettingsRepository();
+            final settings = ballSettingsRepository();
             final listening = listeningViewModel(microphone);
             final playground = playgroundViewModel(
               listening,

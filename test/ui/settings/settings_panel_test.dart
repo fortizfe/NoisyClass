@@ -31,6 +31,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import '../../fakes/fake_alert_sound_player.dart';
 import '../../fakes/fake_microphone_service.dart';
+import '../../helpers/ball_settings.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -45,7 +46,7 @@ void main() {
 
   setUp(() {
     microphone = FakeMicrophoneService();
-    settings = SettingsRepository();
+    settings = ballSettingsRepository();
     created = false;
   });
 
@@ -299,7 +300,12 @@ void main() {
     testWidgets('dragging writes to the device once, when let go', (
       tester,
     ) async {
-      final store = _CountingStore();
+      // A device already migrated to the fox (plan 002, HU-01) that chose
+      // the balls, so the sensitivity slider shows.
+      final store = _CountingStore({
+        SettingsRepository.foxDefaultAppliedKey: true,
+        AppSettings.themeIdKey: BallThemeId.colorBalls.name,
+      });
       SharedPreferencesAsyncPlatform.instance = store;
       settings =
           await tester.runAsync(SettingsRepository.load) ??
@@ -637,7 +643,7 @@ void main() {
 
   group('reset', () {
     testWidgets('asks first; Cancel keeps everything', (tester) async {
-      await settings.update(const AppSettings(threshold: 20));
+      await settings.update(ballDefaults.copyWith(threshold: 20));
       await openSettings(tester);
       await tester.ensureVisible(find.text('Reset settings'));
       await tester.tap(find.text('Reset settings'));
@@ -666,16 +672,23 @@ void main() {
 
     testWidgets('confirmed: every setting back to its default', (tester) async {
       await settings.update(
-        const AppSettings(threshold: 20, alertEnabled: false, ballCount: 40),
+        ballDefaults.copyWith(
+          threshold: 20,
+          alertEnabled: false,
+          ballCount: () => 40,
+        ),
       );
       await openSettings(tester);
       await tester.ensureVisible(find.text('Reset settings'));
       await tester.tap(find.text('Reset settings'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Reset'));
-      await tester.pumpAndSettle();
+      // The defaults bring the fox (plan 002, HU-01), who never stops
+      // walking: no pumpAndSettle from here.
+      await tester.pump(const Duration(seconds: 1));
 
       expect(settings.settings, const AppSettings());
+      expect(settings.settings.themeId, BallThemeId.fox);
     });
   });
 
@@ -770,7 +783,7 @@ int _lineCount(RenderParagraph paragraph) {
 
 /// Device storage that counts its writes.
 final class _CountingStore extends InMemorySharedPreferencesAsync {
-  new() : super.empty();
+  new(Map<String, Object> data) : super.withData(data);
 
   int writes = 0;
 

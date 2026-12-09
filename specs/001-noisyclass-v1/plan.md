@@ -395,7 +395,7 @@ Ubicación: ver `design.md` (barra de controles en compacto, franja superior en 
 | alertSound | AlertSound | shh | shh/beep/none (`name`) | `nc.alertSound` |
 | sustainSeconds | double | 2.0 | 0,5–10 (paso 0,5) | `nc.sustainSeconds` |
 | cooldownSeconds | double | 5.0 | 0–30 (paso 1) | `nc.cooldownSeconds` |
-| themeId | BallThemeId | colorBalls | enum (`name`) | `nc.themeId` |
+| themeId | BallThemeId | fox (desde el plan 002, HU-01; antes colorBalls) | enum (`name`) | `nc.themeId` |
 | reduceMotion | bool | false | — | `nc.reduceMotion` |
 | language | AppLanguage | system | system/es/en | `nc.language` |
 

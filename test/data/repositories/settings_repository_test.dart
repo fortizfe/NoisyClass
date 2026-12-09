@@ -56,13 +56,23 @@ void main() {
   });
 
   group('on the device', () {
-    /// What the device storage holds now, read through a fresh instance.
-    Future<Map<String, Object?>> stored() => SharedPreferencesAsync().getAll();
+    const migrated = SettingsRepository.foxDefaultAppliedKey;
 
-    void useStore(Map<String, Object> data) {
+    /// What the device storage holds now, read through a fresh instance,
+    /// without the mark of the fox migration (its own tests check it).
+    Future<Map<String, Object?>> stored() async =>
+        (await SharedPreferencesAsync().getAll())..remove(migrated);
+
+    /// A device as the store holds it, migrated or not.
+    void useRawStore(Map<String, Object> data) {
       SharedPreferencesAsyncPlatform.instance =
           InMemorySharedPreferencesAsync.withData(data);
     }
+
+    /// A device that already went through the fox migration (HU-01 of
+    /// plan 002), so its saved theme is kept.
+    void useStore(Map<String, Object> data) =>
+        useRawStore({migrated: true, ...data});
 
     test('nothing saved: the defaults', () async {
       useStore({});
@@ -240,7 +250,136 @@ void main() {
       // Only NoisyClass' own keys.
       expect(await stored(), {'flutter.other': 3});
     });
+
+    group('the fox becomes the theme, once (plan 002, HU-01)', () {
+      test('a new install: the fox, and the migration is marked', () async {
+        useRawStore({});
+
+        final repository = await SettingsRepository.load();
+
+        expect(repository.settings.themeId, BallThemeId.fox);
+        expect(await SharedPreferencesAsync().getAll(), {migrated: true});
+      });
+
+      test('another theme saved: the fox, saved, and the other settings '
+          'untouched', () async {
+        useRawStore({
+          AppSettings.themeIdKey: 'eyes',
+          AppSettings.thresholdKey: 72,
+          AppSettings.sensitivityKey: 1.45,
+          AppSettings.reduceMotionKey: true,
+        });
+
+        final repository = await SettingsRepository.load();
+
+        expect(
+          repository.settings,
+          const AppSettings(
+            threshold: 72,
+            sensitivity: 1.45,
+            reduceMotion: true,
+          ),
+        );
+        expect(await SharedPreferencesAsync().getAll(), {
+          migrated: true,
+          AppSettings.thresholdKey: 72,
+          AppSettings.sensitivityKey: 1.45,
+          AppSettings.reduceMotionKey: true,
+          AppSettings.themeIdKey: 'fox',
+        });
+      });
+
+      test(
+        'the fox already saved: stays, and the migration is marked',
+        () async {
+          useRawStore({AppSettings.themeIdKey: 'fox'});
+
+          final repository = await SettingsRepository.load();
+
+          expect(repository.settings.themeId, BallThemeId.fox);
+          expect(await SharedPreferencesAsync().getAll(), {
+            migrated: true,
+            AppSettings.themeIdKey: 'fox',
+          });
+        },
+      );
+
+      test('once migrated, the chosen theme is kept on every start', () async {
+        useRawStore({AppSettings.themeIdKey: 'faces'});
+        final first = await SettingsRepository.load();
+        await first.update(
+          first.settings.copyWith(themeId: BallThemeId.bubbles),
+        );
+
+        for (var start = 0; start < 3; start++) {
+          final again = await SettingsRepository.load();
+          expect(again.settings.themeId, BallThemeId.bubbles);
+        }
+      });
+
+      test('an unknown theme saved: the fox', () async {
+        useRawStore({AppSettings.themeIdKey: 'dinosaurs'});
+        final repository = await SettingsRepository.load();
+        expect(repository.settings.themeId, BallThemeId.fox);
+      });
+
+      test('after a reset, the theme chosen next is kept (reset does not '
+          'bring the migration back)', () async {
+        useRawStore({AppSettings.themeIdKey: 'numbers'});
+        final repository = await SettingsRepository.load();
+        await repository.reset();
+        expect(repository.settings.themeId, BallThemeId.fox);
+
+        await repository.update(
+          repository.settings.copyWith(themeId: BallThemeId.eyes),
+        );
+
+        final reloaded = await SettingsRepository.load();
+        expect(reloaded.settings.themeId, BallThemeId.eyes);
+      });
+
+      test(
+        'a mark that cannot be written: the fox for this session, no '
+        'failure, and the migration is tried again on the next start',
+        () async {
+          final store = _NoBoolStore({AppSettings.themeIdKey: 'eyes'});
+          SharedPreferencesAsyncPlatform.instance = store;
+          final errors = <FlutterErrorDetails>[];
+          final previous = FlutterError.onError;
+          FlutterError.onError = errors.add;
+          addTearDown(() => FlutterError.onError = previous);
+
+          final repository = await SettingsRepository.load();
+
+          expect(repository.settings.themeId, BallThemeId.fox);
+          expect(errors, hasLength(1));
+          expect(await SharedPreferencesAsync().getAll(), {
+            AppSettings.themeIdKey: 'fox',
+          });
+
+          // The user picks another theme; the mark is still missing, so the
+          // next start migrates again (and tries to mark it again).
+          await repository.update(
+            repository.settings.copyWith(themeId: BallThemeId.eyes),
+          );
+          final reloaded = await SettingsRepository.load();
+          expect(reloaded.settings.themeId, BallThemeId.fox);
+        },
+      );
+    });
   });
+}
+
+/// Storage that cannot write booleans: the mark of the migration fails.
+final class _NoBoolStore extends InMemorySharedPreferencesAsync {
+  new(super.data) : super.withData();
+
+  @override
+  Future<bool> setBool(
+    String key,
+    bool value,
+    SharedPreferencesOptions options,
+  ) => throw StateError('quota exceeded');
 }
 
 /// Storage that cannot write (a browser in private mode, a full disk).

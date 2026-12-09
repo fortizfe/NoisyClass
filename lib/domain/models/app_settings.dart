@@ -17,7 +17,7 @@ class AppSettings {
     this.alertSound = AlertSound.shh,
     this.sustainSeconds = 2.0,
     this.cooldownSeconds = 5.0,
-    this.themeId = BallThemeId.colorBalls,
+    this.themeId = BallThemeId.fox,
     this.reduceMotion = false,
     this.language = AppLanguage.system,
   });

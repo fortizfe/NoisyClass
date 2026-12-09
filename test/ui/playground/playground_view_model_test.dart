@@ -13,6 +13,8 @@ import 'package:noisyclass/ui/playground/skins/color_ball_skin.dart';
 import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
+import '../../helpers/ball_settings.dart';
+
 void main() {
   late ValueNotifier<double> level;
   late SettingsRepository settings;
@@ -26,7 +28,7 @@ void main() {
 
   setUp(() {
     level = ValueNotifier<double>(0);
-    settings = SettingsRepository();
+    settings = ballSettingsRepository();
     playground = create();
   });
 

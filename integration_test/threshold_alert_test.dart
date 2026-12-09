@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
@@ -14,6 +13,7 @@ import '../test/fakes/fake_alert_sound_player.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
+import '../test/helpers/ball_settings.dart';
 
 /// HU-03 end to end, in real time: noise over the threshold for 2 s fires
 /// the alert (message + angry balls), which goes away by itself; noise
@@ -26,7 +26,7 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     final microphone = FakeMicrophoneService();
-    final settings = SettingsRepository();
+    final settings = ballSettingsRepository();
     await tester.pumpWidget(
       App(
         tilt: FakeTiltService(),

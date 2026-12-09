@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/data/repositories/tilt_repository.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/physics/ball_world.dart';
@@ -16,6 +15,7 @@ import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/fake_tilt_service.dart';
 import '../../fakes/pcm.dart';
+import '../../helpers/ball_settings.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
@@ -29,7 +29,7 @@ void main() {
       listeningCreated ??= listeningViewModel(microphone);
   PlaygroundViewModel playground() => playgroundCreated ??= PlaygroundViewModel(
     level: listening().level,
-    settings: SettingsRepository(),
+    settings: ballSettingsRepository(),
     random: math.Random(1),
     tilt: TiltRepository(service: sensor),
   );

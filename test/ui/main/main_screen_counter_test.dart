@@ -16,6 +16,7 @@ import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
+import '../../helpers/ball_settings.dart';
 import '../../helpers/pump_app.dart';
 
 /// The alert counter on the real main screen (HU-05).
@@ -43,7 +44,7 @@ void main() {
   setUp(() {
     microphone = FakeMicrophoneService();
     clock = FakeClock();
-    settings = SettingsRepository();
+    settings = ballSettingsRepository();
     listeningCreated = null;
     playgroundCreated = null;
     alertCreated = null;

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Source of truth for [AppSettings]; listeners hear every change.
@@ -18,6 +19,12 @@ class SettingsRepository extends ChangeNotifier {
   /// Opens the device storage and reads the saved settings. A value of the
   /// wrong type or out of range gives that field its default; a storage
   /// that cannot be opened gives the defaults, kept in memory.
+  ///
+  /// The fox became the default theme (plan 002, HU-01): a device that has
+  /// not been through it yet gets the fox once, whatever theme it had
+  /// saved, and is marked with [foxDefaultAppliedKey] so the theme chosen
+  /// afterwards is kept. A mark that cannot be written is tried again on
+  /// the next start.
   static Future<SettingsRepository> load() async {
     final SharedPreferencesWithCache preferences;
     try {
@@ -35,13 +42,27 @@ class SettingsRepository extends ChangeNotifier {
       return SettingsRepository();
     }
     final saved = AppSettings.fromMap({
-      for (final key in _keys) key: preferences.get(key),
+      for (final key in _settingsKeys) key: preferences.get(key),
     });
-    return SettingsRepository._(saved, preferences: preferences);
+    final repository = SettingsRepository._(saved, preferences: preferences);
+    if (preferences.getBool(foxDefaultAppliedKey) != true) {
+      await repository.update(saved.copyWith(themeId: BallThemeId.fox));
+      await repository._markFoxDefaultApplied();
+    }
+    return repository;
   }
 
+  /// Set once the fox has been made the theme of this device (see [load]).
+  static const String foxDefaultAppliedKey = 'nc.foxDefaultApplied';
+
+  /// The keys of [AppSettings].
+  static final Set<String> _settingsKeys = const AppSettings()
+      .toMap()
+      .keys
+      .toSet();
+
   /// NoisyClass' keys (`nc.*`): the only ones read, written or cleared.
-  static final Set<String> _keys = const AppSettings().toMap().keys.toSet();
+  static final Set<String> _keys = {..._settingsKeys, foxDefaultAppliedKey};
 
   final SharedPreferencesWithCache? _preferences;
   AppSettings _settings;
@@ -84,7 +105,13 @@ class SettingsRepository extends ChangeNotifier {
       notifyListeners();
     }
     await _guard(() => _preferences?.clear());
+    // The defaults already have the fox: the migration must not come back
+    // and override the theme chosen after the reset.
+    await _markFoxDefaultApplied();
   }
+
+  Future<void> _markFoxDefaultApplied() =>
+      _guard(() => _preferences?.setBool(foxDefaultAppliedKey, true));
 
   Future<void> _write(Map<String, Object?> changes) async {
     final preferences = _preferences;

@@ -4,7 +4,6 @@ import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
-import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
@@ -29,7 +28,7 @@ void main() {
   ) async {
     final microphone = FakeMicrophoneService();
     final settings = SettingsRepository(
-      initial: const AppSettings(themeId: BallThemeId.fox, sustainSeconds: 1),
+      initial: const AppSettings(sustainSeconds: 1),
     );
     await tester.pumpWidget(
       App(
