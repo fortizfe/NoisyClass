@@ -9,7 +9,12 @@
 - [ ] **T01.6 (manual)** Web y macOS: instalación limpia → zorro; con otro tema guardado → zorro una vez y luego se respeta.
 
 ## HU-02 — Tamaño del zorrito configurable
-_Pendiente de diseño._
+- [x] **T02.1 Tests** `fox_height_test.dart`, `app_settings_test.dart`, `fox_view_model_test.dart`, `settings_view_model_test.dart`.
+- [x] **T02.2 Impl.** `AppSettings.foxSize`; `lib/domain/fox/fox_height.dart`; `FoxViewModel` con `SettingsRepository`; `AppSpacing.foxMinHeight = 80`.
+- [x] **T02.3 Tests** `theme_picker_test.dart` (fila del slider).
+- [x] **T02.4 Impl.** Fila en `animation_settings_section.dart`; `setFoxSize`; ARB ES/EN.
+- [x] **T02.5 Integration** `settings_persistence_test.dart` (tamaño que sobrevive al reinicio).
+- [ ] **T02.6 (manual)** Capturas al 20/30/60 % (compacto y expandido) y fps en profile al 60 % para el PR.
 
 ## HU-03 — Fondo kawaii de montañas con sol
 _Pendiente de diseño y boceto._

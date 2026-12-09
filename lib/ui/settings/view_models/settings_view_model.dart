@@ -60,6 +60,19 @@ class SettingsViewModel extends ChangeNotifier {
     save: save,
   );
 
+  /// Height of the fox (plan 002, HU-02), 20–60 % of the play area.
+  Future<void> setFoxSize(double value, {bool save = true}) => _update(
+    settings.copyWith(
+      foxSize: _step(
+        value,
+        AppSettings.minFoxSize,
+        AppSettings.maxFoxSize,
+        AppSettings.foxSizeStep,
+      ),
+    ),
+    save: save,
+  );
+
   Future<void> setAlertEnabled(bool value) =>
       _update(settings.copyWith(alertEnabled: value));
 
@@ -177,6 +190,7 @@ class SettingsViewModel extends ChangeNotifier {
   }
 }
 
-/// [value] cut to [min]–[max] and rounded to the nearest multiple of [step].
+/// [value] within [min]–[max], on the nearest multiple of [step] (divided by
+/// the steps per unit, so 0.45 is the double 0.45, as in `AppSettings`).
 double _step(double value, double min, double max, double step) =>
-    ((value.clamp(min, max) / step).round() * step).clamp(min, max);
+    ((value.clamp(min, max) / step).round() / (1 / step)).clamp(min, max);

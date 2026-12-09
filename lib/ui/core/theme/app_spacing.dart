@@ -66,12 +66,7 @@ abstract final class AppSpacing {
 
   // HU-13: the fox of the "Little fox" theme.
 
-  /// Height of the fox as a share of the play area's height…
-  static const double foxHeightShare = 0.3;
-
-  /// …never under this (a phone)…
-  static const double foxMinHeight = 120;
-
-  /// …nor over this (a classroom board).
-  static const double foxMaxHeight = 320;
+  /// The fox is never shorter than this (a phone). Its height is a share
+  /// of the play area's height, the "Fox size" setting (plan 002, HU-02).
+  static const double foxMinHeight = 80;
 }

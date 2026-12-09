@@ -52,6 +52,7 @@
   "settingsSectionAnimation": "Animación",
   "settingsTheme": "Tema",
   "settingsSensitivity": "Sensibilidad",
+  "settingsFoxSize": "Tamaño del zorrito",
   "settingsPercent": "{value} %",
   "settingsBallCount": "Número de bolas",
   "settingsBallCountAutomatic": "Automático",

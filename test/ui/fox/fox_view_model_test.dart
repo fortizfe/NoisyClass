@@ -8,6 +8,7 @@ import 'package:noisyclass/domain/fox/fox_trick.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -47,6 +48,7 @@ void main() {
     fox = FoxViewModel(
       listening: listening,
       alert: alert,
+      settings: settings,
       random: math.Random(1),
     )..resize(800, 600);
     await listening.start();
@@ -144,11 +146,58 @@ void main() {
       expect(rect.right, lessThanOrEqualTo(800));
     });
 
-    test('never smaller than the minimum nor bigger than the maximum', () {
-      fox.resize(390, 300);
+    test('never smaller than the minimum; no maximum in pixels', () {
+      fox.resize(390, 200);
       expect(fox.foxRect.height, AppSpacing.foxMinHeight);
       fox.resize(3840, 2000);
-      expect(fox.foxRect.height, AppSpacing.foxMaxHeight);
+      expect(fox.foxRect.height, closeTo(2000 * 0.3, 1e-9));
+    });
+
+    test('follows the "Fox size" setting at once, also while a slider '
+        'previews it (plan 002, HU-02)', () async {
+      await settings.update(settings.settings.copyWith(foxSize: 0.6));
+      expect(fox.foxRect.height, closeTo(600 * 0.6, 1e-9));
+      settings.preview(settings.settings.copyWith(foxSize: 0.2));
+      expect(fox.foxRect.height, closeTo(600 * 0.2, 1e-9));
+      expect(fox.foxRect.bottom, closeTo(600, 1e-9));
+    });
+
+    test('at any size, its highest jump stays inside the area', () async {
+      await settings.update(settings.settings.copyWith(foxSize: 0.6));
+      fox.resize(800, 150);
+      final rect = fox.foxRect;
+      expect(
+        rect.height * (1 + MotionTokens.foxHeartJumpHeight),
+        lessThanOrEqualTo(150 + 1e-9),
+      );
+      expect(rect.right, lessThanOrEqualTo(800));
+    });
+
+    test('a big fox in a narrow area walks calmly: it does not turn round '
+        'several times a second (PR #14 review)', () async {
+      await settings.update(settings.settings.copyWith(foxSize: 0.6));
+      // A phone: the fox nearly fills the width, so its track is short.
+      fox.resize(390, 600);
+      var turns = 0;
+      var facing = fox.pose.facing;
+      for (var i = 0; i < 30; i++) {
+        await run(0.1);
+        if (fox.pose.facing != facing) {
+          turns++;
+          facing = fox.pose.facing;
+        }
+      }
+      // 3 s: at most one turn every second or so.
+      expect(turns, lessThanOrEqualTo(3));
+    });
+
+    test('a new size while walking keeps it inside the area', () async {
+      await run(5);
+      await settings.update(settings.settings.copyWith(foxSize: 0.6));
+      await run(0.1);
+      expect(fox.foxRect.left, greaterThanOrEqualTo(0));
+      expect(fox.foxRect.right, lessThanOrEqualTo(800));
+      expect(fox.activity, FoxActivity.walking);
     });
 
     test('a new size keeps it inside the area', () async {

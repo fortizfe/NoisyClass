@@ -14,7 +14,7 @@ import 'package:noisyclass/ui/settings/widgets/theme_picker.dart';
 /// Animation: theme, sensitivity (10–200 %; the threshold does not
 /// change), number of balls and reduced motion. With the fox (HU-13) there
 /// are no balls: sensitivity and number of balls are hidden, their saved
-/// values untouched.
+/// values untouched, and the fox's size shows instead (plan 002, HU-02).
 class AnimationSettingsSection extends StatelessWidget {
   const new({required this.viewModel, super.key});
 
@@ -34,6 +34,19 @@ class AnimationSettingsSection extends StatelessWidget {
           selected: settings.themeId,
           onChanged: (id) => unawaited(viewModel.setTheme(id)),
         ),
+        if (!balls)
+          SettingsSliderRow(
+            label: l10n.settingsFoxSize,
+            valueText: percent(settings.foxSize),
+            semanticValue: percent,
+            value: settings.foxSize,
+            min: AppSettings.minFoxSize,
+            max: AppSettings.maxFoxSize,
+            step: AppSettings.foxSizeStep,
+            onChanged: (value) =>
+                unawaited(viewModel.setFoxSize(value, save: false)),
+            onChangeEnd: (value) => unawaited(viewModel.setFoxSize(value)),
+          ),
         if (balls)
           SettingsSliderRow(
             label: l10n.settingsSensitivity,
@@ -42,10 +55,7 @@ class AnimationSettingsSection extends StatelessWidget {
             value: settings.sensitivity,
             min: AppSettings.minSensitivity,
             max: AppSettings.maxSensitivity,
-            divisions:
-                ((AppSettings.maxSensitivity - AppSettings.minSensitivity) /
-                        AppSettings.sensitivityStep)
-                    .round(),
+            step: AppSettings.sensitivityStep,
             onChanged: (value) =>
                 unawaited(viewModel.setSensitivity(value, save: false)),
             onChangeEnd: (value) => unawaited(viewModel.setSensitivity(value)),

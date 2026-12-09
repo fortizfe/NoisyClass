@@ -165,6 +165,10 @@
   "settingsSectionAnimation": "Animation",
   "settingsTheme": "Theme",
   "settingsSensitivity": "Sensitivity",
+  "settingsFoxSize": "Fox size",
+  "@settingsFoxSize": {
+    "description": "Settings row (plan 002, HU-02): height of the fox of the \"Little fox\" theme, as a share of the play area."
+  },
   "settingsPercent": "{value}%",
   "@settingsPercent": {
     "description": "HU-06 sensitivity value.",

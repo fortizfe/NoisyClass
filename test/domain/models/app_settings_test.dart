@@ -17,6 +17,7 @@ void main() {
     themeId: BallThemeId.eyes,
     reduceMotion: true,
     language: AppLanguage.es,
+    foxSize: 0.45,
   );
 
   test('defaults of the plan', () {
@@ -32,6 +33,7 @@ void main() {
     expect(settings.themeId, BallThemeId.fox);
     expect(settings.reduceMotion, isFalse);
     expect(settings.language, AppLanguage.system);
+    expect(settings.foxSize, 0.3);
   });
 
   test('every enum of the plan', () {
@@ -68,6 +70,7 @@ void main() {
       'nc.themeId': 'eyes',
       'nc.reduceMotion': true,
       'nc.language': 'es',
+      'nc.foxSize': 0.45,
     });
   });
 
@@ -89,6 +92,7 @@ void main() {
       'nc.themeId': ['stars', 3],
       'nc.reduceMotion': ['yes', 0],
       'nc.language': ['fr', 2],
+      'nc.foxSize': ['0.3', 0.15, 0.65, true],
     };
     final defaults = const AppSettings().toMap();
 
@@ -122,9 +126,11 @@ void main() {
         final read = AppSettings.fromMap(const {
           'nc.sustainSeconds': 2.3,
           'nc.cooldownSeconds': 4.4,
+          'nc.foxSize': 0.42,
         });
         expect(read.sustainSeconds, 2.5);
         expect(read.cooldownSeconds, 4.0);
+        expect(read.foxSize, closeTo(0.4, 1e-9));
         final other = AppSettings.fromMap(const {
           'nc.sustainSeconds': 2.2,
           'nc.cooldownSeconds': 29.6,
@@ -141,7 +147,9 @@ void main() {
         'nc.ballCount': 25,
         'nc.sustainSeconds': 0.5,
         'nc.cooldownSeconds': 0,
+        'nc.foxSize': 0.2,
       });
+      expect(low.foxSize, 0.2);
       expect(
         [
           low.threshold,
@@ -158,7 +166,9 @@ void main() {
         'nc.ballCount': 250,
         'nc.sustainSeconds': 10,
         'nc.cooldownSeconds': 30,
+        'nc.foxSize': 0.6,
       });
+      expect(high.foxSize, 0.6);
       expect(
         [
           high.threshold,
@@ -178,6 +188,8 @@ void main() {
         threshold: 40,
         themeId: BallThemeId.faces,
       );
+      expect(changed.foxSize, 0.45);
+      expect(custom.copyWith(foxSize: 0.6).foxSize, 0.6);
       expect(changed.threshold, 40);
       expect(changed.themeId, BallThemeId.faces);
       expect(
