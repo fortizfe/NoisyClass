@@ -164,6 +164,14 @@
   },
   "settingsSectionAnimation": "Animation",
   "settingsTheme": "Theme",
+  "settingsThemePets": "Pets",
+  "@settingsThemePets": {
+    "description": "Heading of the group of pet themes (fox, bunny, ...) in the theme picker, shown first."
+  },
+  "settingsThemeBalls": "Balls",
+  "@settingsThemeBalls": {
+    "description": "Heading of the group of ball themes in the theme picker, shown after the pets."
+  },
   "settingsSensitivity": "Sensitivity",
   "settingsAnimatedBackground": "Animated background",
   "@settingsAnimatedBackground": {
