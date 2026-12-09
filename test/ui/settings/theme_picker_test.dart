@@ -115,13 +115,13 @@ void main() {
     fail('Could not reach $target with Tab');
   }
 
-  group('"Fox size" (plan 002, HU-02)', () {
+  group('"Pet size" (plan 002, HU-02; plan 003)', () {
     testWidgets('with the fox: under the themes, announced with its value; '
         'the arrow keys move it one step of 5 %', (tester) async {
       final handle = tester.ensureSemantics();
       settings = SettingsRepository();
       await openThemes(tester);
-      final slider = sliderOf('Fox size');
+      final slider = sliderOf('Pet size');
       expect(slider, findsOneWidget);
       expect(
         tester.getRect(slider).top,
@@ -129,13 +129,13 @@ void main() {
       );
       expect(
         tester.getSemantics(slider),
-        isSemantics(label: 'Fox size', value: '30%', isSlider: true),
+        isSemantics(label: 'Pet size', value: '30%', isSlider: true),
       );
 
       await tabTo(tester, slider);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pump();
-      expect(settings.settings.foxSize, 0.35);
+      expect(settings.settings.petSize, 0.35);
       expect(find.text('35%'), findsOneWidget);
       handle.dispose();
     });
@@ -143,20 +143,20 @@ void main() {
     testWidgets('in Spanish', (tester) async {
       settings = SettingsRepository();
       await openThemes(tester, locale: const Locale('es'));
-      expect(sliderOf('Tamaño del zorrito'), findsOneWidget);
+      expect(sliderOf('Tamaño de la mascota'), findsOneWidget);
       expect(find.text('30 %'), findsOneWidget);
     });
 
     testWidgets('hidden with the balls; back with its value with the fox', (
       tester,
     ) async {
-      await settings.update(ballDefaults.copyWith(foxSize: 0.5));
+      await settings.update(ballDefaults.copyWith(petSize: 0.5));
       await openThemes(tester);
-      expect(find.text('Fox size', skipOffstage: false), findsNothing);
+      expect(find.text('Pet size', skipOffstage: false), findsNothing);
 
       await tester.tap(card('Little fox'));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(sliderOf('Fox size'), findsOneWidget);
+      expect(sliderOf('Pet size'), findsOneWidget);
       expect(find.text('50%', skipOffstage: false), findsOneWidget);
     });
 
@@ -168,7 +168,7 @@ void main() {
         settings = SettingsRepository();
         await openThemes(tester, size: size, textScale: 2);
         expect(tester.takeException(), isNull);
-        expect(sliderOf('Fox size'), findsOneWidget);
+        expect(sliderOf('Pet size'), findsOneWidget);
       });
     }
   });

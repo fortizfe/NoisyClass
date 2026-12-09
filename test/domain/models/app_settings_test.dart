@@ -18,7 +18,7 @@ void main() {
     themeId: BallThemeId.eyes,
     reduceMotion: true,
     language: AppLanguage.es,
-    foxSize: 0.45,
+    petSize: 0.45,
     animatedBackground: false,
     themeMode: AppThemeMode.dark,
   );
@@ -36,7 +36,7 @@ void main() {
     expect(settings.themeId, BallThemeId.fox);
     expect(settings.reduceMotion, isFalse);
     expect(settings.language, AppLanguage.system);
-    expect(settings.foxSize, 0.3);
+    expect(settings.petSize, 0.3);
     expect(settings.animatedBackground, isTrue);
     expect(settings.themeMode, AppThemeMode.system);
   });
@@ -139,7 +139,7 @@ void main() {
         });
         expect(read.sustainSeconds, 2.5);
         expect(read.cooldownSeconds, 4.0);
-        expect(read.foxSize, closeTo(0.4, 1e-9));
+        expect(read.petSize, closeTo(0.4, 1e-9));
         final other = AppSettings.fromMap(const {
           'nc.sustainSeconds': 2.2,
           'nc.cooldownSeconds': 29.6,
@@ -158,7 +158,7 @@ void main() {
         'nc.cooldownSeconds': 0,
         'nc.foxSize': 0.2,
       });
-      expect(low.foxSize, 0.2);
+      expect(low.petSize, 0.2);
       expect(
         [
           low.threshold,
@@ -177,7 +177,7 @@ void main() {
         'nc.cooldownSeconds': 30,
         'nc.foxSize': 0.6,
       });
-      expect(high.foxSize, 0.6);
+      expect(high.petSize, 0.6);
       expect(
         [
           high.threshold,
@@ -197,8 +197,8 @@ void main() {
         threshold: 40,
         themeId: BallThemeId.faces,
       );
-      expect(changed.foxSize, 0.45);
-      expect(custom.copyWith(foxSize: 0.6).foxSize, 0.6);
+      expect(changed.petSize, 0.45);
+      expect(custom.copyWith(petSize: 0.6).petSize, 0.6);
       expect(changed.threshold, 40);
       expect(changed.themeId, BallThemeId.faces);
       expect(

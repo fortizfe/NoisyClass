@@ -6,8 +6,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
@@ -74,7 +74,7 @@ void main() {
     final timings = <FrameTiming>[];
     void collect(List<FrameTiming> frames) => timings.addAll(frames);
     SchedulerBinding.instance.addTimingsCallback(collect);
-    final seen = <FoxActivity>{};
+    final seen = <PetActivity>{};
 
     /// [seconds] of chunks every 100 ms, loud or quiet; a tap on the fox
     /// every [tapEvery] chunks if given.
@@ -86,7 +86,7 @@ void main() {
       for (var i = 0; i < (seconds * 10).round(); i++) {
         microphone.emit(loud ? loudPcm(rms: 0.3) : silentPcm());
         if (tapEvery != null && i % tapEvery == 0) {
-          await tester.tapAt(area + fox.foxRect.center);
+          await tester.tapAt(area + fox.petRect.center);
         }
         await tester.pump(const Duration(milliseconds: 100));
         seen.add(fox.activity);
@@ -98,8 +98,8 @@ void main() {
     await phase(6, loud: false);
     SchedulerBinding.instance.removeTimingsCallback(collect);
 
-    expect(seen, containsAll([FoxActivity.walking, FoxActivity.trick]));
-    expect(seen, contains(FoxActivity.sad));
+    expect(seen, containsAll([PetActivity.walking, PetActivity.trick]));
+    expect(seen, contains(PetActivity.sad));
     final view = tester.view;
     binding.reportData = <String, dynamic>{
       'setup': {
@@ -109,7 +109,7 @@ void main() {
           view.physicalSize.height / view.devicePixelRatio,
         ],
         'devicePixelRatio': view.devicePixelRatio,
-        'foxHeight': fox.foxRect.height,
+        'foxHeight': fox.petRect.height,
         'activities': [for (final a in seen) a.name],
       },
       'percentiles_ms': framePercentiles(timings),

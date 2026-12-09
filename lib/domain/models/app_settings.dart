@@ -21,7 +21,7 @@ class AppSettings {
     this.themeId = BallThemeId.fox,
     this.reduceMotion = false,
     this.language = AppLanguage.system,
-    this.foxSize = 0.3,
+    this.petSize = 0.3,
     this.animatedBackground = true,
     this.themeMode = AppThemeMode.system,
   });
@@ -65,9 +65,9 @@ class AppSettings {
       reduceMotion: _bool(map[reduceMotionKey]) ?? defaults.reduceMotion,
       language:
           _enum(AppLanguage.values, map[languageKey]) ?? defaults.language,
-      foxSize:
-          _double(map[foxSizeKey], minFoxSize, maxFoxSize, step: foxSizeStep) ??
-          defaults.foxSize,
+      petSize:
+          _double(map[petSizeKey], minPetSize, maxPetSize, step: petSizeStep) ??
+          defaults.petSize,
       animatedBackground:
           _bool(map[animatedBackgroundKey]) ?? defaults.animatedBackground,
       themeMode:
@@ -88,9 +88,9 @@ class AppSettings {
   static const double minCooldownSeconds = 0;
   static const double maxCooldownSeconds = 30;
   static const double cooldownStep = 1;
-  static const double minFoxSize = 0.2;
-  static const double maxFoxSize = 0.6;
-  static const double foxSizeStep = 0.05;
+  static const double minPetSize = 0.2;
+  static const double maxPetSize = 0.6;
+  static const double petSizeStep = 0.05;
 
   static const String thresholdKey = 'nc.threshold';
   static const String sensitivityKey = 'nc.sensitivity';
@@ -103,7 +103,8 @@ class AppSettings {
   static const String themeIdKey = 'nc.themeId';
   static const String reduceMotionKey = 'nc.reduceMotion';
   static const String languageKey = 'nc.language';
-  static const String foxSizeKey = 'nc.foxSize';
+  // The key keeps its plan 002 name: the saved fox size is the pet size.
+  static const String petSizeKey = 'nc.foxSize';
   static const String animatedBackgroundKey = 'nc.animatedBackground';
   static const String themeModeKey = 'nc.themeMode';
 
@@ -134,7 +135,7 @@ class AppSettings {
 
   /// Height of the fox (plan 002, HU-02) as a share of the play area's
   /// height, 0.20–0.60 (0.30 = 30 %).
-  final double foxSize;
+  final double petSize;
 
   /// The fox's landscape comes alive (plan 002, HU-04): drifting clouds,
   /// the sun's faces, night while the fox sleeps. Reduced motion keeps it
@@ -159,7 +160,7 @@ class AppSettings {
     BallThemeId? themeId,
     bool? reduceMotion,
     AppLanguage? language,
-    double? foxSize,
+    double? petSize,
     bool? animatedBackground,
     AppThemeMode? themeMode,
   }) => AppSettings(
@@ -174,7 +175,7 @@ class AppSettings {
     themeId: themeId ?? this.themeId,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     language: language ?? this.language,
-    foxSize: foxSize ?? this.foxSize,
+    petSize: petSize ?? this.petSize,
     animatedBackground: animatedBackground ?? this.animatedBackground,
     themeMode: themeMode ?? this.themeMode,
   );
@@ -191,7 +192,7 @@ class AppSettings {
     themeIdKey: themeId.name,
     reduceMotionKey: reduceMotion,
     languageKey: language.name,
-    foxSizeKey: foxSize,
+    petSizeKey: petSize,
     animatedBackgroundKey: animatedBackground,
     themeModeKey: themeMode.name,
   };
@@ -210,7 +211,7 @@ class AppSettings {
       other.themeId == themeId &&
       other.reduceMotion == reduceMotion &&
       other.language == language &&
-      other.foxSize == foxSize &&
+      other.petSize == petSize &&
       other.animatedBackground == animatedBackground &&
       other.themeMode == themeMode;
 
@@ -227,7 +228,7 @@ class AppSettings {
     themeId,
     reduceMotion,
     language,
-    foxSize,
+    petSize,
     animatedBackground,
     themeMode,
   );

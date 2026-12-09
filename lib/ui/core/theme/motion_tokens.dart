@@ -84,8 +84,8 @@ abstract final class MotionTokens {
   // function of time, no keyframes).
 
   /// Walking speed, in fox heights per second; slower with reduced motion.
-  static const double foxWalkSpeed = 0.6;
-  static const double foxReducedWalkSpeed = 0.3;
+  static const double petWalkSpeed = 0.6;
+  static const double petReducedWalkSpeed = 0.3;
 
   /// One hop while walking (none with reduced motion), and how high, as a
   /// share of the fox's height.
@@ -97,7 +97,7 @@ abstract final class MotionTokens {
 
   /// Time constant of every change of posture (sitting down, ears
   /// drooping): smooth, never a jump.
-  static const Duration foxPoseBlend = Duration(milliseconds: 120);
+  static const Duration petPoseBlend = Duration(milliseconds: 120);
 
   /// Tail wag period and swing (radians); sitting and wagging is faster.
   static const Duration foxTailWag = Duration(milliseconds: 1000);
@@ -106,27 +106,27 @@ abstract final class MotionTokens {
   static const double foxFastTailSwing = 0.35;
 
   /// A blink every few seconds, this long.
-  static const Duration foxBlinkEvery = Duration(seconds: 4);
-  static const Duration foxBlink = Duration(milliseconds: 150);
+  static const Duration petBlinkEvery = Duration(seconds: 4);
+  static const Duration petBlink = Duration(milliseconds: 150);
 
   /// The tricks: how long each lasts.
-  static const Duration foxWave = Duration(milliseconds: 1600);
+  static const Duration petWave = Duration(milliseconds: 1600);
   static const Duration foxSpin = Duration(milliseconds: 1000);
   static const Duration foxHeartJump = Duration(milliseconds: 1200);
   static const Duration foxSitWag = Duration(milliseconds: 2400);
 
   /// Paw strokes in a wave, and the jump of the heart trick (share of the
   /// fox's height).
-  static const int foxWaveStrokes = 3;
+  static const int petWaveStrokes = 3;
   static const double foxHeartJumpHeight = 0.35;
 
   /// A tear falls this long; asleep, a "z" floats up this long; asleep,
   /// one breath.
-  static const Duration foxTear = Duration(milliseconds: 1600);
-  static const Duration foxSnore = Duration(milliseconds: 3000);
-  static const Duration foxBreath = Duration(milliseconds: 3200);
+  static const Duration petTear = Duration(milliseconds: 1600);
+  static const Duration petSnore = Duration(milliseconds: 3000);
+  static const Duration petBreath = Duration(milliseconds: 3200);
 
   /// Where a tear and the "z" stay with reduced motion (0–1 of their path).
-  static const double foxStillTear = 0.35;
-  static const double foxStillSnore = 0.5;
+  static const double petStillTear = 0.35;
+  static const double petStillSnore = 0.5;
 }

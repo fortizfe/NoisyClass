@@ -112,7 +112,7 @@ class AppDependencies extends StatelessWidget {
           create: (context) => FoxViewModel(
             listening: context.read<ListeningViewModel>(),
             alert: context.read<AlertViewModel>(),
-            // Plan 002, HU-02: the "Fox size".
+            // Plan 002, HU-02: the "Pet size".
             settings: context.read<SettingsRepository>(),
             random: math.Random(),
           ),

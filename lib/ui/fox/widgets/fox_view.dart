@@ -1,153 +1,20 @@
-import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
-import 'package:noisyclass/ui/core/theme/app_radii.dart';
-import 'package:noisyclass/ui/core/theme/app_spacing.dart';
-import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
-import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
-import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
-import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
-import 'package:noisyclass/ui/fox/widgets/landscape_layer.dart';
-import 'package:noisyclass/ui/fox/widgets/landscape_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/pet_view.dart';
 
-/// The play area of the "Little fox" theme (HU-13): the fox walking on its
-/// floor. Owns the ticker, which runs while it is shown (the fox is always
-/// alive: walking, crying or breathing asleep); frames repaint the painter
-/// without rebuilding widgets. A tap on the fox makes it do a trick. For
-/// screen readers it is one decorative node (the meter gives the level).
-///
-/// Plan 002, HU-03: the fox walks in a rounded window with the margin of
-/// the meter strip, over its mountain landscape (day in the light theme,
-/// night in the dark one, with a short fade between them). The landscape
-/// has layers of its own: the fox's frames do not repaint them, and the
-/// hills only repaint while the night moves (HU-04).
-class FoxView extends StatefulWidget {
+/// The play area of the "Little fox" theme (HU-13): the fox in a
+/// [PetView].
+class FoxView extends StatelessWidget {
   const new({required this.viewModel, super.key});
 
   final FoxViewModel viewModel;
 
   @override
-  State<FoxView> createState() => _FoxViewState();
-}
-
-class _FoxViewState extends State<FoxView> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker;
-  Duration _lastTick = Duration.zero;
-
-  @override
-  void initState() {
-    super.initState();
-    _ticker = createTicker(_onTick)..start();
-  }
-
-  bool _shown = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Reduced motion first: coming on screen, the sky settles where the
-    // fox and the current settings lead (plan 002, HU-04).
-    widget.viewModel.reducedMotion = isReducedMotion(context);
-    if (!_shown) {
-      _shown = true;
-      widget.viewModel.show();
-    }
-  }
-
-  void _onTick(Duration elapsed) {
-    final dt =
-        (elapsed - _lastTick).inMicroseconds / Duration.microsecondsPerSecond;
-    _lastTick = elapsed;
-    widget.viewModel.advance(dt);
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = widget.viewModel
-      ..reducedMotion = isReducedMotion(context);
-    final margin = AppBreakpoints.isExpanded(context)
-        ? AppSpacing.screenExpanded
-        : AppSpacing.screenCompact;
-    final night = Theme.of(context).brightness == Brightness.dark;
-    return Semantics(
-      container: true,
-      label: AppLocalizations.of(context).foxSemantics,
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: EdgeInsets.all(margin),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadii.panel),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // The landscape's layers, each repainting on its own
-                // (plan 002, HU-04): the sky and the sun with the sky's
-                // frames, the hills only while the night moves.
-                TweenAnimationBuilder<double>(
-                  tween: Tween(end: night ? 1 : 0),
-                  duration: MotionTokens.landscapeFade,
-                  curve: MotionTokens.themeSwapCurve,
-                  builder: (context, t, _) {
-                    final palette = LandscapePalette.lerp(
-                      FoxLandscapeColors.day,
-                      FoxLandscapeColors.night,
-                      t,
-                    );
-                    Widget layer(LandscapeLayer layer, Listenable repaint) =>
-                        RepaintBoundary(
-                          child: CustomPaint(
-                            size: Size.infinite,
-                            painter: LandscapePainter(
-                              palette: palette,
-                              sky: viewModel.sky,
-                              layers: {layer},
-                              repaint: repaint,
-                            ),
-                          ),
-                        );
-                    return Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        layer(LandscapeLayer.sky, viewModel.skyFrame),
-                        layer(LandscapeLayer.hills, viewModel.nightFrame),
-                        layer(LandscapeLayer.orb, viewModel.skyFrame),
-                      ],
-                    );
-                  },
-                ),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    viewModel.resize(
-                      constraints.maxWidth,
-                      constraints.maxHeight,
-                    );
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapUp: (details) =>
-                          viewModel.tap(details.localPosition),
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          size: constraints.biggest,
-                          painter: FoxPainter(viewModel: viewModel),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => PetView(
+    viewModel: viewModel,
+    painter: FoxPainter(viewModel: viewModel),
+    label: AppLocalizations.of(context).foxSemantics,
+  );
 }

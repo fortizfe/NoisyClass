@@ -139,13 +139,13 @@ void main() {
     await wait();
     await wait();
     final small = tester.widget<FoxView>(find.byType(FoxView)).viewModel;
-    final before = small.foxRect.height;
+    final before = small.petRect.height;
 
     await tester.tap(find.bySemanticsLabel(l10n.settingsTitle).first);
     await wait();
     final slider = find.descendant(
       of: find.byWidgetPredicate(
-        (w) => w is SettingsSliderRow && w.label == l10n.settingsFoxSize,
+        (w) => w is SettingsSliderRow && w.label == l10n.settingsPetSize,
       ),
       matching: find.byType(Slider),
     );
@@ -154,13 +154,13 @@ void main() {
     // All the way to the right: 60 %, saved when let go.
     await tester.drag(slider, const Offset(2000, 0));
     await wait();
-    expect(first.settings.foxSize, AppSettings.maxFoxSize);
-    expect(small.foxRect.height, greaterThan(before));
+    expect(first.settings.petSize, AppSettings.maxPetSize);
+    expect(small.petRect.height, greaterThan(before));
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
     final reloaded = await SettingsRepository.load();
-    expect(reloaded.settings.foxSize, AppSettings.maxFoxSize);
+    expect(reloaded.settings.petSize, AppSettings.maxPetSize);
     expect(reloaded.settings.themeId, BallThemeId.fox);
   });
 

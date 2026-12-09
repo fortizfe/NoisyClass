@@ -1,18 +1,22 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
-import 'package:noisyclass/domain/fox/fox_brain.dart';
 import 'package:noisyclass/domain/fox/fox_trick.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/domain/pet/pet_brain.dart';
 
 void main() {
   /// Every trick lasts 2 s in these tests.
-  FoxBrain brain({int seed = 1}) =>
-      FoxBrain(random: math.Random(seed), trickSeconds: (_) => 2);
+  PetBrain<FoxTrick> brain({int seed = 1}) => PetBrain<FoxTrick>(
+    random: math.Random(seed),
+    tricks: FoxTrick.values,
+    gentleTrick: FoxTrick.wave,
+    trickSeconds: (_) => 2,
+  );
 
   /// [seconds] in steps of 0.1 s; [speed] is in track widths per second.
   void run(
-    FoxBrain fox,
+    PetBrain fox,
     double seconds, {
     bool listening = true,
     bool sad = false,
@@ -35,7 +39,7 @@ void main() {
   group('walking', () {
     test('starts walking from the middle of its track, to the right', () {
       final fox = brain();
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.activity, PetActivity.walking);
       expect(fox.x, 0.5);
       expect(fox.facing, 1);
     });
@@ -83,7 +87,7 @@ void main() {
           400,
           onStep: () {
             t += 0.1;
-            final isTrick = fox.activity == FoxActivity.trick;
+            final isTrick = fox.activity == PetActivity.trick;
             if (isTrick && !wasTrick) {
               starts.add(t);
               tricks.add(fox.trick!);
@@ -117,19 +121,19 @@ void main() {
       run(fox, 1);
       expect(fox.trickProgress, closeTo(0.5, 1e-9));
       run(fox, 1);
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.activity, PetActivity.walking);
     });
 
     test('a tap starts a trick at once and the next timed one waits a '
         'full 20 to 40 s again', () {
       final fox = brain();
       run(fox, 15);
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.activity, PetActivity.walking);
       expect(fox.tap(reducedMotion: false), isTrue);
-      expect(fox.activity, FoxActivity.trick);
+      expect(fox.activity, PetActivity.trick);
       run(fox, 2);
       var t = 0.0;
-      while (fox.activity != FoxActivity.trick) {
+      while (fox.activity != PetActivity.trick) {
         run(fox, 0.1);
         t += 0.1;
       }
@@ -168,7 +172,7 @@ void main() {
       run(fox, 1);
       final x = fox.x;
       run(fox, 100, sad: true);
-      expect(fox.activity, FoxActivity.sad);
+      expect(fox.activity, PetActivity.sad);
       expect(fox.trick, isNull);
       expect(fox.x, x);
       expect(fox.tap(reducedMotion: false), isFalse);
@@ -178,12 +182,12 @@ void main() {
         'next trick waits 20 to 40 s', () {
       final fox = brain()..tap(reducedMotion: false);
       run(fox, 0.5, sad: true);
-      expect(fox.activity, FoxActivity.sad);
+      expect(fox.activity, PetActivity.sad);
       expect(fox.trick, isNull);
       run(fox, 0.1);
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.activity, PetActivity.walking);
       run(fox, 19.8);
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.activity, PetActivity.walking);
     });
   });
 
@@ -194,7 +198,7 @@ void main() {
       run(fox, 1);
       final x = fox.x;
       run(fox, 100, listening: false);
-      expect(fox.activity, FoxActivity.sleeping);
+      expect(fox.activity, PetActivity.sleeping);
       expect(fox.x, x);
       expect(fox.tap(reducedMotion: false), isFalse);
     });
@@ -202,14 +206,14 @@ void main() {
     test('sleep wins over sadness', () {
       final fox = brain();
       run(fox, 1, listening: false, sad: true);
-      expect(fox.activity, FoxActivity.sleeping);
+      expect(fox.activity, PetActivity.sleeping);
     });
 
     test('listening again: it wakes up and walks', () {
       final fox = brain();
       run(fox, 1, listening: false);
       run(fox, 0.1);
-      expect(fox.activity, FoxActivity.walking);
+      expect(fox.activity, PetActivity.walking);
     });
   });
 }

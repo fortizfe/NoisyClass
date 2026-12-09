@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_pose.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_drawing.dart';
@@ -16,7 +16,7 @@ void main() {
     double lift = 0,
     double sit = 0,
     double earDroop = 0,
-    FoxActivity activity = FoxActivity.walking,
+    PetActivity activity = PetActivity.walking,
     double eyeOpen = 1,
     double armRaise = 0,
     bool tears = false,
@@ -50,7 +50,7 @@ void main() {
 
   test('paints every look, both ways, sitting or standing, with every '
       'extra', () {
-    for (final activity in FoxActivity.values) {
+    for (final activity in PetActivity.values) {
       for (final facing in [1, -1]) {
         paint(
           pose(

@@ -7,8 +7,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
-import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
+import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
@@ -105,7 +105,7 @@ void main() {
         );
         final seen = <String>{};
         for (var i = 0; i < 20 && seen.length < 4; i++) {
-          await tester.tapAt(area + fox.foxRect.center);
+          await tester.tapAt(area + fox.petRect.center);
           await frames(30);
           final trick = fox.trick?.name;
           if (trick != null && seen.add(trick)) {
@@ -115,7 +115,7 @@ void main() {
         }
 
         // Too loud: the alert fires and the fox cries.
-        for (var i = 0; i < 40 && fox.activity != FoxActivity.sad; i++) {
+        for (var i = 0; i < 40 && fox.activity != PetActivity.sad; i++) {
           microphone.emit(loudPcm(rms: 0.3));
           await tester.pump(const Duration(milliseconds: 100));
         }

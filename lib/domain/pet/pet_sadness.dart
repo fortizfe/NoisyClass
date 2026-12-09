@@ -3,7 +3,7 @@
 /// Never with the alert off or while not listening. Pure: the caller gives
 /// the time step and whether the level is over the threshold (the meter's
 /// rule, `isOverThreshold`).
-class FoxSadness {
+class PetSadness {
   /// Under the threshold this long in a row and the fox is happy again: the
   /// level hovering at the threshold does not flip it back and forth.
   static const double recoverySeconds = 1;

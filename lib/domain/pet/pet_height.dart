@@ -5,7 +5,7 @@ import 'dart:math' as math;
 /// so big that it leaves the area — neither its highest jump ([maxLift],
 /// a share of its height) nor its width ([aspectRatio] = width / height).
 /// The area wins over the minimum.
-double foxHeight({
+double petHeight({
   required double areaWidth,
   required double areaHeight,
   required double share,

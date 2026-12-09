@@ -169,9 +169,9 @@
   "@settingsAnimatedBackground": {
     "description": "Switch in the Animation section, only with the fox theme: the mountain landscape behind the fox comes alive (drifting clouds, the sun's faces, night while the fox sleeps) or stays still."
   },
-  "settingsFoxSize": "Fox size",
-  "@settingsFoxSize": {
-    "description": "Settings row (plan 002, HU-02): height of the fox of the \"Little fox\" theme, as a share of the play area."
+  "settingsPetSize": "Pet size",
+  "@settingsPetSize": {
+    "description": "Settings row (plan 002, HU-02): height of the pet of the pet themes (the fox, the bunny), as a share of the play area; one value for every pet (plan 003)."
   },
   "settingsPercent": "{value}%",
   "@settingsPercent": {

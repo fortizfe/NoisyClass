@@ -37,16 +37,16 @@ class AnimationSettingsSection extends StatelessWidget {
         ),
         if (!balls)
           SettingsSliderRow(
-            label: l10n.settingsFoxSize,
-            valueText: percent(settings.foxSize),
+            label: l10n.settingsPetSize,
+            valueText: percent(settings.petSize),
             semanticValue: percent,
-            value: settings.foxSize,
-            min: AppSettings.minFoxSize,
-            max: AppSettings.maxFoxSize,
-            step: AppSettings.foxSizeStep,
+            value: settings.petSize,
+            min: AppSettings.minPetSize,
+            max: AppSettings.maxPetSize,
+            step: AppSettings.petSizeStep,
             onChanged: (value) =>
-                unawaited(viewModel.setFoxSize(value, save: false)),
-            onChangeEnd: (value) => unawaited(viewModel.setFoxSize(value)),
+                unawaited(viewModel.setPetSize(value, save: false)),
+            onChangeEnd: (value) => unawaited(viewModel.setPetSize(value)),
           ),
         if (!balls)
           SettingsSwitchRow(
