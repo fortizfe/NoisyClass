@@ -36,6 +36,12 @@ abstract final class FoxLandscapeColors {
     stars: 1,
   );
 
+  /// How far the light theme goes towards [night] while the fox sleeps
+  /// (plan 002, HU-04): far enough for the moon, the stars and the muted
+  /// hills, not so far that the secondary text of the microphone notices
+  /// on the light theme's glass drops under 4.5:1 (tested).
+  static const double sleepNight = 0.8;
+
   /// The stars, by night (they fade in with the palette's `stars`).
   static const Color star = Color(0xFFFFF3C4);
 

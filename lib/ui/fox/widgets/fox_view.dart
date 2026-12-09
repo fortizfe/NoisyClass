@@ -10,6 +10,7 @@ import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
+import 'package:noisyclass/ui/fox/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/fox/widgets/landscape_painter.dart';
 
 /// The play area of the "Little fox" theme (HU-13): the fox walking on its
@@ -21,7 +22,8 @@ import 'package:noisyclass/ui/fox/widgets/landscape_painter.dart';
 /// Plan 002, HU-03: the fox walks in a rounded window with the margin of
 /// the meter strip, over its mountain landscape (day in the light theme,
 /// night in the dark one, with a short fade between them). The landscape
-/// is still and has its own layer: the fox's frames do not repaint it.
+/// has layers of its own: the fox's frames do not repaint them, and the
+/// hills only repaint while the night moves (HU-04).
 class FoxView extends StatefulWidget {
   const new({required this.viewModel, super.key});
 
@@ -38,8 +40,21 @@ class _FoxViewState extends State<FoxView> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    widget.viewModel.show();
     _ticker = createTicker(_onTick)..start();
+  }
+
+  bool _shown = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reduced motion first: coming on screen, the sky settles where the
+    // fox and the current settings lead (plan 002, HU-04).
+    widget.viewModel.reducedMotion = isReducedMotion(context);
+    if (!_shown) {
+      _shown = true;
+      widget.viewModel.show();
+    }
   }
 
   void _onTick(Duration elapsed) {
@@ -74,21 +89,40 @@ class _FoxViewState extends State<FoxView> with SingleTickerProviderStateMixin {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                RepaintBoundary(
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: night ? 1 : 0),
-                    duration: MotionTokens.landscapeFade,
-                    curve: MotionTokens.themeSwapCurve,
-                    builder: (context, t, _) => CustomPaint(
-                      painter: LandscapePainter(
-                        palette: LandscapePalette.lerp(
-                          FoxLandscapeColors.day,
-                          FoxLandscapeColors.night,
-                          t,
-                        ),
-                      ),
-                    ),
-                  ),
+                // The landscape's layers, each repainting on its own
+                // (plan 002, HU-04): the sky and the sun with the sky's
+                // frames, the hills only while the night moves.
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: night ? 1 : 0),
+                  duration: MotionTokens.landscapeFade,
+                  curve: MotionTokens.themeSwapCurve,
+                  builder: (context, t, _) {
+                    final palette = LandscapePalette.lerp(
+                      FoxLandscapeColors.day,
+                      FoxLandscapeColors.night,
+                      t,
+                    );
+                    Widget layer(LandscapeLayer layer, Listenable repaint) =>
+                        RepaintBoundary(
+                          child: CustomPaint(
+                            size: Size.infinite,
+                            painter: LandscapePainter(
+                              palette: palette,
+                              sky: viewModel.sky,
+                              layers: {layer},
+                              repaint: repaint,
+                            ),
+                          ),
+                        );
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        layer(LandscapeLayer.sky, viewModel.skyFrame),
+                        layer(LandscapeLayer.hills, viewModel.nightFrame),
+                        layer(LandscapeLayer.orb, viewModel.skyFrame),
+                      ],
+                    );
+                  },
                 ),
                 LayoutBuilder(
                   builder: (context, constraints) {

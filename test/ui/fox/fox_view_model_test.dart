@@ -5,6 +5,7 @@ import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/fox/fox_trick.dart';
+import 'package:noisyclass/domain/fox/sky_mood.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
@@ -299,6 +300,98 @@ void main() {
         fox.advance(0.016);
         expect(fox.pose.shake, 0);
       }
+    });
+  });
+
+  group('the living sky (plan 002, HU-04)', () {
+    test('an alert: the sun looks sad with the fox, and smiles again with '
+        'it', () async {
+      await run(1.5, loud: true);
+      expect(fox.activity, FoxActivity.sad);
+      expect(fox.sky.weight(SkyMood.sad), 1);
+      await run(2);
+      expect(fox.activity, FoxActivity.walking);
+      expect(fox.sky.weight(SkyMood.happy), 1);
+    });
+
+    test('with the alert off the sun is never sad', () async {
+      await settings.update(settings.settings.copyWith(alertEnabled: false));
+      await run(3, loud: true);
+      expect(fox.sky.weight(SkyMood.sad), 0);
+    });
+
+    test('microphone off: eyes closed and, in 3 s, night; on again: back '
+        'to day', () async {
+      await listening.toggleMicrophone();
+      for (var i = 0; i < 15; i++) {
+        fox.advance(0.1);
+      }
+      expect(fox.sky.night, closeTo(0.5, 1e-9));
+      for (var i = 0; i < 15; i++) {
+        fox.advance(0.1);
+      }
+      expect(fox.sky.night, closeTo(1, 1e-9));
+      expect(fox.sky.weight(SkyMood.asleep), 1);
+      await listening.toggleMicrophone();
+      await run(3.5);
+      expect(fox.sky.night, 0);
+    });
+
+    test('the clouds drift slowly: about a tenth of the walk of the fox', () {
+      final x = fox.foxRect.left;
+      final shift = fox.sky.cloudShift;
+      fox.advance(0.5);
+      final foxMoved = (fox.foxRect.left - x).abs();
+      // A trip across the area is about its width (800 px).
+      final cloudMoved = (fox.sky.cloudShift - shift) * 800;
+      expect(cloudMoved, greaterThan(0));
+      expect(cloudMoved, closeTo(foxMoved / 10, foxMoved / 20));
+    });
+
+    for (final (name, still) in <(String, Future<void> Function())>[
+      (
+        '"Animated background" off',
+        () => settings.update(
+          settings.settings.copyWith(animatedBackground: false),
+        ),
+      ),
+      ('reduced motion', () async => fox.reducedMotion = true),
+    ]) {
+      test('$name: a still, smiling day, even asleep or sad; the sky asks '
+          'for no repaint once settled', () async {
+        await still();
+        await run(1.5, loud: true);
+        expect(fox.activity, FoxActivity.sad);
+        expect(fox.sky.weight(SkyMood.happy), 1);
+        await listening.toggleMicrophone();
+        final shift = fox.sky.cloudShift;
+        final frames = fox.skyFrame.value;
+        for (var i = 0; i < 20; i++) {
+          fox.advance(0.1);
+        }
+        expect(fox.sky.night, 0);
+        expect(fox.sky.cloudShift, shift);
+        expect(fox.skyFrame.value, frames);
+      });
+    }
+
+    test('the hills repaint only while the night moves', () async {
+      final night = fox.nightFrame.value;
+      await run(1);
+      expect(fox.nightFrame.value, night, reason: 'clouds only');
+      expect(fox.skyFrame.value, greaterThan(0));
+      await listening.toggleMicrophone();
+      fox.advance(0.1);
+      expect(fox.nightFrame.value, night + 1);
+    });
+
+    test('coming on screen: the sky is already where the fox is', () async {
+      await listening.toggleMicrophone();
+      fox
+        ..advance(0.1)
+        ..show();
+      expect(fox.sky.night, 1);
+      expect(fox.sky.weight(SkyMood.asleep), 1);
     });
   });
 }

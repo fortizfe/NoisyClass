@@ -18,6 +18,7 @@ void main() {
     reduceMotion: true,
     language: AppLanguage.es,
     foxSize: 0.45,
+    animatedBackground: false,
   );
 
   test('defaults of the plan', () {
@@ -34,6 +35,7 @@ void main() {
     expect(settings.reduceMotion, isFalse);
     expect(settings.language, AppLanguage.system);
     expect(settings.foxSize, 0.3);
+    expect(settings.animatedBackground, isTrue);
   });
 
   test('every enum of the plan', () {
@@ -71,6 +73,7 @@ void main() {
       'nc.reduceMotion': true,
       'nc.language': 'es',
       'nc.foxSize': 0.45,
+      'nc.animatedBackground': false,
     });
   });
 
@@ -93,6 +96,7 @@ void main() {
       'nc.reduceMotion': ['yes', 0],
       'nc.language': ['fr', 2],
       'nc.foxSize': ['0.3', 0.15, 0.65, true],
+      'nc.animatedBackground': ['false', 0, 1.0],
     };
     final defaults = const AppSettings().toMap();
 

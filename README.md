@@ -116,6 +116,24 @@ Without them the app shows "No microphone found" with the install command.
   Browsers without the Screen Wake Lock API show a notice once per session.
 - Desktop windows can't get smaller than 420 × 600.
 
+## The "Little fox" theme (plan 002)
+
+The fox is the default theme. With it, the Animation section of the settings
+shows two more rows:
+
+- **Fox size**: 20–60 % of the play area's height (30 % by default, never
+  under 80 px).
+- **Animated background**: on by default. The fox walks over a kawaii
+  mountain landscape (day in the light theme, night in the dark one). With
+  this switch on, the clouds drift, the sun (or the moon) looks sad during an
+  alert and smiles again with the fox, and in the light theme the sky turns
+  to night while the fox sleeps. Off, or with reduced motion (the system's or
+  the app's), the landscape stays still: a smiling day (or night in the dark
+  theme).
+
+Both values are kept with the other settings, and "Reset settings" brings
+back the defaults.
+
 ## Tests and quality gates
 
 ```sh

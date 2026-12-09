@@ -1,9 +1,14 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/fox/fox_sky.dart';
 import 'package:noisyclass/domain/fox/landscape_layout.dart';
+import 'package:noisyclass/domain/fox/sky_mood.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
+import 'package:noisyclass/ui/fox/widgets/landscape_layer.dart';
 
 /// The mountain landscape of the "Little fox" theme (plan 002, HU-03), as
 /// in the approved sketch: a soft sky, a sun (or moon) with a little face,
@@ -11,19 +16,73 @@ import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 ///
 /// Drawn in the scene's own coordinates ([LandscapeLayout]: a wide scene,
 /// or a tall one for portrait areas) and scaled without deforming; the sun
-/// in the area's coordinates and on top, so it is always whole. Still:
-/// nothing here moves (the clouds and the sun's moods are HU-04).
+/// in the area's coordinates and on top, so it is always whole.
+///
+/// Plan 002, HU-04: with a [sky], the clouds drift, the sun (or moon)
+/// changes face, and the night comes while the fox sleeps; `repaint` says
+/// when. Each of the [layers] can be its own painter, so the hills are not
+/// redrawn with every cloud.
 class LandscapePainter extends CustomPainter {
-  const new({required this.palette});
+  const new({
+    required this.palette,
+    this.sky,
+    this.layers = const {...LandscapeLayer.values},
+    super.repaint,
+  });
 
+  /// The theme's look: day (light theme) or night (dark theme).
   final LandscapePalette palette;
+
+  /// The living sky; none: a smiling, still sky in [palette].
+  final FoxSky? sky;
+
+  final Set<LandscapeLayer> layers;
+
+  /// [palette], or on its way to night while the fox sleeps (in the
+  /// light theme, up to [FoxLandscapeColors.sleepNight]).
+  LandscapePalette get _palette {
+    final night = sky?.night ?? 0;
+    return night <= 0
+        ? palette
+        : LandscapePalette.lerp(
+            palette,
+            FoxLandscapeColors.night,
+            MotionTokens.skyNightCurve.transform(night) *
+                FoxLandscapeColors.sleepNight,
+          );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    final palette = _palette;
     final layout = LandscapeLayout.of(size.width, size.height);
     final area = Offset.zero & size;
 
+    if (layers.contains(LandscapeLayer.sky)) {
+      _paintSky(canvas, size, palette);
+    }
+    if (layers.contains(LandscapeLayer.hills)) {
+      final scene = layout.wide ? _wide : _tall;
+      canvas
+        ..save()
+        ..clipRect(area)
+        ..translate(layout.dx, 0)
+        ..scale(layout.scale);
+      _paintScene(canvas, palette, scene, layout.sceneHeight, [
+        for (var i = 0; i < layout.tiles; i++) i * layout.sceneWidth,
+      ]);
+      canvas.restore();
+    }
+    // Last, in the area's coordinates: always whole, never behind a
+    // mountain however the scene is cut.
+    if (layers.contains(LandscapeLayer.orb)) {
+      _paintSun(canvas, palette, layout);
+    }
+  }
+
+  void _paintSky(Canvas canvas, Size size, LandscapePalette palette) {
+    final area = Offset.zero & size;
     canvas.drawRect(
       area,
       Paint()
@@ -35,25 +94,11 @@ class LandscapePainter extends CustomPainter {
     );
     // The sky's stars and clouds, in the area's coordinates: never cut,
     // however the scene is cropped.
-    _paintStars(canvas, size);
-    _paintClouds(canvas, size);
-    final scene = layout.wide ? _wide : _tall;
-    canvas
-      ..save()
-      ..clipRect(area)
-      ..translate(layout.dx, 0)
-      ..scale(layout.scale);
-    _paintScene(canvas, scene, layout.sceneHeight, [
-      for (var i = 0; i < layout.tiles; i++) i * layout.sceneWidth,
-    ]);
-    canvas.restore();
-
-    // Last, in the area's coordinates: always whole, never behind a
-    // mountain however the scene is cut.
-    _paintSun(canvas, layout);
+    _paintStars(canvas, size, palette);
+    _paintClouds(canvas, size, palette);
   }
 
-  void _paintStars(Canvas canvas, Size size) {
+  void _paintStars(Canvas canvas, Size size, LandscapePalette palette) {
     if (palette.stars <= 0) return;
     final unit = _unit(size);
     final paint = Paint()
@@ -75,12 +120,17 @@ class LandscapePainter extends CustomPainter {
     }
   }
 
-  void _paintClouds(Canvas canvas, Size size) {
+  void _paintClouds(Canvas canvas, Size size, LandscapePalette palette) {
     final unit = _unit(size);
     final cloud = Paint()..color = palette.cloud;
+    final shift = sky?.cloudShift ?? 0;
     for (final (fx, fy, scale) in _clouds) {
       final s = scale * unit;
-      final x = fx * size.width;
+      // Drifting right; out on one side, back in on the other, unseen:
+      // one trip is the width plus the cloud's own on each side.
+      final half = 50 * s;
+      final trip = size.width + 2 * half;
+      final x = (fx * size.width + half + shift * trip) % trip - half;
       final y = fy * size.height;
       canvas
         ..drawOval(
@@ -108,9 +158,19 @@ class LandscapePainter extends CustomPainter {
     ..lineTo(x - r * 0.3, y - r * 0.3)
     ..close();
 
-  void _paintSun(Canvas canvas, LandscapeLayout layout) {
+  /// The sun (or moon) and its face: a blend of the faces of the [sky]'s
+  /// moods, so a change is a soft morph, never a jump.
+  void _paintSun(
+    Canvas canvas,
+    LandscapePalette palette,
+    LandscapeLayout layout,
+  ) {
     final r = layout.sunRadius;
     final c = Offset(layout.sunX, layout.sunY);
+    final sky = this.sky;
+    final happy = sky?.weight(SkyMood.happy) ?? 1;
+    final sad = sky?.weight(SkyMood.sad) ?? 0;
+    final asleep = sky?.weight(SkyMood.asleep) ?? 0;
     canvas
       ..drawCircle(
         c,
@@ -119,40 +179,63 @@ class LandscapePainter extends CustomPainter {
       )
       ..drawCircle(c, r, Paint()..color = palette.orb);
     final ink = Paint()..color = FoxLandscapeColors.faceInk;
+    Paint stroke([double alpha = 1]) => Paint()
+      ..color = FoxLandscapeColors.faceInk.withValues(
+        alpha: FoxLandscapeColors.faceInk.a * alpha,
+      )
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(1.5, r * 0.065)
+      ..strokeCap = StrokeCap.round;
     final cheeks = Paint()..color = FoxLandscapeColors.cheeks;
+    final open = 1 - asleep;
     for (final side in const [-1.0, 1.0]) {
-      canvas
-        ..drawOval(
-          Rect.fromCenter(
-            center: c + Offset(side * r * 0.32, -r * 0.1),
-            width: r * 0.2,
-            height: r * 0.25,
-          ),
+      final eye = c + Offset(side * r * 0.32, -r * 0.1);
+      if (open > 0) {
+        canvas.drawOval(
+          Rect.fromCenter(center: eye, width: r * 0.2, height: r * 0.25 * open),
           ink,
-        )
-        ..drawOval(
-          Rect.fromCenter(
-            center: c + Offset(side * r * 0.55, r * 0.2),
-            width: r * 0.3,
-            height: r * 0.18,
-          ),
-          cheeks,
         );
+      }
+      if (asleep > 0) {
+        // Closed eyes: little arcs.
+        canvas.drawPath(
+          Path()
+            ..moveTo(eye.dx - r * 0.11, eye.dy)
+            ..quadraticBezierTo(
+              eye.dx,
+              eye.dy + r * 0.12,
+              eye.dx + r * 0.11,
+              eye.dy,
+            ),
+          stroke(asleep),
+        );
+      }
+      if (sad > 0) {
+        // Brows down at the sides: a sad look.
+        canvas.drawLine(
+          c + Offset(side * r * 0.44, -r * 0.3),
+          c + Offset(side * r * 0.2, -r * 0.4),
+          stroke(sad),
+        );
+      }
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: c + Offset(side * r * 0.55, r * 0.2),
+          width: r * 0.3,
+          height: r * 0.18,
+        ),
+        cheeks,
+      );
     }
+    // The mouth: a smile, a frown, a small sleepy smile, and every blend.
+    final halfWidth = r * (0.18 * happy + 0.18 * sad + 0.1 * asleep);
+    final ends = c.dy + r * (0.22 * happy + 0.36 * sad + 0.26 * asleep);
+    final middle = c.dy + r * (0.42 * happy + 0.18 * sad + 0.36 * asleep);
     canvas.drawPath(
       Path()
-        ..moveTo(c.dx - r * 0.18, c.dy + r * 0.22)
-        ..quadraticBezierTo(
-          c.dx,
-          c.dy + r * 0.42,
-          c.dx + r * 0.18,
-          c.dy + r * 0.22,
-        ),
-      Paint()
-        ..color = FoxLandscapeColors.faceInk
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1.5, r * 0.065)
-        ..strokeCap = StrokeCap.round,
+        ..moveTo(c.dx - halfWidth, ends)
+        ..quadraticBezierTo(c.dx, middle, c.dx + halfWidth, ends),
+      stroke(),
     );
   }
 
@@ -160,6 +243,7 @@ class LandscapePainter extends CustomPainter {
   /// a copy never covers its neighbour's meadow where they join.
   void _paintScene(
     Canvas canvas,
+    LandscapePalette palette,
     _Scene scene,
     double bottom,
     List<double> starts,
@@ -222,7 +306,9 @@ class LandscapePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(LandscapePainter oldDelegate) =>
-      oldDelegate.palette != palette;
+      oldDelegate.palette != palette ||
+      oldDelegate.sky != sky ||
+      !setEquals(oldDelegate.layers, layers);
 }
 
 /// The shapes of one scene, in its own coordinates.

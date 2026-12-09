@@ -173,6 +173,75 @@ void main() {
     }
   });
 
+  group('"Animated background" (plan 002, HU-04)', () {
+    Finder switchOf(String label) => find.ancestor(
+      of: find.text(label),
+      matching: find.byType(SwitchListTile),
+    );
+
+    testWidgets('with the fox: on by default, announced with its state; '
+        'space turns it off and saves it', (tester) async {
+      final handle = tester.ensureSemantics();
+      settings = SettingsRepository();
+      await openThemes(tester);
+      final row = switchOf('Animated background');
+      expect(row, findsOneWidget);
+      expect(
+        tester.getSemantics(row),
+        isSemantics(
+          label: 'Animated background',
+          hasToggledState: true,
+          isToggled: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+
+      await tabTo(tester, row);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(settings.settings.animatedBackground, isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('in Spanish', (tester) async {
+      settings = SettingsRepository();
+      await openThemes(tester, locale: const Locale('es'));
+      expect(switchOf('Fondo animado'), findsOneWidget);
+    });
+
+    testWidgets('hidden with the balls; its value is kept', (tester) async {
+      await settings.update(ballDefaults.copyWith(animatedBackground: false));
+      await openThemes(tester);
+      expect(
+        find.text('Animated background', skipOffstage: false),
+        findsNothing,
+      );
+      await tester.tap(card('Little fox'));
+      await tester.pump(const Duration(milliseconds: 500));
+      final row = tester.widget<SwitchListTile>(
+        switchOf('Animated background'),
+      );
+      expect(row.value, isFalse);
+    });
+
+    for (final (name, size) in [
+      ('compact', compactSize),
+      ('expanded', expandedSize),
+    ]) {
+      testWidgets('$name at 200 % text: nothing overflows', (tester) async {
+        settings = SettingsRepository();
+        await openThemes(tester, size: size, textScale: 2);
+        expect(tester.takeException(), isNull);
+        expect(switchOf('Animated background'), findsOneWidget);
+      });
+    }
+  });
+
   group('lists the five themes', () {
     for (final (locale, names) in [
       (const Locale('en'), english),

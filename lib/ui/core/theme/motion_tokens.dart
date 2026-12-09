@@ -67,6 +67,19 @@ abstract final class MotionTokens {
   /// its colours, no flash.
   static const Duration landscapeFade = Duration(milliseconds: 300);
 
+  // The fox's living sky (plan 002, HU-04), as in the approved sketch.
+  /// The sun (or moon) changing face: a soft blend, no flash.
+  static const Duration skyFace = Duration(milliseconds: 400);
+
+  /// Day to night while the fox sleeps, and back: gradual, reversible.
+  static const Duration skyNight = Duration(seconds: 3);
+
+  /// How the colours follow the night: gentle at both ends, never past it.
+  static const Curve skyNightCurve = Curves.easeInOut;
+
+  /// The clouds drift at this share of the fox's walking speed.
+  static const double cloudDriftShare = 0.1;
+
   // HU-13: the fox of the "Little fox" theme (procedural: everything is a
   // function of time, no keyframes).
 

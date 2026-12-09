@@ -10,7 +10,7 @@ import 'package:noisyclass/domain/fox/fox_activity.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
+import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -65,7 +65,11 @@ void main() {
       tester.element(find.byType(MainScreen)),
       listen: false,
     );
-    final area = tester.getTopLeft(find.byType(FoxView));
+    final area = tester.getTopLeft(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is FoxPainter,
+      ),
+    );
 
     final timings = <FrameTiming>[];
     void collect(List<FrameTiming> frames) => timings.addAll(frames);
