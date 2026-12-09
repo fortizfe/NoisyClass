@@ -12,7 +12,7 @@ import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
-import 'package:noisyclass/ui/pet/view_models/pet_models.dart';
+import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 

@@ -12,7 +12,7 @@ import 'package:noisyclass/ui/elephant/view_models/elephant_view_model.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_painter.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
-import 'package:noisyclass/ui/pet/view_models/pet_models.dart';
+import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 

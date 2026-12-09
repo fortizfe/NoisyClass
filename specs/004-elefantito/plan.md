@@ -33,7 +33,7 @@ completo).
 - `Pets` (`lib/ui/pet/pets.dart`): la lista ordenada; vive en `ui/` porque
   junta vistas y view models. Un test comprueba que sigue el orden de las
   mascotas de `BallThemeId`.
-- `PetModels` (`lib/ui/pet/view_models/pet_models.dart`): crea el view
+- `PetModels` (`lib/ui/pet/pet_models.dart`, junto al registro): crea el view
   model de cada mascota la primera vez que se muestra y los libera todos;
   sustituye a un `Provider` por mascota en `dependencies.dart`.
 - La pantalla principal muestra `Pets.of(tema).view(...)`; el grupo

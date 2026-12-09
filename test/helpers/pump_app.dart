@@ -10,13 +10,11 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
-import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/pet/pet_entry.dart';
-import 'package:noisyclass/ui/pet/view_models/pet_models.dart';
+import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
@@ -99,32 +97,6 @@ PetViewModel<Object> petViewModel(
   random: math.Random(1),
 );
 
-/// The fox of [listening] and [alert] (HU-13), sized by [settings]
-/// (plan 002, HU-02), with a fixed seed.
-FoxViewModel foxViewModel(
-  ListeningViewModel listening,
-  AlertViewModel alert,
-  SettingsRepository settings,
-) => FoxViewModel(
-  listening: listening,
-  alert: alert,
-  settings: settings,
-  random: math.Random(1),
-);
-
-/// The bunny of [listening] and [alert] (plan 003, HU-01), sized by
-/// [settings], with a fixed seed.
-BunnyViewModel bunnyViewModel(
-  ListeningViewModel listening,
-  AlertViewModel alert,
-  SettingsRepository settings,
-) => BunnyViewModel(
-  listening: listening,
-  alert: alert,
-  settings: settings,
-  random: math.Random(1),
-);
-
 /// Classroom mode over fake services (HU-10).
 ClassroomModeViewModel classroomViewModel(
   ListeningViewModel listening, {
@@ -147,7 +119,7 @@ ClassroomModeViewModel classroomViewModel(
 /// provided too, and [classroom] (default: a classroom mode over fake
 /// services) and the pets' view models (plan 004, HU-02): those in [pets],
 /// by theme, and any other made over [listening] and the alert when its
-/// theme is shown. [fox] and [bunny] are short for their entries in [pets].
+/// theme is shown.
 Future<void> pumpApp(
   WidgetTester tester,
   Widget child, {
@@ -158,8 +130,6 @@ Future<void> pumpApp(
   SettingsViewModel? settingsModel,
   ClassroomModeViewModel? classroom,
   Map<BallThemeId, PetViewModel<Object>> pets = const {},
-  FoxViewModel? fox,
-  BunnyViewModel? bunny,
   Size size = compactSize,
   double devicePixelRatio = 1,
   double textScale = 1,
@@ -188,11 +158,10 @@ Future<void> pumpApp(
   if (settingsModel == null) addTearDown(panel.dispose);
   final screen = classroom ?? classroomViewModel(listening);
   if (classroom == null) addTearDown(screen.dispose);
-  final given = {...pets, BallThemeId.fox: ?fox, BallThemeId.bunny: ?bunny};
   // The pets made here are disposed here; the given ones, by their tests.
   final petModels = PetModels(
     create: (pet) {
-      if (given[pet.id] case final model?) return model;
+      if (pets[pet.id] case final model?) return model;
       final model = petViewModel(pet, listening, alerts, repository);
       addTearDown(model.dispose);
       return model;

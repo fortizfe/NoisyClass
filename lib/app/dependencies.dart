@@ -19,7 +19,7 @@ import 'package:noisyclass/data/services/tilt_service.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
-import 'package:noisyclass/ui/pet/view_models/pet_models.dart';
+import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:provider/provider.dart';

@@ -13,7 +13,7 @@ import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
-import 'package:noisyclass/ui/pet/view_models/pet_models.dart';
+import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/pet/widgets/pet_view.dart';
 import 'package:provider/provider.dart';
 
