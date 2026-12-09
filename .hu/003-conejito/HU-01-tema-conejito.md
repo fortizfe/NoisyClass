@@ -174,13 +174,13 @@ Bloqueada por: nada (plan 001 HU-13 y plan 002 fusionados). · Bloquea a: HU-02.
 - Documentación: README (temas) y `specs/` actualizados.
 
 ## Definition of Done
-- [ ] Boceto del conejito (saltando, cada gracia, triste, dormido) aprobado
+- [x] Boceto del conejito (saltando, cada gracia, triste, dormido) aprobado
       por el usuario antes de programar
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Capturas de la app (claro/oscuro; feliz, gracia, triste, dormido) en el PR
-- [ ] Los tests del zorro siguen en verde sin cambiar su comportamiento
-- [ ] Arte registrado en `ASSETS_LICENSES.md`; textos ES/EN
-- [ ] Revisión de `reviewer-agent`; CI en verde
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Capturas de la app (claro/oscuro; feliz, gracia, triste, dormido) en el PR
+- [x] Los tests del zorro siguen en verde sin cambiar su comportamiento
+- [x] Arte registrado en `ASSETS_LICENSES.md`; textos ES/EN
+- [x] Revisión de `reviewer-agent`; CI en verde
 
 ## Fuera de alcance
 - El prado propio: HU-02.
