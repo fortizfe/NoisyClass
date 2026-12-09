@@ -1,5 +1,6 @@
 /// The look of the play area: a theme of balls (HU-02, HU-08, HU-09) or a
-/// pet: the fox (HU-13), the bunny (plan 003, HU-01). A new pet is one
+/// pet: the fox (HU-13), the bunny (plan 003, HU-01), the elephant (plan
+/// 004, HU-02). A new pet is one
 /// more value with `isPet: true` here, and its entry in the pet registry
 /// (`Pets`, plan 004, HU-02), in the same order. Saved by name: never
 /// rename a value.
@@ -10,7 +11,8 @@ enum BallThemeId {
   eyes,
   bubbles,
   fox(isPet: true),
-  bunny(isPet: true);
+  bunny(isPet: true),
+  elephant(isPet: true);
 
   new({this.isPet = false});
 

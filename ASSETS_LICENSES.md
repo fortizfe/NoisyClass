@@ -145,6 +145,18 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-09.
 <!-- /plan 003, HU-02 -->
 
+<!-- plan 004, HU-02 -->
+### Elephant art, theme "Little elephant" (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/elephant/widgets/elephant_drawing.dart`](lib/ui/elephant/widgets/elephant_drawing.dart)
+  with the colours of `ElephantArtColors`, from the sketch the user approved
+  on 2026-12-09. A kawaii cartoon elephant made of simple shapes (ovals,
+  rounded rectangles, curves, lines): no image, font, icon set, animation
+  file or third-party drawing is used or traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-09.
+<!-- /plan 004, HU-02 -->
+
 <!-- HU-04 -->
 ## Sounds
 

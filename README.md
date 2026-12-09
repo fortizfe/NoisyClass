@@ -154,6 +154,35 @@ out, daisies and tufts of grass, under the same living sky as the fox's
 mountains (day or night with the theme, the sun's face, night while it
 sleeps).
 
+### The "Little elephant" theme (plan 004, HU-02)
+A third pet, after the bunny: a kawaii pastel grey-blue elephant with pink
+ears and cheeks. It behaves like the other pets (sad with an alert until a
+second of quiet, asleep and lying down with the microphone off, a trick when
+tapped) but in its own way: it walks on with heavy steps, its body swaying
+and its trunk swinging, and its tricks are spraying water from its trunk,
+flapping its ears, rearing up on its back legs and a trunk wave (the only
+one with reduced motion, when it also stops swaying). It shares **Pet size**
+and **Animated background** with the other pets, and walks over the fox's
+mountains until it has its own savanna (plan 004, HU-03).
+
+### Adding a pet (plan 004, HU-02)
+Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main
+screen, the "Pets" group of the theme picker, the pet rows of the settings,
+the dependencies and the shared pet tests (`test/ui/pet/pets_test.dart`) all
+read it. A new pet needs:
+
+1. Its own files: its rules (`lib/domain/<pet>/`), its view model (a
+   `PetViewModel`), its drawing, painter, preview and view
+   (`lib/ui/<pet>/`), its colours (`lib/ui/core/theme/`) and its two texts
+   (theme name and screen-reader label) in the ARB files.
+2. A `BallThemeId` value with `isPet: true`, after the last pet (values are
+   saved by name: never rename one).
+3. Its `PetEntry` in `Pets.all`, in the same order.
+
+The shared tests then cover it: in the picker, chosen and saved, sad, asleep,
+tricks, inside the area, accessible. `NOISYCLASS_PET=<id>` runs the pet
+screenshots and the performance test with it.
+
 ### Appearance (plan 002, HU-05)
 The **Appearance** section of the settings chooses **System** (the default:
 the app follows the light or dark mode of the device), **Light** or

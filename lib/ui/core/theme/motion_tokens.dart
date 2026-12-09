@@ -161,4 +161,30 @@ abstract final class MotionTokens {
   static const int bunnyEarWiggles = 3;
   static const int bunnyNoseTwitches = 5;
   static const double bunnyEarWiggle = 0.3;
+
+  // Plan 004, HU-02: the elephant of the "Little elephant" theme, as in
+  // the sketch the user approved on 2026-12-09.
+
+  /// Its heavy steps: one stride (both pairs of legs) takes this long; the
+  /// body sways this far (radians) and bobs this much (sketch units), the
+  /// trunk swings this far, a foot lifts this high (sketch units) and it
+  /// never leaves the floor.
+  static const Duration elephantStride = Duration(milliseconds: 1600);
+  static const double elephantSway = 0.045;
+  static const double elephantBob = 2;
+  static const double elephantTrunkSwing = 0.16;
+  static const double elephantStepHeight = 6;
+
+  /// The tricks: how long each lasts (the wave is the shared [petWave]).
+  static const Duration elephantSpray = Duration(milliseconds: 2200);
+  static const Duration elephantEarFlap = Duration(milliseconds: 1600);
+  static const Duration elephantRearUp = Duration(milliseconds: 2400);
+
+  /// Flapping: ear beats in the trick. Rearing: how far it tilts back
+  /// (radians) and how high that takes its ears (share of its height).
+  /// The trunk wave: how far the raised trunk swings (radians).
+  static const int elephantEarFlaps = 4;
+  static const double elephantRearAngle = 0.28;
+  static const double elephantRearRise = 0.18;
+  static const double elephantTrunkWave = 0.3;
 }

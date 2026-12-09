@@ -22,7 +22,49 @@ accesibilidad en claro y oscuro) y `settings_panel_test.dart` (orden de Tab
 completo).
 
 ## HU-02 — Tema Elefantito y registro de mascotas (NOISY-26)
-Pendiente de diseño.
+
+### Registro de mascotas (primer paso, sin cambiar el comportamiento)
+- `BallThemeId` (dominio) marca cada mascota con `isPet: true` en su valor;
+  los valores se guardan por nombre y no cambian.
+- `PetEntry<V extends PetViewModel<Object>>` (`lib/ui/pet/pet_entry.dart`):
+  id, nombre (`AppLocalizations`), factoría del view model (el constructor
+  de la mascota encaja), vista y miniatura (también por tear-off). La única
+  conversión de tipo está dentro de `PetEntry.view`.
+- `Pets` (`lib/ui/pet/pets.dart`): la lista ordenada; vive en `ui/` porque
+  junta vistas y view models. Un test comprueba que sigue el orden de las
+  mascotas de `BallThemeId`.
+- `PetModels` (`lib/ui/pet/view_models/pet_models.dart`): crea el view
+  model de cada mascota la primera vez que se muestra y los libera todos;
+  sustituye a un `Provider` por mascota en `dependencies.dart`.
+- La pantalla principal muestra `Pets.of(tema).view(...)`; el grupo
+  «Mascotas» del selector recorre `Pets.all`; `pumpApp` admite `pets:` (y
+  conserva `fox:`/`bunny:` como atajos); los tests de integración leen
+  `PetModels`.
+- `test/ui/pet/pets_test.dart`: los tests comunes (nombre ES/EN, miniatura,
+  toque → gracia, triste, dormido, dentro del área, movimiento reducido,
+  vista propia en la pantalla) se repiten para cada entrada del registro.
+
+### El elefantito
+- Dominio: `ElephantTrick` (`spray`, `earFlap`, `rearUp`, `trunkWave`; la
+  suave es `trunkWave`).
+- `ElephantViewModel`: paso constante (`gait` = 1, igual de rápido que el
+  zorro), con su propio reloj de pasos (`elephantStride`) y un peso que se
+  funde al parar o seguir, como el conejo: balanceo, trompa, subida del
+  cuerpo y pies que se levantan, sin despegarse del suelo. Postura fundida
+  con `petPoseBlend`: sentado y trompa colgando (triste), tumbado y trompa
+  enroscada (dormido), trompa arriba (rociar, a dos patas, saludo); las
+  orejas y el ponerse a dos patas siguen a su gracia fundidos, de modo que
+  un aviso que la corta no da saltos. `maxLift` = `elephantRearRise`.
+- `ElephantDrawing`: el boceto en sus unidades (200 × 170, del mechón al
+  suelo). La trompa interpola cuatro formas del boceto (abajo, arriba,
+  colgando, enroscada). Las «z» nunca se reflejan.
+- Colores en `ElephantArtColors`. El contorno es #2F3A52, más oscuro que
+  el #5B6A84 del boceto, para que la silueta llegue a 3:1 sobre las nubes
+  de la noche al dormir en modo claro (test de contraste).
+- `ElephantView.landscape` = montañas del zorro hasta la HU-03; la
+  miniatura lo usa también.
+- Textos `themeElephant` y `elephantSemantics` (ES/EN).
+
 
 ## HU-03 — Sabana con charca (NOISY-27)
 Pendiente de diseño.
