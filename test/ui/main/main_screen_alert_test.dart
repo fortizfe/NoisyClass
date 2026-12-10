@@ -160,9 +160,11 @@ void main() {
       await showTheme(tester, BallThemeId.colorBalls);
       expect(find.byType(PlaygroundView), findsOneWidget);
       expect(playground().mood.value, BallMood.calm);
-      while (alert().alertSerial < 2) {
+      // The next alert comes after the 5 s pause: within 10 s of noise.
+      for (var i = 0; i < 100 && alert().alertSerial < 2; i++) {
         await noise(tester, 0.1);
       }
+      expect(alert().alertSerial, 2);
       expect(playground().mood.value, BallMood.angry);
     });
 
