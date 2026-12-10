@@ -343,5 +343,362 @@ Reorganizar la franja expandida (HU-02); cambiar rango, paso o guardado del
 umbral; un globo con el valor al arrastrar.
 
 ## HU-02 — La franja de la pizarra ocupa la mitad (NOISY-36)
-Pendiente de diseño (después de HU-01). Usará `MeterTrack` con la pastilla
-de HU-01 tal cual (barra a todo el ancho, `meterBarExpanded`).
+
+### Resumen
+`MainExpandedLayout` deja de montar la franja: la mueve a un widget nuevo,
+`MeterStrip`, con dos pisos. Arriba, una fila: número, «de 100» con el
+estado debajo, hueco flexible, píldoras de los contadores, separador y los
+tres botones. Abajo, `MeterTrack` (con la pastilla de HU-01) a todo el ancho.
+Una función pura, `StripFit.choose`, decide con anchos medidos cuál de los
+tres recortes toca. `SessionCounter` cambia su modo expandido por la píldora.
+Lo demás se reutiliza tal cual: `NoiseMeter`, `MeterValueText`,
+`MeterCaption`, `MeterStatusLine`, `MeterTrack`, `ControlButton`,
+`LabeledControlButton`, `MicToggleButton`, `FullscreenButton`,
+`SettingsButton`, `SettingsAnchor` y `PlayAreaScrollView`. El compacto no se
+toca.
+
+### Decisión 1 — Recorte en 3 pasos: anchos medidos + `StripFit.choose` (pura)
+El paso 1 (las etiquetas de los contadores se desvanecen) ya lo hace
+`SessionCounter`: su etiqueta es un `Flexible` con `TextOverflow.fade` y el
+número nunca encoge. Basta con que las píldoras vayan en el hueco flexible.
+Para los pasos 2 y 3 hace falta saber si la fila cabe, y eso solo se sabe
+midiendo. Se hace igual que `LabeledControlButton.widthFor` y el
+`SessionCounter` de hoy: `TextPainter` en un `LayoutBuilder`.
+
+`lib/ui/main/widgets/strip_fit.dart`, un `enum` con un método estático puro.
+Solo importa `app_spacing.dart`, que es Dart puro:
+
+```dart
+/// How the expanded meter strip fits its top row (plan 007 HU-02).
+enum StripFit {
+  /// One row, labelled buttons; the counters' labels fade if short of room.
+  labelled,
+  /// One row, icon-only buttons; the counters without labels.
+  iconButtons,
+  /// Number and status on top; counters and buttons in a row below.
+  twoRows;
+
+  /// [available]: the row's width. [lead]: number + gap + widest status.
+  /// [counters]: the pills without labels, with the gap between them.
+  /// [labelledButtons] / [iconButtons]: the buttons with their gaps.
+  static StripFit choose({
+    required double available,
+    required double lead,
+    required double counters,
+    required double labelledButtons,
+    required double iconButtons,
+  });
+}
+```
+
+Regla, con `fixed = lead + AppSpacing.md (hueco mínimo) + counters +
+separatorRoom` y `separatorRoom = 2 * AppSpacing.sm + AppSpacing.stripDividerWidth`:
+- `fixed + labelledButtons <= available` → `labelled`;
+- si no, `fixed + iconButtons <= available` → `iconButtons`;
+- si no → `twoRows`.
+
+Los anchos que lo alimentan los mide `MeterStrip` y **no dependen del
+estado**. Si dependieran, la fila saltaría de paso al pasar el umbral o al
+pulsar un botón, y el botón se movería bajo el dedo:
+- `lead`: el ancho de «100» en `meterValueExpanded` (con la escala limitada al
+  130 %, como `MeterValueText`) + `AppSpacing.sm` + el más ancho de:
+  «de 100», «Nivel de ruido», `xl` (el icono ▲) + «▲ Por encima del umbral» y
+  `lg + xxs` (el icono) + cada texto de `MeterStatusLine` (apagado, pausa,
+  perdido).
+- `counters`: `SessionCounter.pillMinWidth` de avisos, y de estrellas si
+  están activadas, + `AppSpacing.xs` entre ellas. Usa el número real: la
+  franja hace `select` de los dos contadores, que cambian poco.
+- `labelledButtons`: para micrófono y pantalla completa se mide **la más
+  ancha de sus dos etiquetas** («Apagar/Encender micrófono», «Pantalla
+  completa/Salir de pantalla completa»), y además «Ajustes». Todo con
+  `LabeledControlButton.widthFor`, + `xs` entre botones. Sin el botón de
+  pantalla completa si `!canFullscreen` (`select` de
+  `ClassroomModeViewModel`).
+- `iconButtons`: `n * AppSpacing.minTarget + (n - 1) * AppSpacing.xs`.
+
+**Monótono.** En `iconButtons` y `twoRows` los contadores van sin etiqueta,
+aunque con los botones solo con icono les sobre sitio. El orden confirmado
+es «primero se van las etiquetas, luego las de los botones». Si las
+etiquetas volvieran al quitar las de los botones, ese orden se rompería y la
+franja cambiaría dos cosas a la vez al estrechar la ventana.
+
+Cuentas orientativas (ES, 100 %): `lead` ≈ 100 + 12 + 190; contadores sin
+etiqueta ≈ 83 + 8 + 123; botones con etiqueta ≈ 530, solo con icono 160.
+- 1376 (fila de 1296): `labelled`, con las etiquetas enteras.
+- 1000 (920) y 840 (760): `iconButtons`, en una fila. Cumple «840 a 100 %
+  cabe en una fila».
+- 840 al 200 %: `twoRows`.
+- 1376 al 200 %: `iconButtons`.
+Los tests no fijan estas cifras, que dependen de la fuente. Fijan la regla
+(unit) y los invariantes de layout (widget).
+
+Rechazados:
+- `OverflowBar`: hace el paso 3 sin medir, pero no hace el 2 y anula los
+  `Flexible` (el paso 1 dejaría de desvanecerse).
+- `Wrap` para toda la fila: parte por cualquier sitio (un botón suelto abajo)
+  y no conoce el orden de recorte.
+- `RenderBox` propio: ya se descartó en la revisión del PR #31. Con
+  `TextPainter` basta.
+- Medir el estado actual: la fila saltaría de paso al pasar el umbral.
+
+### Decisión 2 — La píldora es el modo expandido de `SessionCounter`, no un envoltorio
+El modo expandido de hoy (etiqueta larga, número de 34, «Reiniciar» con
+etiqueta y su `LayoutBuilder`) desaparece entero. En su lugar, la píldora:
+la misma `Row` del modo compacto (lectura + `ControlButton` ↺ solo con
+icono, tooltip = `resetLabel`), con tres diferencias:
+- fondo `ShapeDecoration(StadiumBorder, color: groupFill)` y relleno inicial
+  `AppSpacing.sm`. El ↺ de 48 cierra la píldora por la derecha; alto 48;
+- número en `AppTypography.counterExpanded` (24 pt), limitado al 130 % como
+  hoy;
+- la etiqueta corta («Avisos», «Estrellas») cuando la hay.
+Un envoltorio por fuera tendría que meter el fondo entre el `Flexible` de la
+lectura y el botón, y duplicar el relleno: no compensa. `SessionCounter` ya
+es dueño de esa fila.
+
+API:
+- `SessionCounter`: `showLabel` → **`pill`** (bool). Ya no hay etiqueta
+  larga ni «Reiniciar» con texto. La etiqueta se muestra si `texts.label !=
+  null`.
+- `static double pillMinWidth(BuildContext context, {required int count,
+  required bool leading})` = `sm` + (`leading` ? `starBadge + xs` : 0) +
+  ancho de `'$count'` en `counterExpanded` (escala limitada) + `minTarget`.
+  Es el ancho de la píldora sin etiqueta. Vive junto al código que la
+  construye, como `LabeledControlButton.widthFor`. Un test comprueba que
+  coincide con el ancho real.
+- `SessionCounterTexts`: se borran `labelLong` y `reset`.
+- `AlertCounter({pill = false, showLabel = true})`: `label:
+  showLabel ? alertCounterLabel : null`.
+- `StarCounter({pill = false, showLabel = true})`: `label: pill &&
+  showLabel ? starCounterLabel : null` (en compacto sigue siendo «★ 2»).
+- La medida de texto que hoy hacen `SessionCounter._widthOf` y
+  `LabeledControlButton.widthFor` pasa a una función compartida,
+  `textWidth(context, text, style, {textScaler})`, en
+  `lib/ui/core/widgets/text_width.dart`. La usan las dos y `MeterStrip`. Es
+  una función de nivel superior, no una clase. Así no hay tres copias del
+  mismo `TextPainter`.
+- `LabeledControlButton`: se borra `semanticLabel`, que solo usaba el
+  «Reiniciar» con etiqueta.
+
+Semántica, foco y anuncios, sin cambios: la lectura dice
+`alertCounterSemantics` / `starCounterSemantics`. Tras confirmar, el foco va
+a la lectura (`_readingFocus`). La estrella nueva la sigue anunciando
+`StarCounter` una vez. Con las estrellas desactivadas, `MeterStrip` no
+monta su píldora ni el `xs` de delante.
+
+### Decisión 3 — `MeterStrip`: estructura y espaciados
+`lib/ui/main/widgets/meter_strip.dart`, `StatelessWidget` con los mismos
+parámetros de la franja que hoy recibe `MainExpandedLayout` (`status`,
+`level`, `onToggleMicrophone`, `threshold`, `alertEnabled`,
+`onThresholdChanged`). `MainExpandedLayout` queda con `PlayAreaScrollView` →
+`SettingsAnchor` → `Padding(screenExpanded, sin abajo)` → `GlassSurface(radio
+panel, padding fromSTEB(md, xs, md, xxs))` → `MeterStrip`, más el área de
+juego y `MicLostBanner`, sin cambios. Se separa porque la franja pasa a ser
+la mitad del fichero, con medidas propias y su test.
+
+```
+MeterStrip
+└ LayoutBuilder → StripFit.choose(...)
+  └ Column(stretch)
+    ├ labelled / iconButtons:
+    │   Row(center)[ lead, Expanded(Padding(start: md, Align(centerEnd, counters))),
+    │                divider, buttons ]
+    │ twoRows:
+    │   lead  (Row: número, sm, Flexible(estado))
+    │   SizedBox(xs)
+    │   Wrap(end, center, spacing xs, runSpacing xs)[ counters…, divider, buttons… ]
+    └ MeterTrack(thickness: meterBarExpanded, …)   ← HU-01, sin cambios
+```
+- `lead` = `NoiseMeter(builder: (value) → Row[MeterValueText(value,
+  meterValueExpanded(alto)), sm, Column(start)[Text(meterOutOf, secundario),
+  value == null ? MeterStatusLine(status) : MeterCaption(over)]])`. Es la
+  misma regla que el compacto: el estado sin nivel sustituye a la leyenda.
+  Desaparecen el `ValueListenableBuilder` + `ExcludeSemantics` propios de
+  hoy. `NoiseMeter` ya da la semántica y excluye lo de dentro. **El nivel solo
+  reconstruye el `builder` de `NoiseMeter` (número y leyenda) y la barra de
+  `MeterTrack`.** El `LayoutBuilder` y las medidas no escuchan el nivel.
+- `counters` = `Row(min)[Flexible(AlertCounter(pill, showLabel: fit ==
+  labelled)), if (stars) ...[xs, Flexible(StarCounter(…))]]`.
+- `divider` = `Padding(horizontal: sm, SizedBox(stripDividerWidth ×
+  stripDividerHeight, ColoredBox(separator)))`, con `ExcludeSemantics`.
+- `buttons` = `Row(min)` con `xs` entre `MicToggleButton`,
+  `FullscreenButton` y `SettingsButton` (`showLabel: fit == labelled`). Con
+  `!canFullscreen`, el botón ya es `SizedBox.shrink`. El hueco `xs` va solo
+  cuando hay botón. En el `Wrap`, el espaciado ya es del `Wrap`.
+
+**Alto a 1376 × 768 (100 %)**, con el número a 56 (pregunta abierta 1):
+`xs` 8 + fila 56 (número 56/56; «de 100» 20 + leyenda 24 = 44; botones y
+píldoras 48) + pista 48 (la diana de la pastilla; barra y pastilla
+centradas) + `xxs` 4 = **116 px ≤ 120**. Hoy son ~200. Con el número a 96:
+156 px, el «como mucho ~150» de una pizarra alta. Entre la fila y la pista no
+hay hueco: los 8 px transparentes de la diana encima de la pastilla ya
+separan.
+
+### Decisión 4 — Orden de foco: el de lectura, sin código
+El HU propone «pastilla, contadores, botones», o el que se justifique como
+el de lectura. Se elige el de **lectura**, la `ReadingOrderTraversalPolicy`
+por defecto, sin `FocusTraversalOrder`. Con la fila arriba y la barra abajo,
+el orden es: ↺ avisos, ↺ estrellas (si están activos), Micrófono, Pantalla
+completa, Ajustes, umbral. Y con dos filas, lo mismo.
+- Es el mismo orden en que el lector de pantalla recorre la franja, por
+  geometría: medidor, contadores, botones, umbral. Teclado y lector coinciden
+  (WCAG 2.4.3, orden con sentido).
+- Coincide con lo que se ve, de arriba abajo y de izquierda a derecha, en los
+  tres pasos del recorte.
+- Rechazado: `OrderedTraversalPolicy` para poner el umbral primero. Es más
+  código y un orden de teclado distinto del del lector, salvo que se añadan
+  también `OrdinalSortKey`.
+- El compacto no cambia: allí el umbral ya está arriba.
+- `main_screen_test` («Tab… umbral, luego micro») usa el tamaño compacto y
+  sigue en verde. Los tests de la pastilla que pulsan Tab hasta enfocarla
+  (`threshold_meter_test`, bucle de 5) necesitan un tope mayor en expandido.
+
+### Tokens (`lib/ui/core/theme/`)
+| Token | Antes | Después | Motivo |
+|---|---|---|---|
+| `AppTypography.meterValueExpanded(alto)` | clamp(alto × 0,12, 88, 176) | clamp(alto × **k**, **56, 96**) | decisión del usuario 56–96; **k pendiente** (pregunta abierta 1): propuesta 0,07 |
+| `AppTypography.counterExpanded` | `largeTitle` 34/41 | **24/28, w700, cifras tabulares** | número de la píldora (HU: 24 pt). Se conserva el nombre: sigue siendo el número del contador en expandido |
+| `AppSpacing.stripDividerWidth` | — | 1 | separador entre contadores y botones (propuesta B) |
+| `AppSpacing.stripDividerHeight` | — | 32 | ídem |
+| `AppColors.separator` (getter) | — | `=> meterTrack` | separador decorativo (sin requisito de contraste), como el getter `thresholdMarker`; sin color nuevo |
+| `AppSpacing.stripControlsMaxShare` | 0,35 | **se borra** | la columna de controles ya no existe |
+| `AppSpacing.meterBarExpanded` | 24 | 24 (se queda) | sigue en uso; el grosor no cambia el alto (la diana de la pastilla mide 48). Pregunta abierta 3 |
+
+Se reutilizan: `groupFill` (fondo de la píldora: es el `rgba(118,118,128,.12)`
+de la propuesta B), `xxs`, `xs`, `sm`, `md`, `minTarget`, `starBadge`,
+`labelSecondary`, `numberMaxTextScale`.
+
+### Textos (l10n, ES / EN)
+| Clave | Antes | Después |
+|---|---|---|
+| `alertCounterResetLabel` | «Reiniciar contador» / «Reset counter» | **«Reiniciar contador de avisos» / «Reset alert counter»** (también en compacto, pregunta abierta 2) |
+| `starCounterResetLabel` | «Reiniciar estrellas» / «Reset stars» | sin cambios |
+| `alertCounterLabel`, `starCounterLabel` | «Avisos», «Estrellas» | sin cambios. `starCounterLabel` pasa a ser la etiqueta corta de la píldora; se actualizan las descripciones `@` |
+| `alertCounterLabelLong` | «Avisos en esta sesión» | **se borra** (sin uso) |
+| `alertCounterReset`, `starCounterReset` | «Reiniciar» | **se borran**: ningún «Reiniciar» se ve como texto |
+| semántica, diálogos, `meterOutOf`, `meterLabel`, `thresholdAbove`, botones | — | sin cambios |
+
+`flutter gen-l10n` después. Las claves borradas no salen en ningún test de
+integración (`find.text('Reset')` de los tests de widget se cambia por el
+tooltip o por la semántica).
+
+### Datos y contratos
+Sin red, sin disco, sin ajustes nuevos, sin cambios en ViewModels. `MeterStrip`
+solo hace `select` de `StarsViewModel.enabled` / `stars`,
+`AlertViewModel.count` y `ClassroomModeViewModel.canFullscreen`.
+
+### Estrategia de tests (Test-First)
+- **Unit** `test/ui/main/strip_fit_test.dart` (nuevo): el límite exacto
+  (`fixed + labelledButtons == available` → `labelled`; 0,5 menos →
+  `iconButtons`), los dos límites siguientes y un test de propiedad: para
+  anchos crecientes el paso nunca empeora (monótono).
+- **Unit** `test/ui/core/theme/app_typography_test.dart` (nuevo):
+  `meterValueExpanded` en 400 → 56, 768 → 56, 1080 → 1080 × k, 1440 → 96,
+  2160 → 96. Mantiene las cifras tabulares.
+- **Widget** `test/ui/alert/alert_counter_test.dart` y
+  `test/ui/stars/star_counter_test.dart` (se reescriben los casos
+  `showLabel: true`):
+  - píldora «Alerts 2» con número de 24 y ↺ solo con icono;
+  - tooltip y semántica «Reset alert counter» / ES «Reiniciar contador de
+    avisos», y «Reset stars»;
+  - desactivado en 0 / sin progreso;
+  - diálogo de siempre → 0 y foco en la lectura;
+  - lectura «Alerts this session: 2»;
+  - `showLabel: false` sin etiqueta;
+  - `pillMinWidth` == ancho real sin etiqueta (0, 7 y 12; 100 % y 200 %;
+    con y sin estrella);
+  - estrella nueva anunciada una vez;
+  - `expectAccessibilityGuidelines` en claro y oscuro.
+- **Widget** `test/ui/main/meter_strip_test.dart` (nuevo, con
+  `pumpMain`), con el tamaño y la escala del texto fijados:
+  - 1376 × 768, 100 %: alto del `GlassSurface` de la franja ≤ 120. Orden de
+    izquierda a derecha: número < «out of 100» < píldoras < separador <
+    botones, todos en la misma fila (sus rectángulos se cortan en vertical).
+    La barra recorre la franja (`MeterBar` a 13,5 + `md` de los bordes del
+    vidrio). Etiquetas «Alerts», «Stars» y «Turn microphone off» visibles;
+  - número: 56 a 768 de alto y 96 a 1440. Con 96, alto ≤ 160. Sin moverse
+    al pasar de «7» a «100» (rectángulo de «out of 100» igual);
+  - 1000 × 768 y 840 × 800, 100 %: una fila, botones solo con icono (sin
+    «Settings» visible; tooltip y semántica «Settings»), sin «Alerts» (paso
+    monótono);
+  - 840 × 800 y 1376 × 768 al 200 %: a 840, dos filas (la píldora de avisos
+    debajo del número); en los dos, ningún par de rectángulos (número,
+    leyenda, píldoras, separador, botones, pastilla) se corta, todos dentro
+    del vidrio, sin excepciones. Las bolas conservan
+    `playAreaMinHeight` (`ensureVisible`);
+  - por encima del umbral: «▲ Above the threshold» debajo de «out of 100».
+    Los rectángulos de los botones no cambian (el paso no depende del
+    estado);
+  - micro apagado: «—», «Microphone off» debajo de «out of 100», sin «Noise
+    level»;
+  - estrellas desactivadas: sin píldora de estrellas, y el separador a
+    `sm` del final de la píldora de avisos;
+  - el panel de Ajustes abierto empieza en el borde inferior de la franja o
+    más abajo;
+  - cambio de alto de la ventana (pantalla completa simulada con
+    `tester.view.physicalSize`): el número se recalcula;
+  - Tab, con contadores > 0: ↺ avisos, ↺ estrellas, micro, pantalla
+    completa, ajustes, umbral;
+  - `expectAccessibilityGuidelines` a 840 y 1376 en claro y oscuro (contraste
+    de la píldora sobre `groupFill`).
+- **Widget**, se actualizan:
+  - `main_screen_test.dart`: «the number is large enough» pasa a ≥ 56 y
+    ≤ 96;
+  - `main_screen_counter_test.dart`: «expanded: in the meter strip» pasa a
+    píldoras;
+  - `threshold_meter_test.dart`: el tope del bucle de Tab en expandido.
+- **integration_test** `integration_test/expanded_strip_test.dart` (nuevo, a
+  1376 × 768). Un recorrido: arrastrar la pastilla (60 → 70, guardado),
+  provocar un aviso, reiniciarlo con el ↺ (por su semántica) y confirmar,
+  y entrar y salir de pantalla completa. Uno nuevo en vez de tocar tres
+  ficheros que corren en compacto.
+
+### Ponytail
+- Se reutilizan: el paso 1 tal cual (`Flexible` + `fade` de
+  `SessionCounter`), `LabeledControlButton.widthFor`, los tres botones con
+  `showLabel`, `NoiseMeter` / `MeterCaption` / `MeterStatusLine` con la misma
+  regla que el compacto, `MeterTrack` de HU-01, `groupFill` y `meterTrack`
+  como colores.
+- Se borran: la rama del «Reiniciar» con etiqueta de `SessionCounter`
+  (`LayoutBuilder`, `_widthOf`), `LabeledControlButton.semanticLabel`,
+  `SessionCounterTexts.labelLong` / `reset`, 3 claves l10n,
+  `stripControlsMaxShare` y el `ValueListenableBuilder` duplicado de la
+  leyenda.
+- Nuevos: `strip_fit.dart` (función pura), `meter_strip.dart` (la franja
+  sale del layout) y `text_width.dart` (una función que sustituye a dos
+  copias).
+- `ponytail:` `StripFit` mide con la fuente y el idioma reales, pero no ve
+  los rellenos internos de los botones si cambian. Techo: si un botón cambia
+  sus rellenos sin cambiar `widthFor`, la fila se desbordaría. Lo detectan
+  los tests de 840 / 1000 / 200 %. La mejora sería medir con un `RenderBox`
+  (rechazado hoy).
+- `ponytail:` solo LTR, como HU-01: en RTL, `Align(centerEnd)` y el `Wrap`
+  ya se reflejan solos; la pastilla no (ver HU-01).
+
+### Fuera de alcance (de la HU)
+El layout compacto (salvo la pastilla de HU-01), ocultar o plegar la
+franja y los textos largos de los contadores para el lector de pantalla.
+
+### Preguntas abiertas (HU-02)
+1. **Tamaño del número: «12 % del alto» choca con «~112 px a 1376 × 768».**
+   Al 12 %, una ventana de 768 de alto da 92 pt, y la franja mide ~152 px
+   (8 + 92 + 48 + 4). La HU pide ≤ 120. Las dos cifras del usuario (≈ 112
+   con 56 pt a 768, ≈ 150 en una pizarra alta con 96) cuadran con un **7 %**:
+   56 hasta 800 de alto, 75,6 a 1080, 96 desde 1372. **Propuesta: k = 0,07**,
+   con clamp 56–96. Si se queda el 12 %, hay que aceptar ~152 px a 1376 × 768
+   y cambiar el test de ≤ 120. Bloquea las cifras de T02.1 y T02.6; el resto
+   no cambia.
+2. **Nombre del ↺ de avisos también en compacto.** La HU pide «Reiniciar
+   contador de avisos» / «Reset alert counter» en la píldora. El compacto usa
+   la misma clave (`alertCounterResetLabel`), así que su tooltip también
+   cambiaría (hoy «Reiniciar contador»). **Por defecto: se cambia la clave
+   en los dos layouts.** Es un solo nombre, más claro junto a «Reiniciar
+   estrellas». La alternativa es una clave solo para expandido.
+3. **Grosor de la barra en expandido.** La propuesta B dibuja 12 px; hoy son
+   24 (`meterBarExpanded`) y la HU no lo dice. **Por defecto: 24, como
+   hoy.** No cambia el alto de la franja (la fila de la pista mide 48 por la
+   diana) y se ve mejor desde el fondo. Si se quiere la de la propuesta, se
+   usa `meterBarCompact` (14) y se borra `meterBarExpanded`.
+4. **El separador de 1 px contradice `specs/001-noisyclass-v1/design.md`
+   §2.4** («sin separadores de 1 px: se separa con espacio»). La HU y la
+   propuesta B lo piden. **Por defecto: se hace y §2.4 anota la excepción.**
+   La alternativa es un hueco `xl` sin línea.
