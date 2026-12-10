@@ -92,11 +92,11 @@ verse en rojo primero.
   T02.1, T02.2, `test/ui/fox|bunny|elephant/`, `test/ui/pet/` y
   «asleep, back on screen with reduced motion» (`fox_view_test.dart`) sin
   tocarlos.
-- [ ] **T02.4 Gates** (`qa-agent`): `dart format`, `flutter analyze`,
+- [x] **T02.4 Gates** (`qa-agent`): `dart format`, `flutter analyze`,
   cobertura ≥ 80 %, CI (test, integration, build × 6); `integration_test/fox_theme_test.dart`
   y `pet_performance_test.dart` sin regresión (no se añade integración:
   ver plan, Estrategia de tests de la HU-02).
-- [ ] **T02.5 Docs** (`docs-agent`): marcar estas tareas y anotar en la
+- [x] **T02.5 Docs** (`docs-agent`): marcar estas tareas y anotar en la
   Decisión 5 cualquier desvío de la implementación. Ningún otro spec
   describe el `show()` de las mascotas; README sin cambios (arreglo sin
   funcionalidad nueva; la guía de docentes aún no existe).
