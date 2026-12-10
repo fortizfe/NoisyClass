@@ -12,10 +12,10 @@ import 'package:noisyclass/ui/playground/widgets/ball_pointer_layer.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_painter.dart';
 
 /// The play area: fills the space it is given with bouncing balls. Owns
-/// the ticker, which runs only while the view model is awake; frames
-/// repaint the painter without rebuilding widgets. A new theme fades the
-/// balls out and back in (HU-08). For screen readers it is one decorative
-/// node (the meter gives the level).
+/// the ticker, which runs only while the view model is awake; frames (and
+/// changes of mood) repaint the painter without rebuilding widgets. A new
+/// theme fades the balls out and back in (HU-08). For screen readers it is
+/// one decorative node (the meter gives the level).
 class PlaygroundView extends StatefulWidget {
   const new({required this.viewModel, super.key});
 
@@ -54,6 +54,9 @@ class _PlaygroundViewState extends State<PlaygroundView>
   void initState() {
     super.initState();
     _shown = widget.viewModel.skin;
+    // Coming on screen (also after a pet): calm, whatever alerts the balls
+    // never showed (plan 006).
+    widget.viewModel.show();
     _listen(widget.viewModel);
     _syncTicker();
   }
@@ -167,7 +170,12 @@ class _PlaygroundViewState extends State<PlaygroundView>
                       rolls: _shown.profile.rolls,
                       mood: viewModel.mood,
                       shake: viewModel.shake,
-                      repaint: viewModel.frame,
+                      // A new mood paints without waking the ticker: the
+                      // balls may calm down while asleep (plan 006).
+                      repaint: Listenable.merge([
+                        viewModel.frame,
+                        viewModel.mood,
+                      ]),
                     ),
                   ),
                 ),

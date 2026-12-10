@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
@@ -95,6 +96,14 @@ void main() {
               )
               .painter!
           as PlaygroundPainter;
+
+  /// What the alert says after 1 s under the threshold (plan 006).
+  void calmDown() => playground().updateMood(
+    1,
+    over: false,
+    alertEnabled: true,
+    listening: true,
+  );
 
   Rect playArea(WidgetTester tester) =>
       tester.getRect(find.byType(PlaygroundView));
@@ -256,10 +265,52 @@ void main() {
       expect(playground().shake.value, isNot(0));
       expect(tester.takeException(), isNull);
 
-      // Back to calm and at rest once the message is gone.
+      // At rest and still angry (plan 006: no frames while angry); back to
+      // calm once the alert says the noise is over.
       await tester.pumpAndSettle();
-      expect(playground().mood.value, BallMood.calm);
+      expect(playground().mood.value, BallMood.angry);
       expect(tester.binding.hasScheduledFrame, isFalse);
+      calmDown();
+      await tester.pump();
+      expect(painter(tester).mood.value, BallMood.calm);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('asleep and angry: calming down paints once, the ticker '
+        'stays stopped (plan 006)', (tester) async {
+      await pumpMain(tester);
+      playground().react();
+      await tester.pumpAndSettle();
+      expect(playground().isAwake, isFalse);
+      expect(playground().mood.value, BallMood.angry);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      final frames = playground().frame.value;
+      final render = tester.renderObject<RenderCustomPaint>(
+        find.descendant(
+          of: find.byType(PlaygroundView),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+
+      calmDown();
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      expect(render.debugNeedsPaint, isTrue);
+      await tester.pump();
+      expect(render.debugNeedsPaint, isFalse);
+      expect(painter(tester).mood.value, BallMood.calm);
+      expect(playground().frame.value, frames);
+      expect(playground().isAwake, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('angry balls come on screen calm (show(), plan 006)', (
+      tester,
+    ) async {
+      playground().react();
+      expect(playground().mood.value, BallMood.angry);
+      await pumpMain(tester);
+      expect(playground().mood.value, BallMood.calm);
+      expect(playground().shake.value, 0);
     });
 
     testWidgets('reduced motion from the system: angry look, no shake', (
@@ -385,11 +436,15 @@ void main() {
           expect(playground().shake.value, isNot(0));
           expect(painter(tester).atlas.skin, same(skin));
           expect(painter(tester).rolls, skin.profile.rolls);
-          // Calm again once the message (2 s) is gone.
+          // Still angry once the message (2 s) is gone; calm again when
+          // the alert says the noise is over (plan 006).
           for (var i = 0; i < 130; i++) {
             await tester.pump(const Duration(milliseconds: 16));
           }
-          expect(playground().mood.value, BallMood.calm);
+          expect(playground().mood.value, BallMood.angry);
+          calmDown();
+          await tester.pump();
+          expect(painter(tester).mood.value, BallMood.calm);
           expect(tester.takeException(), isNull);
         });
       }
