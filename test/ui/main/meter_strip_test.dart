@@ -14,6 +14,7 @@ import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
+import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
@@ -21,6 +22,7 @@ import 'package:noisyclass/ui/main/widgets/meter_caption.dart';
 import 'package:noisyclass/ui/main/widgets/meter_strip.dart';
 import 'package:noisyclass/ui/main/widgets/meter_value_text.dart';
 import 'package:noisyclass/ui/main/widgets/mic_toggle_button.dart';
+import 'package:noisyclass/ui/main/widgets/strip_fit.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_pill.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_slider.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -529,6 +531,110 @@ void main() {
       rect(tester, find.byType(SettingsPanel)).top,
       greaterThanOrEqualTo(rect(tester, glass()).bottom),
     );
+  });
+
+  /// Frames for the dialog to come and go (the balls may never settle).
+  Future<void> frames(WidgetTester tester) async {
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+  }
+
+  /// The cut the strip shows now.
+  StripFit stepOf(WidgetTester tester) {
+    if (rect(tester, find.byType(AlertCounter)).top >=
+        rect(tester, number()).bottom) {
+      return StripFit.twoRows;
+    }
+    return find.byType(LabeledControlButton).evaluate().isNotEmpty
+        ? StripFit.labelled
+        : StripFit.iconButtons;
+  }
+
+  /// The edge between [better] and the next cut at [textScale], searched
+  /// from 840 to 2000 px: the narrowest width that still takes [better].
+  Future<double> edgeOf(
+    WidgetTester tester,
+    StripFit better, {
+    double textScale = 1,
+  }) async {
+    for (var width = 840.0; width <= 2000; width++) {
+      tester.view.physicalSize = Size(width, 768);
+      await tester.pump();
+      if (stepOf(tester).index <= better.index) return width;
+    }
+    fail('No $better up to 2000 px');
+  }
+
+  testWidgets('a counter growing from 9 to 10 never changes the cut at its '
+      'edge width: no button moves (PR #32 review)', (tester) async {
+    await pumpMain(tester);
+    while (alert().count < 9) {
+      await shout(tester);
+    }
+    await calm(tester, 0.3);
+    final edge = await edgeOf(tester, StripFit.labelled);
+    expect(stepOf(tester), StripFit.labelled);
+    final settingsButton = rect(tester, find.byType(SettingsButton));
+    await shout(tester);
+    await calm(tester, 0.3);
+    expect(alert().count, 10);
+    expect(stepOf(tester), StripFit.labelled, reason: 'at $edge px');
+    expect(rect(tester, find.byType(SettingsButton)), settingsButton);
+  });
+
+  testWidgets('a reset from 10 at the edge of two rows keeps the cut and '
+      'leaves the focus on the reading (PR #32 review)', (tester) async {
+    await pumpMain(tester, textScale: 2);
+    while (alert().count < 10) {
+      await shout(tester);
+    }
+    await calm(tester, 0.3);
+    // The widest window that still takes two rows with 10 alerts.
+    final edge = await edgeOf(tester, StripFit.iconButtons, textScale: 2);
+    tester.view.physicalSize = Size(edge - 1, 768);
+    await tester.pump();
+    expect(stepOf(tester), StripFit.twoRows);
+
+    await tester.ensureVisible(findTooltip('Reset alert counter'));
+    await frames(tester);
+    await tester.tap(findTooltip('Reset alert counter'));
+    await frames(tester);
+    await tester.tap(find.text('Reset'));
+    await frames(tester);
+    expect(alert().count, 0);
+    expect(stepOf(tester), StripFit.twoRows, reason: 'at ${edge - 1} px');
+    final reading = find
+        .ancestor(
+          of: find.bySemanticsLabel('Alerts this session: 0'),
+          matching: find.byType(Focus),
+        )
+        .first;
+    final focused = FocusManager.instance.primaryFocus?.context;
+    expect(focused, isNotNull);
+    var inside = identical(focused, tester.element(reading));
+    focused!.visitAncestorElements((element) {
+      inside = inside || identical(element, tester.element(reading));
+      return !inside;
+    });
+    expect(inside, isTrue);
+  });
+
+  testWidgets('labelled, the microphone button is as wide as its longer '
+      'label: turning it off or on moves nothing (PR #32 review)', (
+    tester,
+  ) async {
+    await pumpMain(tester, locale: const Locale('es'));
+    expect(stepOf(tester), StripFit.labelled);
+    final mic = rect(tester, find.byType(MicToggleButton));
+    final pill = rect(tester, find.byType(AlertCounter));
+    final line = rect(tester, divider());
+    await tester.tap(find.byType(MicToggleButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Encender micrófono'), findsOneWidget);
+    expect(rect(tester, find.byType(MicToggleButton)), mic);
+    expect(rect(tester, divider()), line);
+    expect(rect(tester, find.byType(AlertCounter)), pill);
   });
 
   testWidgets('Tab follows the reading order: ↺ alerts, ↺ stars, '
