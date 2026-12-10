@@ -359,12 +359,13 @@ void main() {
         tester,
       ) async {
         await pumpMain(tester, size: size);
-        final away = Offset(valueX(tester, 5), bar(tester).center.dy);
+        // At 60 the text is left of the mark: the bar right of the pill.
+        final away = Offset(valueX(tester, 95), bar(tester).center.dy);
         expect(tester.getRect(pill()).contains(away), isFalse);
         await tester.tapAt(away);
         await tester.pumpAndSettle();
         expect(settings.settings.threshold, 60);
-        await tester.dragFrom(away, Offset(bar(tester).width * 0.2, 0));
+        await tester.dragFrom(away, Offset(-bar(tester).width * 0.2, 0));
         await tester.pumpAndSettle();
         expect(settings.settings.threshold, 60);
       });
