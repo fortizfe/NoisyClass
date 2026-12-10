@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
@@ -131,6 +132,9 @@ class _ThresholdSliderState extends State<ThresholdSlider> {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     excludeFromSemantics: true,
+                    // Count from the touch, not from where the drag won the
+                    // arena: the pill never trails the finger by the slop.
+                    dragStartBehavior: DragStartBehavior.down,
                     onHorizontalDragStart: _onDragStart,
                     onHorizontalDragUpdate: (details) =>
                         _onDragUpdate(details, barWidth),
