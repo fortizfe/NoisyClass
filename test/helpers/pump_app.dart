@@ -166,11 +166,19 @@ Future<void> pumpApp(
       StarsViewModel(listening: listening, alert: alerts, settings: repository);
   if (stars == null) addTearDown(starsModel.dispose);
   // The pets made here are disposed here; the given ones, by their tests.
+  // One tear-down for all, registered now: it runs after the tree is
+  // unmounted below, even for a pet first shown late in the test.
+  final madePets = <PetViewModel<Object>>[];
+  addTearDown(() {
+    for (final model in madePets) {
+      model.dispose();
+    }
+  });
   final petModels = PetModels(
     create: (pet) {
       if (pets[pet.id] case final model?) return model;
       final model = petViewModel(pet, listening, alerts, repository);
-      addTearDown(model.dispose);
+      madePets.add(model);
       return model;
     },
   );
@@ -207,6 +215,11 @@ Future<void> pumpApp(
       ),
     ),
   );
+  // Tear-downs run last-registered first: the tree goes before any view
+  // model above or in the test's tearDown is disposed. A failed test
+  // leaves its tree mounted, and its tickers would otherwise run once more
+  // over disposed view models when the next test starts.
+  addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
 }
 
 /// The four built-in accessibility guidelines every screen must meet.
