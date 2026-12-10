@@ -5,7 +5,7 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
 «Impl.» y se ve en rojo primero.
 
 ## HU-01 — El umbral es una pastilla que se arrastra sobre la barra (NOISY-35)
-- [ ] **T01.1 Tests** (`flutter-agent`, unit)
+- [x] **T01.1 Tests** (`flutter-agent`, unit)
   `test/ui/main/threshold_geometry_test.dart`: casos fijos de la Decisión 2
   (barra 300, `anchor` 9,5, pastilla 100: 0 → izquierda −9,5; 50 → 140,5;
   51 sin anterior → texto a la izquierda, 62,5; 100 → 209,5);
@@ -16,12 +16,12 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
   `maxPillWidth ≥ 47 % de la barra + anchor`); `valueAfterDrag` (+60 px en
   300 → +20, redondeo, tope 0 y 100, barra de ancho 0 → `start`). Rojo: el
   fichero no compila.
-- [ ] **T01.2 Impl.** (`flutter-agent`)
+- [x] **T01.2 Impl.** (`flutter-agent`)
   `lib/ui/main/widgets/threshold_geometry.dart`: `abstract final class
   ThresholdGeometry` (`markX`, `textOnRight`, `maxPillWidth`, `pillLeft`,
   `valueAfterDrag`), sin Flutter. `GestureTokens.thresholdFlipBand` = 3 en
   `lib/ui/core/theme/gesture_tokens.dart` (y el comentario de la clase).
-- [ ] **T01.3 Tests** (`flutter-agent`, widget)
+- [x] **T01.3 Tests** (`flutter-agent`, widget)
   `test/ui/main/threshold_meter_test.dart`: reescribir los tests de la marca
   según «Estrategia de tests» de `plan.md`, en compacto y expandido:
   - raya en el valor exacto en 0, 1, 50, 99 y 100; texto a la derecha en
@@ -43,7 +43,7 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
   Quitar el import de `ThresholdMarkerShape`; buscar la pastilla con
   `find.byType(ThresholdPill)`. Rojo: `ThresholdPill` no existe y las
   posiciones no cuadran.
-- [ ] **T01.4 Impl.** (`flutter-agent`)
+- [x] **T01.4 Impl.** (`flutter-agent`)
   - Tokens: `AppSpacing.thresholdPillHeight` (32), `thresholdMarkWidth` (3),
     `thresholdMarkHeight` (16); borrar `thresholdMarkerWidth`;
     `AppTypography.thresholdPill`. Comentarios de los tokens del umbral en
@@ -73,20 +73,22 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
     lib/ui/main/widgets/threshold_focus_shape.dart`.
   - `lib/l10n/app_en.arb`: descripciones de `@thresholdLabel` y
     `@thresholdAlertOff`; `flutter gen-l10n`.
-- [ ] **T01.5 Tests** (`flutter-agent`, widget)
+- [x] **T01.5 Tests** (`flutter-agent`, widget)
   `test/ui/settings/settings_panel_test.dart`: el test del umbral del panel
   y del medidor arrastra desde `tester.getCenter(find.byType(ThresholdPill))`
   (sin `ThresholdSlider.inset`). Comprobar que `main_screen_test.dart`
   (orden de Tab) sigue en verde sin tocarlo.
-- [ ] **T01.6 integration_test** (`qa-agent`)
+- [x] **T01.6 integration_test** (`qa-agent`)
   `integration_test/threshold_alert_test.dart` sin cambios en verde
   (`find.text(thresholdLabel(60))`, ajuste por semántica). Si falla, es un
   fallo de T01.4.
-- [ ] **T01.7 Docs** (`docs-agent`): README, en funcionalidades y en la guía
+- [x] **T01.7 Docs** (`docs-agent`): README, en funcionalidades y en la guía
   de docentes: el umbral es una pastilla «Umbral 60» que se arrastra sobre
   la barra, con la raya en el valor; con el aviso desactivado se ve atenuada
   y se puede seguir moviendo. (`specs/001-noisyclass-v1/design.md` §4.2–4.3
-  ya está actualizado en este plan.)
+  ya está actualizado en este plan.) El README no tiene secciones de
+  funcionalidades ni de guía de docentes: va en una sección propia, «The
+  threshold (plan 007, HU-01)».
 - [ ] **T01.8 Gates** (`qa-agent`): `dart format`, `flutter analyze`,
   cobertura ≥ 80 %, CI (test, integration, build × 6). Revisión a ojo en
   compacto (390) y expandido (1376), en claro y oscuro, con el umbral en 0,
