@@ -344,6 +344,20 @@ void main() {
     });
   });
 
+  testWidgets('the level rebuilds only the number, its caption and the '
+      'bar: never the row, its measures or the pills', (tester) async {
+    await pumpMain(tester);
+    final pill = tester.widget(find.byType(AlertCounter));
+    final button = tester.widget(find.byType(SettingsButton));
+    await makeNoise(tester);
+    expect(listening().level.value.round(), greaterThan(0));
+    expect(identical(tester.widget(find.byType(AlertCounter)), pill), isTrue);
+    expect(
+      identical(tester.widget(find.byType(SettingsButton)), button),
+      isTrue,
+    );
+  });
+
   group('the number: 7 % of the window height, 56 to 96', () {
     testWidgets('56 at 768 high', (tester) async {
       await pumpMain(tester);
