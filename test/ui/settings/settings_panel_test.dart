@@ -19,6 +19,7 @@ import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
+import 'package:noisyclass/ui/main/widgets/threshold_pill.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_slider.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
@@ -382,15 +383,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(meterValue(), 61);
 
-    // On the meter: drag the marker, then open the panel again.
-    // The marker moves by its thumb only (HU-03): start the drag on it.
-    final track = tester.getRect(meter);
-    const inset = ThresholdSlider.inset;
-    final marker = Offset(
-      track.left + inset + (track.width - 2 * inset) * meterValue() / 100,
-      track.center.dy,
+    // On the meter: drag the pill, then open the panel again.
+    // Only the pill moves the threshold (plan 007 HU-01): grab it.
+    await tester.dragFrom(
+      tester.getCenter(find.byType(ThresholdPill)),
+      const Offset(-200, 0),
     );
-    await tester.dragFrom(marker, const Offset(-200, 0));
     await tester.pumpAndSettle();
     final dragged = meterValue();
     expect(dragged, lessThan(61));
