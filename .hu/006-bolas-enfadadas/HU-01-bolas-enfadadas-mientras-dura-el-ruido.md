@@ -78,7 +78,7 @@ refleja el ruido del aula de verdad.
   **entonces** las bolas se comportan igual.
 
 ## Dependencias
-Bloqueada por: — · Bloquea a: —
+Bloqueada por: — · Bloquea a: HU-02 (NOISY-33)
 
 ## Decisiones confirmadas
 - El enfado empieza cuando salta el aviso. — fuente: usuario (2026-12-10)

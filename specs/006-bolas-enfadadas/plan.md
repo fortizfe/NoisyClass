@@ -193,3 +193,146 @@ Sin red, sin disco, sin ajustes nuevos. Contrato interno nuevo:
 ### Fuera de alcance (de la HU)
 Dibujos nuevos (cejas en Ojos), cambios de mascotas/mensaje/sonido/detector,
 enfado antes del aviso o con duración mínima.
+
+## HU-02 — La mascota sigue triste al cambiar de layout (NOISY-33)
+
+### Resumen
+`PetView` llama a `PetViewModel.show()` la primera vez que se monta. Cruzar
+el breakpoint de 840 cambia `MainCompactLayout` ↔ `MainExpandedLayout`
+(tipos distintos) y vuelve a montar el área de juego entera, así que
+`show()` se repite: `_sadness.reset()`, `_shakeElapsed = null`,
+`resetPosture()` y `_sky.settle(...)`. Las cuatro cosas son de **aparecer**;
+ninguna debe ocurrir al **cambiar de layout**. No hay nada que separar dentro
+de `show()`: lo que hay que distinguir es si la mascota ya estaba en
+pantalla cuando se monta otra vista suya.
+
+### Decisión 5 — El VM cuenta sus vistas: solo la primera lo hace aparecer
+- `PetViewModel` guarda `int _views = 0`:
+  ```dart
+  /// A view of the pet was mounted. Only the first one brings it on screen
+  /// (forgets the alerts it never showed, no shake, happy posture, the sky
+  /// where it leads); another one mounted while it is still shown (the
+  /// layout crossed the breakpoint, plan 006 HU-02) leaves it as it is.
+  void show() {
+    if (_views++ > 0) return;
+    // …the four resets of today, unchanged
+  }
+
+  /// A view of the pet went away (it calls this from its dispose).
+  void hide() {
+    assert(_views > 0, 'hide() without show()');
+    _views--;
+  }
+  ```
+- `PetView`: `dispose()` llama a `widget.viewModel.hide()` antes de
+  `super.dispose()`. `didChangeDependencies` no cambia: sigue poniendo
+  `reducedMotion` **antes** de `show()` (el cielo se asienta con el
+  movimiento reducido de ahora, test del PR #16) y sigue con su `_shown`
+  (una llamada por vista).
+- Por qué funciona al cruzar el breakpoint: al cambiar el tipo del layout,
+  `Element.updateChild` desactiva el subárbol viejo y monta el nuevo en el
+  mismo build; los `State` desactivados se desechan al final del frame
+  (`BuildOwner.finalizeTree`). La vista nueva hace `show()` (1 → 2, nada) y
+  después la vieja hace `hide()` (2 → 1). Sin frames intermedios: un solo
+  ticker avanza la mascota en cada frame, como ahora.
+- Cada caso de la HU:
+  | Caso | Vistas | Resultado |
+  |---|---|---|
+  | Arranque con un tema de mascota | VM nuevo, 0 → 1 | aparece (como ahora) |
+  | Bolas → mascota | la vista vieja de esa mascota ya se desechó, 0 → 1 | aparece: olvida los avisos que no vio |
+  | Mascota A → mascota B | VM distinto (`PetModels`), el de B 0 → 1 | B sale contenta; A hace `hide()` al acabar su fundido |
+  | Cruzar el breakpoint (también modo aula) | 1 → 2 → 1 | nada se reinicia: triste, temblor, postura y cielo intactos |
+  | Volver a A durante el fundido de salida de A (< `themeSwapOut`) | A aún montada, 1 → 2 | sigue como estaba: no llegó a salir de pantalla |
+- Movimiento reducido al cruzar: `didChangeDependencies` vuelve a poner
+  `reducedMotion` (si es `true`, ya no había temblor); la tristeza sigue.
+- Lectores de pantalla: `PetView` sigue siendo un nodo decorativo con la
+  misma etiqueta; remontarse no anuncia nada (sin cambios de `Semantics`).
+- Rechazados:
+  - **El patrón de las bolas** (calmar en `_onSettings` al cambiar de tema).
+    Las mascotas no encajan: (1) el VM de una mascota se crea perezosamente
+    en el build *después* del cambio de tema (`PetModels.of`), así que su
+    `_onSettings` nunca ve su primera aparición, ni el arranque: seguiría
+    haciendo falta `show()` al montar, dos caminos para una regla; (2)
+    `_sky.settle` necesita el movimiento reducido del sistema, que solo da
+    el `BuildContext` (`isReducedMotion`); desde los ajustes se asentaría con
+    el valor viejo (rompe «asleep, back on screen with reduced motion» del
+    PR #16); (3) cada VM tendría que conocer su `BallThemeId` y escuchar
+    `SettingsRepository`: parámetro nuevo en `PetModelFactory`, en los
+    constructores de zorro, conejo y elefante y en sus tests.
+  - Separar `show()` en «montar» y «aparecer»: las cuatro cosas de `show()`
+    son de aparecer; el problema es saber *cuándo* se aparece, no *qué*.
+  - `GlobalKey` en el área de juego para no remontarla: mismo motivo que en
+    la HU-01 (Decisión 3), y además movería `AlertOverlay` y el aviso de
+    micrófono con ella.
+  - Que `MainScreen` recuerde el tema anterior y llame a `show()`: efectos
+    en `build`, `MainScreen` pasaría a saber de la regla de las mascotas.
+
+### Ficheros
+| Fichero | Cambio |
+|---|---|
+| `lib/ui/pet/view_models/pet_view_model.dart` | `_views`, `show()` solo con la primera vista, `hide()`; comentarios de `show()` y de la clase |
+| `lib/ui/pet/widgets/pet_view.dart` | `dispose()` → `viewModel.hide()`; comentario en `didChangeDependencies` |
+
+Ningún fichero nuevo, ni constructores nuevos, ni tokens, ni textos ARB, ni
+plataformas. `PetModels`, `Pets`, `MainScreen` y los VMs de cada mascota no
+cambian.
+
+### Datos y contratos
+Sin red, sin disco, sin ajustes nuevos. Contrato interno: `PetViewModel.hide()`
+(nuevo) y `show()` (mismo nombre; ahora idempotente mientras haya una vista).
+
+### Estrategia de tests (Test-First, tiempo inyectado)
+- **Widget pantalla** `test/ui/main/main_screen_alert_test.dart`, con los
+  helpers `shout`/`noise` y el tema de cada mascota (`Pets.all`), VM leído
+  de `PetModels` del árbol (como `integration_test/fox_theme_test.dart`):
+  - de 600 a 1000 px y de 1000 a 600 con la mascota triste y ruido →
+    `activity == PetActivity.sad` y el cielo `weight(SkyMood.sad) == 1`
+    tras cruzar; luego 1,5 s de silencio → `walking` (la regla de siempre).
+    **Rojo hoy.**
+  - mismo cruce con movimiento reducido (`pumpApp(disableAnimations:
+    true)`) → sigue triste, sin temblor. Rojo hoy.
+  - bolas con aviso y ruido → mascota → contenta y triste con el siguiente
+    aviso; zorro triste → conejo → conejo contento. Verdes hoy y después
+    (guardan el «aparecer»).
+- **Unit VM, reglas compartidas** `test/ui/pet/pets_test.dart` (grupo «its
+  view model», para cada mascota): triste → `show()` de una segunda vista →
+  sigue triste y el cielo no se asienta de nuevo; `hide()` de la vieja →
+  sigue triste; `hide()` de todas y `show()` → contenta y cielo asentado.
+  Rojo hoy (el segundo `show()` reinicia).
+- **Unit VM, temblor y postura** `test/ui/fox/fox_view_model_test.dart`:
+  aviso → `pose.shake != 0` → `show()` de una segunda vista dentro del
+  temblor → `pose.shake` sigue distinto de 0 y `pose.sit` (sentado por
+  triste) no vuelve a 0. Rojo hoy.
+- **Widget** `test/ui/fox/fox_view_test.dart`: el test «asleep, back on
+  screen with reduced motion» (PR #16) sigue en verde sin cambios (guarda
+  el orden `reducedMotion` → `show()`).
+- **Existentes**: los `..show()` de `fox|bunny|elephant_view_model_test.dart`
+  son la primera vista de un VM nuevo → mismo comportamiento, sin cambios.
+  `test/ui/fox|bunny|elephant/*_view_test.dart` y `pets_test.dart`, en verde.
+- **integration_test**: no se añade. El remontaje lo hace el framework y el
+  widget test ya pasa por `MainScreen` real cruzando el breakpoint; el modo
+  aula a pantalla completa es el mismo cambio de layout (ancho ≥ 840).
+  `fox_theme_test.dart` sigue en verde.
+
+### Ponytail
+- Dos ficheros, cero parámetros nuevos; un contador en vez de un listener
+  de ajustes por mascota.
+- `ponytail:` el contador confía en el orden de Flutter (montar la vista
+  nueva antes de desechar la vieja en el mismo frame). Techo: si algún día
+  la vista se moviera con una `GlobalKey` (reparenting), `show()` no se
+  repetiría y el contador seguiría bien; si se desechara la vieja en un
+  frame anterior a montar la nueva, la mascota volvería a aparecer
+  contenta. Lo cubre el widget test del cruce 600 ↔ 1000. Mejora si
+  falla: dar a la vista de la mascota una `GlobalKey` estable entre los dos
+  layouts (reparenting: una sola vista, sin contador) o diferir el
+  `hide()` al final del frame (`addPostFrameCallback`).
+- `ponytail:` durante el fundido de un cambio de tema, dos vistas de la
+  misma mascota (volver a ella en < `themeSwapOut`) avanzan el mismo VM:
+  comportamiento previo, fuera de alcance. Mejora si se nota (la mascota
+  va el doble de rápido ese instante): que solo la vista que entra avance
+  el VM, p. ej. parando el ticker de la vista que sale en el
+  `AnimatedSwitcher`.
+
+### Fuera de alcance (de la HU)
+Heredar la tristeza entre mascotas; que los avisos dejen de empujar a las
+bolas ocultas; cambios de dibujo, del aviso o de `AlertUpset`.
