@@ -27,6 +27,10 @@ import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 /// Sad from an alert until the level has been under the threshold for a
 /// second; asleep while not listening; an alert also shakes the area, as
 /// in the themes of balls (not with reduced motion).
+///
+/// It counts the views that show it ([show], [hide]): only the first one
+/// brings it on screen. Crossing the layout breakpoint mounts a new view
+/// before the old one goes, and leaves the pet as it was (plan 006, HU-02).
 abstract class PetViewModel<T extends Object> {
   new({
     required this._listening,
@@ -63,6 +67,9 @@ abstract class PetViewModel<T extends Object> {
   final ValueNotifier<int> _nightFrame = ValueNotifier<int>(0);
 
   int _seenAlert = 0;
+
+  /// The views mounted now ([show] minus [hide]).
+  int _views = 0;
   bool _reducedMotion = false;
   double _width = 0;
   double _height = 0;
@@ -139,15 +146,25 @@ abstract class PetViewModel<T extends Object> {
     if (value) _shakeElapsed = null;
   }
 
-  /// The pet comes on screen (its theme was chosen, or the main screen
-  /// opened). It only advances while shown, so whatever alerts fired while
-  /// another theme was on screen are forgotten: no crying, no shake, its
-  /// posture back to happy.
+  /// A view of the pet was mounted. Only the first one brings it on screen
+  /// (its theme was chosen, or the main screen opened): it only advances
+  /// while shown, so whatever alerts fired while another theme was on
+  /// screen are forgotten: no crying, no shake, its posture back to happy,
+  /// the sky where it leads. Another view mounted while it is still shown
+  /// (the layout crossed the breakpoint, plan 006 HU-02) leaves it as it
+  /// is.
   void show() {
+    if (_views++ > 0) return;
     _sadness.reset();
     _shakeElapsed = null;
     resetPosture();
     _sky.settle(activity: _brain.activity, animated: _animated);
+  }
+
+  /// A view of the pet went away (it calls this from its dispose).
+  void hide() {
+    assert(_views > 0, 'hide() without show()');
+    _views--;
   }
 
   /// The play area is [width] × [height] logical px.

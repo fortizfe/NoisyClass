@@ -61,7 +61,9 @@ class _PetViewState extends State<PetView> with SingleTickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Reduced motion first: coming on screen, the sky settles where the
-    // pet and the current settings lead (plan 002, HU-04).
+    // pet and the current settings lead (plan 002, HU-04). Once per view;
+    // the view model only resets the pet for the first view it has, not
+    // for the one of the other layout (plan 006, HU-02).
     widget.viewModel.reducedMotion = isReducedMotion(context);
     if (!_shown) {
       _shown = true;
@@ -79,6 +81,7 @@ class _PetViewState extends State<PetView> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _ticker.dispose();
+    widget.viewModel.hide();
     super.dispose();
   }
 

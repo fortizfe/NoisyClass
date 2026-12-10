@@ -71,7 +71,7 @@ Diseño: `plan.md` (Decisión 5) y `design.md` §6. Un PR (NOISY-33),
 revisión de `reviewer-agent`. Cada «Tests» va antes de su «Impl.» y debe
 verse en rojo primero.
 
-- [ ] **T02.1 Tests** (`flutter-agent`) `test/ui/main/main_screen_alert_test.dart`,
+- [x] **T02.1 Tests** (`flutter-agent`) `test/ui/main/main_screen_alert_test.dart`,
   para cada mascota de `Pets.all` (VM desde `PetModels` del árbol): triste
   con ruido, de 600 a 1000 px y de 1000 a 600 → sigue `PetActivity.sad` y el
   sol triste (`SkyMood.sad` = 1); 1,5 s de silencio → `walking`. Mismo
@@ -79,13 +79,13 @@ verse en rojo primero.
   sigue triste. **Rojo.** Además (verdes
   antes y después): bolas con aviso y ruido → mascota → contenta, triste con
   el siguiente aviso; zorro triste → conejo → conejo contento.
-- [ ] **T02.2 Tests** (`flutter-agent`) `test/ui/pet/pets_test.dart`, grupo
+- [x] **T02.2 Tests** (`flutter-agent`) `test/ui/pet/pets_test.dart`, grupo
   «its view model» (todas las mascotas): triste → segundo `show()` → sigue
   triste, cielo sin reasentar; `hide()` de la primera → sigue triste;
   `hide()` de todas y `show()` → contenta, cielo asentado. **Rojo.**
   `test/ui/fox/fox_view_model_test.dart`: aviso → segundo `show()` dentro
   del temblor → `pose.shake` ≠ 0 y `pose.sit` sin volver a 0. **Rojo.**
-- [ ] **T02.3 Impl.** (`flutter-agent`) `PetViewModel`: `_views`, `show()`
+- [x] **T02.3 Impl.** (`flutter-agent`) `PetViewModel`: `_views`, `show()`
   solo con la primera vista, `hide()` con `assert`; comentarios de la clase
   y de `show()`. `PetView.dispose()` → `viewModel.hide()`; comentario en
   `didChangeDependencies` (orden `reducedMotion` → `show()` intacto). Verde:
