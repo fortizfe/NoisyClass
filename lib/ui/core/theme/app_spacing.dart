@@ -38,10 +38,6 @@ abstract final class AppSpacing {
   /// (large text in a short window).
   static const double playAreaMinHeight = 160;
 
-  /// Widest share of the expanded meter strip the labelled controls take;
-  /// beyond it their label wraps (large text in a narrow window).
-  static const double stripControlsMaxShare = 0.35;
-
   /// The divider between the counters and the buttons of the expanded
   /// meter strip (plan 007 HU-02).
   static const double stripDividerWidth = 1;

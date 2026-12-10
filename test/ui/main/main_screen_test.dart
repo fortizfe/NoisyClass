@@ -179,7 +179,7 @@ void main() {
     testWidgets('the expanded layout labels the switch with visible text', (
       tester,
     ) async {
-      await pumpMain(tester, size: expandedSize);
+      await pumpMain(tester, size: boardSize);
       expect(find.text('Turn microphone off'), findsOneWidget);
     });
   });
@@ -313,7 +313,7 @@ void main() {
     });
 
     testWidgets('expanded: with its label visible', (tester) async {
-      await pumpMain(tester, size: expandedSize);
+      await pumpMain(tester, size: boardSize);
       expect(find.text('Settings'), findsOneWidget);
     });
   });

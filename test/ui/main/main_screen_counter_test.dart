@@ -133,7 +133,7 @@ void main() {
 
   testWidgets('expanded: pills in the meter strip, "Alerts 0 ↺" and '
       '"★ Stars 0 ↺", the ↺ icon-only (plan 007 HU-02)', (tester) async {
-    await pumpMain(tester, size: const Size(1376, 768));
+    await pumpMain(tester, size: boardSize);
     expect(
       find.descendant(of: strip(), matching: find.byType(AlertCounter)),
       findsOneWidget,
