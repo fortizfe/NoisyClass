@@ -49,12 +49,15 @@ verse en rojo primero.
   Colores enfadadas → Caras → siguen enfadadas. Compacto y expandido. Deben
   pasar ya con T01.3–T01.7 (si alguno no está en rojo antes de T01.7,
   comprobarlo revirtiendo `show()`).
-- [ ] **T01.9 integration_test** (`qa-agent`) `integration_test/threshold_alert_test.dart`:
+- [x] **T01.9 integration_test** (`qa-agent`) `integration_test/threshold_alert_test.dart`:
   tras el aviso, 2,5 s más de ruido → mensaje fuera y `mood` angry; después
   silencio → calm (ya existe). Actualizar el comentario de cabecera.
-- [ ] **T01.10 Gates** (`qa-agent`): `dart format`, `flutter analyze`,
+- [x] **T01.10 Gates** (`qa-agent`): `dart format`, `flutter analyze`,
   cobertura ≥ 80 %, CI (test, integration, build × 6); 60 fps en profile con
   `integration_test/playground_performance_test.dart` sin regresión.
+  Local (macOS): 1.361 tests, cobertura 98,94 %; profile 1440 × 900 @2x,
+  250 bolas, aviso siempre en pantalla: p99 9,3 ms (antes 11,0 ms), 1 de
+  1.205 frames > 16,7 ms. `integration` (Linux) y build × 6: en la CI del PR.
 - [ ] **T01.11 Docs** (`docs-agent`): README — en la sección de los temas
   de bolas/aviso, una línea: «las bolas se enfadan con el aviso y siguen
   enfadadas hasta 1 s de calma, como las mascotas»; `specs/001-noisyclass-v1/plan.md`
