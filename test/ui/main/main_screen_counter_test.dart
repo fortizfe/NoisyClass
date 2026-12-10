@@ -131,8 +131,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('expanded: in the meter strip, with its labels', (tester) async {
-    await pumpMain(tester, size: expandedSize);
+  testWidgets('expanded: pills in the meter strip, "Alerts 0 ↺" and '
+      '"★ Stars 0 ↺", the ↺ icon-only (plan 007 HU-02)', (tester) async {
+    await pumpMain(tester, size: const Size(1376, 768));
     expect(
       find.descendant(of: strip(), matching: find.byType(AlertCounter)),
       findsOneWidget,
@@ -141,9 +142,12 @@ void main() {
       find.descendant(of: strip(), matching: find.byType(StarCounter)),
       findsOneWidget,
     );
-    expect(find.text('Alerts this session'), findsOneWidget);
+    expect(find.text('Alerts'), findsOneWidget);
     expect(find.text('Stars'), findsOneWidget);
-    expect(find.text('Reset'), findsNWidgets(2));
+    expect(find.text('Reset'), findsNothing);
+    for (final reset in ['Reset alert counter', 'Reset stars']) {
+      expect(tester.getSize(findTooltip(reset)), const Size(48, 48));
+    }
   });
 
   for (final (name, size) in [

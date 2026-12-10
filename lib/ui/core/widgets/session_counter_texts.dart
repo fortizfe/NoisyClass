@@ -5,8 +5,6 @@ import 'package:meta/meta.dart';
 class SessionCounterTexts {
   const new({
     required this.semantics,
-    required this.labelLong,
-    required this.reset,
     required this.resetLabel,
     required this.resetTitle,
     required this.resetCancel,
@@ -17,16 +15,12 @@ class SessionCounterTexts {
   /// What screen readers hear on the reading ("Alerts this session: 2").
   final String semantics;
 
-  /// Compact label ("Alerts"); null: no label, only its leading widget
-  /// and the number.
+  /// Short label ("Alerts"); null: no label, only its leading widget and
+  /// the number.
   final String? label;
 
-  /// Expanded label ("Alerts this session").
-  final String labelLong;
-
-  /// The reset button's visible text ("Reset") and its accessible label
-  /// ("Reset counter").
-  final String reset;
+  /// The reset button's tooltip and accessible name ("Reset alert
+  /// counter"): it shows only its icon.
   final String resetLabel;
 
   /// The confirmation dialog.

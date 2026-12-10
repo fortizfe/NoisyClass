@@ -148,11 +148,11 @@ class MainExpandedLayout extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        // HU-05: "Alerts this session 2" and Reset; plan
-                        // 005: "★ Stars 2" and Reset below it, unless the
+                        // HU-05: "Alerts 2 ↺"; plan
+                        // 005: "★ Stars 2 ↺" below it, unless the
                         // stars are off (HU-02). Above the controls.
-                        const AlertCounter(showLabel: true),
-                        if (stars) const StarCounter(showLabel: true),
+                        const AlertCounter(pill: true),
+                        if (stars) const StarCounter(pill: true),
                         const SizedBox(height: AppSpacing.xs),
                         Wrap(
                           alignment: WrapAlignment.end,

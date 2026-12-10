@@ -308,7 +308,6 @@ void main() {
                     leading: leading
                         ? const SizedBox.square(dimension: AppSpacing.starBadge)
                         : null,
-                    leadingWidth: leading ? AppSpacing.starBadge : 0,
                     texts: _texts,
                   ),
                 ),

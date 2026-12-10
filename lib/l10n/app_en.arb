@@ -328,11 +328,7 @@
   },
   "alertCounterLabel": "Alerts",
   "@alertCounterLabel": {
-    "description": "HU-05 visible label next to the number of alerts in the compact control bar."
-  },
-  "alertCounterLabelLong": "Alerts this session",
-  "@alertCounterLabelLong": {
-    "description": "HU-05 visible label next to the number of alerts in the expanded meter strip."
+    "description": "HU-05, plan 007 HU-02 visible short label next to the number of alerts: in the compact control bar and in the counter pill of the expanded meter strip."
   },
   "alertCounterSemantics": "Alerts this session: {count}",
   "@alertCounterSemantics": {
@@ -343,13 +339,9 @@
       }
     }
   },
-  "alertCounterReset": "Reset",
-  "@alertCounterReset": {
-    "description": "HU-05 visible label of the button that resets the alert counter (expanded layout)."
-  },
-  "alertCounterResetLabel": "Reset counter",
+  "alertCounterResetLabel": "Reset alert counter",
   "@alertCounterResetLabel": {
-    "description": "HU-05 accessible name and tooltip of the button that resets the alert counter."
+    "description": "HU-05, plan 007 HU-02 accessible name and tooltip of the icon-only button that resets the alert counter (both layouts)."
   },
   "alertCounterResetTitle": "Reset counter?",
   "@alertCounterResetTitle": {
@@ -365,7 +357,7 @@
   },
   "starCounterLabel": "Stars",
   "@starCounterLabel": {
-    "description": "Plan 005 HU-01 visible label next to the number of stars in the expanded meter strip (the compact bar shows only the star)."
+    "description": "Plan 005 HU-01, plan 007 HU-02 visible short label next to the number of stars in the counter pill of the expanded meter strip (the compact bar shows only the star)."
   },
   "starCounterSemantics": "Stars: {count}",
   "@starCounterSemantics": {
@@ -384,10 +376,6 @@
         "type": "int"
       }
     }
-  },
-  "starCounterReset": "Reset",
-  "@starCounterReset": {
-    "description": "Plan 005 HU-01 visible label of the button that resets the stars (expanded layout)."
   },
   "starCounterResetLabel": "Reset stars",
   "@starCounterResetLabel": {

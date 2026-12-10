@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/widgets/announce_on_change.dart';
 import 'package:noisyclass/ui/core/widgets/session_counter.dart';
 import 'package:noisyclass/ui/core/widgets/session_counter_texts.dart';
@@ -11,18 +10,23 @@ import 'package:provider/provider.dart';
 /// The stars of this session (plan 005, HU-01): a [SessionCounter] with the
 /// star and its progress ring before the number.
 ///
-/// Compact: "★ 2" and a round reset button. Expanded ([showLabel]):
-/// "★ Stars 2" and a labelled "Reset". Reset is disabled with no stars and
-/// no progress.
+/// Compact: "★ 2" and a round reset button. Expanded meter strip ([pill],
+/// plan 007 HU-02): "★ Stars 2 ↺" on a capsule, without "Stars" when the
+/// strip is short of room ([showLabel] false). Reset is disabled with no stars
+/// and no progress.
 ///
 /// Each new star is announced once ("New star! 2 stars"): by
 /// [AnnounceOnChange] on iOS and the desktops, by a live region of its own
 /// on Android and the web. That region is empty at 0 and after a reset, so
 /// nothing is said then; the reading "Stars: N" is never live.
 class StarCounter extends StatelessWidget {
-  const new({this.showLabel = false, super.key});
+  const new({this.pill = false, this.showLabel = true, super.key});
 
-  /// Expanded layout: label and labelled reset button.
+  /// Expanded meter strip: the counter's pill.
+  final bool pill;
+
+  /// "Stars" before the number, in the pill only (the compact bar shows
+  /// the star alone).
   final bool showLabel;
 
   @override
@@ -42,13 +46,11 @@ class StarCounter extends StatelessWidget {
         count: stars,
         canReset: canReset,
         onReset: model.reset,
-        showLabel: showLabel,
+        pill: pill,
         leading: StarBadge(progress: model.progress, serial: serial),
-        leadingWidth: AppSpacing.starBadge,
         texts: SessionCounterTexts(
           semantics: l10n.starCounterSemantics(stars),
-          labelLong: l10n.starCounterLabel,
-          reset: l10n.starCounterReset,
+          label: pill && showLabel ? l10n.starCounterLabel : null,
           resetLabel: l10n.starCounterResetLabel,
           resetTitle: l10n.starCounterResetTitle,
           resetCancel: l10n.starCounterResetCancel,
