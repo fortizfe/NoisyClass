@@ -72,7 +72,7 @@ Las bolas son decorativas (no transmiten información por sí mismas): no se les
 | `title3` | 20/25, w600, −0,2 | Títulos de estado de error |
 | `headline` | 17/22, w600, −0,2 | Etiquetas de fila, botones |
 | `body` | 17/22, w400, 0 | Explicaciones |
-| `subheadline` | 15/20, w400, 0 | Valores, etiqueta "Nivel de ruido", "Umbral 60" |
+| `subheadline` | 15/20, w400, 0 | Valores, etiqueta "Nivel de ruido". La pastilla "Umbral 60" usa `thresholdPill` = `subheadline` w600 con cifras tabulares (plan 007) |
 | `footnote` | 13/18, w400, +0,1 | Nota de privacidad, ayuda de ajustes |
 
 - Escalado de texto: todo el texto escala hasta 200 %. **Excepción justificada**: los dos estilos de número del medidor y los del aviso ya son "texto grande" y se limitan a `textScaler.clamp(maxScaleFactor: 1,3)` para no salirse de su contenedor; además el aviso usa `FittedBox(fit: scaleDown)` y admite dos líneas.
@@ -151,8 +151,7 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 ┌──────────────────────────────────┐
 │ ╭──────────────────────────────╮ │  franja del medidor: GlassSurface radio 24, margen 16
 │ │ Nivel de ruido           42  │ │  subheadline · meterValueCompact
-│ │ ▓▓▓▓▓▓▓▓▓▓▓░░░░░░┃░░░░░░░░░░ │ │  barra 14 alto, radio 7; ┃ = marca del umbral (pulgar 4×28 + asa 28×28 invisible para el toque)
-│ │                Umbral 60      │ │  etiqueta bajo la marca
+│ │ ▓▓▓▓▓▓▓▓▓▓[Umbral┃60]░░░░░░░ │ │  barra 14 alto, radio 7; [Umbral┃60] = pastilla del umbral sobre la barra (plan 007, HU-01)
 │ ╰──────────────────────────────╯ │
 │                                  │
 │                                  │
@@ -167,7 +166,8 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 ```
 - Por encima del umbral: el relleno pasa de `accent` a `over` y junto al número aparece "▲" (con semántica "por encima del umbral").
 - Micrófono apagado: número "—", barra vacía, texto "Micrófono apagado" con icono de micro tachado; el botón de micro cambia icono y etiqueta ("Encender micrófono").
-- Alerta desactivada (decisión del usuario, P7 = a): marca visible y movible, atenuada al 60 % de opacidad, con la etiqueta "Aviso desactivado" bajo la marca.
+- Umbral (plan 007, HU-01; sustituye a la marca de 4 px y a la línea "Umbral 60" bajo la barra): una pastilla "Umbral 60" sobre la barra, igual en compacto y expandido. Cápsula de 32 de alto como mínimo (diana de 48), relleno `thresholdMarker`, texto, contorno de 1,5 px y raya 3×16 en `thresholdMarkerOutline`; no cambia de color por encima del umbral. Centrada en el valor, con la raya en el valor exacto; cerca de 0 o de 100 se queda en el borde de la barra y la raya se desplaza dentro de ella. Solo se arrastra la pastilla; flechas de 1 en 1, anillo de foco alrededor de la pastilla, semántica "Umbral: 60". Sin animación de posición (también con movimiento reducido). La barra empieza 4 px dentro del control. Con texto grande la pastilla crece y la franja con ella; si el texto no cabe, la pastilla mide la barra y se desvanece el final. Detalle: `specs/007-barra-superior-compacta/design.md`.
+- Alerta desactivada (decisión del usuario, P7 = a; plan 007): la pastilla sigue visible y movible, con el relleno atenuado al 60 % (texto, raya y contorno opacos, ≥ 4,5:1) y el texto "Umbral 60 · Aviso desactivado".
 - Horizontal compacto (< 840 de ancho, poco frecuente): igual, con la franja más baja (número a la derecha de la barra en una sola fila).
 
 ### 4.3 Principal — expandido (pizarra, escritorio, tablet horizontal)
@@ -175,8 +175,8 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 ┌────────────────────────────────────────────────────────────────────────────────────┐
 │ ╭────────────────────────────────────────────────────────────────────────────────╮ │
 │ │            Nivel de ruido                                       Avisos en esta  │ │
-│ │   42      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░┃░░░░░░░░░░░░░░░░░░   sesión   2     │ │
-│ │  de 100                                   Umbral 60                [Reiniciar]  │ │
+│ │   42      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░[Umbral┃60]░░░░░░░░░░░░░░   sesión   2     │ │
+│ │  de 100                                                            [Reiniciar]  │ │
 │ │                                                         [Micro] [⛶] [⚙ Ajustes]│ │
 │ ╰────────────────────────────────────────────────────────────────────────────────╯ │
 │                                                                                    │
@@ -188,6 +188,7 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 ```
 - Franja superior de vidrio a todo el ancho (margen 24): número enorme (`meterValueExpanded`) a la izquierda, barra larga (alto 24, radio 12) en el centro, contador y controles a la derecha. La barra larga da resolución y se lee desde el fondo.
 - Controles con etiqueta visible en expandido ("Ajustes", "Pantalla completa").
+- Umbral: la misma pastilla que en compacto (§4.2), sobre la barra de 24; ya no hay línea "Umbral 60" debajo (plan 007, HU-01). La HU-02 del plan 007 reorganiza esta franja.
 - Pantalla completa: la franja y las bolas se reajustan al nuevo tamaño (HU-02/HU-10).
 
 ### 4.4 Aviso
