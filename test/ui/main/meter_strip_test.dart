@@ -424,6 +424,28 @@ void main() {
     });
   }
 
+  testWidgets('two rows in a short window at 200 %: the page scrolls, and '
+      'the threshold pill still follows the finger from the first move', (
+    tester,
+  ) async {
+    await pumpMain(tester, size: const Size(840, 340), textScale: 2);
+    final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    expect(page.position.maxScrollExtent, greaterThan(0));
+    await tester.ensureVisible(find.byType(ThresholdPill));
+    await tester.pumpAndSettle();
+    final scrolled = page.position.pixels;
+    final bar = rect(tester, find.byType(MeterBar));
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(ThresholdPill)),
+    );
+    // A diagonal move: the pill takes it, the page does not scroll.
+    await gesture.moveBy(Offset(bar.width * 0.10, 12));
+    await tester.pump();
+    expect(settings.settings.threshold, 70);
+    expect(page.position.pixels, scrolled);
+    await gesture.up();
+  });
+
   testWidgets('over the threshold: "▲ Above the threshold" in red under '
       '"out of 100", and no button moves', (tester) async {
     await settings.update(settings.settings.copyWith(threshold: 10));
