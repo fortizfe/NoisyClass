@@ -117,11 +117,11 @@ Bloqueada por: — · Bloquea a: HU-02 (NOISY-33)
   `BallMood`/`PlaygroundViewModel` y `specs/006-bolas-enfadadas/`.
 
 ## Definition of Done
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Buenas prácticas exigidas cumplidas y revisadas
-- [ ] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
-- [ ] Documentación actualizada
-- [ ] Sin frames de más: con bolas quietas y enfadadas, el playground duerme
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Buenas prácticas exigidas cumplidas y revisadas
+- [x] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
+- [x] Documentación actualizada
+- [x] Sin frames de más: con bolas quietas y enfadadas, el playground duerme
 
 ## Fuera de alcance
 - Dibujos de enfado nuevos (cejas en Ojos incluidas).
