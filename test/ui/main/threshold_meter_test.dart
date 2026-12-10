@@ -13,7 +13,6 @@ import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
 import 'package:noisyclass/ui/main/widgets/meter_value_text.dart';
 import 'package:noisyclass/ui/main/widgets/mic_toggle_button.dart';
-import 'package:noisyclass/ui/main/widgets/threshold_geometry.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_pill.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
@@ -707,13 +706,15 @@ void main() {
         expect(tester.takeException(), isNull);
         final onRight = threshold < 50;
         expect(pillWidget(tester).textOnRight, onRight);
-        final max = ThresholdGeometry.maxPillWidth(
-          threshold: threshold,
-          barWidth: bar(tester).width,
-          textOnRight: onRight,
-          anchor: anchor,
-        );
+        // At most from the mark to the end of the bar on the text side,
+        // plus its padding on the mark side.
+        final x = valueX(tester, threshold);
+        final max = onRight
+            ? bar(tester).right - x + anchor
+            : x - bar(tester).left + anchor;
         expect(tester.getSize(capsule()).width, lessThanOrEqualTo(max + 0.01));
+        // Short of room: it takes all of it.
+        expect(tester.getSize(capsule()).width, moreOrLessEquals(max));
         final text = tester.widget<Text>(label());
         expect(text.data, 'Umbral $threshold · Aviso desactivado');
         expect(text.overflow, TextOverflow.fade);
