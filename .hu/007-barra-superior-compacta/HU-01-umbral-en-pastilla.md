@@ -21,9 +21,14 @@ la línea de debajo. Es la pieza que necesita la franja compacta de la HU-02.
 
 ### Aspecto
 - **Dado** el umbral en 60 y el aviso activado, **cuando** veo la barra,
-  **entonces** hay una pastilla «Umbral 60» centrada en el 60 % de la barra,
-  con una raya vertical dentro que marca el 60 exacto, y ya no hay ninguna
-  línea «Umbral 60» bajo la barra.
+  **entonces** hay una pastilla «Umbral 60» con una raya vertical dentro
+  justo en el 60 % de la barra y el texto a un lado de la raya, sin taparlo,
+  y ya no hay ninguna línea «Umbral 60» bajo la barra.
+- **Dado** el umbral en la mitad izquierda de la barra, **cuando** veo la
+  pastilla, **entonces** el texto está a la derecha de la raya
+  («┃ Umbral 30»); **dado** el umbral pasada la mitad, el texto está a la
+  izquierda («Umbral 70 ┃»). Al arrastrar de un lado a otro de la mitad, la
+  pastilla cambia de lado una sola vez, sin parpadear.
 - **Dado** el layout compacto (barra de 14 px) o el expandido, **cuando**
   veo la barra, **entonces** la pastilla es la misma en los dos y tiene un
   alto de toque de al menos 48 px.
@@ -35,10 +40,11 @@ la línea de debajo. Es la pieza que necesita la franja compacta de la HU-02.
   pastilla se distingue de la barra y del relleno, también del rojo.
 
 ### Extremos
-- **Dado** el umbral cerca de 0 o de 100, **cuando** la pastilla centrada
-  saldría de la barra, **entonces** se queda en el borde de la barra y su
-  raya interior se desplaza dentro de ella para seguir marcando el valor
-  exacto. Nunca se corta ni sale de la franja.
+- **Dado** el umbral en 0 o en 100, **cuando** veo la pastilla, **entonces**
+  la raya está en el extremo exacto de la barra, nunca sobre la punta
+  redonda de la pastilla, y la pastilla sobresale del final de la barra
+  como mucho su relleno del lado de la raya (~10 px). Nunca se corta ni sale
+  de la franja.
 
 ### Mover el umbral
 - **Dado** la pastilla, **cuando** la arrastro, **entonces** el umbral
@@ -59,7 +65,7 @@ la línea de debajo. Es la pieza que necesita la franja compacta de la HU-02.
   desactivado» y se puede seguir arrastrando.
 - **Dado** el aviso desactivado en el móvil a 320 px de ancho o con texto
   grande, **cuando** el texto no cabe en la pastilla, **entonces** se
-  desvanece el final y la pastilla no sale de la barra.
+  desvanece el final y la pastilla no sale de la franja.
 
 ### Texto grande y movimiento
 - **Dado** texto al 200 %, **cuando** veo la barra en los dos layouts,
@@ -77,8 +83,11 @@ Bloqueada por: — · Bloquea a: HU-02 (la franja compacta usa la pastilla)
 - Texto «Umbral 60» también en el móvil. — fuente: usuario (2026-12-10)
 - Aviso desactivado: atenuada al 60 %, «Umbral 60 · Aviso desactivado»,
   arrastrable. — fuente: usuario (2026-12-10)
-- En los extremos se queda dentro de la barra, con la raya en el valor
-  exacto. — fuente: usuario (2026-12-10)
+- La raya está siempre en el valor exacto y el texto a un lado: a la
+  derecha en la mitad izquierda de la barra, a la izquierda pasada la mitad.
+  En 0 y 100 la pastilla puede sobresalir de la barra ~10 px (su relleno del
+  lado de la raya), nunca de la franja. Sustituye a «en los extremos se queda
+  dentro de la barra». — fuente: usuario (2026-12-10)
 - No cambia de color por encima del umbral. — fuente: usuario (2026-12-10)
 - Solo se arrastra la pastilla; teclado y lector de pantalla como hoy.
   — fuente: `lib/ui/main/widgets/threshold_slider.dart` (HU-03 del plan

@@ -12,28 +12,36 @@ Hoy `MeterTrack` apila `MeterBar` y `ThresholdSlider` (el `Slider` del SDK
 con `ThresholdMarkerShape`, `ThresholdTrackShape` y `ThresholdFocusShape`,
 `SliderInteraction.slideThumb`) en una caja de 48 px, y debajo
 `ThresholdLabel` («Umbral 60», que sigue a la marca). Pasa a ser una sola
-pieza: una **pastilla** «Umbral 60» sobre la barra, con una raya en el valor
-exacto. Desaparece la línea de debajo. El `Slider` del SDK sigue dando el
+pieza: una **pastilla** sobre la barra con una raya en el valor exacto y el
+texto a un lado («┃ Umbral 30» en la mitad izquierda, «Umbral 70 ┃» pasada
+la mitad). Desaparece la línea de debajo. El `Slider` del SDK sigue dando el
 teclado, el foco y la semántica. La pastilla es un **widget** encima de él y
 es la única pieza que se arrastra.
+
+### Decisiones del usuario (2026-12-10)
+- La raya marca **siempre** el valor exacto y el texto va **a un lado** de
+  ella, sin taparlo: a la derecha en la mitad izquierda de la barra, a la
+  izquierda pasada la mitad. — fuente: usuario (2026-12-10)
+- En 0 y 100 la pastilla puede sobresalir del final de la barra ~10 px (su
+  relleno del lado de la raya), nunca de la franja. La raya nunca cae sobre
+  la punta redonda. Sustituye a «se queda en el borde de la barra y su raya
+  interior se desplaza». — fuente: usuario (2026-12-10)
 
 ### Decisión 1 — La pastilla es un widget sobre el `Slider`, no un pulgar pintado con `TextPainter`
 El `Slider` se queda para lo que ya hace bien: flechas de 1 en 1, Tab,
 acciones de ajuste del lector de pantalla y la semántica «Umbral: 60» /
 «Umbral: 60, aviso desactivado» (sin cambios). Lo que no puede hacer es el
-arrastre de una pastilla que se aparta del valor:
+arrastre de una pastilla que no está centrada en el valor:
 
 - **Zona de agarre.** Con `slideThumb`, el SDK solo empieza a arrastrar si
   el puntero cae en `overlayRect = Rect.fromCircle(center: thumbCenter,
   radius: overlayShape.width / 2)` (`material_ui-1.11.1/lib/src/slider.dart`,
-  líneas 1664 y 1834). Es un cuadrado **centrado en el valor**. En los
-  extremos la pastilla se aparta hasta media anchura del valor: con el
-  cuadrado del ancho de la pastilla, la mitad lejana no se agarra (umbral 0:
-  la mitad derecha de una pastilla de ~100 px). Con el doble de ancho sí se
-  agarra, pero entonces en el centro un arrastre que empieza hasta ~50 px
-  fuera de la pastilla también la mueve. Las dos cosas incumplen la HU
-  («solo se arrastra la pastilla»). El SDK no deja cambiar esa zona
-  (`_RenderSlider` es privado).
+  líneas 1664 y 1834): un cuadrado **centrado en el valor**. La pastilla se
+  extiende hacia un solo lado de la raya, así que con un cuadrado del ancho
+  de la pastilla la mitad lejana no se agarra. Con el doble de ancho sí se
+  agarra, pero un arrastre que empieza en la barra al otro lado de la raya
+  también la mueve. Las dos cosas incumplen la HU («solo se arrastra la
+  pastilla»). El SDK no deja cambiar esa zona (`_RenderSlider` es privado).
 - **Texto.** Un pulgar con `TextPainter` tendría que medir el texto en
   `build`, con la escala, la fuente y el idioma (`getPreferredSize` no recibe
   la escala del texto), y pintar a mano el desvanecido del final. Un `Text`
@@ -44,19 +52,18 @@ arrastre de una pastilla que se aparta del valor:
   (`_positionAnimationDuration`). Su `AnimationController` solo obedece al
   ajuste del sistema, no al interruptor de la app (`isReducedMotion`). La
   pastilla en widget se coloca directamente con el valor: nunca se anima
-  (ver Decisión 4).
+  (Decisión 5).
 
 Cómo queda el `Slider` (`ThresholdSlider`):
 - `thumbShape: SliderComponentShape.noThumb` y
   `overlayShape: SliderComponentShape.noOverlay`. Con una superposición de
   tamaño 0, `_isPointerOnOverlay` nunca es cierto: un toque o un arrastre
-  sobre la barra **nunca** mueve el umbral (el criterio «toque fuera de la
-  pastilla» queda garantizado por el SDK, como hoy).
+  sobre la barra **nunca** mueve el umbral.
 - `mouseCursor: SystemMouseCursors.basic` (la barra no es interactiva); la
   pastilla lleva `grab` / `grabbing`.
 - Recibe un `FocusNode` propio para que la pastilla pinte el anillo de foco.
 - `ThresholdTrackShape` se queda (pista invisible = rectángulo de la barra),
-  con el nuevo margen (Decisión 3).
+  con el nuevo margen (Decisión 4).
 
 El arrastre es un `GestureDetector` horizontal sobre la pastilla
 (`excludeFromSemantics: true`, para no añadir acciones de desplazamiento al
@@ -68,8 +75,8 @@ teclado, foco y semántica siguen siendo del SDK.
 
 Rechazados:
 - Pulgar pintado con `TextPainter` (lo que proponía la HU): zona de agarre
-  imposible en los extremos, texto medido a mano, deslizamiento que ignora
-  el interruptor de la app.
+  imposible, texto medido a mano, deslizamiento que ignora el interruptor de
+  la app.
 - `overlayShape` del doble del ancho de la pastilla: arrastra desde fuera de
   la pastilla.
 - `SliderInteraction.slideOnly`: cualquier arrastre sobre la barra movería
@@ -77,76 +84,128 @@ Rechazados:
 - Envolver el `Slider` en `IgnorePointer`: bloquea las acciones semánticas
   del nodo (lector de pantalla).
 
-### Decisión 2 — La cuenta de los extremos: `ThresholdGeometry`, funciones puras
+### Decisión 2 — La geometría: `ThresholdGeometry`, funciones puras
 `lib/ui/main/widgets/threshold_geometry.dart`, `abstract final class
 ThresholdGeometry` sin dependencias de Flutter (solo `dart:math`). Todo en
-coordenadas de la barra (0 = inicio de la barra):
+coordenadas de la barra (0 = inicio de la barra). `anchor` = distancia del
+borde de la pastilla del lado de la raya al centro de la raya =
+`AppSpacing.xs + AppSpacing.thresholdMarkWidth / 2` (8 + 1,5 = 9,5 px, el
+«~10 px» del usuario).
 
 ```dart
 /// Where value [threshold] (0–100) is on a bar [barWidth] wide.
 static double markX({required int threshold, required double barWidth});
-/// Left edge of a pill [pillWidth] wide: centred on markX, kept inside the
-/// bar (clamp(markX - pillWidth / 2, 0, max(0, barWidth - pillWidth))).
-static double pillLeft({required int threshold, required double barWidth, required double pillWidth});
-/// The threshold after dragging [dx] px from [start]: 1 per bar % , 0–100.
+
+/// Whether the text goes right of the mark (left half) or left of it
+/// (past the middle). Within [GestureTokens.thresholdFlipBand] of 50 it
+/// keeps [previous] (no flicker while dragging); with no [previous],
+/// threshold <= 50 → right.
+static bool textOnRight({required int threshold, bool? previous});
+
+/// Widest the pill may be: from the mark to the far end of the bar on the
+/// text side, plus [anchor] (its padding on the mark side).
+static double maxPillWidth({required int threshold, required double barWidth, required bool textOnRight, required double anchor});
+
+/// Left edge of a pill [pillWidth] wide whose mark sits [anchor] from its
+/// edge on the mark side: markX - anchor (text right) or
+/// markX + anchor - pillWidth (text left).
+static double pillLeft({required int threshold, required double barWidth, required double pillWidth, required bool textOnRight, required double anchor});
+
+/// The threshold after dragging [dx] px from [start]: 1 per bar %, 0–100.
 static int valueAfterDrag({required int start, required double dx, required double barWidth});
 ```
 
-- Invariante (test de propiedad, 0…100): `pillLeft ≤ markX ≤ pillLeft +
-  pillWidth` y `0 ≤ pillLeft`, `pillLeft + pillWidth ≤ barWidth`. Así la
-  raya siempre cae dentro de la pastilla y la pastilla nunca sale de la
-  barra.
-- Casos fijos (barra 300, pastilla 100): 0 → izquierda 0, raya 0; 1 → 0, 3;
-  50 → 100, 150 (centrada); 99 → 200, 297; 100 → 200, 300. Pastilla igual
-  de ancha que la barra → izquierda 0. `barWidth ≤ 0` → `valueAfterDrag`
-  devuelve `start`.
+**Regla del lado (sin parpadeo).** Con una regla fija «≤ 50 derecha, > 50
+izquierda», un dedo que tiembla entre 50 y 51 haría saltar la pastilla de
+lado (todo su ancho) en cada paso. Se usa **histéresis** de
+`GestureTokens.thresholdFlipBand` = 3 pasos:
+- `threshold < 50 - 3` (≤ 46) → texto a la derecha;
+- `threshold > 50 + 3` (≥ 54) → texto a la izquierda;
+- 47–53 → se queda el lado anterior; sin lado anterior (al montar),
+  `threshold <= 50` → derecha.
+
+Arrastrando hacia la derecha desde 30 cambia al llegar a 54; volviendo, al
+bajar a 46. Un temblor dentro de 47–53 no cambia nada. El lado se elige por
+la mitad (lo que dijo el usuario) porque es el lado con más sitio: la
+pastilla siempre tiene al menos ~47 % de la barra para el texto.
+Rechazados: regla fija en 50 (parpadea); «cambiar solo cuando no cabe»
+(cambiaría cerca del final y casi siempre con el texto a la derecha, no lo
+que pidió el usuario); recordar el lado entre sesiones (no aporta nada).
+
+- El lado anterior lo guarda el estado de `ThresholdSlider` (`bool?
+  _textOnRight`, recalculado en `build` con `previous: _textOnRight`). Mismo
+  valor + mismo lado anterior = mismo dibujo: determinista y testeable.
+- **Invariantes** (test de propiedad, 0…100, los dos lados, varios anchos
+  con `pillWidth ≤ maxPillWidth`):
+  - raya a `anchor` del borde del lado de la raya: `markX - pillLeft ==
+    anchor` (derecha) o `pillLeft + pillWidth - markX == anchor`
+    (izquierda);
+  - nunca sobresale más de `anchor`: `pillLeft ≥ -anchor` y `pillLeft +
+    pillWidth ≤ barWidth + anchor`;
+  - `maxPillWidth ≥ barWidth * (50 - 3) / 100 + anchor` con el lado que da
+    `textOnRight`.
+- **Casos fijos** (barra 300, `anchor` 9,5, pastilla 100):
+  - 0, derecha → raya 0, izquierda −9,5;
+  - 50, derecha → raya 150, izquierda 140,5;
+  - 51 sin anterior → izquierda; raya 153, izquierda 62,5;
+  - 100, izquierda → raya 300, izquierda 209,5 (derecha 309,5);
+  - `textOnRight(52, previous: true)` → true; `(54, true)` → false;
+    `(48, false)` → false; `(46, false)` → true; `(50)` → true; `(51)` →
+    false;
+  - `valueAfterDrag`: +60 px en 300 → +20, redondeo, tope 0 y 100, barra de
+    ancho 0 → `start`.
 - Vive en `lib/ui/main/widgets/`, junto a su único usuario: es geometría de
   la vista, no una regla del ruido (no va a `lib/domain/`).
 - La aplica una caja de layout mínima, en dos ficheros (una clase por
-  fichero): `ThresholdPillBox` (`SingleChildRenderObjectWidget`) y
-  `RenderThresholdPillBox` (`RenderShiftedBox`):
+  fichero): `ThresholdPillBox` (`SingleChildRenderObjectWidget`:
+  `threshold`, `inset`, `anchor`, `textOnRight`) y `RenderThresholdPillBox`
+  (`RenderShiftedBox`):
   - `performLayout`: el hijo (la pastilla) se mide con
-    `constraints.loosen()` y `maxWidth = barWidth` (si el texto no cabe, la
-    pastilla mide la barra y su `Text` se desvanece); la caja mide
-    `(maxWidth, child.height)`; el hijo se coloca en
-    `inset + ThresholdGeometry.pillLeft(...)`, centrado en vertical.
-  - `paint`: pinta el hijo y, encima, la raya en `inset +
-    ThresholdGeometry.markX(...)`, centrada en vertical (ver la pregunta
-    abierta 1).
+    `constraints.loosen()` y `maxWidth = maxPillWidth(...)` (si el texto no
+    cabe, la pastilla mide eso y su `Text` se desvanece); la caja mide
+    `(maxWidth, child.height)`; el hijo se coloca en `inset + pillLeft(...)`,
+    centrado en vertical.
+  - Sin `paint` propio: la raya la dibuja la pastilla (Decisión 3), porque
+    ahora está a una distancia fija de su borde.
   - Hit test de `RenderShiftedBox`: solo acierta dentro de la pastilla. Lo
     demás pasa al `Slider` de debajo, que lo ignora.
 - Por qué una caja propia y no `CustomSingleChildLayout`: su tamaño sale de
   `getSize(constraints)` y no puede crecer con la pastilla (texto al 200 %:
   la franja debe crecer, no solapar). Medir el texto con `TextPainter` en
   `build` para darle un alto duplicaría el layout del `Text`.
-  `Align`/`FractionalTranslation` no pueden hacer el clamp sin conocer el
-  ancho de la pastilla.
 
 ### Decisión 3 — Ficheros: qué se borra, qué cambia
 - **Se borran** `threshold_marker_shape.dart` y `threshold_focus_shape.dart`:
-  los sustituyen `noThumb` / `noOverlay` del SDK y el anillo de la pastilla.
+  los sustituyen `noThumb` / `noOverlay` del SDK, la raya de la pastilla y su
+  anillo.
 - **`git mv threshold_label.dart threshold_pill.dart`**: `ThresholdLabel` →
-  `ThresholdPill`. Conserva el texto (`thresholdLabel`, y con el aviso
-  apagado `'$label · ${thresholdAlertOff}'`), `ExcludeSemantics`, una línea
-  con `TextOverflow.fade`. Gana: la cápsula (`ShapeDecoration` con
-  `StadiumBorder`, relleno `thresholdMarker`, contorno
-  `thresholdMarkerOutline` de `AppSpacing.thresholdMarkerOutline`, por fuera),
-  el texto en `thresholdMarkerOutline` con `AppTypography.thresholdPill`, la
-  atenuación (Decisión 5), el anillo de foco (`focused`) con el patrón de
-  `Pressable` (`Positioned.fill` a `-(focusRingGap + focusRingWidth)`, borde
-  `focusRing`) y la diana: `ConstrainedBox(minHeight: AppSpacing.minTarget)`
-  transparente con la cápsula (mín. `thresholdPillHeight`) centrada. Sigue
-  siendo `StatelessWidget`.
+  `ThresholdPill` (`threshold`, `alertEnabled`, `textOnRight`, `focused`).
+  Conserva el texto (`thresholdLabel`, y con el aviso apagado
+  `'$label · ${thresholdAlertOff}'`), `ExcludeSemantics`, una línea con
+  `TextOverflow.fade`. Gana:
+  - la cápsula (`ShapeDecoration` con `StadiumBorder`, relleno
+    `thresholdMarker`, contorno `thresholdMarkerOutline` de
+    `AppSpacing.thresholdMarkerOutline`, por fuera), mín.
+    `thresholdPillHeight`;
+  - el contenido en una `Row`: con `textOnRight`, `[raya, xs, Flexible(texto)]`
+    y relleno `xs` a la izquierda y `sm` a la derecha; sin él, el espejo
+    (`[Flexible(texto), xs, raya]`, relleno `sm` / `xs`). Raya
+    `thresholdMarkWidth × thresholdMarkHeight`, color
+    `thresholdMarkerOutline`, extremos redondeados. Así el centro de la raya
+    queda a `anchor` del borde (lo que supone `ThresholdGeometry`);
+  - el texto en `thresholdMarkerOutline` con `AppTypography.thresholdPill`;
+  - la atenuación (Decisión 6), el anillo de foco con el patrón de
+    `Pressable` (`Positioned.fill` a `-(focusRingGap + focusRingWidth)`,
+    borde `focusRing`) y la diana: `ConstrainedBox(minHeight:
+    AppSpacing.minTarget)` transparente con la cápsula centrada.
+  Sigue siendo `StatelessWidget`.
 - **`threshold_slider.dart`**: `ThresholdSlider` pasa a `StatefulWidget`
-  (`FocusNode` y el arrastre: `_dragStart`, `_dragDx`). `build`:
-  `LayoutBuilder` (ancho de la barra = `maxWidth - 2 * inset`) →
+  (`FocusNode`, arrastre `_dragStart`/`_dragDx`, lado `_textOnRight`).
+  `build`: `LayoutBuilder` (ancho de la barra = `maxWidth - 2 * inset`) →
   `Stack(alignment: center)` con el `Slider` (alto `minTarget`) y
-  `ThresholdPillBox(threshold, inset, markColor, child: MouseRegion(grab) →
-  GestureDetector(drag) → ListenableBuilder(focusNode) → ThresholdPill)`.
-  `inset` pasa de `minTarget / 2` (24) a `focusRingGap + focusRingWidth` (4):
-  el margen solo existía para agarrar la marca de 4 px en 0 y 100. Ahora la
-  pastilla no sale de la barra y solo hace falta sitio para el anillo. La
-  barra se alarga 40 px (como en la propuesta B, margen 4).
+  `ThresholdPillBox(...) → MouseRegion(grab) → GestureDetector(drag) →
+  ListenableBuilder(focusNode) → ThresholdPill`. Constantes estáticas
+  `anchor` y `inset` (Decisión 4).
 - **`meter_track.dart`**: quita `ThresholdLabel` y el `Column`. Queda el
   `Stack` con `MeterBar` (con `ThresholdSlider.inset` como hoy) y
   `ThresholdSlider`. El `SizedBox(height: minTarget)` pasa a
@@ -159,24 +218,32 @@ static int valueAfterDrag({required int start, required double dx, required doub
   y `main_expanded_layout.dart`: sin cambios (los layouts ya pasan
   `thickness`).
 
-### Decisión 4 — Sin animación de posición, en ningún modo
-La pastilla y la raya se colocan con el valor actual, en cada layout. Al
-arrastrar siguen al dedo paso a paso (1 % de barra, 3–13 px): es
-manipulación directa, y un deslizamiento detrás del dedo se notaría como
-retraso. Con las flechas o un cambio desde Ajustes saltan un paso, o detrás
-del panel modal. Así «movimiento reducido → salta sin animación» se cumple
-sin ramificar (`isReducedMotion` no hace falta). Solo el pulgar invisible del
-SDK sigue deslizándose 75 ms; se ve únicamente en el rectángulo semántico,
-como hoy. Rechazado: `AnimatedPositioned` + `isReducedMotion`, más código
-para una animación que estorba al arrastrar.
+### Decisión 4 — Margen de la barra: `anchor` + anillo = 13,5 px
+`ThresholdSlider.inset` pasa de `minTarget / 2` (24) a `anchor +
+focusRingGap + focusRingWidth` (9,5 + 4 = 13,5). En 0 y 100 la pastilla
+sobresale de la barra como mucho `anchor` y el anillo 4 px más: todo queda
+dentro del control, y el control dentro de la franja. La barra se alarga
+21 px.
 
-### Decisión 5 — Colores y atenuación
+### Decisión 5 — Sin animación de posición, en ningún modo
+La pastilla se coloca con el valor actual. Al arrastrar sigue al dedo paso a
+paso (1 % de barra, 3–13 px): es manipulación directa, y un deslizamiento
+detrás del dedo se notaría como retraso. El cambio de lado también es un
+salto (una vez, gracias a la histéresis). Con las flechas o un cambio desde
+Ajustes salta un paso, o detrás del panel modal. Así «movimiento reducido →
+salta sin animación» se cumple sin ramificar (`isReducedMotion` no hace
+falta). Solo el pulgar invisible del SDK sigue deslizándose 75 ms, y eso solo
+se ve en el rectángulo semántico, como hoy. Rechazado: `AnimatedPositioned`
++ `isReducedMotion` (más código para una animación que estorba al
+arrastrar).
+
+### Decisión 6 — Colores y atenuación
 - Relleno `thresholdMarker` (= `labelPrimary`: negro / blanco). Texto, raya y
   contorno en `thresholdMarkerOutline` (blanco / negro), como la propuesta B.
   No cambian por encima del umbral: la pastilla no lee el nivel.
 - Aviso desactivado: **solo el relleno** baja a
   `AppColors.thresholdDimmedOpacity` (0,6). Texto, raya y contorno siguen
-  opacos. Si se atenuara todo, el texto quedaría a ~3,2:1 en claro; así se
+  opacos. Si se atenuara todo, el texto quedaría a ~3,3:1 en claro; así se
   queda por encima de 4,5:1 (cuentas en `design.md` §2). Es la misma regla de
   hoy: la marca se atenúa, el contorno no.
 - Alto contraste: igual (ya es el máximo contraste: negro/blanco).
@@ -188,52 +255,57 @@ para una animación que estorba al arrastrar.
 | `AppSpacing.thresholdMarkWidth` | 3 | raya (propuesta B); sustituye a `thresholdMarkerWidth` (4), que se borra |
 | `AppSpacing.thresholdMarkHeight` | 16 | raya (propuesta B) |
 | `AppTypography.thresholdPill` | `subheadline` (15/20) w600 + cifras tabulares | «Umbral 60» legible sobre la barra; las cifras tabulares evitan que la pastilla baile de ancho al arrastrar |
+| `GestureTokens.thresholdFlipBand` | 3 (pasos) | histéresis del cambio de lado (Decisión 2); el comentario de la clase pasa a cubrir también el umbral |
 
-Se reutilizan: `AppSpacing.sm` (12, relleno horizontal de la cápsula),
-`thresholdMarkerOutline` (1,5), `focusRingGap`/`focusRingWidth`, `minTarget`,
-`AppColors.thresholdMarker`, `thresholdMarkerOutline`, `focusRing`,
-`thresholdDimmedOpacity`. Ningún color nuevo.
+Se reutilizan: `AppSpacing.xs` (8: relleno del lado de la raya y hueco
+raya–texto), `AppSpacing.sm` (12: relleno del lado del texto),
+`thresholdMarkerOutline` (1,5), `focusRingGap`/`focusRingWidth`,
+`minTarget`, `AppColors.thresholdMarker`, `thresholdMarkerOutline`,
+`focusRing`, `thresholdDimmedOpacity`. Ningún color nuevo.
 
 ### Textos (l10n)
 Sin claves nuevas ni textos visibles nuevos: `thresholdLabel`,
 `thresholdAlertOff`, `thresholdSemantics` y `thresholdOffSemantics` siguen
 igual en ES y EN. Solo se actualizan las descripciones `@thresholdLabel` y
 `@thresholdAlertOff` de `app_en.arb` («inside the threshold pill on the
-meter»). El separador `' · '` sigue en el widget, como hoy.
+meter, beside its mark»). El separador `' · '` sigue en el widget, como hoy.
 
 ### Datos y contratos
 Sin red, sin disco, sin ajustes nuevos. El umbral se guarda como hoy
 (`onThresholdChanged` → `SettingsRepository`), en cada paso del arrastre.
 
 ### Estrategia de tests (Test-First)
-- **Unit** `test/ui/main/threshold_geometry_test.dart` (nuevo): casos fijos
-  0, 1, 50, 99 y 100; invariante 0…100 con varios anchos (pastilla estrecha,
-  igual a la barra); `valueAfterDrag` (+20 % → +20, redondeo, tope en 0 y
-  100, barra de ancho 0).
+- **Unit** `test/ui/main/threshold_geometry_test.dart` (nuevo): los casos
+  fijos y las invariantes de la Decisión 2, la secuencia de histéresis
+  (30 → 53 derecha, 54 izquierda, 47 izquierda, 46 derecha) y
+  `valueAfterDrag`.
 - **Widget** `test/ui/main/threshold_meter_test.dart` (se reescribe la parte
-  de la marca; los grupos «over the threshold» y a11y se quedan):
-  compacto y expandido →
-  - pastilla «Threshold 60» centrada en el 60 % de la barra, raya en el 60 %
-    exacto; ningún `Text` del umbral fuera de la pastilla (`find.text` es
-    descendiente de `ThresholdPill`; `ThresholdLabel` ya no existe);
-  - posiciones en 0, 1, 50, 99 y 100: pastilla dentro de la barra, raya en
-    `bar.left + bar.width * t / 100` (`paints..rect`/`rrect` de
-    `RenderThresholdPillBox`);
-  - diana: alto de la zona de la pastilla ≥ 48; control a 4 px de la barra
-    por cada lado;
+  de la marca; los grupos «over the threshold» y a11y se quedan), en
+  compacto y expandido:
+  - en 60: raya en el 60 % exacto de la barra, texto «Threshold 60» a la
+    izquierda de la raya; en 30, a la derecha; ningún `Text` del umbral
+    fuera de la pastilla (`find.text` es descendiente de `ThresholdPill`;
+    `ThresholdLabel` ya no existe);
+  - posiciones en 0, 1, 50, 99 y 100: centro de la raya en `bar.left +
+    bar.width * t / 100`; la pastilla no pasa de `bar.left - 9,5` ni de
+    `bar.right + 9,5`; el rectángulo del texto no corta el de la raya;
+  - arrastre de 45 a 55 y vuelta a 49: un solo cambio de lado (a la ida, en
+    54) y ninguno a la vuelta;
+  - diana: alto de la zona de la pastilla ≥ 48; control a 13,5 px de la
+    barra por cada lado;
   - mismo relleno y contorno antes y después de `makeNoise` (no cambia de
     color);
-  - arrastrar la pastilla (desde su centro y, en 0, desde su borde derecho)
-    → 1 en 1, guardado en `settings`; arrastrar o tocar la barra fuera de la
+  - arrastrar la pastilla (desde la raya y desde el final del texto) → 1 en
+    1, guardado en `settings`; arrastrar o tocar la barra fuera de la
     pastilla → sin cambios;
-  - flechas → ±1 y anillo de foco alrededor de la pastilla (rectángulo del
+  - flechas → ±1 y anillo de foco alrededor de la pastilla (el rectángulo del
     anillo contiene el de la pastilla, color `focusRing`); sin foco, sin
     anillo;
   - semántica igual que hoy (EN/ES, aviso apagado);
-  - aviso apagado: relleno con alfa 0,6, texto y contorno opacos, «Threshold
-    60 · Alert off», arrastrable;
-  - 320 × 640 al 200 % con el aviso apagado (ES): pastilla dentro de la
-    barra, `Text` con `fade`, sin excepciones;
+  - aviso apagado: relleno con alfa 0,6, texto, raya y contorno opacos,
+    «Threshold 60 · Alert off», arrastrable;
+  - 320 × 640 al 200 % con el aviso apagado (ES), en 30 y en 70: la
+    pastilla cabe en `maxPillWidth`, `Text` con `fade`, sin excepciones;
   - texto al 200 % en compacto (390) y expandido (1280 × 800): el
     rectángulo de la pastilla no corta el del número ni el de los controles;
   - movimiento reducido (`disableAnimations: true`) y normal: tras
@@ -257,14 +329,15 @@ Sin red, sin disco, sin ajustes nuevos. El umbral se guarda como hoy
   marca. Se borran dos formas a medida. Balance: 2 ficheros borrados y 3
   nuevos, uno de ellos de funciones puras.
 - `ponytail:` la caja de layout propia (`RenderThresholdPillBox`) existe
-  solo porque ningún widget del SDK coloca un hijo con clamp y a la vez
+  solo porque ningún widget del SDK coloca un hijo según su ancho y a la vez
   crece con su alto. Techo: un solo hijo. Si la HU-02 necesitara otra cosa
   sobre la barra, se amplía esta caja, no se crea otra.
 - `ponytail:` el arrastre propio no tiene inercia ni háptica, igual que el
   `Slider` de hoy. Si se pidiera háptica por paso en iOS, se añade en
   `onChanged` del arrastre.
 - `ponytail:` solo LTR (la app está en ES/EN). Con un idioma RTL habría que
-  reflejar `markX` y el signo de `dx`, que están en `ThresholdGeometry`.
+  reflejar `markX`, el lado del texto y el signo de `dx`, todo en
+  `ThresholdGeometry`.
 
 ### Fuera de alcance (de la HU)
 Reorganizar la franja expandida (HU-02); cambiar rango, paso o guardado del
@@ -273,37 +346,3 @@ umbral; un globo con el valor al arrastrar.
 ## HU-02 — La franja de la pizarra ocupa la mitad (NOISY-36)
 Pendiente de diseño (después de HU-01). Usará `MeterTrack` con la pastilla
 de HU-01 tal cual (barra a todo el ancho, `meterBarExpanded`).
-
-## Preguntas abiertas (HU-01)
-Las dos cambian lo que ve el usuario y la HU no las resuelve. El diseño las
-deja en un solo sitio para que cambiar la respuesta sea local. Mientras no
-haya respuesta, se implementa **la lectura literal de la HU**, que es la que
-está escrita aquí.
-
-1. **¿Dónde va la raya respecto al texto?** La HU pide la pastilla
-   «centrada en el 60 %» con la raya «dentro» marcando el 60 exacto, es
-   decir, en el centro, **cruzando el texto** «Umbral 60». En la propuesta B
-   la raya va a la izquierda del texto («┃ Umbral 60») y la pastilla está
-   centrada, así que la raya no cae en el 60. Opciones:
-   a) (literal HU, por defecto) pastilla centrada, raya en el centro, por
-      encima del texto;
-   b) como la propuesta B: la raya al principio y la pastilla anclada en
-      ella (no centrada; en los extremos la raya acaba cruzando el texto
-      igual);
-   c) pastilla centrada y raya que asoma por arriba y por abajo de la
-      pastilla (marca el valor sin tapar el texto; dentro de la diana de
-      48).
-   Impacto: a) y c) solo cambian el pintado de la raya en
-   `RenderThresholdPillBox.paint`; b) cambia además el ancla de
-   `ThresholdGeometry.pillLeft`.
-2. **En 0 y 100 exactos (y en 1–4 / 96–99), la raya cae sobre el extremo
-   redondo de la pastilla**, donde casi no hay relleno: medio fuera, poco
-   visible en claro (blanco sobre vidrio). Opciones:
-   a) (literal HU, por defecto) raya exacta y pastilla dentro de la barra,
-      aunque en 0/100 la raya quede en la punta;
-   b) la pastilla puede sobresalir de la barra hasta su radio (16 px,
-      dentro de la franja) para que la raya caiga en la parte recta;
-   c) la raya no se acerca al borde de la pastilla más que su radio: deja
-      de marcar el valor exacto en los extremos (hasta ~5 % en un móvil).
-   Impacto: b) y c) añaden un margen mínimo en `ThresholdGeometry.pillLeft`
-   / `markX` y cambian sus casos de test.

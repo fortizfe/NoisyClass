@@ -151,7 +151,7 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 ┌──────────────────────────────────┐
 │ ╭──────────────────────────────╮ │  franja del medidor: GlassSurface radio 24, margen 16
 │ │ Nivel de ruido           42  │ │  subheadline · meterValueCompact
-│ │ ▓▓▓▓▓▓▓▓▓▓[Umbral┃60]░░░░░░░ │ │  barra 14 alto, radio 7; [Umbral┃60] = pastilla del umbral sobre la barra (plan 007, HU-01)
+│ │ ▓▓▓▓▓▓▓▓▓[Umbral 60┃]░░░░░░░ │ │  barra 14 alto, radio 7; [Umbral 60┃] = pastilla del umbral sobre la barra (plan 007, HU-01)
 │ ╰──────────────────────────────╯ │
 │                                  │
 │                                  │
@@ -166,7 +166,7 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 ```
 - Por encima del umbral: el relleno pasa de `accent` a `over` y junto al número aparece "▲" (con semántica "por encima del umbral").
 - Micrófono apagado: número "—", barra vacía, texto "Micrófono apagado" con icono de micro tachado; el botón de micro cambia icono y etiqueta ("Encender micrófono").
-- Umbral (plan 007, HU-01; sustituye a la marca de 4 px y a la línea "Umbral 60" bajo la barra): una pastilla "Umbral 60" sobre la barra, igual en compacto y expandido. Cápsula de 32 de alto como mínimo (diana de 48), relleno `thresholdMarker`, texto, contorno de 1,5 px y raya 3×16 en `thresholdMarkerOutline`; no cambia de color por encima del umbral. Centrada en el valor, con la raya en el valor exacto; cerca de 0 o de 100 se queda en el borde de la barra y la raya se desplaza dentro de ella. Solo se arrastra la pastilla; flechas de 1 en 1, anillo de foco alrededor de la pastilla, semántica "Umbral: 60". Sin animación de posición (también con movimiento reducido). La barra empieza 4 px dentro del control. Con texto grande la pastilla crece y la franja con ella; si el texto no cabe, la pastilla mide la barra y se desvanece el final. Detalle: `specs/007-barra-superior-compacta/design.md`.
+- Umbral (plan 007, HU-01; sustituye a la marca de 4 px y a la línea "Umbral 60" bajo la barra): una pastilla "Umbral 60" sobre la barra, igual en compacto y expandido. Cápsula de 32 de alto como mínimo (diana de 48), relleno `thresholdMarker`, texto, contorno de 1,5 px y raya 3×16 en `thresholdMarkerOutline`; no cambia de color por encima del umbral. La raya marca siempre el valor exacto y el texto va a un lado: «┃ Umbral 30» en la mitad izquierda, «Umbral 70 ┃» pasada la mitad, con histéresis de 3 pasos para que no parpadee al arrastrar por el centro. En 0 y 100 la pastilla sobresale de la barra como mucho 9,5 px (su relleno del lado de la raya), nunca de la franja (decisión del usuario, 2026-12-10). Solo se arrastra la pastilla; flechas de 1 en 1, anillo de foco alrededor de la pastilla, semántica "Umbral: 60". Sin animación de posición (también con movimiento reducido). La barra empieza 13,5 px dentro del control. Con texto grande la pastilla crece y la franja con ella; si el texto no cabe en su lado, llega al final de la barra y se desvanece el final del texto. Detalle: `specs/007-barra-superior-compacta/design.md`.
 - Alerta desactivada (decisión del usuario, P7 = a; plan 007): la pastilla sigue visible y movible, con el relleno atenuado al 60 % (texto, raya y contorno opacos, ≥ 4,5:1) y el texto "Umbral 60 · Aviso desactivado".
 - Horizontal compacto (< 840 de ancho, poco frecuente): igual, con la franja más baja (número a la derecha de la barra en una sola fila).
 
@@ -175,7 +175,7 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 ┌────────────────────────────────────────────────────────────────────────────────────┐
 │ ╭────────────────────────────────────────────────────────────────────────────────╮ │
 │ │            Nivel de ruido                                       Avisos en esta  │ │
-│ │   42      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░[Umbral┃60]░░░░░░░░░░░░░░   sesión   2     │ │
+│ │   42      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░[Umbral 60┃]░░░░░░░░░░░░░░   sesión   2     │ │
 │ │  de 100                                                            [Reiniciar]  │ │
 │ │                                                         [Micro] [⛶] [⚙ Ajustes]│ │
 │ ╰────────────────────────────────────────────────────────────────────────────────╯ │

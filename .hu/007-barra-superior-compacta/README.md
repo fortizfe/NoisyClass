@@ -108,8 +108,11 @@ Fuentes:
   aun así no cabe, la fila se parte en dos. — fuente: usuario (2026-12-10)
 - La pastilla también va en el layout compacto, sin mover sus controles.
   — fuente: usuario (2026-12-10)
-- Cerca de 0 o de 100, la pastilla no sale de la barra: se queda en el borde
-  y su raya interior marca el punto exacto. — fuente: usuario (2026-12-10)
+- La raya de la pastilla marca siempre el valor exacto y el texto va a un
+  lado («┃ Umbral 30» en la mitad izquierda, «Umbral 70 ┃» pasada la mitad).
+  En 0 y 100 la pastilla sobresale de la barra ~10 px, nunca de la franja.
+  (Sustituye a «se queda en el borde y su raya interior marca el punto
+  exacto».) — fuente: usuario (2026-12-10)
 - Mismo texto «Umbral 60» en el móvil. — fuente: usuario (2026-12-10)
 - La pastilla no cambia de color por encima del umbral. — fuente: usuario
   (2026-12-10)
