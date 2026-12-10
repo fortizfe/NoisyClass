@@ -322,10 +322,16 @@ Sin red, sin disco, sin ajustes nuevos. Contrato interno: `PetViewModel.hide()`
   la vista se moviera con una `GlobalKey` (reparenting), `show()` no se
   repetiría y el contador seguiría bien; si se desechara la vieja en un
   frame anterior a montar la nueva, la mascota volvería a aparecer
-  contenta. Lo cubre el widget test del cruce 600 ↔ 1000.
+  contenta. Lo cubre el widget test del cruce 600 ↔ 1000. Mejora si
+  falla: dar a la vista de la mascota una `GlobalKey` estable entre los dos
+  layouts (reparenting: una sola vista, sin contador) o diferir el
+  `hide()` al final del frame (`addPostFrameCallback`).
 - `ponytail:` durante el fundido de un cambio de tema, dos vistas de la
   misma mascota (volver a ella en < `themeSwapOut`) avanzan el mismo VM:
-  comportamiento previo, fuera de alcance.
+  comportamiento previo, fuera de alcance. Mejora si se nota (la mascota
+  va el doble de rápido ese instante): que solo la vista que entra avance
+  el VM, p. ej. parando el ticker de la vista que sale en el
+  `AnimatedSwitcher`.
 
 ### Fuera de alcance (de la HU)
 Heredar la tristeza entre mascotas; que los avisos dejen de empujar a las

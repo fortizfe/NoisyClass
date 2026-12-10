@@ -5,7 +5,10 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
+import 'package:noisyclass/ui/elephant/view_models/elephant_view_model.dart';
+import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
@@ -86,6 +89,14 @@ void main() {
   /// The view model of the pet of [id], as the main screen has it.
   PetViewModel<Object> petModel(WidgetTester tester, BallThemeId id) =>
       tester.element(find.byType(MainScreen)).read<PetModels>().of(id);
+
+  /// The alert's sideways shake of [model]'s pet now; 0 without one.
+  double shakeOf(PetViewModel<Object> model) => switch (model) {
+    FoxViewModel(:final pose) => pose.shake,
+    BunnyViewModel(:final pose) => pose.shake,
+    ElephantViewModel(:final pose) => pose.shake,
+    _ => throw StateError('Unknown pet: $model'),
+  };
 
   /// Loud for 2 s (fake clock): the alert fires and settles on screen.
   Future<void> shout(WidgetTester tester) async {
@@ -256,6 +267,7 @@ void main() {
         tester.view.physicalSize = Size(width, 800);
         await noise(tester, 0.5);
         expect(model.activity, PetActivity.sad, reason: 'at $width px');
+        expect(shakeOf(model), 0, reason: 'no shake at $width px');
       }
     });
 

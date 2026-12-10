@@ -55,7 +55,9 @@ class _PetViewState extends State<PetView> with SingleTickerProviderStateMixin {
     _ticker = createTicker(_onTick)..start();
   }
 
-  bool _shown = false;
+  /// The view model this view was shown on: the one [dispose] hides, even
+  /// if the widget is ever given another one.
+  PetViewModel<Object>? _shownOn;
 
   @override
   void didChangeDependencies() {
@@ -65,10 +67,7 @@ class _PetViewState extends State<PetView> with SingleTickerProviderStateMixin {
     // the view model only resets the pet for the first view it has, not
     // for the one of the other layout (plan 006, HU-02).
     widget.viewModel.reducedMotion = isReducedMotion(context);
-    if (!_shown) {
-      _shown = true;
-      widget.viewModel.show();
-    }
+    _shownOn ??= widget.viewModel..show();
   }
 
   void _onTick(Duration elapsed) {
@@ -81,7 +80,7 @@ class _PetViewState extends State<PetView> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _ticker.dispose();
-    widget.viewModel.hide();
+    _shownOn?.hide();
     super.dispose();
   }
 
