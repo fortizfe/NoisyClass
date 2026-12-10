@@ -124,7 +124,10 @@ void main() {
     expect(find.semantics.byLabel('Stars: 0'), findsOne);
     expect(tester.getSize(findTooltip('Reset stars')), const Size(48, 48));
     expect(find.semantics.byLabel('Alerts this session: 0'), findsOne);
-    expect(tester.getSize(findTooltip('Reset counter')), const Size(48, 48));
+    expect(
+      tester.getSize(findTooltip('Reset alert counter')),
+      const Size(48, 48),
+    );
     handle.dispose();
   });
 
@@ -251,7 +254,7 @@ void main() {
       final number = tester.getRect(inCounter('1'));
       expect(screen.contains(number.topLeft), isTrue);
       expect(screen.contains(number.bottomRight), isTrue);
-      final reset = tester.getRect(findTooltip('Reiniciar contador'));
+      final reset = tester.getRect(findTooltip('Reiniciar contador de avisos'));
       expect(reset.size, const Size(48, 48));
       expect(screen.contains(reset.bottomRight), isTrue);
       // The full text stays with screen readers.
@@ -278,7 +281,7 @@ void main() {
     final screen = Offset.zero & const Size(320, 640);
     for (final control in [
       findTooltip('Apagar micrófono'),
-      findTooltip('Reiniciar contador'),
+      findTooltip('Reiniciar contador de avisos'),
       findTooltip('Reiniciar estrellas'),
       find.descendant(of: find.byType(StarCounter), matching: find.text('0')),
       findTooltip('Ajustes'),
@@ -317,7 +320,7 @@ void main() {
     await shout(tester);
     expect(alert().count, 2);
     expect(inCounter('2'), findsOneWidget);
-    await tester.tap(findTooltip('Reset counter'));
+    await tester.tap(findTooltip('Reset alert counter'));
     await settle(tester);
     await tester.tap(find.text('Reset'));
     await settle(tester);

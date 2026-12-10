@@ -4,6 +4,7 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/core/widgets/session_counter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/stars/view_models/stars_view_model.dart';
@@ -73,7 +74,8 @@ void main() {
 
   Future<void> pumpCounter(
     WidgetTester tester, {
-    bool showLabel = false,
+    bool pill = false,
+    bool showLabel = true,
     Size size = compactSize,
     Locale locale = const Locale('en'),
     double textScale = 1,
@@ -84,7 +86,9 @@ void main() {
     await pumpApp(
       tester,
       Scaffold(
-        body: Center(child: StarCounter(showLabel: showLabel)),
+        body: Center(
+          child: StarCounter(pill: pill, showLabel: showLabel),
+        ),
       ),
       listening: listening(),
       playground: playground(),
@@ -240,11 +244,12 @@ void main() {
       await pumpCounter(
         tester,
         locale: const Locale('es'),
-        showLabel: true,
+        pill: true,
         size: expandedSize,
       );
       expect(find.text('Estrellas'), findsOneWidget);
-      expect(find.text('Reiniciar'), findsOneWidget);
+      expect(find.text('Reiniciar'), findsNothing);
+      expect(findTooltip('Reiniciar estrellas'), findsOneWidget);
       await earn(tester, 2);
       await tester.pumpAndSettle();
       expect(
@@ -322,24 +327,113 @@ void main() {
     });
   });
 
-  group('expanded', () {
-    testWidgets('"Stars", the number and a labelled Reset', (tester) async {
-      await pumpCounter(tester, showLabel: true, size: expandedSize);
-      expect(find.text('Stars'), findsOneWidget);
-      expect(find.text('Reset'), findsOneWidget);
+  group('pill (expanded strip, plan 007 HU-02)', () {
+    testWidgets('"★ Stars 1", a 24-pt number and an icon-only ↺', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpCounter(tester, pill: true, size: expandedSize);
+      await earn(tester, 1);
+      await tester.pumpAndSettle();
       expect(find.byType(StarBadge), findsOneWidget);
+      expect(find.text('Stars'), findsOneWidget);
+      expect(tester.widget<Text>(find.text('1')).style!.fontSize, 24);
+      // The star, then the label, then the number.
+      expect(
+        tester.getRect(find.byType(StarBadge)).right,
+        lessThan(tester.getRect(find.text('Stars')).left),
+      );
+      expect(
+        tester.getRect(find.text('Stars')).right,
+        lessThan(tester.getRect(find.text('1')).left),
+      );
+      expect(find.text('Reset'), findsNothing);
+      expect(tester.getSize(resetButton()), const Size(48, 48));
+      expect(
+        find.semantics.byLabel('Reset stars'),
+        isSemantics(isButton: true, isEnabled: true),
+      );
+      expect(find.semantics.byLabel('Stars: 1'), findsOne);
+      expect(tester.getSize(find.byType(StarCounter)).height, 48);
+      handle.dispose();
+    });
+
+    testWidgets('without its label: "★ 1" and the ↺, as wide as '
+        'pillMinWidth', (tester) async {
+      await pumpCounter(
+        tester,
+        pill: true,
+        showLabel: false,
+        size: expandedSize,
+      );
+      await earn(tester, 1);
+      await tester.pumpAndSettle();
+      expect(find.text('Stars'), findsNothing);
+      final counter = find.byType(SessionCounter);
+      expect(
+        SessionCounter.pillMinWidth(
+          tester.element(counter),
+          count: 1,
+          leading: true,
+        ),
+        closeTo(tester.getSize(find.byType(StarCounter)).width, 0.01),
+      );
+    });
+
+    testWidgets('↺ disabled with no stars and no progress', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpCounter(tester, pill: true, size: expandedSize);
+      expect(
+        find.semantics.byLabel('Reset stars'),
+        isSemantics(isButton: true, isEnabled: false, hasTapAction: false),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('confirmed in the dialog: back to 0 and the focus on the '
+        'reading', (tester) async {
+      await pumpCounter(tester, pill: true, size: expandedSize);
+      await earn(tester, 1);
+      await tester.pumpAndSettle();
+      await tester.tap(resetButton());
+      await tester.pumpAndSettle();
+      expect(find.text('Reset stars?'), findsOneWidget);
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(stars().stars, 0);
+      final reading = find
+          .ancestor(
+            of: find.bySemanticsLabel('Stars: 0'),
+            matching: find.byType(Focus),
+          )
+          .first;
+      final focused = FocusManager.instance.primaryFocus?.context;
+      expect(focused, isNotNull);
+      expect(
+        identical(focused, tester.element(reading)) ||
+            find
+                .descendant(
+                  of: reading,
+                  matching: find.byElementPredicate(
+                    (e) => identical(e, focused),
+                  ),
+                )
+                .evaluate()
+                .isNotEmpty,
+        isTrue,
+      );
     });
   });
 
-  for (final showLabel in [false, true]) {
+  for (final pill in [false, true]) {
     for (final brightness in Brightness.values) {
-      testWidgets('a11y guidelines, ${showLabel ? 'expanded' : 'compact'}, '
+      testWidgets('a11y guidelines, ${pill ? 'pill' : 'compact'}, '
           '${brightness.name}', (tester) async {
         final handle = tester.ensureSemantics();
         await pumpCounter(
           tester,
-          showLabel: showLabel,
-          size: showLabel ? expandedSize : compactSize,
+          pill: pill,
+          size: pill ? expandedSize : compactSize,
           brightness: brightness,
         );
         await earn(tester, 1);
@@ -353,14 +447,14 @@ void main() {
     }
   }
 
-  testWidgets('text at 200 %: nothing overflows, compact and expanded', (
+  testWidgets('text at 200 %: nothing overflows, compact and pill', (
     tester,
   ) async {
-    for (final showLabel in [false, true]) {
+    for (final pill in [false, true]) {
       await pumpCounter(
         tester,
-        showLabel: showLabel,
-        size: showLabel ? expandedSize : const Size(320, 640),
+        pill: pill,
+        size: pill ? expandedSize : const Size(320, 640),
         textScale: 2,
       );
       await earn(tester, 1);
