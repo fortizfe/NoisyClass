@@ -346,6 +346,10 @@ Reacción de las bolas (`PlaygroundViewModel.react()`): mood `angry` durante la 
 (2 s), `impulseAll` hacia arriba (contra la gravedad) a `v_max`, temblor del canvas 500 ms
 (amplitud 6 px con caída lineal, 12 Hz, solo desplazamiento: sin cambios de luminancia). En
 movimiento reducido: solo el cambio de mood. Detalle visual en `design.md`.
+Cambiado en el plan 006 (HU-01): el mood `angry` ya no dura los 2 s del mensaje, sino desde el
+aviso hasta que el nivel lleva 1 s seguido por debajo del umbral (`AlertUpset`, la misma regla que
+la tristeza de las mascotas); con la alerta desactivada o sin escuchar, siempre `calm`. Un salto y
+un temblor por aviso. Ver `specs/006-bolas-enfadadas/`.
 
 Anuncio: el texto del mensaje en `Semantics(liveRegion: true)` (Android/web) y
 `SemanticsService.sendAnnouncement(View.of(context), msg, dir, assertiveness: Assertiveness.assertive)`

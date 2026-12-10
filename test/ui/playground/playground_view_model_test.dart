@@ -244,7 +244,6 @@ void main() {
   });
 
   group('alert reaction (HU-03)', () {
-    final message = MotionTokens.alertMessage.inMicroseconds / 1e6;
     final shake = MotionTokens.alertShake.inMicroseconds / 1e6;
 
     /// Balls resting on the floor of a phone's play area. [reduced] is set
@@ -261,15 +260,6 @@ void main() {
     test('calm until an alert', () {
       expect(playground.mood.value, BallMood.calm);
       expect(playground.shake.value, 0);
-    });
-
-    test('the balls look angry for the life of the message', () {
-      final vm = resting()..react();
-      expect(vm.mood.value, BallMood.angry);
-      run(vm, message - 0.1);
-      expect(vm.mood.value, BallMood.angry);
-      run(vm, 0.2);
-      expect(vm.mood.value, BallMood.calm);
     });
 
     /// Every ball leaves along [direction] (+1 down, −1 up), on average at
@@ -337,26 +327,6 @@ void main() {
       expect(signChanges, inInclusiveRange(10, 12));
     });
 
-    test('the angry look alone keeps frames coming, then they stop', () {
-      // No jump (reduced motion at the alert), so nothing else moves.
-      final vm = resting(reduced: true)
-        ..react()
-        ..reducedMotion = false;
-      run(vm, message - 0.1);
-      expect(vm.isAwake, isTrue);
-      run(vm, 2);
-      expect(vm.mood.value, BallMood.calm);
-      expect(vm.isAwake, isFalse);
-    });
-
-    test('another alert while angry starts the 2 s again', () {
-      final vm = resting()..react();
-      run(vm, message - 0.5);
-      vm.react();
-      run(vm, 1);
-      expect(vm.mood.value, BallMood.angry);
-    });
-
     test('reduced motion: only the angry look, no jump and no shake', () {
       final vm = resting(reduced: true);
       final before = List.generate(vm.world.count, (i) => vm.world.y[i]);
@@ -376,6 +346,157 @@ void main() {
       final before = vm.frame.value;
       vm.advance(1 / 60);
       expect(vm.frame.value, before + 1);
+    });
+  });
+
+  group('angry while the noise goes on (plan 006)', () {
+    final message = MotionTokens.alertMessage.inMicroseconds / 1e6;
+
+    /// Balls resting on the floor of a phone's play area. [reduced] is set
+    /// once they rest.
+    PlaygroundViewModel resting({bool reduced = false}) {
+      final vm = create()..resize(390, 600);
+      addTearDown(vm.dispose);
+      run(vm, 12);
+      expect(vm.isAwake, isFalse);
+      vm.reducedMotion = reduced;
+      return vm;
+    }
+
+    /// [seconds] of samples, one every 0.1 s, as the alert feeds them.
+    void noise(
+      PlaygroundViewModel vm,
+      double seconds, {
+      required bool over,
+      bool alertEnabled = true,
+      bool listening = true,
+    }) {
+      for (var i = 0; i < (seconds * 10).round(); i++) {
+        vm.updateMood(
+          0.1,
+          over: over,
+          alertEnabled: alertEnabled,
+          listening: listening,
+        );
+      }
+    }
+
+    test('angry for as long as the noise goes on, past the 2 s message', () {
+      final vm = resting()..react();
+      noise(vm, message + 3, over: true);
+      expect(vm.mood.value, BallMood.angry);
+    });
+
+    test('calm after 1 s in a row under the threshold', () {
+      final vm = resting()..react();
+      noise(vm, 3, over: true);
+      noise(vm, 0.9, over: false);
+      expect(vm.mood.value, BallMood.angry);
+      noise(vm, 0.1, over: false);
+      expect(vm.mood.value, BallMood.calm);
+    });
+
+    test('back over the threshold before the second: still angry, the '
+        'second starts again', () {
+      final vm = resting()..react();
+      noise(vm, 0.5, over: false);
+      noise(vm, 0.1, over: true);
+      noise(vm, 0.9, over: false);
+      expect(vm.mood.value, BallMood.angry);
+      noise(vm, 0.1, over: false);
+      expect(vm.mood.value, BallMood.calm);
+    });
+
+    test('calm 1 s after the noise stops, even with the message still on '
+        'screen', () {
+      final vm = resting()..react();
+      noise(vm, 1, over: false);
+      expect(vm.mood.value, BallMood.calm);
+    });
+
+    test('the alert turned off: calm at once', () {
+      final vm = resting()..react();
+      noise(vm, 0.1, over: true, alertEnabled: false);
+      expect(vm.mood.value, BallMood.calm);
+    });
+
+    test('not listening: calm at once', () {
+      final vm = resting()..react();
+      noise(vm, 0.1, over: true, listening: false);
+      expect(vm.mood.value, BallMood.calm);
+    });
+
+    test('never angry without an alert, however long the noise', () {
+      final vm = resting();
+      noise(vm, 30, over: true);
+      expect(vm.mood.value, BallMood.calm);
+    });
+
+    test('another alert while angry: a new jump, still angry', () {
+      final vm = resting()..react();
+      run(vm, 12);
+      expect(vm.isAwake, isFalse);
+      noise(vm, 0.9, over: false);
+      vm.react();
+      expect(vm.isAwake, isTrue);
+      vm.advance(BallWorld.timeStep);
+      expect(fastestJump(vm.world), greaterThan(vm.world.jumpSpeed * 0.8));
+      noise(vm, 0.9, over: false);
+      expect(vm.mood.value, BallMood.angry);
+    });
+
+    test('reduced motion: angry without a jump, a shake or waking up', () {
+      final vm = resting(reduced: true)..react();
+      expect(vm.mood.value, BallMood.angry);
+      expect(vm.isAwake, isFalse);
+      expect(vm.shake.value, 0);
+      noise(vm, 3, over: true);
+      expect(vm.mood.value, BallMood.angry);
+    });
+
+    test('from a pet to balls: calm and no shake (alerts it never '
+        'showed)', () async {
+      final vm = resting();
+      await settings.update(ballDefaults.copyWith(themeId: BallThemeId.fox));
+      vm
+        ..react()
+        ..advance(0.1);
+      expect(vm.shake.value, isNot(0));
+      await settings.update(ballDefaults);
+      expect(vm.mood.value, BallMood.calm);
+      expect(vm.shake.value, 0);
+      noise(vm, 0.1, over: true);
+      expect(vm.mood.value, BallMood.calm);
+    });
+
+    test('from balls to balls: still angry', () async {
+      final vm = resting()
+        ..react()
+        ..advance(0.1);
+      final shake = vm.shake.value;
+      await settings.update(ballDefaults.copyWith(themeId: BallThemeId.faces));
+      expect(vm.mood.value, BallMood.angry);
+      expect(vm.shake.value, shake);
+    });
+
+    test(
+      'from a pet to a pet: nothing to calm (the balls are hidden)',
+      () async {
+        await settings.update(ballDefaults.copyWith(themeId: BallThemeId.fox));
+        final vm = resting()..react();
+        await settings.update(
+          ballDefaults.copyWith(themeId: BallThemeId.bunny),
+        );
+        expect(vm.mood.value, BallMood.angry);
+      },
+    );
+
+    test('still and angry: it sleeps all the same', () {
+      final vm = resting()..react();
+      run(vm, 12);
+      noise(vm, 0.5, over: true);
+      expect(vm.mood.value, BallMood.angry);
+      expect(vm.isAwake, isFalse);
     });
   });
 

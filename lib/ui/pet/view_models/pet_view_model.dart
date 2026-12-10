@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/alert/alert_upset.dart';
 import 'package:noisyclass/domain/alert/over_threshold.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/pet_brain.dart';
 import 'package:noisyclass/domain/pet/pet_height.dart' as sizing;
-import 'package:noisyclass/domain/pet/pet_sadness.dart';
 import 'package:noisyclass/domain/pet/pet_sky.dart';
 import 'package:noisyclass/ui/alert/alert_shake.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
@@ -17,7 +17,7 @@ import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 
 /// What every pet of the pet themes shares (the fox, HU-13; the bunny,
-/// plan 003): ties a [PetBrain] and a [PetSadness] to the microphone, the
+/// plan 003): ties a [PetBrain] and a [AlertUpset] to the microphone, the
 /// alert and the threshold, sizes the pet with the "Pet size", runs the
 /// living sky and the alert's shake, and advances frame by frame
 /// ([advance]). Each frame bumps [frame]; nothing else notifies (no widget
@@ -53,7 +53,7 @@ abstract class PetViewModel<T extends Object> {
   final SettingsRepository _settings;
   final AlertViewModel _alert;
   late final PetBrain<T> _brain;
-  final PetSadness _sadness = PetSadness();
+  final AlertUpset _sadness = AlertUpset();
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
   final PetSky _sky = PetSky(
     faceSeconds: seconds(MotionTokens.skyFace),
@@ -210,7 +210,7 @@ abstract class PetViewModel<T extends Object> {
     _brain.advance(
       dt,
       listening: listening,
-      sad: _sadness.isSad,
+      sad: _sadness.isUpset,
       reducedMotion: _reducedMotion,
       // A big pet in a narrow area has a short track: crossing it takes
       // at least as long as walking its own width, so it never turns round

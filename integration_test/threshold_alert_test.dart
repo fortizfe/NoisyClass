@@ -16,8 +16,10 @@ import '../test/fakes/pcm.dart';
 import '../test/helpers/ball_settings.dart';
 
 /// HU-03 end to end, in real time: noise over the threshold for 2 s fires
-/// the alert (message + angry balls), which goes away by itself; noise
-/// under a raised threshold does not.
+/// the alert (message + angry balls). The message goes away by itself after
+/// 2 s, but the balls stay angry while the noise goes on and calm down after
+/// 1 s under the threshold (plan 006, HU-01). Noise under a raised threshold
+/// fires nothing.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -75,7 +77,17 @@ void main() {
     expect(playground.mood.value, BallMood.angry);
     expect(find.text(l10n.thresholdAbove), findsOneWidget);
 
-    // Quiet: the message leaves by itself after ~2 s.
+    // Plan 006: 2.5 s more of noise (under the 5 s pause, so no second
+    // alert). The message has left by itself; the balls are still angry.
+    final noisy = Stopwatch()..start();
+    while (noisy.elapsed < const Duration(milliseconds: 2500)) {
+      microphone.emit(loudPcm());
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(message(), findsNothing);
+    expect(playground.mood.value, BallMood.angry);
+
+    // Quiet for 3 s (≥ 1 s under the threshold): calm again.
     for (var i = 0; i < 30; i++) {
       microphone.emit(silentPcm());
       await tester.pump(const Duration(milliseconds: 100));

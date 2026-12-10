@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 // /HU-04
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/alert/over_threshold.dart';
 import 'package:noisyclass/domain/alert/sustained_threshold_detector.dart';
 import 'package:noisyclass/domain/audio/noise_level_meter.dart';
 // HU-04
@@ -27,6 +28,10 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 /// alert plays the chosen sound (HU-04). With the alert off, the detector
 /// still runs: [noiseSerial] tells the stars (plan 005) when it would have
 /// fired.
+///
+/// It also tells the balls how the noise goes on each sample, so they stay
+/// angry from an alert until 1 s under the threshold, and calm at once with
+/// the alert off or the microphone stopped (plan 006).
 class AlertViewModel extends ChangeNotifier {
   /// [clock] gives the instant of each sample in seconds (by default, a
   /// stopwatch started now).
@@ -72,6 +77,9 @@ class AlertViewModel extends ChangeNotifier {
   /// The settings as last shown (to tell only about what changed).
   late AppSettings _shown;
   int _alertSerial = 0;
+
+  /// Instant of the last sample while listening (plan 006); null otherwise.
+  double? _lastSampleAt;
   int _messageIndex = 0;
 
   // HU-05: alerts of this session, in memory only.
@@ -122,13 +130,19 @@ class AlertViewModel extends ChangeNotifier {
 
   void _onSample() {
     final settings = _settings.settings;
-    if (_listening.status != ListeningStatus.listening) {
+    final listening = _listening.status == ListeningStatus.listening;
+    final now = _clock();
+    // Before the detector: an alert in this sample starts the balls' second
+    // under the threshold from 0.
+    _updateBalls(now - (_lastSampleAt ?? now), listening: listening);
+    _lastSampleAt = listening ? now : null;
+    if (!listening) {
       _detector.reset();
       return;
     }
     final fired = _detector.update(
       _listening.level.value,
-      _clock(),
+      now,
       threshold: settings.threshold,
       sustainSeconds: settings.sustainSeconds,
       cooldownSeconds: settings.cooldownSeconds,
@@ -181,15 +195,35 @@ class AlertViewModel extends ChangeNotifier {
   }
   // /HU-04
 
-  /// Microphone off, paused or gone: no time over the threshold builds up.
+  /// [dt] seconds of noise went by for the balls' mood (plan 006).
+  void _updateBalls(double dt, {required bool listening}) =>
+      _playground.updateMood(
+        dt,
+        over: isOverThreshold(_listening.level.value, threshold),
+        alertEnabled: alertEnabled,
+        listening: listening,
+      );
+
+  /// Microphone off, paused or gone: no time over the threshold builds up,
+  /// and the balls calm down at once.
   void _onListening() {
-    if (_listening.status != ListeningStatus.listening) _detector.reset();
+    if (_listening.status == ListeningStatus.listening) return;
+    _detector.reset();
+    _lastSampleAt = null;
+    _updateBalls(0, listening: false);
   }
 
   void _onSettings() {
     final next = _settings.settings;
-    // Turned off or on: the seconds before do not count.
-    if (next.alertEnabled != _shown.alertEnabled) _detector.reset();
+    // Turned off or on: the seconds before do not count, and with the
+    // alert off the balls calm down at once.
+    if (next.alertEnabled != _shown.alertEnabled) {
+      _detector.reset();
+      _updateBalls(
+        0,
+        listening: _listening.status == ListeningStatus.listening,
+      );
+    }
     if (next.threshold == _shown.threshold &&
         next.alertEnabled == _shown.alertEnabled) {
       return;

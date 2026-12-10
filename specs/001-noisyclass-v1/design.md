@@ -199,8 +199,8 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 ```
 - Posición: centro del área de juego (nunca tapa el medidor). Ancho máx. 90 % del área; dos líneas como mucho.
 - Entra con `alertIn`, se queda ~2 s y sale con `alertOut`. Si salta otro aviso mientras está visible, se reinicia la cuenta (sin parpadeo: no sale y vuelve a entrar).
-- Bolas: cambian a su aspecto "enfadado" (motivo común a todos los temas: **cejas fruncidas**), dan un salto grande contra la gravedad y tiemblan (`alertShake`). Vuelven a su aspecto al desaparecer el mensaje.
-- Destellos: 0. No hay cambios de luminancia de áreas grandes; el cambio de aspecto ocurre 2 veces por aviso (entrada y salida), separado ≥ 2 s.
+- Bolas: cambian a su aspecto "enfadado" (motivo común a todos los temas: **cejas fruncidas**), dan un salto grande contra la gravedad y tiemblan (`alertShake`). Vuelven a su aspecto al desaparecer el mensaje. *Cambiado en el plan 006 (HU-01):* siguen enfadadas mientras dura el ruido y vuelven a su aspecto cuando el nivel lleva 1 s seguido por debajo del umbral, como las mascotas, aunque el mensaje siga en pantalla; con la alerta desactivada o sin escuchar, siempre tranquilas. Un salto y un temblor por aviso.
+- Destellos: 0. No hay cambios de luminancia de áreas grandes; el cambio de aspecto ocurre 2 veces por aviso (entrada y salida), separado ≥ 2 s. *Cambiado en el plan 006 (HU-01):* la salida llega tras ≥ 1 s bajo el umbral y la siguiente entrada tras ≥ 0,5 s de ruido sostenido (el mínimo de los ajustes), así que hay como mucho 2 cambios cada 1,5 s, lejos del límite de 3 destellos por segundo.
 - **Movimiento reducido**: el mensaje aparece y se va con `fade` (sin escala ni rebote), sin salto ni temblor; el cambio de aspecto de las bolas se mantiene.
 
 ### 4.5 Ajustes
