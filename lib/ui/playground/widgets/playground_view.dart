@@ -54,9 +54,6 @@ class _PlaygroundViewState extends State<PlaygroundView>
   void initState() {
     super.initState();
     _shown = widget.viewModel.skin;
-    // Coming on screen (also after a pet): calm, whatever alerts the balls
-    // never showed (plan 006).
-    widget.viewModel.show();
     _listen(widget.viewModel);
     _syncTicker();
   }

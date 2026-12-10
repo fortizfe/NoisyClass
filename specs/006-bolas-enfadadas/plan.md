@@ -80,24 +80,28 @@ dice a las bolas, en cada muestra, cómo va el ruido:
   - Un `ValueListenable<bool> isListening` nuevo en `ListeningViewModel`:
     estructura nueva para un solo consumidor.
 
-### Decisión 3 — «Aparecer» tras una mascota: `PlaygroundViewModel.show()`
-- Nuevo `show()`, el equivalente a `PetViewModel.show()`: `_upset.reset()`,
+### Decisión 3 — «Aparecer» tras una mascota: en `PlaygroundViewModel._onSettings`
+- Al pasar `themeId` de un tema de mascota (`isPet`) a uno de bolas, el VM
+  se calma (`_calmDown()`, privado): `_upset.reset()`,
   `_mood.value = calm`, `_shakeLeft = 0`, `_shake.value = 0`. Las bolas
   olvidan los avisos que no se vieron (la regla sigue corriendo con las
   muestras aunque haya una mascota en pantalla, porque `AlertViewModel`
-  llama a `react()` y a `updateMood()` con cualquier tema).
-- Lo llama `_PlaygroundViewState.initState()` (como `PetView` en su primer
-  `didChangeDependencies`). En `MainScreen`, el `AnimatedSwitcher` crea un
-  `PlaygroundView` nuevo (`ValueKey('balls')`) al pasar de mascota a bolas →
-  `initState` → `show()` → tranquilas. Entre dos temas de bolas el
-  `PlaygroundView` es el mismo (misma clave; solo cambia `skin`), no hay
-  `initState` y el enfado se mantiene con el dibujo de enfado del tema nuevo
-  (el atlas ya tiene las dos celdas por variante).
-- Abrir la pantalla principal también llama a `show()`: inocuo (no hay
-  avisos antes de escuchar).
-- Rechazado: detectar el cambio de tema en el VM (`_onSettings`, de
-  `isPet` a bolas): el VM no sabe qué está en pantalla y duplicaría la regla
-  «al aparecer» que en las mascotas ya vive en la vista.
+  llama a `react()` y a `updateMood()` con cualquier tema). El VM guarda el
+  `themeId` anterior (`_themeId`) para saberlo.
+- Entre dos temas de bolas (o dos mascotas) no hay calma: el enfado se
+  mantiene con el dibujo de enfado del tema nuevo (el atlas ya tiene las dos
+  celdas por variante).
+- `PlaygroundView` ya no toca el humor al montarse: cruzar el breakpoint de
+  840 cambia `MainCompactLayout` ↔ `MainExpandedLayout` (tipos distintos) y
+  vuelve a montar la vista; con ruido las bolas siguen enfadadas (modo aula
+  y layouts se comportan igual, HU-01).
+- Rechazado (primera versión, revisión del PR #28): `show()` público
+  llamado desde `_PlaygroundViewState.initState()`. Cualquier remontaje (no
+  solo volver de una mascota) calmaba a las bolas en pleno ruido.
+- Rechazado: una `GlobalKey` en el área de juego para que no se remonte al
+  cambiar de layout. Arreglaría el síntoma, pero dejaría la regla «calma al
+  volver de una mascota» atada a la identidad de un widget; el cambio de
+  tema es un hecho de los ajustes y el VM ya los escucha.
 
 ### Decisión 4 — Dormir enfadadas y repintar la vuelta a la calma
 - El humor ya no depende de frames: lo cambian `react()`/`updateMood()`
@@ -124,9 +128,9 @@ dice a las bolas, en cada muestra, cómo va el ruido:
 |---|---|
 | `lib/domain/pet/pet_sadness.dart` → `lib/domain/alert/alert_upset.dart` | `git mv` + renombrar a `AlertUpset` / `isUpset`; comentario |
 | `lib/ui/pet/view_models/pet_view_model.dart` | import y tipo; `isUpset` |
-| `lib/ui/playground/view_models/playground_view_model.dart` | `AlertUpset`, `updateMood()`, `show()`, `react()` sin `_angryLeft`; dormir sin enfado; comentarios |
+| `lib/ui/playground/view_models/playground_view_model.dart` | `AlertUpset`, `updateMood()`, calma de mascota → bolas en `_onSettings` (`_themeId`, `_calmDown()`), `react()` sin `_angryLeft`; dormir sin enfado; comentarios |
 | `lib/ui/alert/view_models/alert_view_model.dart` | `_lastSampleAt`, `_updateBalls()` en `_onSample` / `_onListening` / `_onSettings`; comentario de clase |
-| `lib/ui/playground/widgets/playground_view.dart` | `show()` en `initState`; `repaint: Listenable.merge([frame, mood])` |
+| `lib/ui/playground/widgets/playground_view.dart` | `repaint: Listenable.merge([frame, mood])` |
 | `lib/ui/playground/skins/ball_mood.dart` | solo el comentario (enfadadas desde el aviso hasta 1 s de calma) |
 
 Ningún fichero nuevo en `lib/` (solo el renombrado). Ni tokens, ni textos
@@ -135,8 +139,7 @@ usa `AlertOverlay`).
 
 ### Datos y contratos
 Sin red, sin disco, sin ajustes nuevos. Contrato interno nuevo:
-`PlaygroundViewModel.updateMood(dt, over:, alertEnabled:, listening:)` y
-`PlaygroundViewModel.show()`.
+`PlaygroundViewModel.updateMood(dt, over:, alertEnabled:, listening:)`.
 
 ### Estrategia de tests (Test-First, tiempo inyectado)
 - **Unit dominio** `test/domain/alert/alert_upset_test.dart` (movido): los
@@ -148,7 +151,8 @@ Sin red, sin disco, sin ajustes nuevos. Contrato interno nuevo:
   calma 1 s después aunque el aviso sea reciente (< 2 s); aviso apagado y
   sin escuchar → calma al momento; nunca enfadadas sin `react()`; segundo
   aviso → nuevo salto y sigue enfadada; movimiento reducido → enfado sin
-  salto ni temblor y sin despertar; `show()` → calma, sin temblor; dormir
+  salto ni temblor y sin despertar; de mascota a bolas → calma, sin
+  temblor; de bolas a bolas y de mascota a mascota → sigue enfadada; dormir
   enfadadas (bolas quietas + `over: true` → `isAwake` false y `mood`
   angry). Se sustituyen los tres tests de los 2 s («for the life of the
   message», «the angry look alone keeps frames coming», «another alert
@@ -161,12 +165,13 @@ Sin red, sin disco, sin ajustes nuevos. Contrato interno nuevo:
   enfadada (`hasScheduledFrame` false), `updateMood(…)` → calma programa un
   frame de pintura sin arrancar el ticker y el painter pinta `calm`; los
   tests «Back to calm once the message is gone» y «Calm again once the
-  message (2 s) is gone» pasan a calmar con `updateMood`. `show()` al montar
-  la vista: un VM enfadado aparece tranquilo.
+  message (2 s) is gone» pasan a calmar con `updateMood`. Montar la vista
+  no calma a un VM enfadado.
 - **Widget pantalla** `test/ui/main/main_screen_alert_test.dart`: con ruido
   sostenido sigue enfadada cuando el mensaje ya se fue; de mascota (zorro) a
   bolas con ruido alto → tranquilas, y enfadadas con el siguiente aviso; de
-  Colores a Caras enfadadas → siguen enfadadas.
+  Colores a Caras enfadadas → siguen enfadadas; con ruido, de 600 a 1000 px
+  de ancho y al revés (otro layout) → siguen enfadadas.
 - **integration_test** `integration_test/threshold_alert_test.dart`: tras el
   aviso, 2,5 s más de ruido → mensaje fuera y bolas enfadadas; luego
   silencio → calma (la aserción final ya existe).
@@ -181,7 +186,7 @@ Sin red, sin disco, sin ajustes nuevos. Contrato interno nuevo:
   `_onListening`/un temporizador; no se prevé.
 - `ponytail:` `AlertViewModel` sigue alimentando a las bolas aunque haya una
   mascota en pantalla (y `react()` sigue empujando las bolas ocultas, como
-  desde HU-13). `show()` borra el humor y el temblor; un salto pendiente al
+  desde HU-13). Volver de una mascota borra el humor y el temblor; un salto pendiente al
   reaparecer es comportamiento previo, fuera de alcance. Si molestara: que
   `react()` ignore el salto mientras no esté mostrado (un `_shown` en el VM).
 

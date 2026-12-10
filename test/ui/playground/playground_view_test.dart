@@ -303,14 +303,12 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isFalse);
     });
 
-    testWidgets('angry balls come on screen calm (show(), plan 006)', (
-      tester,
-    ) async {
+    testWidgets('mounting the view keeps angry balls angry (a new layout, '
+        'plan 006)', (tester) async {
       playground().react();
       expect(playground().mood.value, BallMood.angry);
       await pumpMain(tester);
-      expect(playground().mood.value, BallMood.calm);
-      expect(playground().shake.value, 0);
+      expect(playground().mood.value, BallMood.angry);
     });
 
     testWidgets('reduced motion from the system: angry look, no shake', (

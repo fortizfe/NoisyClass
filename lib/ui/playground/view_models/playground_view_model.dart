@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/data/repositories/tilt_repository.dart';
 import 'package:noisyclass/domain/alert/alert_upset.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/physics/ball_count.dart';
 import 'package:noisyclass/domain/physics/ball_count.dart'
     as counts
@@ -29,6 +30,8 @@ import 'package:noisyclass/ui/playground/view_models/playground_tilt.dart';
 /// The [mood] follows the pets' rule ([AlertUpset], plan 006): angry from
 /// an alert until the level has been under the threshold for 1 s, timed by
 /// the level samples ([updateMood]), not by frames, so it may sleep angry.
+/// The rule runs under a pet too; from a pet to a ball theme the balls come
+/// back calm, between two ball themes they stay as they are.
 class PlaygroundViewModel extends ChangeNotifier {
   new({
     required ValueListenable<double> level,
@@ -38,7 +41,8 @@ class PlaygroundViewModel extends ChangeNotifier {
   }) : _level = level,
        _settings = settings,
        world = BallWorld(random: random) {
-    _skin = BallSkins.of(settings.settings.themeId);
+    _themeId = settings.settings.themeId;
+    _skin = BallSkins.of(_themeId);
     _applyGravity();
     if (tilt != null) {
       _tilt = PlaygroundTilt(repository: tilt, onDirection: _onTilt);
@@ -58,6 +62,7 @@ class PlaygroundViewModel extends ChangeNotifier {
   final ValueNotifier<BallMood> _mood = ValueNotifier<BallMood>(BallMood.calm);
   final ValueNotifier<double> _shake = ValueNotifier<double>(0);
 
+  late BallThemeId _themeId;
   late BallSkin _skin;
   bool _reducedMotion = false;
   double _drive = 0;
@@ -179,9 +184,9 @@ class PlaygroundViewModel extends ChangeNotifier {
     _mood.value = _upset.isUpset ? BallMood.angry : BallMood.calm;
   }
 
-  /// The balls come on screen (after a pet): calm and still, whatever
-  /// alerts they never showed.
-  void show() {
+  /// The balls come back after a pet: calm and still, whatever alerts they
+  /// never showed (plan 006).
+  void _calmDown() {
     _upset.reset();
     _mood.value = BallMood.calm;
     _shakeLeft = 0;
@@ -246,7 +251,10 @@ class PlaygroundViewModel extends ChangeNotifier {
   }
 
   void _onSettings() {
-    final skin = BallSkins.of(_settings.settings.themeId);
+    final themeId = _settings.settings.themeId;
+    if (_themeId.isPet && !themeId.isPet) _calmDown();
+    _themeId = themeId;
+    final skin = BallSkins.of(themeId);
     if (!identical(skin, _skin)) {
       _skin = skin;
       _applyGravity();

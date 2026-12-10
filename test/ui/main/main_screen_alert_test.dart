@@ -189,6 +189,19 @@ void main() {
     }
   }
 
+  for (final (from, to) in [(600.0, 1000.0), (1000.0, 600.0)]) {
+    testWidgets('from $from to $to px wide while noisy: the balls stay '
+        'angry (plan 006)', (tester) async {
+      await pumpMain(tester, size: Size(from, 800));
+      await shout(tester);
+      expect(playground().mood.value, BallMood.angry);
+      tester.view.physicalSize = Size(to, 800);
+      await noise(tester, 0.5);
+      expect(find.byType(PlaygroundView), findsOneWidget);
+      expect(playground().mood.value, BallMood.angry);
+    });
+  }
+
   testWidgets('text at 200 %: nothing overflows with the alert shown', (
     tester,
   ) async {

@@ -454,17 +454,42 @@ void main() {
       expect(vm.mood.value, BallMood.angry);
     });
 
-    test('show(): calm and no shake (alerts it never showed)', () {
-      final vm = resting()
+    test('from a pet to balls: calm and no shake (alerts it never '
+        'showed)', () async {
+      final vm = resting();
+      await settings.update(ballDefaults.copyWith(themeId: BallThemeId.fox));
+      vm
         ..react()
         ..advance(0.1);
       expect(vm.shake.value, isNot(0));
-      vm.show();
+      await settings.update(ballDefaults);
       expect(vm.mood.value, BallMood.calm);
       expect(vm.shake.value, 0);
       noise(vm, 0.1, over: true);
       expect(vm.mood.value, BallMood.calm);
     });
+
+    test('from balls to balls: still angry', () async {
+      final vm = resting()
+        ..react()
+        ..advance(0.1);
+      final shake = vm.shake.value;
+      await settings.update(ballDefaults.copyWith(themeId: BallThemeId.faces));
+      expect(vm.mood.value, BallMood.angry);
+      expect(vm.shake.value, shake);
+    });
+
+    test(
+      'from a pet to a pet: nothing to calm (the balls are hidden)',
+      () async {
+        await settings.update(ballDefaults.copyWith(themeId: BallThemeId.fox));
+        final vm = resting()..react();
+        await settings.update(
+          ballDefaults.copyWith(themeId: BallThemeId.bunny),
+        );
+        expect(vm.mood.value, BallMood.angry);
+      },
+    );
 
     test('still and angry: it sleeps all the same', () {
       final vm = resting()..react();
