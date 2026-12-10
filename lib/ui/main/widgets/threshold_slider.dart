@@ -1,10 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_geometry.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_pill.dart';
-import 'package:noisyclass/ui/main/widgets/threshold_pill_box.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_track_shape.dart';
 
 /// The threshold control on the meter (HU-03, plan 007 HU-01): the SDK
@@ -103,7 +104,15 @@ class _ThresholdSliderState extends State<ThresholdSlider> {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final barWidth = constraints.maxWidth - 2 * ThresholdSlider.inset;
+          const inset = ThresholdSlider.inset;
+          const anchor = ThresholdSlider.anchor;
+          final barWidth = math
+              .max(0, constraints.maxWidth - 2 * inset)
+              .toDouble();
+          final mark = ThresholdGeometry.markX(
+            threshold: widget.threshold,
+            barWidth: barWidth,
+          );
           return Stack(
             alignment: Alignment.center,
             children: [
@@ -120,34 +129,43 @@ class _ThresholdSliderState extends State<ThresholdSlider> {
                       : l10n.thresholdOffSemantics(value.round()),
                 ),
               ),
-              ThresholdPillBox(
-                threshold: widget.threshold,
-                inset: ThresholdSlider.inset,
-                anchor: ThresholdSlider.anchor,
-                textOnRight: textOnRight,
-                child: MouseRegion(
-                  cursor: _dragStart == null
-                      ? SystemMouseCursors.grab
-                      : SystemMouseCursors.grabbing,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    excludeFromSemantics: true,
-                    // Count from the touch, not from where the drag won the
-                    // arena: the pill never trails the finger by the slop.
-                    dragStartBehavior: DragStartBehavior.down,
-                    onHorizontalDragStart: _onDragStart,
-                    onHorizontalDragUpdate: (details) =>
-                        _onDragUpdate(details, barWidth),
-                    onHorizontalDragEnd: (_) => _onDragEnd(),
-                    onHorizontalDragCancel: _onDragEnd,
-                    child: ListenableBuilder(
-                      listenable: _focusNode,
-                      builder: (context, _) => ThresholdPill(
-                        threshold: widget.threshold,
-                        alertEnabled: widget.alertEnabled,
-                        textOnRight: textOnRight,
-                        // No ring while dragging (design.md §4).
-                        focused: _focusNode.hasFocus && _dragStart == null,
+              // The pill from its mark to the end of the bar on the text
+              // side (+ anchor): it fades past that. It grows with large
+              // text; only the pill catches pointers.
+              Padding(
+                padding: EdgeInsets.only(
+                  left: textOnRight ? inset + mark - anchor : inset,
+                  right: textOnRight ? inset : inset + barWidth - mark - anchor,
+                ),
+                child: Align(
+                  alignment: textOnRight
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  heightFactor: 1,
+                  child: MouseRegion(
+                    cursor: _dragStart == null
+                        ? SystemMouseCursors.grab
+                        : SystemMouseCursors.grabbing,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      // Count from the touch, not from where the drag won the
+                      // arena: the pill never trails the finger by the slop.
+                      dragStartBehavior: DragStartBehavior.down,
+                      onHorizontalDragStart: _onDragStart,
+                      onHorizontalDragUpdate: (details) =>
+                          _onDragUpdate(details, barWidth),
+                      onHorizontalDragEnd: (_) => _onDragEnd(),
+                      onHorizontalDragCancel: _onDragEnd,
+                      child: ListenableBuilder(
+                        listenable: _focusNode,
+                        builder: (context, _) => ThresholdPill(
+                          threshold: widget.threshold,
+                          alertEnabled: widget.alertEnabled,
+                          textOnRight: textOnRight,
+                          // No ring while dragging (design.md §4).
+                          focused: _focusNode.hasFocus && _dragStart == null,
+                        ),
                       ),
                     ),
                   ),
