@@ -58,7 +58,7 @@ verse en rojo primero.
   Local (macOS): 1.361 tests, cobertura 98,94 %; profile 1440 × 900 @2x,
   250 bolas, aviso siempre en pantalla: p99 9,3 ms (antes 11,0 ms), 1 de
   1.205 frames > 16,7 ms. `integration` (Linux) y build × 6: en la CI del PR.
-- [ ] **T01.11 Docs** (`docs-agent`): README — en la sección de los temas
+- [x] **T01.11 Docs** (`docs-agent`): README — en la sección de los temas
   de bolas/aviso, una línea: «las bolas se enfadan con el aviso y siguen
   enfadadas hasta 1 s de calma, como las mascotas»; `specs/001-noisyclass-v1/plan.md`
   (§ reacción de las bolas, «durante la vida del mensaje») y `design.md` §5
