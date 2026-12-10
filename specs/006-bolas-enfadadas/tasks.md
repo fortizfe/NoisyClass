@@ -5,13 +5,13 @@ revisión de `reviewer-agent`. Cada «Tests» va antes de su «Impl.» y debe
 verse en rojo primero.
 
 ## HU-01 — Las bolas siguen enfadadas mientras dura el ruido
-- [ ] **T01.1 Refactor** (`flutter-agent`, sin cambio de comportamiento):
+- [x] **T01.1 Refactor** (`flutter-agent`, sin cambio de comportamiento):
   `git mv lib/domain/pet/pet_sadness.dart lib/domain/alert/alert_upset.dart`
   → `AlertUpset` / `isUpset`; `git mv test/domain/pet/pet_sadness_test.dart
   test/domain/alert/alert_upset_test.dart` con el nombre nuevo;
   `PetViewModel` (import, tipo, `isUpset`). Verde: `alert_upset_test`,
   `test/ui/fox|bunny|elephant`, `test/ui/pet/pets_test.dart`.
-- [ ] **T01.2 Tests** (`flutter-agent`) `test/ui/playground/playground_view_model_test.dart`:
+- [x] **T01.2 Tests** (`flutter-agent`) `test/ui/playground/playground_view_model_test.dart`:
   grupo «angry while the noise goes on (plan 006)» con `react()` +
   `updateMood(0.1, …)`: enfado > 2 s con ruido; calma tras 1 s bajo el
   umbral; rebote (< 1 s bajo y sube); calma 1 s después aunque el aviso sea
@@ -22,28 +22,28 @@ verse en rojo primero.
   false. Sustituir los tests «for the life of the message», «the angry look
   alone keeps frames coming» y «another alert while angry starts the 2 s
   again».
-- [ ] **T01.3 Impl.** (`flutter-agent`) `PlaygroundViewModel`: `AlertUpset`,
+- [x] **T01.3 Impl.** (`flutter-agent`) `PlaygroundViewModel`: `AlertUpset`,
   `updateMood()`, `show()`; `react()` sin `_angryLeft` (despierta solo con
   salto); dormir sin condición de enfado; comentarios de la clase y de
   `BallMood` (`ball_mood.dart`).
-- [ ] **T01.4 Tests** (`flutter-agent`) `test/ui/alert/alert_view_model_test.dart`,
+- [x] **T01.4 Tests** (`flutter-agent`) `test/ui/alert/alert_view_model_test.dart`,
   grupo «the balls' mood (plan 006)» con reloj falso y PCM: sigue enfadada
   con ruido > 2 s tras el aviso; calma ~1 s tras bajar del umbral (no
   antes); aviso apagado con las bolas enfadadas → calma al momento; micro
   apagado → calma al momento. Los tests actuales de `mood` siguen en verde.
-- [ ] **T01.5 Impl.** (`flutter-agent`) `AlertViewModel`: `_lastSampleAt`,
+- [x] **T01.5 Impl.** (`flutter-agent`) `AlertViewModel`: `_lastSampleAt`,
   `_updateBalls()` en `_onSample` (antes del detector, mismo `now`),
   `_onListening` y `_onSettings` (cambio de `alertEnabled`); comentario de
   la clase.
-- [ ] **T01.6 Tests** (`flutter-agent`) `test/ui/playground/playground_view_test.dart`:
+- [x] **T01.6 Tests** (`flutter-agent`) `test/ui/playground/playground_view_test.dart`:
   dormida y enfadada (`hasScheduledFrame` false) → `updateMood` a calma
   programa un frame, el ticker sigue parado y el painter pinta `calm`; un VM
   enfadado aparece tranquilo al montar la vista (`show()`); adaptar «Back to
   calm … once the message is gone» y «Calm again once the message (2 s) is
   gone» (todos los temas) para calmar con `updateMood`.
-- [ ] **T01.7 Impl.** (`flutter-agent`) `PlaygroundView`: `show()` en
+- [x] **T01.7 Impl.** (`flutter-agent`) `PlaygroundView`: `show()` en
   `initState`; `repaint: Listenable.merge([viewModel.frame, viewModel.mood])`.
-- [ ] **T01.8 Tests** (`flutter-agent`) `test/ui/main/main_screen_alert_test.dart`:
+- [x] **T01.8 Tests** (`flutter-agent`) `test/ui/main/main_screen_alert_test.dart`:
   ruido sostenido → mensaje fuera y bolas enfadadas; zorro con aviso y ruido
   alto → tema Colores → tranquilas, y enfadadas con el siguiente aviso;
   Colores enfadadas → Caras → siguen enfadadas. Compacto y expandido. Deben
