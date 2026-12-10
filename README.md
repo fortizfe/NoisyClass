@@ -101,6 +101,20 @@ sudo apt install pulseaudio-utils ffmpeg gstreamer1.0-plugins-good
 
 Without them the app shows "No microphone found" with the install command.
 
+## The threshold (plan 007, HU-01)
+
+The alert threshold is a pill, "Threshold 60", over the meter bar, on the
+phone and on the board alike. The vertical mark inside it sits at the exact
+value; the text goes beside the mark (right of it in the left half of the
+bar, left of it past the middle, switching once as you drag across).
+
+- **Move it** by dragging the pill (by its mark or its text), in steps of 1
+  from 0 to 100; a tap or a drag on the rest of the bar does nothing. With
+  the keyboard: Tab to it, then the arrow keys. Screen readers hear
+  "Threshold: 60" and can adjust it. The value is saved at once.
+- **Alert off** (Settings): the pill stays, dimmed, reads
+  "Threshold 60 · Alert off" and can still be moved.
+
 ## Classroom mode (HU-10)
 
 - **Full screen**: the button in the control bar, or the keyboard: `F`

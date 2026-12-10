@@ -75,7 +75,7 @@
   },
   "thresholdLabel": "Threshold {value}",
   "@thresholdLabel": {
-    "description": "HU-03 visible label under the threshold marker of the meter.",
+    "description": "HU-03 visible label inside the threshold pill on the meter, beside its mark (plan 007 HU-01).",
     "placeholders": {
       "value": {
         "type": "int"
@@ -84,7 +84,7 @@
   },
   "thresholdAlertOff": "Alert off",
   "@thresholdAlertOff": {
-    "description": "HU-03 visible label next to the dimmed threshold marker when the alert is turned off (D7)."
+    "description": "HU-03 visible text after the threshold label inside the threshold pill on the meter, beside its mark, when the alert is turned off and the pill is dimmed (D7, plan 007 HU-01)."
   },
   "thresholdSemantics": "Threshold: {value}",
   "@thresholdSemantics": {
