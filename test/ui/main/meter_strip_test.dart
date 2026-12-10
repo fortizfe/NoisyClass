@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -177,7 +178,13 @@ void main() {
           widget.height == AppSpacing.stripDividerHeight,
     ),
   );
-  Finder outOf() => find.text('out of 100');
+
+  /// "out of 100", in English or Spanish.
+  Finder outOf() => find.byWidgetPredicate(
+    (widget) =>
+        widget is Text &&
+        (widget.data == 'out of 100' || widget.data == 'de 100'),
+  );
   Finder number() => find.byType(MeterValueText);
   double numberSize(WidgetTester tester) => tester
       .widget<Text>(
@@ -228,6 +235,50 @@ void main() {
         );
       }
     }
+  }
+
+  for (final (locale, textScale) in [
+    (const Locale('en'), 1.0),
+    (const Locale('es'), 1.0),
+    (const Locale('en'), 1.5),
+  ]) {
+    testWidgets('any width from 840 to 2000, $locale at ${textScale * 100} '
+        '%: nothing overflows or overlaps, the pills never squeezed below '
+        'their number and ↺', (tester) async {
+      await pumpMain(tester, locale: locale, textScale: textScale);
+      await shout(tester);
+      await calm(tester, 2.5);
+      expect(stars().stars, greaterThan(0));
+      for (var width = 840.0; width <= 2000; width += 6) {
+        tester.view.physicalSize = Size(width, 768);
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: '$width');
+        expectNoOverlaps(tester);
+        for (final counter in [AlertCounter, StarCounter]) {
+          final count = find.descendant(
+            of: find.byType(counter),
+            matching: find.byWidgetPredicate(
+              (w) => w is Text && RegExp(r'^\d+$').hasMatch(w.data ?? ''),
+            ),
+          );
+          expect(
+            tester.renderObject<RenderParagraph>(count).didExceedMaxLines,
+            isFalse,
+            reason: '$counter at $width',
+          );
+          expect(
+            tester.getSize(count).width,
+            greaterThanOrEqualTo(
+              tester
+                      .renderObject<RenderParagraph>(count)
+                      .getMaxIntrinsicWidth(double.infinity) -
+                  0.01,
+            ),
+            reason: '$counter at $width',
+          );
+        }
+      }
+    });
   }
 
   group('1376 × 768, text at 100 %', () {
