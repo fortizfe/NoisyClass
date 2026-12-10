@@ -79,7 +79,8 @@ class AppColors extends ThemeExtension<AppColors> {
   /// A disabled control (busy while asking for the permission).
   static const double disabledOpacity = 0.4;
 
-  /// The threshold marker with the alert off (D7): still ≥ 3:1.
+  /// The threshold pill's fill with the alert off (D7, plan 007 HU-01);
+  /// its text, mark and contour stay opaque (≥ 4.5:1).
   static const double thresholdDimmedOpacity = 0.6;
 
   /// Ball tones of design.md §2.2 (decorative; same in both modes).
@@ -148,11 +149,12 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Light catching the top edge of floating glass (light mode only).
   final Color glassHighlight;
 
-  /// Opaque contour of the threshold marker: white in light mode, black in
-  /// dark, so it stands out against the fill even dimmed (design.md §2.1).
+  /// The threshold pill's text, mark and contour: white in light mode,
+  /// black in dark, so the pill stands out against the bar's fill and its
+  /// text stays readable even dimmed (design.md §2.1, plan 007 HU-01).
   final Color thresholdMarkerOutline;
 
-  /// The threshold marker on the meter (HU-03).
+  /// Fill of the threshold pill on the meter (HU-03, plan 007 HU-01).
   Color get thresholdMarker => labelPrimary;
 
   /// Grouped rows over glass (settings sections).

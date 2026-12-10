@@ -108,6 +108,13 @@ abstract final class AppTypography {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
+  /// "Threshold 60" in the threshold pill (plan 007 HU-01): subheadline
+  /// w600, with figures that do not change the pill's width while dragging.
+  static final TextStyle thresholdPill = subheadline.copyWith(
+    fontWeight: semibold,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
   // HU-08
 
   /// Numerals of the theme "Numbers" (design.md §5): w800 at [fontSize],

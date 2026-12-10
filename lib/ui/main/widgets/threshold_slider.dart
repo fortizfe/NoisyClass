@@ -1,17 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
-import 'package:noisyclass/ui/main/widgets/threshold_focus_shape.dart';
-import 'package:noisyclass/ui/main/widgets/threshold_marker_shape.dart';
+import 'package:noisyclass/ui/main/widgets/threshold_geometry.dart';
+import 'package:noisyclass/ui/main/widgets/threshold_pill.dart';
+import 'package:noisyclass/ui/main/widgets/threshold_pill_box.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_track_shape.dart';
 
-/// The threshold control on the meter (HU-03): the SDK slider (keyboard
-/// arrows, screen-reader adjust actions) drawn as a marker over the bar,
-/// 0–100 in steps of 1. Only the marker can be dragged: a stray tap on the
-/// bar never moves it. With the alert off it stays visible and movable,
-/// dimmed (D7).
-class ThresholdSlider extends StatelessWidget {
+/// The threshold control on the meter (HU-03, plan 007 HU-01): the SDK
+/// slider (keyboard arrows, focus, screen-reader adjust actions), with no
+/// thumb, under a [ThresholdPill] placed at the value. Only the pill can be
+/// dragged, relative to where it is grabbed: a tap or a drag on the bar
+/// never moves the threshold. The pill jumps to its place, never animated
+/// (plan.md Decision 5). With the alert off it stays movable, dimmed (D7).
+class ThresholdSlider extends StatefulWidget {
   const new({
     required this.threshold,
     required this.alertEnabled,
@@ -23,53 +24,133 @@ class ThresholdSlider extends StatelessWidget {
   final int threshold;
   final bool alertEnabled;
 
-  /// Height of the meter bar under it; the marker is twice as tall.
+  /// Height of the meter bar under it.
   final double barThickness;
   final ValueChanged<int> onChanged;
 
-  /// The bar sits this far inside the control on each side: half the
-  /// marker's touch area.
-  static const double inset = AppSpacing.minTarget / 2;
+  /// Distance from the pill's edge on the mark side to the mark's centre:
+  /// its padding plus half the mark.
+  static const double anchor =
+      AppSpacing.xs + AppSpacing.thresholdMarkWidth / 2;
+
+  /// The bar sits this far inside the control on each side: at 0 and 100
+  /// the pill and its focus ring still fit in the control.
+  static const double inset =
+      anchor + AppSpacing.focusRingGap + AppSpacing.focusRingWidth;
+
+  @override
+  State<ThresholdSlider> createState() => _ThresholdSliderState();
+}
+
+class _ThresholdSliderState extends State<ThresholdSlider> {
+  final FocusNode _focusNode = FocusNode(debugLabel: 'Threshold');
+
+  /// The side of the text, kept within the flip band (no flicker).
+  bool? _textOnRight;
+
+  /// Threshold when the drag started, and how far it has gone.
+  int? _dragStart;
+  double _dragDx = 0;
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _onDragStart(DragStartDetails _) => setState(() {
+    _dragStart = widget.threshold;
+    _dragDx = 0;
+  });
+
+  void _onDragUpdate(DragUpdateDetails details, double barWidth) {
+    final start = _dragStart;
+    if (start == null) return;
+    _dragDx += details.delta.dx;
+    final value = ThresholdGeometry.valueAfterDrag(
+      start: start,
+      dx: _dragDx,
+      barWidth: barWidth,
+    );
+    if (value != widget.threshold) widget.onChanged(value);
+  }
+
+  void _onDragEnd() => setState(() => _dragStart = null);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.appColors;
-    final markerSize = Size(AppSpacing.thresholdMarkerWidth, 2 * barThickness);
+    final textOnRight = _textOnRight = ThresholdGeometry.textOnRight(
+      threshold: widget.threshold,
+      previous: _textOnRight,
+    );
 
     return SliderTheme(
       data: SliderThemeData(
-        trackShape: ThresholdTrackShape(thickness: barThickness, inset: inset),
-        thumbShape: ThresholdMarkerShape(
-          size: markerSize,
-          color: colors.thresholdMarker,
-          outline: colors.thresholdMarkerOutline,
-          outlineWidth: AppSpacing.thresholdMarkerOutline,
-          opacity: alertEnabled ? 1 : AppColors.thresholdDimmedOpacity,
+        trackShape: ThresholdTrackShape(
+          thickness: widget.barThickness,
+          inset: ThresholdSlider.inset,
         ),
-        overlayShape: ThresholdFocusShape(
-          touchSize: const Size.square(AppSpacing.minTarget),
-          markerSize: markerSize,
-          color: colors.focusRing,
-          width: AppSpacing.focusRingWidth,
-          gap: AppSpacing.focusRingGap,
-        ),
+        // No thumb and no grab area: the pill over it is what is dragged.
+        thumbShape: SliderComponentShape.noThumb,
+        overlayShape: SliderComponentShape.noOverlay,
         tickMarkShape: SliderTickMarkShape.noTickMark,
         showValueIndicator: ShowValueIndicator.never,
         allowedInteraction: SliderInteraction.slideThumb,
+        mouseCursor: const WidgetStatePropertyAll(SystemMouseCursors.basic),
         padding: EdgeInsets.zero,
       ),
-      child: SizedBox(
-        height: AppSpacing.minTarget,
-        child: Slider(
-          value: threshold.toDouble(),
-          max: 100,
-          divisions: 100,
-          onChanged: (value) => onChanged(value.round()),
-          semanticFormatterCallback: (value) => alertEnabled
-              ? l10n.thresholdSemantics(value.round())
-              : l10n.thresholdOffSemantics(value.round()),
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final barWidth = constraints.maxWidth - 2 * ThresholdSlider.inset;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox(
+                height: AppSpacing.minTarget,
+                child: Slider(
+                  value: widget.threshold.toDouble(),
+                  max: 100,
+                  divisions: 100,
+                  focusNode: _focusNode,
+                  onChanged: (value) => widget.onChanged(value.round()),
+                  semanticFormatterCallback: (value) => widget.alertEnabled
+                      ? l10n.thresholdSemantics(value.round())
+                      : l10n.thresholdOffSemantics(value.round()),
+                ),
+              ),
+              ThresholdPillBox(
+                threshold: widget.threshold,
+                inset: ThresholdSlider.inset,
+                anchor: ThresholdSlider.anchor,
+                textOnRight: textOnRight,
+                child: MouseRegion(
+                  cursor: _dragStart == null
+                      ? SystemMouseCursors.grab
+                      : SystemMouseCursors.grabbing,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onHorizontalDragStart: _onDragStart,
+                    onHorizontalDragUpdate: (details) =>
+                        _onDragUpdate(details, barWidth),
+                    onHorizontalDragEnd: (_) => _onDragEnd(),
+                    onHorizontalDragCancel: _onDragEnd,
+                    child: ListenableBuilder(
+                      listenable: _focusNode,
+                      builder: (context, _) => ThresholdPill(
+                        threshold: widget.threshold,
+                        alertEnabled: widget.alertEnabled,
+                        textOnRight: textOnRight,
+                        focused: _focusNode.hasFocus,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
