@@ -10,6 +10,9 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
+import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/widgets/session_counter.dart';
+import 'package:noisyclass/ui/core/widgets/session_counter_texts.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
@@ -65,7 +68,8 @@ void main() {
 
   Future<void> pumpCounter(
     WidgetTester tester, {
-    bool showLabel = false,
+    bool pill = false,
+    bool showLabel = true,
     Size size = compactSize,
     Locale locale = const Locale('en'),
     double textScale = 1,
@@ -75,7 +79,9 @@ void main() {
     await pumpApp(
       tester,
       Scaffold(
-        body: Center(child: AlertCounter(showLabel: showLabel)),
+        body: Center(
+          child: AlertCounter(pill: pill, showLabel: showLabel),
+        ),
       ),
       listening: listening(),
       playground: playground(),
@@ -96,7 +102,7 @@ void main() {
     }
   }
 
-  Finder resetButton() => findTooltip('Reset counter');
+  Finder resetButton() => findTooltip('Reset alert counter');
 
   /// The Material dialog's button whose text is [text].
   Finder dialogButton(String text) => find
@@ -174,9 +180,9 @@ void main() {
       await alerts(tester, 1);
       expect(find.text('Avisos'), findsOneWidget);
       expect(find.semantics.byLabel('Avisos en esta sesión: 1'), findsOne);
-      expect(findTooltip('Reiniciar contador'), findsOneWidget);
+      expect(findTooltip('Reiniciar contador de avisos'), findsOneWidget);
 
-      await tester.tap(findTooltip('Reiniciar contador'));
+      await tester.tap(findTooltip('Reiniciar contador de avisos'));
       await tester.pumpAndSettle();
       expect(find.text('¿Reiniciar contador?'), findsOneWidget);
       expect(find.text('Cancelar'), findsOneWidget);
@@ -192,51 +198,158 @@ void main() {
         tester.getSemantics(
           find.descendant(of: resetButton(), matching: find.byType(Icon)),
         ),
-        isSemantics(label: 'Reset counter', isButton: true),
+        isSemantics(label: 'Reset alert counter', isButton: true),
       );
       handle.dispose();
     });
   });
 
-  group('expanded', () {
-    testWidgets('a visible label, the number and a labelled Reset', (
-      tester,
-    ) async {
+  group('pill (expanded strip, plan 007 HU-02)', () {
+    testWidgets('"Alerts", a 24-pt number and an icon-only ↺ on a grouped '
+        'capsule', (tester) async {
       final handle = tester.ensureSemantics();
-      await pumpCounter(tester, showLabel: true, size: expandedSize);
+      await pumpCounter(tester, pill: true, size: expandedSize);
       await alerts(tester, 2);
-      expect(find.text('Alerts this session'), findsOneWidget);
-      expect(find.text('2'), findsOneWidget);
-      expect(find.text('Reset'), findsOneWidget);
-      expect(find.semantics.byLabel('Alerts this session: 2'), findsOne);
-      // The visible word starts its accessible name (WCAG 2.5.3).
+      expect(find.text('Alerts'), findsOneWidget);
+      expect(find.text('Alerts this session'), findsNothing);
+      expect(tester.widget<Text>(find.text('2')).style!.fontSize, 24);
+      // No visible "Reset": an icon with its tooltip and accessible name.
+      expect(find.text('Reset'), findsNothing);
+      expect(tester.getSize(resetButton()), const Size(48, 48));
       expect(
-        tester.getSemantics(find.text('Reset')),
-        isSemantics(label: 'Reset counter', isButton: true),
+        tester.getSemantics(
+          find.descendant(of: resetButton(), matching: find.byType(Icon)),
+        ),
+        isSemantics(label: 'Reset alert counter', isButton: true),
       );
+      expect(find.semantics.byLabel('Alerts this session: 2'), findsOne);
+      final capsule = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(AlertCounter),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final decoration = capsule.decoration as ShapeDecoration;
+      expect(decoration.shape, isA<StadiumBorder>());
+      expect(decoration.color, AppColors.light.groupFill);
+      // The ↺ closes the pill on the right.
       expect(
-        tester.getSize(_pressableOf(find.text('Reset'))).height,
-        greaterThanOrEqualTo(48),
+        tester.getRect(resetButton()).right,
+        tester.getRect(find.byType(AlertCounter)).right,
       );
       handle.dispose();
     });
-  });
 
-  for (final showLabel in [false, true]) {
-    testWidgets('${showLabel ? 'expanded' : 'compact'}: one row, as tall as a '
-        'control (it never makes the bar or the strip taller)', (tester) async {
+    testWidgets('speaks Spanish: "Avisos" and "Reiniciar contador de '
+        'avisos"', (tester) async {
+      final handle = tester.ensureSemantics();
       await pumpCounter(
         tester,
-        showLabel: showLabel,
-        size: showLabel ? expandedSize : compactSize,
+        pill: true,
+        size: expandedSize,
+        locale: const Locale('es'),
       );
-      await alerts(tester, 12);
-      expect(tester.getSize(find.byType(AlertCounter)).height, 48);
+      await alerts(tester, 1);
+      expect(find.text('Avisos'), findsOneWidget);
+      expect(findTooltip('Reiniciar contador de avisos'), findsOneWidget);
+      expect(
+        find.semantics.byLabel('Reiniciar contador de avisos'),
+        isSemantics(isButton: true, isEnabled: true),
+      );
+      expect(find.semantics.byLabel('Avisos en esta sesión: 1'), findsOne);
+      handle.dispose();
     });
-  }
 
-  testWidgets('expanded with room: the whole label shows (it only fades '
-      'when short of room)', (tester) async {
+    testWidgets('without its label: only the number and the ↺', (tester) async {
+      await pumpCounter(
+        tester,
+        pill: true,
+        showLabel: false,
+        size: expandedSize,
+      );
+      await alerts(tester, 2);
+      expect(find.text('Alerts'), findsNothing);
+      expect(find.text('2'), findsOneWidget);
+      expect(tester.getSize(resetButton()), const Size(48, 48));
+    });
+
+    testWidgets('confirmed in the dialog: back to 0 and the focus on the '
+        'reading', (tester) async {
+      await pumpCounter(tester, pill: true, size: expandedSize);
+      await alerts(tester, 2);
+      await tester.tap(resetButton());
+      await tester.pumpAndSettle();
+      expect(find.text('Reset counter?'), findsOneWidget);
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(alert().count, 0);
+      expect(find.text('0'), findsOneWidget);
+      expect(focusIsOn(tester, counterReading()), isTrue);
+    });
+
+    for (final textScale in [1.0, 2.0]) {
+      for (final leading in [false, true]) {
+        testWidgets('pillMinWidth is its real width without a label, '
+            'text at ${textScale * 100} %, ${leading ? 'with' : 'without'} '
+            'a leading badge', (tester) async {
+          for (final count in [0, 7, 12]) {
+            await listening().start();
+            await pumpApp(
+              tester,
+              Scaffold(
+                body: Center(
+                  child: SessionCounter(
+                    count: count,
+                    canReset: true,
+                    onReset: () {},
+                    pill: true,
+                    leading: leading
+                        ? const SizedBox.square(dimension: AppSpacing.starBadge)
+                        : null,
+                    texts: _texts,
+                  ),
+                ),
+              ),
+              listening: listening(),
+              playground: playground(),
+              alert: alert(),
+              size: expandedSize,
+              textScale: textScale,
+            );
+            final counter = find.byType(SessionCounter);
+            expect(
+              SessionCounter.pillMinWidth(
+                tester.element(counter),
+                count: count,
+                leading: leading,
+              ),
+              closeTo(tester.getSize(counter).width, 0.01),
+              reason: '$count',
+            );
+          }
+        });
+      }
+    }
+  });
+
+  testWidgets('pill: one row, as tall as a control (it never makes the '
+      'strip taller)', (tester) async {
+    await pumpCounter(tester, pill: true, size: expandedSize);
+    await alerts(tester, 12);
+    expect(tester.getSize(find.byType(AlertCounter)).height, 48);
+  });
+
+  testWidgets('compact: one row, as tall as a control (it never makes the '
+      'bar taller)', (tester) async {
+    await pumpCounter(tester);
+    await alerts(tester, 12);
+    expect(tester.getSize(find.byType(AlertCounter)).height, 48);
+  });
+
+  testWidgets('pill with room: the whole label shows (it only fades when '
+      'short of room)', (tester) async {
     await listening().start();
     await pumpApp(
       tester,
@@ -246,7 +359,7 @@ void main() {
             width: 560,
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: AlertCounter(showLabel: true),
+              child: AlertCounter(pill: true),
             ),
           ),
         ),
@@ -257,21 +370,18 @@ void main() {
       size: expandedSize,
     );
     await alerts(tester, 12);
-    final label = tester.renderObject<RenderParagraph>(
-      find.text('Alerts this session'),
-    );
+    final label = tester.renderObject<RenderParagraph>(find.text('Alerts'));
     expect(label.debugHasOverflowShader, isFalse);
-    expect(find.text('Reset'), findsOneWidget);
   });
 
-  testWidgets('expanded, narrow and at 200 %: the number stays whole, the '
-      'label fades, nothing overflows', (tester) async {
+  testWidgets('pill, narrow and at 200 %: the number and the ↺ stay whole, '
+      'the label fades, nothing overflows', (tester) async {
     await listening().start();
     await pumpApp(
       tester,
       const Scaffold(
         body: Center(
-          child: SizedBox(width: 260, child: AlertCounter(showLabel: true)),
+          child: SizedBox(width: 180, child: AlertCounter(pill: true)),
         ),
       ),
       listening: listening(),
@@ -286,13 +396,10 @@ void main() {
     expect(number.debugHasOverflowShader, isFalse);
     expect(
       tester
-          .renderObject<RenderParagraph>(find.text('Alerts this session'))
+          .renderObject<RenderParagraph>(find.text('Alerts'))
           .debugHasOverflowShader,
       isTrue,
     );
-    // No room for "Reset": an icon button with the same name, so the
-    // counter stays one row.
-    expect(find.text('Reset'), findsNothing);
     expect(tester.getSize(resetButton()), const Size(48, 48));
     expect(tester.getSize(find.byType(AlertCounter)).height, lessThan(2 * 48));
   });
@@ -322,23 +429,23 @@ void main() {
   }
 
   // Nothing to reset at 0: the button is off until the first alert.
-  for (final showLabel in [false, true]) {
-    testWidgets('${showLabel ? 'expanded' : 'compact'}: Reset is disabled at '
+  for (final pill in [false, true]) {
+    testWidgets('${pill ? 'pill' : 'compact'}: Reset is disabled at '
         '0 (no tap, no focus, announced as disabled) and on after an alert', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
       await pumpCounter(
         tester,
-        showLabel: showLabel,
-        size: showLabel ? expandedSize : compactSize,
+        pill: pill,
+        size: pill ? expandedSize : compactSize,
       );
-      final button = find.semantics.byLabel('Reset counter');
+      final button = find.semantics.byLabel('Reset alert counter');
       expect(
         button,
         isSemantics(isButton: true, isEnabled: false, hasTapAction: false),
       );
-      final target = showLabel ? find.text('Reset') : resetButton();
+      final target = resetButton();
       await tester.tap(target, warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(find.text('Reset counter?'), findsNothing);
@@ -499,7 +606,7 @@ void main() {
         final handle = tester.ensureSemantics();
         await pumpCounter(tester);
         await alerts(tester, 2);
-        tester.semantics.tap(find.semantics.byLabel('Reset counter'));
+        tester.semantics.tap(find.semantics.byLabel('Reset alert counter'));
         await tester.pumpAndSettle();
         expect(find.semantics.byLabel('Reset counter?'), findsOne);
         expect(
@@ -533,21 +640,19 @@ void main() {
   });
 
   for (final brightness in Brightness.values) {
-    for (final showLabel in [false, true]) {
-      testWidgets('a11y guidelines, ${showLabel ? 'expanded' : 'compact'}, '
+    for (final pill in [false, true]) {
+      testWidgets('a11y guidelines, ${pill ? 'pill' : 'compact'}, '
           '${brightness.name}, also with the dialog open', (tester) async {
         final handle = tester.ensureSemantics();
         await pumpCounter(
           tester,
-          showLabel: showLabel,
-          size: showLabel ? expandedSize : compactSize,
+          pill: pill,
+          size: pill ? expandedSize : compactSize,
           brightness: brightness,
         );
         await alerts(tester, 2);
         await expectAccessibilityGuidelines(tester);
-        await tester.tap(
-          resetButton().evaluate().isEmpty ? find.text('Reset') : resetButton(),
-        );
+        await tester.tap(resetButton());
         await tester.pumpAndSettle();
         await expectAccessibilityGuidelines(tester);
         handle.dispose();
@@ -558,18 +663,16 @@ void main() {
   testWidgets('text at 200 %: nothing overflows, dialog included', (
     tester,
   ) async {
-    for (final showLabel in [false, true]) {
+    for (final pill in [false, true]) {
       await pumpCounter(
         tester,
-        showLabel: showLabel,
-        size: showLabel ? expandedSize : compactSize,
+        pill: pill,
+        size: pill ? expandedSize : compactSize,
         textScale: 2,
       );
       await alerts(tester, 1);
       expect(tester.takeException(), isNull);
-      await tester.tap(
-        resetButton().evaluate().isEmpty ? find.text('Reset') : resetButton(),
-      );
+      await tester.tap(resetButton());
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Cancel'));
@@ -578,5 +681,11 @@ void main() {
   });
 }
 
-Finder _pressableOf(Finder child) =>
-    find.ancestor(of: child, matching: find.byType(GestureDetector)).first;
+/// Texts for a bare [SessionCounter], without a label.
+const _texts = SessionCounterTexts(
+  semantics: 'Count',
+  resetLabel: 'Reset count',
+  resetTitle: 'Reset count?',
+  resetCancel: 'Cancel',
+  resetConfirm: 'Reset',
+);

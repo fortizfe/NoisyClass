@@ -157,6 +157,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Fill of the threshold pill on the meter (HU-03, plan 007 HU-01).
   Color get thresholdMarker => labelPrimary;
 
+  /// Decorative divider (plan 007 HU-02): between the counters and the
+  /// buttons of the expanded strip. No contrast requirement.
+  Color get separator => meterTrack;
+
   /// Grouped rows over glass (settings sections).
   final Color groupFill;
 

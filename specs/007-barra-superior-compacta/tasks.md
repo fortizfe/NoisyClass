@@ -110,4 +110,156 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
   el test de rendimiento existente).
 
 ## HU-02 — La franja de la pizarra ocupa la mitad (NOISY-36)
-Pendiente de diseño, después de HU-01.
+Diseño: `plan.md` (HU-02: decisiones del usuario y decisiones 1–4) y
+`design.md` (HU-02). Rama `hu-007-02-franja-compacta`. Las cifras del
+número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
+
+- [x] **T02.1 Tests** (`flutter-agent`, unit)
+  - `test/ui/main/strip_fit_test.dart` (nuevo): `StripFit.choose`. Igual
+    al límite → `labelled`; 0,5 por debajo → `iconButtons`; los mismos dos
+    casos entre `iconButtons` y `twoRows`, con `fixed = lead + md + counters
+    + 2·sm + stripDividerWidth`. Propiedad: para `available` de 0 a 2000, el
+    paso nunca empeora al crecer.
+  - `test/ui/core/theme/app_typography_test.dart` (nuevo):
+    `meterValueExpanded` en 400 y 768 → 56; 1080 → 75,6; 1440 y 2160 → 96;
+    con cifras tabulares. `counterExpanded`: 24, w700, tabulares.
+  Rojo: `StripFit` no existe y los valores son 88–176 y 34.
+- [x] **T02.2 Impl.** (`flutter-agent`)
+  - `lib/ui/main/widgets/strip_fit.dart`: `enum StripFit` con `choose`, que
+    solo importa `app_spacing.dart`.
+  - `lib/ui/core/theme/app_typography.dart`: `meterValueExpanded` (alto × 0,07,
+    56–96) y `counterExpanded` (24/28 w700 tabular).
+  - `lib/ui/core/theme/app_spacing.dart`: `stripDividerWidth` (1) y
+    `stripDividerHeight` (32). `stripControlsMaxShare` se borra en T02.6,
+    cuando deja de usarse.
+  - `lib/ui/core/theme/app_colors.dart`: `Color get separator =>
+    meterTrack;`.
+- [x] **T02.3 Tests** (`flutter-agent`, widget)
+  `test/ui/alert/alert_counter_test.dart` y
+  `test/ui/stars/star_counter_test.dart`: los casos `showLabel: true` pasan
+  a `pill: true`, según la «Estrategia de tests» de `plan.md`:
+  - píldora con etiqueta corta, número de 24 y ↺ solo con icono;
+  - tooltip y semántica «Reset alert counter» / «Reiniciar contador de
+    avisos» y «Reset stars»;
+  - desactivado en 0;
+  - diálogo de siempre, luego 0 y foco en la lectura;
+  - lectura de siempre;
+  - `showLabel: false` sin etiqueta;
+  - `SessionCounter.pillMinWidth` == ancho real sin etiqueta (0, 7 y 12;
+    100 % y 200 %; con y sin estrella);
+  - la estrella anunciada una vez;
+  - a11y en claro y oscuro.
+  Fuera los tests del «Reset» con etiqueta y del cambio a icono por falta
+  de sitio. Rojo: `pill` y `pillMinWidth` no existen y el nombre accesible
+  es «Reset counter».
+- [x] **T02.4 Impl.** (`flutter-agent`)
+  - `lib/ui/core/widgets/text_width.dart` (nuevo): función `textWidth`.
+    `LabeledControlButton.widthFor` la usa, y se borra
+    `LabeledControlButton.semanticLabel`.
+  - `session_counter.dart`: `showLabel` → `pill`. La píldora (fondo
+    `groupFill` en cápsula, relleno inicial `sm`, `counterExpanded` limitado
+    al 130 %, `ControlButton` ↺) y `pillMinWidth`. Se borran la rama del
+    «Reiniciar» con etiqueta y `_widthOf`. Comentario de la clase.
+  - `session_counter_texts.dart`: se borran `labelLong` y `reset`.
+  - `alert_counter.dart` / `star_counter.dart`: `pill` y `showLabel`, con
+    la etiqueta según `plan.md` Decisión 2.
+  - `lib/l10n/app_es.arb` / `app_en.arb`: `alertCounterResetLabel` →
+    «Reiniciar contador de avisos» / «Reset alert counter»; se borran
+    `alertCounterLabelLong`, `alertCounterReset` y `starCounterReset`;
+    descripciones `@alertCounterLabel` / `@starCounterLabel`. Después,
+    `flutter gen-l10n`.
+  - `main_expanded_layout.dart`: en este paso, solo `pill: true` (la franja
+    nueva llega en T02.6), para que todo compile y siga en verde.
+- [x] **T02.5 Tests** (`flutter-agent`, widget)
+  `test/ui/main/meter_strip_test.dart` (nuevo). Fija tamaño y escala del
+  texto en cada caso, según la «Estrategia de tests» de `plan.md`:
+  - 1376 × 768: ≤ 120 px, orden y fila única, barra a todo el ancho,
+    etiquetas visibles;
+  - número 56 / 96 según el alto, con su alto máximo; no se mueve al cambiar
+    de cifras;
+  - 1000 y 840 al 100 %: una fila, botones solo con icono, sin etiquetas;
+  - 840 y 1376 al 200 %: dos filas a 840; sin cortes entre rectángulos, todo
+    dentro del vidrio, sin excepciones, bolas con su mínimo;
+  - por encima del umbral, la leyenda en rojo y los botones quietos;
+  - micro apagado: «—» y el motivo;
+  - estrellas desactivadas, sin hueco;
+  - el panel de Ajustes debajo de la franja;
+  - cambio de alto de la ventana;
+  - orden de Tab;
+  - a11y a 840 y 1376 en claro y oscuro.
+  Actualizar también:
+  - `main_screen_test.dart`: número de 56 a 96;
+  - `main_screen_counter_test.dart`: «expanded: in the meter strip», con
+    píldoras;
+  - `threshold_meter_test.dart`: tope del bucle de Tab en expandido.
+  Rojo: `MeterStrip` no existe; la franja mide ~200.
+  Hecho así: `meter_strip_test` mide con Roboto (la fuente que lleva la
+  web, cargada con `FontLoader`): la fuente de los tests dibuja cada glifo
+  de 1 em, el doble que una real, y con ella ni 840 ni 1376 caben como
+  promete el diseño. Con Roboto, 1376 → paso 0 (116 px), 1000 y 840 → paso
+  2, 840 al 200 % → paso 3, 1376 al 200 % → paso 2. Se añaden un barrido de
+  840 a 2000 px (EN, ES y 150 %: nada se desborda ni se solapa, ninguna
+  píldora aprieta el número de la otra) y el arrastre de la pastilla con la
+  franja desplazada (840 × 340 al 200 %). Los tests que piden los botones
+  con etiqueta con la fuente de los tests usan `boardSize` (2048 × 800);
+  `ball_pointer_layer_test` usa 932 × 360 para que la página siga
+  desplazándose. `threshold_meter_test` no necesitó cambios: sus bucles de
+  Tab corren en compacto.
+- [x] **T02.6 Impl.** (`flutter-agent`)
+  - `lib/ui/main/widgets/meter_strip.dart` (nuevo): `MeterStrip` según
+    `plan.md` Decisión 3. `LayoutBuilder` y medidas (`lead` con la leyenda
+    más ancha; `counters` con `pillMinWidth`; botones con la etiqueta más
+    ancha de cada uno), `StripFit.choose`, los dos pisos, el `Wrap` del paso
+    3, el separador con `ExcludeSemantics`, `MeterTrack(meterBarExpanded)`.
+    El nivel solo llega al `builder` de `NoiseMeter` y a `MeterTrack`.
+  - `main_expanded_layout.dart`: la franja pasa a ser `GlassSurface(padding
+    fromSTEB(md, xs, md, xxs)) → MeterStrip`. Fuera el `Row` de tres
+    columnas, el `ValueListenableBuilder` de la leyenda y los imports sin
+    uso. Comentario de la clase.
+  - `app_spacing.dart`: se borra `stripControlsMaxShare`.
+  Hecho así: el separador es `StripDivider` (`strip_divider.dart`, una
+  clase por fichero). Las píldoras no van en `Flexible`: con dos `Flexible`
+  el `Row` reparte el sitio a medias y una píldora podía quedar por debajo
+  de su ancho sin etiqueta (lo encontró el barrido al 150 %). Cada una
+  recibe su `pillMinWidth` más una parte igual del sitio que sobra
+  (`LayoutBuilder` + `ConstrainedBox`); su etiqueta se desvanece dentro.
+  `SessionCounter.leadingWidth` se borra (sin uso: `pillMinWidth` usa
+  `starBadge`).
+- [x] **T02.7 integration_test** (`qa-agent`)
+  `integration_test/expanded_strip_test.dart` (nuevo, 1376 × 768): arrastrar
+  la pastilla de 60 a 70 (guardado), provocar un aviso, reiniciarlo con el ↺
+  (por su semántica «Reset alert counter») y confirmar, y entrar y salir de
+  pantalla completa (el número se recalcula). Los demás tests de integración
+  siguen en verde sin cambios. `screenshots_test` (1280 × 800) regenera sus
+  capturas.
+  Hecho así: dos casos. El de la franja (pastilla 60 → 70 y ↺ con su
+  diálogo) corre en todas las plataformas; el de pantalla completa, con la
+  ventana real, solo en macOS, como `classroom_mode_test`.
+- [x] **T02.8 Docs**
+  - `docs-agent`: en el README, la línea «Board or desktop: in the meter
+    strip…» y la sección del plan 007: la franja en dos pisos, las píldoras
+    con ↺ y el recorte con poco ancho.
+  - `architect-agent`, ya hecho en este PR:
+    `specs/001-noisyclass-v1/design.md` §2.3, §2.4 y §4.3.
+- [x] **T02.10 Revisión del PR #32** (`flutter-agent`)
+  - El paso no depende de los contadores: `pillMinWidth` con
+    `max(cuenta, 99)`. Tests en rojo antes: en el ancho límite, de 9 a 10
+    avisos el paso no cambia; un reinicio desde 10 en el límite de dos filas
+    deja el paso y el foco en la lectura.
+  - El botón del micrófono, con etiqueta, mide como mínimo su etiqueta más
+    larga: apagarlo o encenderlo no mueve nada (test).
+- [ ] **T02.9 Gates** (`qa-agent`)
+  - `dart format`, `flutter analyze`, cobertura ≥ 80 % y CI (test,
+    integration, build × 6).
+  - Revisión a ojo a 840, 1000, 1376 y 1920 px de ancho, en claro y en
+    oscuro, al 100 % y al 200 %, con las estrellas activadas y desactivadas,
+    por encima del umbral y con el micro apagado.
+  - 60 fps en profile: el nivel no reconstruye el `LayoutBuilder` de
+    `MeterStrip` (`debugRepaintRainbowEnabled` / `debugPrintRebuildDirtyWidgets`
+    o el test de rendimiento existente).
+  Estado (2026-12-10, `flutter-agent`): format, analyze, greps de red y
+  disco, `flutter test --coverage` (98,96 %, calculada como el CI) y
+  `flutter test integration_test -d macos` en verde. El nivel no reconstruye
+  la fila de `MeterStrip` (test de widget). Revisión a ojo hecha solo con
+  `screenshots_test` a 1280 × 800 (ES, claro y oscuro: paso 0); falta a
+  840, 1000, 1376 y 1920, al 200 %, y los builds × 6 del CI.

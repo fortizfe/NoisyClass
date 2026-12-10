@@ -6,18 +6,20 @@ import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/app_typography.dart';
 import 'package:noisyclass/ui/core/widgets/confirm_dialog.dart';
 import 'package:noisyclass/ui/core/widgets/control_button.dart';
-import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/core/widgets/session_counter_texts.dart';
+import 'package:noisyclass/ui/core/widgets/text_width.dart';
 
 /// A count of this session with a button that resets it after a
 /// confirmation dialog: the alerts (HU-05) and the stars (plan 005)
 /// (design.md §4.2–4.3, §4.6).
 ///
-/// Compact (control bar): "Alerts 2" and a round reset button. Expanded
-/// (meter strip, [showLabel]): "Alerts this session 2" and a labelled
-/// "Reset". One row, as tall as a control: in a crowded bar or strip (put
-/// it in a [Flexible]) the label fades out first and the number never
-/// shrinks.
+/// Compact (control bar): "Alerts 2" and a round reset button. [pill]
+/// (expanded meter strip, plan 007 HU-02): the same row on a grouped
+/// capsule, "Alerts 2 ↺" with a 24-pt number, the ↺ closing it on the
+/// right. Either way the reset button shows only its icon, with a tooltip
+/// and an accessible name, and the counter is one row as tall as a
+/// control: in a crowded bar or strip (put it in a [Flexible]) the label
+/// fades out first and the number never shrinks.
 ///
 /// Reset is disabled while [canReset] is false.
 ///
@@ -30,8 +32,7 @@ class SessionCounter extends StatefulWidget {
     required this.onReset,
     required this.texts,
     this.leading,
-    this.leadingWidth = 0,
-    this.showLabel = false,
+    this.pill = false,
     super.key,
   });
 
@@ -42,12 +43,35 @@ class SessionCounter extends StatefulWidget {
   final VoidCallback onReset;
   final SessionCounterTexts texts;
 
-  /// Before the number (the stars' badge), [leadingWidth] wide.
+  /// Before the label and the number: the stars' badge, as wide as
+  /// [AppSpacing.starBadge].
   final Widget? leading;
-  final double leadingWidth;
 
-  /// Expanded layout: long label and labelled reset button.
-  final bool showLabel;
+  /// Expanded meter strip: the grouped capsule and a 24-pt number.
+  final bool pill;
+
+  /// Width of the pill showing [count] without its label, with a [leading]
+  /// badge or not: what it needs before its label starts to fade.
+  static double pillMinWidth(
+    BuildContext context, {
+    required int count,
+    required bool leading,
+  }) =>
+      AppSpacing.sm +
+      (leading ? AppSpacing.starBadge + AppSpacing.xs : 0) +
+      textWidth(
+        context,
+        '$count',
+        AppTypography.counterExpanded,
+        textScaler: _pillNumberScaler(context),
+      ) +
+      AppSpacing.minTarget;
+
+  /// The pill's number is already large text: up to 130 %, like the
+  /// meter's number (design.md §2.3).
+  static TextScaler _pillNumberScaler(BuildContext context) =>
+      MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: AppTypography.numberMaxTextScale);
 
   @override
   State<SessionCounter> createState() => _SessionCounterState();
@@ -83,94 +107,56 @@ class _SessionCounterState extends State<SessionCounter> {
 
   @override
   Widget build(BuildContext context) {
-    final showLabel = widget.showLabel;
-    final texts = widget.texts;
+    final pill = widget.pill;
     final colors = context.appColors;
-    final count = widget.count;
-    final onReset = widget.canReset
-        ? () => unawaited(_confirmReset(context))
-        : null;
     final numberStyle =
-        (showLabel
-                ? AppTypography.counterExpanded
-                : AppTypography.counterCompact)
+        (pill ? AppTypography.counterExpanded : AppTypography.counterCompact)
             .copyWith(color: colors.labelPrimary);
-    // Already large text in the strip: up to 130 %, like the meter's
-    // number (design.md §2.3).
-    final numberScaler = showLabel
-        ? MediaQuery.textScalerOf(context)
-              .clamp(maxScaleFactor: AppTypography.numberMaxTextScale)
+    final numberScaler = pill
+        ? SessionCounter._pillNumberScaler(context)
         : MediaQuery.textScalerOf(context);
 
-    final reading = Focus(
-      focusNode: _readingFocus,
-      child: _reading(context, count, numberStyle, numberScaler),
-    );
-
-    if (!showLabel) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: _padded(reading)),
-          ControlButton(
-            icon: Icons.restart_alt_rounded,
-            label: texts.resetLabel,
-            onPressed: onReset,
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: pill ? AppSpacing.sm : AppSpacing.xs,
+            ),
+            child: Focus(
+              focusNode: _readingFocus,
+              child: _reading(context, numberStyle, numberScaler),
+            ),
           ),
-        ],
-      );
-    }
-    // Room goes to the number first, then the labelled button, then the
-    // label, which fades. With no room for "Reset" (narrow strip, large
-    // text) the button keeps only its icon: the counter stays one row.
-    final numberWidth = _widthOf(context, '$count', numberStyle, numberScaler);
-    final labelledResetWidth = LabeledControlButton.widthFor(
-      context,
-      texts.reset,
+        ),
+        ControlButton(
+          icon: Icons.restart_alt_rounded,
+          label: widget.texts.resetLabel,
+          onPressed: widget.canReset
+              ? () => unawaited(_confirmReset(context))
+              : null,
+        ),
+      ],
     );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final leadingRoom = widget.leading == null
-            ? 0
-            : widget.leadingWidth + AppSpacing.xs;
-        final room =
-            constraints.maxWidth -
-            numberWidth -
-            leadingRoom -
-            3 * AppSpacing.xs;
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(child: _padded(reading)),
-            const SizedBox(width: AppSpacing.xs),
-            if (labelledResetWidth <= room)
-              LabeledControlButton(
-                icon: Icons.restart_alt_rounded,
-                label: texts.reset,
-                semanticLabel: texts.resetLabel,
-                onPressed: onReset,
-              )
-            else
-              ControlButton(
-                icon: Icons.restart_alt_rounded,
-                label: texts.resetLabel,
-                onPressed: onReset,
-              ),
-          ],
-        );
-      },
+    if (!pill) return row;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        color: colors.groupFill,
+      ),
+      child: row,
     );
   }
 
   Widget _reading(
     BuildContext context,
-    int count,
     TextStyle numberStyle,
     TextScaler numberScaler,
   ) {
     final colors = context.appColors;
     final texts = widget.texts;
-    final label = widget.showLabel ? texts.labelLong : texts.label;
+    final label = texts.label;
     final leading = widget.leading;
     final text = Row(
       mainAxisSize: MainAxisSize.min,
@@ -192,7 +178,7 @@ class _SessionCounterState extends State<SessionCounter> {
           ),
           const SizedBox(width: AppSpacing.xs),
         ],
-        Text('$count', textScaler: numberScaler, style: numberStyle),
+        Text('${widget.count}', textScaler: numberScaler, style: numberStyle),
       ],
     );
     return Semantics(
@@ -210,31 +196,5 @@ class _SessionCounterState extends State<SessionCounter> {
               ],
             ),
     );
-  }
-
-  static Widget _padded(Widget reading) => Padding(
-    padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
-    child: reading,
-  );
-
-  /// Width of [text] as the number shows it.
-  static double _widthOf(
-    BuildContext context,
-    String text,
-    TextStyle style,
-    TextScaler scaler,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: DefaultTextStyle.of(context).style.merge(style),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
   }
 }

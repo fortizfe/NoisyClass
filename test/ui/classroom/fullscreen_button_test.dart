@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/settings/widgets/settings_button.dart';
 
 import '../../fakes/fake_fullscreen_service.dart';
 import '../../fakes/fake_microphone_service.dart';
@@ -76,7 +77,7 @@ void main() {
     });
 
     testWidgets('expanded: the label is visible text', (tester) async {
-      await pumpMain(tester, size: expandedSize);
+      await pumpMain(tester, size: boardSize);
       expect(find.text('Full screen'), findsOneWidget);
 
       await tester.tap(find.text('Full screen'));
@@ -89,7 +90,7 @@ void main() {
     });
 
     testWidgets('speaks Spanish', (tester) async {
-      await pumpMain(tester, size: expandedSize, locale: const Locale('es'));
+      await pumpMain(tester, size: boardSize, locale: const Locale('es'));
       expect(find.text('Pantalla completa'), findsOneWidget);
       await tester.tap(find.text('Pantalla completa'));
       await tester.pumpAndSettle();
@@ -127,7 +128,7 @@ void main() {
     testWidgets('follows a change made outside (browser Esc, green button)', (
       tester,
     ) async {
-      await pumpMain(tester, size: expandedSize);
+      await pumpMain(tester, size: boardSize);
       fullscreen.changeOutside(fullscreen: true);
       await tester.pumpAndSettle();
       expect(find.text('Exit full screen'), findsOneWidget);
@@ -265,7 +266,7 @@ void main() {
       await classroom!.toggleFullscreen();
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Settings'));
+      await tester.tap(find.byType(SettingsButton));
       await tester.pumpAndSettle();
       expect(find.text('Reset settings'), findsOneWidget);
 

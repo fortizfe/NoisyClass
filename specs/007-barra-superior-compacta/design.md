@@ -121,3 +121,114 @@ del dedo se notaría como retraso.
   franja después.
 - En los dos layouts la barra empieza y acaba 13,5 px dentro del control
   (antes 24): es 21 px más larga.
+
+## HU-02 — La franja de la pizarra en dos pisos
+
+### 1. Anatomía (expandido, ≥ 840; el compacto no cambia)
+```
+╭────────────────────────────────────────────────────────────────────────────────────╮
+│  42  de 100            ╭───────────╮ ╭───────────────╮ │ [🎤 Apagar micrófono]        │
+│      Nivel de ruido    │ Avisos 2 ↺│ │★ Estrellas 1 ↺│ │ [⛶ Pantalla completa] [⚙ Ajustes]
+│                        ╰───────────╯ ╰───────────────╯                              │
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│  Umbral 60 ┃│░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+╰────────────────────────────────────────────────────────────────────────────────────╯
+ (los tres botones van en la misma fila; aquí se parten solo por el ancho del dibujo)
+ vidrio: margen 24, radio 24, relleno 16 a los lados, 8 arriba, 4 abajo
+```
+| Pieza | Medidas | Estilo / token |
+|---|---|---|
+| Número | 56–96 pt, el 7 % del alto de la ventana (decisión del usuario), siempre tan ancho como «100» | `meterValueExpanded`, `labelPrimary`, escala del texto hasta 130 % |
+| «de 100» y estado | a 12 del número, en columna; estado debajo | `bodyMedium` (15/20) `labelSecondary`; «▲ Por encima del umbral» en `over`; sin nivel, `MeterStatusLine` con su icono |
+| Hueco | flexible, al menos 16 | — |
+| Píldora de contador | alto 48, cápsula `groupFill`; 12 de relleno inicial; [★ 32 + 8]; etiqueta corta + 8; número; ↺ 48 | etiqueta `bodyMedium` `labelSecondary`; número `counterExpanded` 24/28 w700 tabular `labelPrimary`; ↺ `ControlButton` (`accent`, icono 22) |
+| Entre píldoras | 8 | — |
+| Separador | 1 × 32, 12 a cada lado | `separator` (= `meterTrack`), decorativo |
+| Botones | 48 de alto, 8 entre ellos; con etiqueta (`LabeledControlButton`) o solo icono (`ControlButton`, 48 × 48) | `accent`, `headline` |
+| Barra | a todo el ancho de la franja, 24 de alto, como hoy (decisión del usuario), empieza 13,5 dentro | `MeterTrack` de HU-01, con su pastilla |
+
+Alto a 1376 × 768, texto al 100 %: 8 + 56 + 48 + 4 = **116 px** (hoy ~200). Con
+el número a 96 (pizarra alta): 156 px.
+
+### 2. Recorte (poco ancho o texto grande)
+| Paso | Cuándo | Qué se ve |
+|---|---|---|
+| 0 | cabe todo | como §1 |
+| 1 | la fila no cabe con las etiquetas enteras | «Avisos» y «Estrellas» se desvanecen por el final (el número nunca encoge); los botones conservan su etiqueta |
+| 2 | ni sin etiquetas caben los botones con etiqueta | botones solo con icono, con tooltip y el mismo nombre accesible; los contadores, sin etiqueta («2 ↺», «★ 1 ↺»), aunque sobre sitio: nunca vuelven las etiquetas que ya se fueron |
+| 3 | ni con botones solo con icono cabe la fila | dos filas: número y estado arriba; contadores, separador y botones debajo, alineados al final (si aun así no caben, siguen en otra línea, nunca se cortan). La franja crece |
+
+- El paso lo deciden el ancho de la ventana, el idioma y la escala del texto,
+  nunca el estado. Pasar el umbral, apagar el micro o entrar en pantalla
+  completa no cambia ningún botón de sitio (se mide la más larga de las dos
+  etiquetas de cada botón, y el del micrófono mide siempre lo de la más
+  larga). Tampoco los contadores: cada número se mide con al menos dos
+  cifras, así que el aviso 10 o un reinicio no cambian el paso.
+- Referencia (ES, 100 %): 1376 → paso 0; 1000 y 840 → paso 2, en una fila;
+  840 y 1376 al 200 % → pasos 3 y 2.
+- Los cambios de paso son instantáneos al redimensionar (sin animación).
+
+```
+paso 2 (840 × 800, 100 %)
+╭──────────────────────────────────────────────────────────────╮
+│  42  de 100              ╭──────╮ ╭────────╮ │ [🎤] [⛶] [⚙]  │
+│      Nivel de ruido      │ 2  ↺ │ │ ★ 1  ↺ │ │               │
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│  Umbral 60 ┃│░░░░░░░░░░░░░░░░░░░░░░░ │
+╰──────────────────────────────────────────────────────────────╯
+paso 3 (840 × 800, 200 %)
+╭──────────────────────────────────────────────────────────────╮
+│  42  de 100                                                  │
+│      Nivel de ruido                                          │
+│                 ╭────────╮ ╭──────────╮ │ [🎤] [⛶] [⚙]       │
+│                 │ 2   ↺  │ │ ★ 1   ↺  │ │                    │
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│   Umbral 60  ┃│░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+╰──────────────────────────────────────────────────────────────╯
+```
+
+### 3. Estados
+| Estado | Número | Debajo de «de 100» | Barra |
+|---|---|---|---|
+| Escuchando | nivel | «Nivel de ruido» (`labelSecondary`) | `accent` |
+| Por encima del umbral (aviso activado) | nivel | «▲ Por encima del umbral» en `over`, con icono: nunca solo el color | `over` |
+| Micro apagado / en pausa / perdido | «—» | `MeterStatusLine`: icono + «Micrófono apagado» / «En pausa» / motivo | vacía |
+| Estrellas desactivadas | — | — | — (la píldora de estrellas no está y no deja hueco) |
+| Contador en 0 / estrellas sin progreso | — | — | — (su ↺ desactivado, al 40 %, sin foco) |
+
+### 4. Píldoras de los contadores
+- «Avisos 2 [↺]» y «★ Estrellas 1 [↺]» (EN «Alerts 2», «★ Stars 1»), con la
+  estrella y su anillo de progreso de siempre.
+- ↺ solo con icono, con tooltip y nombre accesible: «Reiniciar contador de
+  avisos» / «Reset alert counter» y «Reiniciar estrellas» / «Reset stars».
+  Abre el diálogo de siempre (§4.6 de `001/design.md`). Tras confirmar, el
+  contador queda en 0 y el foco pasa a la lectura.
+- Lector de pantalla: la lectura dice lo mismo que hoy («Avisos en esta
+  sesión: 2», «Estrellas: 1»). La estrella nueva se anuncia una vez.
+- Contraste (claro / oscuro): la etiqueta `labelSecondary` sobre `groupFill`
+  sobre el vidrio da ≈ 5,5:1 / 6,5:1 y el número ≥ 15:1. Lo comprueba
+  `expectAccessibilityGuidelines`.
+
+### 5. Teclado y lector de pantalla
+- Orden de Tab, el de lectura (`plan.md` Decisión 4): ↺ avisos, ↺ estrellas,
+  Micrófono, Pantalla completa, Ajustes, pastilla del umbral. Los ↺
+  desactivados se saltan. El foco siempre visible: anillo `focusRing` de
+  `Pressable` y de la pastilla.
+- Lector de pantalla, por geometría: medidor («Nivel de ruido: 42 de 100»),
+  contadores, botones, umbral.
+- Dianas de 48 en todos los controles, en los tres pasos.
+
+### 6. Movimiento
+Nada nuevo. El desvanecido de las etiquetas es un recorte (`TextOverflow.fade`),
+no una animación. El cambio de paso al redimensionar es instantáneo. El ↺
+desactivado conserva el `AnimatedOpacity` de `ControlButton`, que ya respeta
+el movimiento reducido. La pastilla, como en HU-01.
+
+### 7. Texto grande (hasta 200 %)
+El número y el de las píldoras crecen hasta el 130 %, el resto hasta el
+200 %. La fila llega como mucho al paso 3 y crece en alto. La franja crece,
+nada se corta ni se solapa, y las bolas conservan su alto mínimo: si no
+caben, la pantalla se desplaza, como hoy (`PlayAreaScrollView`).
+
+### 8. Ajustes y pantalla completa
+- El panel de Ajustes sale justo debajo de la franja, sea cual sea su alto
+  (`SettingsAnchor`, sin cambios).
+- Al entrar o salir de pantalla completa cambia el alto de la ventana. El
+  número se recalcula (56–96) y el paso de recorte se vuelve a medir.

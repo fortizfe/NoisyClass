@@ -142,7 +142,9 @@ void main() {
       'it (large text in a short window); empty space still scrolls', (
     tester,
   ) async {
-    await pumpMain(tester, size: const Size(932, 430), textScale: 2);
+    // Short enough that the two-floor strip (plan 007 HU-02) still pushes
+    // the balls below the fold.
+    await pumpMain(tester, size: const Size(932, 360), textScale: 2);
     final page = find.byType(Scrollable).first;
     await tester.drag(page, const Offset(0, -2000));
     await tester.pumpAndSettle(const Duration(milliseconds: 16));

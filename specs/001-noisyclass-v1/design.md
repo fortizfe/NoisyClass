@@ -65,7 +65,8 @@ Las bolas son decorativas (no transmiten información por sí mismas): no se les
 | Estilo | Tamaño/interlineado, peso, tracking | Uso |
 |---|---|---|
 | `meterValueCompact` | 56/56, w700, −1,2 | Número del nivel (compacto) |
-| `meterValueExpanded` | clamp(alto×0,12, 88, 176)/1,0, w700, −2,5 | Número del nivel (expandido, legible a 6 m) |
+| `meterValueExpanded` | clamp(alto×0,07, 56, 96)/1,0, w700, −2,5 (plan 007 HU-02, decisión del usuario 2026-12-10) | Número del nivel (expandido; antes 0,12 y 88–176) |
+| `counterExpanded` | 24/28, w700, cifras tabulares | Número de las píldoras de los contadores (expandido, plan 007 HU-02) |
 | `alertCompact` | 44/48, w800, −0,8 | Mensaje del aviso (compacto) |
 | `alertExpanded` | clamp(ancho×0,07, 72, 160)/1,05, w800, −2,0 | Mensaje del aviso (expandido) |
 | `largeTitle` | 34/41, w700, −0,4 | "NoisyClass" en inicio, "Ajustes" |
@@ -80,7 +81,7 @@ Las bolas son decorativas (no transmiten información por sí mismas): no se les
 ### 2.4 Espaciado, radios, sombras
 - Espaciado (escala de 4 pt): 4, 8, 12, 16, 20, 24, 32, 44. Margen de pantalla: 16 (compacto) / 24 (expandido).
 - Radios: 10 controles · 16 tarjetas y filas agrupadas · 24 hojas y paneles · cápsula (altura/2) para la barra de controles y botones redondos. `RoundedSuperellipseBorder` donde esté disponible.
-- Sombras: vidrio pequeño `0 2 8` negro α 0,08; vidrio grande `0 8 32` negro α 0,12 (oscuro: α 0,4). Sin separadores de 1 px: se separa con espacio.
+- Sombras: vidrio pequeño `0 2 8` negro α 0,08; vidrio grande `0 8 32` negro α 0,12 (oscuro: α 0,4). Sin separadores de 1 px: se separa con espacio. Excepción: la franja expandida separa contadores y botones con una línea de 1 × 32 (`separator`), según la propuesta B (plan 007 HU-02).
 - Objetivos táctiles: mínimo 48×48 en todas las plataformas (cumple 44 pt iOS y 48 dp Android a la vez).
 
 ### 2.5 Movimiento (`MotionTokens`)
@@ -174,10 +175,9 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────┐
 │ ╭────────────────────────────────────────────────────────────────────────────────╮ │
-│ │            Nivel de ruido                                       Avisos en esta  │ │
-│ │   42      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░[Umbral 60┃]░░░░░░░░░░░░░░   sesión   2     │ │
-│ │  de 100                                                            [Reiniciar]  │ │
-│ │                                                         [Micro] [⛶] [⚙ Ajustes]│ │
+│ │ 42  de 100          (Avisos 2 ↺) (★ Estrellas 1 ↺) │ [🎤 Apagar micrófono] [⛶] [⚙ Ajustes]
+│ │     Nivel de ruido                                                              │ │
+│ │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ Umbral 60 ┃│░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │
 │ ╰────────────────────────────────────────────────────────────────────────────────╯ │
 │                                                                                    │
 │                                   área de juego                                    │
@@ -186,10 +186,39 @@ Variantes: permiso denegado · no se ha encontrado ningún micrófono (Linux: in
 │ ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● │
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
-- Franja superior de vidrio a todo el ancho (margen 24): número enorme (`meterValueExpanded`) a la izquierda, barra larga (alto 24, radio 12) en el centro, contador y controles a la derecha. La barra larga da resolución y se lee desde el fondo.
-- Controles con etiqueta visible en expandido ("Ajustes", "Pantalla completa").
-- Umbral: la misma pastilla que en compacto (§4.2), sobre la barra de 24; ya no hay línea "Umbral 60" debajo (plan 007, HU-01). La HU-02 del plan 007 reorganiza esta franja.
-- Pantalla completa: la franja y las bolas se reajustan al nuevo tamaño (HU-02/HU-10).
+Plan 007 HU-02 (propuesta B, «Medidor en el borde»). Detalle:
+`specs/007-barra-superior-compacta/design.md` (HU-02).
+- Franja de vidrio a todo el ancho (margen 24, radio 24, relleno 16 / 8
+  arriba / 4 abajo), en **dos pisos**. ~116 px a 1376 × 768; antes ~200.
+- **Fila superior**, de izquierda a derecha:
+  - el número (`meterValueExpanded`, el 7 % del alto de la ventana, entre 56 y 96,
+    siempre tan ancho como «100»);
+  - «de 100» con el estado debajo: «Nivel de ruido», «▲ Por encima del
+    umbral» en `over`, o el motivo de no tener nivel con su icono;
+  - un hueco flexible;
+  - las **píldoras** de los contadores, «Avisos 2 [↺]» y «★ Estrellas 1
+    [↺]»: cápsula `groupFill` de 48, número de 24 (`counterExpanded`), ↺
+    solo con icono, con tooltip y nombre «Reiniciar contador de avisos» /
+    «Reiniciar estrellas» y el diálogo de §4.6. Sin estrellas, su píldora
+    no está;
+  - un separador de 1 × 32;
+  - los botones Micrófono, Pantalla completa y Ajustes, con etiqueta visible
+    si cabe.
+- **Piso inferior**: la barra (alto 24, radio 12) a todo el ancho de la
+  franja, con la pastilla del umbral de §4.2 (plan 007, HU-01).
+- **Poco ancho o texto grande**, en este orden:
+  1. se desvanecen las etiquetas de los contadores;
+  2. los botones quedan solo con icono (tooltip y nombre accesible) y los
+     contadores, sin etiqueta;
+  3. la fila se parte en dos: número y estado arriba, contadores y botones
+     debajo.
+  Lo decide el ancho, el idioma y la escala del texto, nunca el estado. A
+  840 con texto al 100 % cabe en una fila.
+- Foco: orden de lectura (contadores, botones, umbral), igual que el lector
+  de pantalla.
+- Pantalla completa: la franja y las bolas se reajustan al nuevo tamaño
+  (HU-02/HU-10). El número se recalcula y el recorte se vuelve a medir. El
+  panel de Ajustes sale justo debajo de la franja.
 
 ### 4.4 Aviso
 ```

@@ -35,8 +35,8 @@ Referencia visual: artboard «B · Medidor en el borde» de
   franja, **entonces** mide ~112 px de alto (hoy ~200) y nada se corta ni se
   solapa.
 - **Dado** que cambia el alto de la ventana, **cuando** veo el número,
-  **entonces** mide el 12 % del alto de la ventana, entre 56 y 96 pt (hoy
-  88–176), sin mover lo de alrededor al cambiar de cifras.
+  **entonces** mide el 7 % del alto de la ventana, entre 56 y 96 pt (hoy
+  12 %, 88–176), sin mover lo de alrededor al cambiar de cifras.
 - **Dado** el nivel por encima del umbral, **cuando** veo la franja,
   **entonces** la barra se vuelve roja y bajo «de 100» aparece «▲ Por encima
   del umbral» en rojo: nunca solo el color.
@@ -104,14 +104,22 @@ Bloqueada por: HU-01 (la pastilla del umbral) · Bloquea a: —
 ## Decisiones confirmadas
 - Propuesta B: fila superior + barra a todo el ancho debajo. — fuente:
   usuario (2026-12-10)
-- Número de 56–96 pt según el alto de la ventana. — fuente: usuario
-  (2026-12-10)
+- Número: el 7 % del alto de la ventana, entre 56 y 96 pt (56 hasta 800
+  de alto, 96 desde 1372). Sustituye al 12 %, que a 768 de alto daba una
+  franja de ~152 px. — fuente: usuario (2026-12-10)
 - Píldoras «Avisos 2 [↺]» y «★ Estrellas 1 [↺]», con el reinicio solo como
   icono, tooltip, nombre «Reiniciar contador de avisos / estrellas» y el
   mismo diálogo. — fuente: usuario (2026-12-10)
 - Orden de recorte: etiquetas de los contadores → botones solo con icono →
   dos filas. — fuente: usuario (2026-12-10)
 - El layout compacto no mueve sus controles. — fuente: usuario (2026-12-10)
+- «Reiniciar contador de avisos» / «Reset alert counter» en los dos layouts:
+  es la misma clave, así que también cambia el tooltip del compacto.
+  — fuente: usuario (2026-12-10)
+- La barra en expandido se queda en 24 px, como hoy. — fuente: usuario
+  (2026-12-10)
+- Separador vertical de 1 px entre contadores y botones, como excepción a
+  `specs/001-noisyclass-v1/design.md` §2.4. — fuente: usuario (2026-12-10)
 
 ## Buenas prácticas exigidas
 - Tests: Test-First (`test-first`). Widget: alto de la franja a 1376 × 768
