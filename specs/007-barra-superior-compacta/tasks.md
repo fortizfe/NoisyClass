@@ -108,6 +108,9 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
   45–55 (cambio de lado), 60 y 100 y el aviso desactivado. 60 fps en
   profile: el nivel no repinta la pastilla (`debugRepaintRainbowEnabled` o
   el test de rendimiento existente).
+  Estado (2026-12-10, cierre del plan): format, analyze, cobertura (98,95 %)
+  y CI completo en verde (PR #31). Revisión a ojo confirmada por el usuario.
+  Falta: 60 fps medidos en profile.
 
 ## HU-02 — La franja de la pizarra ocupa la mitad (NOISY-36)
 Diseño: `plan.md` (HU-02: decisiones del usuario y decisiones 1–4) y
@@ -263,3 +266,6 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
   la fila de `MeterStrip` (test de widget). Revisión a ojo hecha solo con
   `screenshots_test` a 1280 × 800 (ES, claro y oscuro: paso 0); falta a
   840, 1000, 1376 y 1920, al 200 %, y los builds × 6 del CI.
+  Estado (2026-12-10, cierre del plan): CI completo en verde, builds × 6
+  incluidos (PR #32). Faltan la revisión a ojo a 840, 1000, 1376 y 1920 px
+  (claro, oscuro y al 200 %) y los 60 fps medidos en profile.
