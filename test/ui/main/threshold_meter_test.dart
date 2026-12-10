@@ -430,6 +430,29 @@ void main() {
     expectPillAt(tester, 100);
   });
 
+  testWidgets('no focus ring while the pill is dragged; it comes back '
+      'after the drag while it keeps the focus', (tester) async {
+    await pumpMain(tester);
+    for (var i = 0; i < 5 && !sliderFocused(tester); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(ring(), findsOneWidget);
+
+    final gesture = await tester.startGesture(tester.getCenter(mark()));
+    for (var i = 0; i < 40; i++) {
+      await gesture.moveBy(const Offset(1, 0));
+      await tester.pump();
+    }
+    expect(settings.settings.threshold, greaterThan(60));
+    expect(ring(), findsNothing);
+
+    await gesture.up();
+    await tester.pump();
+    expect(sliderFocused(tester), isTrue);
+    expect(ring(), findsOneWidget);
+  });
+
   testWidgets('screen readers hear "Threshold: N"; it can be adjusted; the '
       'pill is not read twice', (tester) async {
     final handle = tester.ensureSemantics();
