@@ -80,13 +80,14 @@ umbral 0                       umbral 50 / 54                     umbral 100
 | Nivel por encima del umbral | igual (la barra pasa a `over`, la pastilla no) | igual |
 | Aviso desactivado | relleno al 60 %; texto, raya y contorno opacos; «Umbral 60 · Aviso desactivado» | igual: sigue arrastrable |
 | Foco del teclado | anillo `accent` alrededor de la cápsula | flechas ±1, de 0 a 100 |
-| Arrastrando | sigue al dedo o al ratón paso a paso, sin anillo; cambia de lado una vez al cruzar la banda 47–53 | el valor se guarda en cada paso |
+| Arrastrando | sigue al dedo o al ratón paso a paso desde el primer movimiento (nunca se queda atrás), sin anillo (vuelve al soltar si conserva el foco); cambia de lado una vez al cruzar la banda 47–53 | el valor se guarda en cada paso |
 | Micrófono apagado o sin nivel | igual (la pastilla no depende del nivel) | igual |
 
 ### 5. Interacción
 - Solo se arrastra la pastilla, por cualquier punto de ella (la raya o el
-  texto). El arrastre es relativo:
-  agarrarla no la hace saltar.
+  texto). El arrastre es relativo: agarrarla no la hace saltar, y la
+  pastilla va con el dedo desde el primer movimiento, también cuando la
+  franja se desplaza (revisión del PR #31).
 - Un toque o un arrastre en la barra fuera de la pastilla no hace nada.
 - Teclado: Tab llega al umbral antes que al micrófono (como hoy). Flechas
   izquierda/derecha ±1.

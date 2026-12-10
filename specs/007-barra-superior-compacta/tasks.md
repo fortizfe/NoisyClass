@@ -89,6 +89,19 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
   ya está actualizado en este plan.) El README no tiene secciones de
   funcionalidades ni de guía de docentes: va en una sección propia, «The
   threshold (plan 007, HU-01)».
+- [x] **T01.9 Revisión del PR #31** (`flutter-agent`)
+  - Tests: un solo movimiento del 10 % de la barra desde la raya → 70,
+    también en 320 × 640 al 200 % (la franja se desplaza y compite por el
+    gesto); los arrastres paso a paso comprueban que 10 pasos son el 10 %
+    de la barra. Arrastrando no hay anillo de foco (`design.md` §4).
+  - `dragStartBehavior: DragStartBehavior.down` en el arrastre de la
+    pastilla (no se pierde el *slop*).
+  - Ponytail: `Padding` + `Align(heightFactor: 1)` en el `LayoutBuilder` de
+    `ThresholdSlider` en vez de `RenderThresholdPillBox`/`ThresholdPillBox`
+    (borrados); fuera `ThresholdGeometry.maxPillWidth`/`pillLeft` y sus
+    tests. Mismo comportamiento: raya en el valor, ≤ 9,5 px fuera en 0 y
+    100, lado con histéresis, desvanecido, texto al 200 %.
+  T01.1, T01.2 y T01.4 describen el diseño previo a esta revisión.
 - [ ] **T01.8 Gates** (`qa-agent`): `dart format`, `flutter analyze`,
   cobertura ≥ 80 %, CI (test, integration, build × 6). Revisión a ojo en
   compacto (390) y expandido (1376), en claro y oscuro, con el umbral en 0,
