@@ -286,10 +286,12 @@ void main() {
         var side = pillWidget(tester).textOnRight;
         final gesture = await tester.startGesture(tester.getCenter(mark()));
         final step = bar(tester).width / 200;
+        var moved = 0.0;
         Future<void> moveUntil(int target, double dx) async {
           for (var i = 0; i < 2000; i++) {
             if (settings.settings.threshold == target) return;
             await gesture.moveBy(Offset(dx, 0));
+            moved += dx;
             await tester.pump();
             final now = pillWidget(tester).textOnRight;
             if (now != side) flips.add(settings.settings.threshold);
@@ -300,6 +302,8 @@ void main() {
 
         await moveUntil(55, step);
         expect(flips, [54]);
+        // The finger went 10 % of the bar, not more (it follows the finger).
+        expect(moved, lessThanOrEqualTo(bar(tester).width * 0.10 + 0.01));
         await moveUntil(49, -step);
         await gesture.up();
         await tester.pump();
@@ -330,16 +334,33 @@ void main() {
         await pumpMain(tester, size: size);
         final saved = savedThresholds();
         final gesture = await tester.startGesture(tester.getCenter(mark()));
+        var moved = 0.0;
         for (var i = 0; i < 400 && settings.settings.threshold < 70; i++) {
           await gesture.moveBy(const Offset(1, 0));
+          moved += 1;
           await tester.pump();
         }
         await gesture.up();
         await tester.pump();
         expect(settings.settings.threshold, 70);
+        // It follows the finger: 10 steps take 10 % of the bar, no more
+        // (no touch slop lost at the start).
+        expect(moved, lessThanOrEqualTo(bar(tester).width * 0.10));
         expect(saved, [for (var t = 61; t <= 70; t++) t]);
         expect(find.text('Threshold 70'), findsOneWidget);
         expectPillAt(tester, 70);
+      });
+
+      testWidgets('the pill follows the finger from the first move', (
+        tester,
+      ) async {
+        await pumpMain(tester, size: size);
+        final gesture = await tester.startGesture(tester.getCenter(mark()));
+        await gesture.moveBy(Offset(bar(tester).width * 0.10, 0));
+        await tester.pump();
+        expect(settings.settings.threshold, 70);
+        expectPillAt(tester, 70);
+        await gesture.up();
       });
 
       testWidgets('dragging the pill by the end of its text', (tester) async {
@@ -652,6 +673,24 @@ void main() {
         handle.dispose();
       });
     }
+
+    testWidgets('the strip scrolls, and the pill still follows the finger '
+        'from the first move (no touch slop lost)', (tester) async {
+      await pumpMain(
+        tester,
+        size: small,
+        textScale: 2,
+        locale: const Locale('es'),
+      );
+      // The strip scrolls: bring the pill out from under the controls.
+      await tester.ensureVisible(pill());
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(tester.getCenter(mark()));
+      await gesture.moveBy(Offset(bar(tester).width * 0.10, 0));
+      await tester.pump();
+      expect(settings.settings.threshold, 70);
+      await gesture.up();
+    });
 
     for (final threshold in [30, 70]) {
       testWidgets('alert off at $threshold: the pill fits its side and its '
