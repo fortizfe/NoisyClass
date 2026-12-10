@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/alert/over_threshold.dart';
 import 'package:noisyclass/domain/models/alert_clip.dart';
 import 'package:noisyclass/domain/models/alert_sound.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
@@ -178,6 +179,55 @@ void main() {
     for (var i = 1; i < messages.length; i++) {
       expect(messages[i], isNot(messages[i - 1]));
     }
+  });
+
+  group("the balls' mood (plan 006)", () {
+    test('still angry with noise more than 2 s after the alert', () async {
+      await sound(2.1);
+      expect(alert.alertSerial, 1);
+      await sound(4);
+      expect(alert.alertSerial, 1, reason: 'still within the 5 s pause');
+      expect(playground.mood.value, BallMood.angry);
+    });
+
+    test('calm about 1 s after the level goes under the threshold, not '
+        'before', () async {
+      await sound(2.1);
+      await sound(1);
+      // The level falls slowly: find the first sample under the threshold.
+      var under = 0;
+      while (isOverThreshold(listening.level.value, alert.threshold)) {
+        await sound(0.1, loud: false);
+        expect(++under, lessThan(20));
+      }
+      await sound(0.8, loud: false);
+      expect(playground.mood.value, BallMood.angry);
+      await sound(0.3, loud: false);
+      expect(playground.mood.value, BallMood.calm);
+    });
+
+    test('the alert turned off while they are angry: calm at once', () async {
+      await sound(2.1);
+      expect(playground.mood.value, BallMood.angry);
+      await settings.update(const AppSettings(alertEnabled: false));
+      expect(playground.mood.value, BallMood.calm);
+    });
+
+    test(
+      'the microphone turned off while they are angry: calm at once',
+      () async {
+        await sound(2.1);
+        expect(playground.mood.value, BallMood.angry);
+        await listening.toggleMicrophone();
+        expect(playground.mood.value, BallMood.calm);
+      },
+    );
+
+    test('the app hidden while they are angry: calm at once', () async {
+      await sound(2.1);
+      await listening.pause();
+      expect(playground.mood.value, BallMood.calm);
+    });
   });
 
   group('threshold control', () {
