@@ -250,3 +250,9 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
   - 60 fps en profile: el nivel no reconstruye el `LayoutBuilder` de
     `MeterStrip` (`debugRepaintRainbowEnabled` / `debugPrintRebuildDirtyWidgets`
     o el test de rendimiento existente).
+  Estado (2026-12-10, `flutter-agent`): format, analyze, greps de red y
+  disco, `flutter test --coverage` (98,96 %, calculada como el CI) y
+  `flutter test integration_test -d macos` en verde. El nivel no reconstruye
+  la fila de `MeterStrip` (test de widget). Revisión a ojo hecha solo con
+  `screenshots_test` a 1280 × 800 (ES, claro y oscuro: paso 0); falta a
+  840, 1000, 1376 y 1920, al 200 %, y los builds × 6 del CI.
