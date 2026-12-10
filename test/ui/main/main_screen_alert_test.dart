@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
@@ -66,6 +67,7 @@ void main() {
       listening: listening(),
       playground: playground(),
       alert: alert(),
+      settings: settings,
       size: size,
       brightness: brightness,
       textScale: textScale,
@@ -82,6 +84,24 @@ void main() {
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
+  }
+
+  /// Loud (or silent) samples every 0.1 s for [seconds], with frames.
+  Future<void> noise(
+    WidgetTester tester,
+    double seconds, {
+    bool loud = true,
+  }) async {
+    for (var i = 0; i < (seconds * 10).round(); i++) {
+      clock.advance(0.1);
+      microphone.emit(loud ? loudPcm(rms: 0.3) : silentPcm());
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> showTheme(WidgetTester tester, BallThemeId theme) async {
+    await settings.update(settings.settings.copyWith(themeId: theme));
+    await noise(tester, 1);
   }
 
   Finder message() => find.text('Shhh!').evaluate().isNotEmpty
@@ -116,6 +136,43 @@ void main() {
       expect(capsule.overlaps(strip), isFalse);
       expect(capsule.center.dx, closeTo(area.center.dx, 1));
       expect(capsule.width, lessThanOrEqualTo(area.width * 0.9 + 0.5));
+    });
+
+    testWidgets('at $size: the noise goes on, the message goes, the balls '
+        'stay angry (plan 006)', (tester) async {
+      await pumpMain(tester, size: size);
+      await shout(tester);
+      await noise(tester, 2.5);
+      expect(find.text('Shhh!'), findsNothing);
+      expect(find.text('Too noisy!'), findsNothing);
+      expect(find.text('Quiet, please!'), findsNothing);
+      expect(playground().mood.value, BallMood.angry);
+      await noise(tester, 1.5, loud: false);
+      expect(playground().mood.value, BallMood.calm);
+    });
+
+    testWidgets('at $size: from an upset fox to the balls, calm; angry with '
+        'the next alert (plan 006)', (tester) async {
+      await settings.update(ballDefaults.copyWith(themeId: BallThemeId.fox));
+      await pumpMain(tester, size: size);
+      await shout(tester);
+      expect(find.byType(PlaygroundView), findsNothing);
+      await showTheme(tester, BallThemeId.colorBalls);
+      expect(find.byType(PlaygroundView), findsOneWidget);
+      expect(playground().mood.value, BallMood.calm);
+      while (alert().alertSerial < 2) {
+        await noise(tester, 0.1);
+      }
+      expect(playground().mood.value, BallMood.angry);
+    });
+
+    testWidgets('at $size: from angry Colors to Faces, still angry '
+        '(plan 006)', (tester) async {
+      await pumpMain(tester, size: size);
+      await shout(tester);
+      await showTheme(tester, BallThemeId.faces);
+      expect(settings.settings.themeId, BallThemeId.faces);
+      expect(playground().mood.value, BallMood.angry);
     });
 
     for (final brightness in Brightness.values) {
