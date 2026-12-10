@@ -82,10 +82,10 @@ bolas) · Bloquea a: —
 - Documentación: `specs/006-bolas-enfadadas/` (HU-02).
 
 ## Definition of Done
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Buenas prácticas exigidas cumplidas y revisadas
-- [ ] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
-- [ ] Documentación actualizada
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Buenas prácticas exigidas cumplidas y revisadas
+- [x] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
+- [x] Documentación actualizada
 
 ## Fuera de alcance
 - Heredar la tristeza entre dos mascotas: descartado (sale contenta).
