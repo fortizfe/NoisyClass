@@ -16,10 +16,12 @@ class ThresholdPillBox extends SingleChildRenderObjectWidget {
 
   final int threshold;
 
-  /// Space between the control's edge and the bar, on each side.
+  /// Space between the control's edge and the bar, on each side. Fixed
+  /// once created.
   final double inset;
 
   /// Distance from the pill's edge on the mark side to the mark's centre.
+  /// Fixed once created.
   final double anchor;
   final bool textOnRight;
 
@@ -37,10 +39,12 @@ class ThresholdPillBox extends SingleChildRenderObjectWidget {
     BuildContext context,
     RenderThresholdPillBox renderObject,
   ) {
+    assert(
+      renderObject.inset == inset && renderObject.anchor == anchor,
+      'inset and anchor are fixed once created',
+    );
     renderObject
       ..threshold = threshold
-      ..inset = inset
-      ..anchor = anchor
       ..textOnRight = textOnRight;
   }
 }

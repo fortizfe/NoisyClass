@@ -14,8 +14,8 @@ import 'package:noisyclass/ui/main/widgets/threshold_geometry.dart';
 class RenderThresholdPillBox extends RenderShiftedBox {
   new({
     required this._threshold,
-    required this._inset,
-    required this._anchor,
+    required this.inset,
+    required this.anchor,
     required this._textOnRight,
     RenderBox? child,
   }) : super(child);
@@ -28,23 +28,13 @@ class RenderThresholdPillBox extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  /// Space between the control's edge and the bar, on each side.
-  double _inset;
-  double get inset => _inset;
-  set inset(double value) {
-    if (value == _inset) return;
-    _inset = value;
-    markNeedsLayout();
-  }
+  /// Space between the control's edge and the bar, on each side. Fixed:
+  /// the control's constants.
+  final double inset;
 
   /// Distance from the pill's edge on the mark side to the mark's centre.
-  double _anchor;
-  double get anchor => _anchor;
-  set anchor(double value) {
-    if (value == _anchor) return;
-    _anchor = value;
-    markNeedsLayout();
-  }
+  /// Fixed: the control's constants.
+  final double anchor;
 
   bool _textOnRight;
   bool get textOnRight => _textOnRight;
@@ -56,12 +46,8 @@ class RenderThresholdPillBox extends RenderShiftedBox {
 
   @override
   void performLayout() {
-    final pill = child;
+    final pill = child!;
     final barWidth = math.max(0, constraints.maxWidth - 2 * inset).toDouble();
-    if (pill == null) {
-      size = constraints.constrain(Size(constraints.maxWidth, 0));
-      return;
-    }
     final loose = constraints.loosen();
     final maxPill = ThresholdGeometry.maxPillWidth(
       threshold: threshold,
