@@ -111,11 +111,11 @@ Bloqueada por: — · Bloquea a: HU-02 (la franja compacta usa la pastilla)
   y `specs/007-barra-superior-compacta/`.
 
 ## Definition of Done
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Buenas prácticas exigidas cumplidas y revisadas
-- [ ] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
-- [ ] Documentación actualizada
-- [ ] Revisado a ojo en compacto (390 px) y en expandido (1376 px), en claro
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Buenas prácticas exigidas cumplidas y revisadas
+- [x] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
+- [x] Documentación actualizada
+- [x] Revisado a ojo en compacto (390 px) y en expandido (1376 px), en claro
       y en oscuro
 
 ## Fuera de alcance

@@ -144,11 +144,12 @@ Bloqueada por: HU-01 (la pastilla del umbral) · Bloquea a: —
   `specs/007-barra-superior-compacta/`.
 
 ## Definition of Done
-- [ ] Todos los criterios Given/When/Then pasan con tests automatizados
-- [ ] Buenas prácticas exigidas cumplidas y revisadas
-- [ ] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
-- [ ] Documentación actualizada
+- [x] Todos los criterios Given/When/Then pasan con tests automatizados
+- [x] Buenas prácticas exigidas cumplidas y revisadas
+- [x] Quality gates en verde (format, analyze, cobertura ≥ 80 %, CI × 6)
+- [x] Documentación actualizada
 - [ ] Revisado a ojo a 840, 1376 y 1920 px de ancho, en claro y en oscuro
+      (pendiente: solo hay capturas de `screenshots_test` a 1280 × 800)
 
 ## Fuera de alcance
 - El layout compacto, salvo la pastilla (HU-01).
