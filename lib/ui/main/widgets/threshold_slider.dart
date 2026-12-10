@@ -142,7 +142,8 @@ class _ThresholdSliderState extends State<ThresholdSlider> {
                         threshold: widget.threshold,
                         alertEnabled: widget.alertEnabled,
                         textOnRight: textOnRight,
-                        focused: _focusNode.hasFocus,
+                        // No ring while dragging (design.md §4).
+                        focused: _focusNode.hasFocus && _dragStart == null,
                       ),
                     ),
                   ),
