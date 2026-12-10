@@ -36,7 +36,7 @@ const expandedSize = Size(1280, 800);
 /// A wide classroom board: the expanded meter strip has room for its
 /// labelled buttons (plan 007 HU-02) even in the test font, which draws
 /// every glyph a full em wide, about twice as wide as a real font.
-const boardSize = Size(1920, 800);
+const boardSize = Size(2048, 800);
 
 ListeningViewModel listeningViewModel(
   FakeMicrophoneService microphone, {

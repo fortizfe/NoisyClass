@@ -201,7 +201,7 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
   840 a 2000 px (EN, ES y 150 %: nada se desborda ni se solapa, ninguna
   píldora aprieta el número de la otra) y el arrastre de la pastilla con la
   franja desplazada (840 × 340 al 200 %). Los tests que piden los botones
-  con etiqueta con la fuente de los tests usan `boardSize` (1920 × 800);
+  con etiqueta con la fuente de los tests usan `boardSize` (2048 × 800);
   `ball_pointer_layer_test` usa 932 × 360 para que la página siga
   desplazándose. `threshold_meter_test` no necesitó cambios: sus bucles de
   Tab corren en compacto.
@@ -241,6 +241,13 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
     con ↺ y el recorte con poco ancho.
   - `architect-agent`, ya hecho en este PR:
     `specs/001-noisyclass-v1/design.md` §2.3, §2.4 y §4.3.
+- [x] **T02.10 Revisión del PR #32** (`flutter-agent`)
+  - El paso no depende de los contadores: `pillMinWidth` con
+    `max(cuenta, 99)`. Tests en rojo antes: en el ancho límite, de 9 a 10
+    avisos el paso no cambia; un reinicio desde 10 en el límite de dos filas
+    deja el paso y el foco en la lectura.
+  - El botón del micrófono, con etiqueta, mide como mínimo su etiqueta más
+    larga: apagarlo o encenderlo no mueve nada (test).
 - [ ] **T02.9 Gates** (`qa-agent`)
   - `dart format`, `flutter analyze`, cobertura ≥ 80 % y CI (test,
     integration, build × 6).

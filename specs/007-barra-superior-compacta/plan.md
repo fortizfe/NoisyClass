@@ -424,10 +424,16 @@ pulsar un botón, y el botón se movería bajo el dedo:
   `lg + xxs` (el icono) + cada texto de `MeterStatusLine` (apagado, pausa,
   perdido).
 - `counters`: `SessionCounter.pillMinWidth` de avisos, y de estrellas si
-  están activadas, + `AppSpacing.xs` entre ellas. Usa el número real: la
-  franja hace `select` de los dos contadores, que cambian poco.
+  están activadas, + `AppSpacing.xs` entre ellas. Cada número se mide con
+  al menos dos cifras (`max(cuenta, 99)`; con cifras tabulares todas las
+  de dos cifras miden igual): de 9 a 10 avisos, o al reiniciar desde 10, el
+  paso no cambia, ningún botón se mueve y la píldora no se vuelve a montar
+  (el foco se queda en la lectura). Solo el aviso 100 podría cambiarlo
+  (revisión del PR #32). La franja hace `select` de los dos contadores.
 - `labelledButtons`: para micrófono y pantalla completa se mide **la más
-  ancha de sus dos etiquetas** («Apagar/Encender micrófono», «Pantalla
+  ancha de sus dos etiquetas** (y el botón del micrófono, con etiqueta,
+  tiene ese ancho como mínimo: apagarlo o encenderlo no mueve el separador
+  ni las píldoras; revisión del PR #32) («Apagar/Encender micrófono», «Pantalla
   completa/Salir de pantalla completa»), y además «Ajustes». Todo con
   `LabeledControlButton.widthFor`, + `xs` entre botones. Sin el botón de
   pantalla completa si `!canFullscreen` (`select` de

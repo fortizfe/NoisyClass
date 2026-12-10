@@ -71,16 +71,31 @@ class MeterStrip extends StatelessWidget {
       MediaQuery.sizeOf(context).height,
     );
     final leadWidth = _leadWidth(context, numberStyle);
-    // The pills without labels: what they need before a label fades.
+    // The pills without labels: what they need before a label fades. Two
+    // digits at least (tabular figures: any two are as wide), so a count
+    // going from 9 to 10, or reset from 10, never changes the cut (PR #32
+    // review); only a 100th alert would.
     final pillWidths = [
-      SessionCounter.pillMinWidth(context, count: alerts, leading: false),
+      SessionCounter.pillMinWidth(
+        context,
+        count: math.max(alerts, _twoDigits),
+        leading: false,
+      ),
       if (stars)
-        SessionCounter.pillMinWidth(context, count: starCount, leading: true),
+        SessionCounter.pillMinWidth(
+          context,
+          count: math.max(starCount, _twoDigits),
+          leading: true,
+        ),
     ];
     final counters =
         pillWidths.reduce((a, b) => a + b) +
         (pillWidths.length - 1) * AppSpacing.xs;
     final buttonCount = canFullscreen ? 3 : 2;
+    final micWidth = _widestLabelled(context, [
+      AppLocalizations.of(context).micTurnOff,
+      AppLocalizations.of(context).micTurnOn,
+    ]);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -88,7 +103,11 @@ class MeterStrip extends StatelessWidget {
           available: constraints.maxWidth,
           lead: leadWidth,
           counters: counters,
-          labelledButtons: _labelledButtonsWidth(context, canFullscreen),
+          labelledButtons: _labelledButtonsWidth(
+            context,
+            micWidth: micWidth,
+            canFullscreen: canFullscreen,
+          ),
           iconButtons:
               buttonCount * AppSpacing.minTarget +
               (buttonCount - 1) * AppSpacing.xs,
@@ -99,10 +118,15 @@ class MeterStrip extends StatelessWidget {
           if (stars) StarCounter(pill: true, showLabel: labelled),
         ];
         final buttons = [
-          MicToggleButton(
-            status: status,
-            onPressed: onToggleMicrophone,
-            showLabel: labelled,
+          // As wide as its longer label: turning the microphone off or on
+          // moves neither the divider nor the pills (PR #32 review).
+          ConstrainedBox(
+            constraints: BoxConstraints(minWidth: labelled ? micWidth : 0),
+            child: MicToggleButton(
+              status: status,
+              onPressed: onToggleMicrophone,
+              showLabel: labelled,
+            ),
           ),
           if (canFullscreen) FullscreenButton(showLabel: labelled),
           SettingsButton(showLabel: labelled),
@@ -264,22 +288,29 @@ class MeterStrip extends StatelessWidget {
   /// The labelled buttons with their gaps, each with the longer of the two
   /// labels it can show: pressing one never moves the others.
   static double _labelledButtonsWidth(
-    BuildContext context,
-    bool canFullscreen,
-  ) {
+    BuildContext context, {
+    required double micWidth,
+    required bool canFullscreen,
+  }) {
     final l10n = AppLocalizations.of(context);
-    double widest(List<String> labels) => labels
-        .map((label) => LabeledControlButton.widthFor(context, label))
-        .reduce(math.max);
-    return widest([l10n.micTurnOff, l10n.micTurnOn]) +
+    return micWidth +
         (canFullscreen
             ? AppSpacing.xs +
-                  widest([
+                  _widestLabelled(context, [
                     l10n.classroomFullscreen,
                     l10n.classroomExitFullscreen,
                   ])
             : 0) +
         AppSpacing.xs +
-        widest([l10n.settingsTitle]);
+        _widestLabelled(context, [l10n.settingsTitle]);
   }
+
+  /// The widest of a labelled button showing each of [labels].
+  static double _widestLabelled(BuildContext context, List<String> labels) =>
+      labels
+          .map((label) => LabeledControlButton.widthFor(context, label))
+          .reduce(math.max);
+
+  /// The fewest digits a pill is measured with.
+  static const int _twoDigits = 99;
 }

@@ -160,7 +160,9 @@ el número a 96 (pizarra alta): 156 px.
 - El paso lo deciden el ancho de la ventana, el idioma y la escala del texto,
   nunca el estado. Pasar el umbral, apagar el micro o entrar en pantalla
   completa no cambia ningún botón de sitio (se mide la más larga de las dos
-  etiquetas de cada botón).
+  etiquetas de cada botón, y el del micrófono mide siempre lo de la más
+  larga). Tampoco los contadores: cada número se mide con al menos dos
+  cifras, así que el aviso 10 o un reinicio no cambian el paso.
 - Referencia (ES, 100 %): 1376 → paso 0; 1000 y 840 → paso 2, en una fila;
   840 y 1376 al 200 % → pasos 3 y 2.
 - Los cambios de paso son instantáneos al redimensionar (sin animación).
