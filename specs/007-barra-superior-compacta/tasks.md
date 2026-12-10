@@ -110,9 +110,9 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
   el test de rendimiento existente).
 
 ## HU-02 — La franja de la pizarra ocupa la mitad (NOISY-36)
-Diseño: `plan.md` (HU-02, decisiones 1–4 y preguntas abiertas) y
+Diseño: `plan.md` (HU-02: decisiones del usuario y decisiones 1–4) y
 `design.md` (HU-02). Rama `hu-007-02-franja-compacta`. Las cifras del
-número (T02.1, T02.6) esperan la pregunta abierta 1; propuesta k = 0,07.
+número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
 
 - [ ] **T02.1 Tests** (`flutter-agent`, unit)
   - `test/ui/main/strip_fit_test.dart` (nuevo): `StripFit.choose`. Igual
@@ -121,13 +121,13 @@ número (T02.1, T02.6) esperan la pregunta abierta 1; propuesta k = 0,07.
     + 2·sm + stripDividerWidth`. Propiedad: para `available` de 0 a 2000, el
     paso nunca empeora al crecer.
   - `test/ui/core/theme/app_typography_test.dart` (nuevo):
-    `meterValueExpanded` en 400 y 768 → 56; 1080 → 1080·k; 1440 y 2160 → 96;
+    `meterValueExpanded` en 400 y 768 → 56; 1080 → 75,6; 1440 y 2160 → 96;
     con cifras tabulares. `counterExpanded`: 24, w700, tabulares.
   Rojo: `StripFit` no existe y los valores son 88–176 y 34.
 - [ ] **T02.2 Impl.** (`flutter-agent`)
   - `lib/ui/main/widgets/strip_fit.dart`: `enum StripFit` con `choose`, que
     solo importa `app_spacing.dart`.
-  - `lib/ui/core/theme/app_typography.dart`: `meterValueExpanded` (k,
+  - `lib/ui/core/theme/app_typography.dart`: `meterValueExpanded` (alto × 0,07,
     56–96) y `counterExpanded` (24/28 w700 tabular).
   - `lib/ui/core/theme/app_spacing.dart`: `stripDividerWidth` (1) y
     `stripDividerHeight` (32). `stripControlsMaxShare` se borra en T02.6,

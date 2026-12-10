@@ -137,14 +137,14 @@ del dedo se notaría como retraso.
 ```
 | Pieza | Medidas | Estilo / token |
 |---|---|---|
-| Número | 56–96 pt según el alto de la ventana (pregunta abierta 1 de `plan.md`: propuesta 7 %), siempre tan ancho como «100» | `meterValueExpanded`, `labelPrimary`, escala del texto hasta 130 % |
+| Número | 56–96 pt, el 7 % del alto de la ventana (decisión del usuario), siempre tan ancho como «100» | `meterValueExpanded`, `labelPrimary`, escala del texto hasta 130 % |
 | «de 100» y estado | a 12 del número, en columna; estado debajo | `bodyMedium` (15/20) `labelSecondary`; «▲ Por encima del umbral» en `over`; sin nivel, `MeterStatusLine` con su icono |
 | Hueco | flexible, al menos 16 | — |
 | Píldora de contador | alto 48, cápsula `groupFill`; 12 de relleno inicial; [★ 32 + 8]; etiqueta corta + 8; número; ↺ 48 | etiqueta `bodyMedium` `labelSecondary`; número `counterExpanded` 24/28 w700 tabular `labelPrimary`; ↺ `ControlButton` (`accent`, icono 22) |
 | Entre píldoras | 8 | — |
 | Separador | 1 × 32, 12 a cada lado | `separator` (= `meterTrack`), decorativo |
 | Botones | 48 de alto, 8 entre ellos; con etiqueta (`LabeledControlButton`) o solo icono (`ControlButton`, 48 × 48) | `accent`, `headline` |
-| Barra | a todo el ancho de la franja, 24 de alto (pregunta abierta 3), empieza 13,5 dentro | `MeterTrack` de HU-01, con su pastilla |
+| Barra | a todo el ancho de la franja, 24 de alto, como hoy (decisión del usuario), empieza 13,5 dentro | `MeterTrack` de HU-01, con su pastilla |
 
 Alto a 1376 × 768, texto al 100 %: 8 + 56 + 48 + 4 = **116 px** (hoy ~200). Con
 el número a 96 (pizarra alta): 156 px.

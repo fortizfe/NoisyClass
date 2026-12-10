@@ -357,6 +357,24 @@ Lo demás se reutiliza tal cual: `NoiseMeter`, `MeterValueText`,
 `SettingsButton`, `SettingsAnchor` y `PlayAreaScrollView`. El compacto no se
 toca.
 
+### Decisiones del usuario (2026-12-10)
+Respuestas a las cuatro preguntas abiertas del primer borrador de este diseño.
+1. **Número: 7 % del alto de la ventana, entre 56 y 96 pt** (k = 0,07).
+   Da 56 hasta 800 de alto, 75,6 a 1080 y 96 desde 1372. Sustituye al
+   «12 % del alto» de la HU, que a 768 de alto daba 92 pt y una franja de
+   ~152 px, por encima de los ≤ 120 que pide el test. — fuente: usuario
+   (2026-12-10)
+2. **«Reiniciar contador de avisos» / «Reset alert counter» en los dos
+   layouts.** Es la misma clave (`alertCounterResetLabel`), así que el
+   tooltip y el nombre accesible del ↺ compacto también cambian. — fuente:
+   usuario (2026-12-10)
+3. **La barra en expandido se queda en 24 px**, como hoy
+   (`meterBarExpanded`), no en los 12 de la propuesta B. — fuente: usuario
+   (2026-12-10)
+4. **Separador vertical de 1 px entre contadores y botones**, anotado como
+   excepción en `specs/001-noisyclass-v1/design.md` §2.4. — fuente: usuario
+   (2026-12-10)
+
 ### Decisión 1 — Recorte en 3 pasos: anchos medidos + `StripFit.choose` (pura)
 El paso 1 (las etiquetas de los contadores se desvanecen) ya lo hace
 `SessionCounter`: su etiqueta es un `Flexible` con `TextOverflow.fade` y el
@@ -525,7 +543,7 @@ MeterStrip
   `!canFullscreen`, el botón ya es `SizedBox.shrink`. El hueco `xs` va solo
   cuando hay botón. En el `Wrap`, el espaciado ya es del `Wrap`.
 
-**Alto a 1376 × 768 (100 %)**, con el número a 56 (pregunta abierta 1):
+**Alto a 1376 × 768 (100 %)**, con el número a 56 (decisión 1 del usuario):
 `xs` 8 + fila 56 (número 56/56; «de 100» 20 + leyenda 24 = 44; botones y
 píldoras 48) + pista 48 (la diana de la pastilla; barra y pastilla
 centradas) + `xxs` 4 = **116 px ≤ 120**. Hoy son ~200. Con el número a 96:
@@ -555,13 +573,13 @@ completa, Ajustes, umbral. Y con dos filas, lo mismo.
 ### Tokens (`lib/ui/core/theme/`)
 | Token | Antes | Después | Motivo |
 |---|---|---|---|
-| `AppTypography.meterValueExpanded(alto)` | clamp(alto × 0,12, 88, 176) | clamp(alto × **k**, **56, 96**) | decisión del usuario 56–96; **k pendiente** (pregunta abierta 1): propuesta 0,07 |
+| `AppTypography.meterValueExpanded(alto)` | clamp(alto × 0,12, 88, 176) | clamp(alto × **0,07**, **56, 96**) | decisión 1 del usuario |
 | `AppTypography.counterExpanded` | `largeTitle` 34/41 | **24/28, w700, cifras tabulares** | número de la píldora (HU: 24 pt). Se conserva el nombre: sigue siendo el número del contador en expandido |
 | `AppSpacing.stripDividerWidth` | — | 1 | separador entre contadores y botones (propuesta B) |
 | `AppSpacing.stripDividerHeight` | — | 32 | ídem |
 | `AppColors.separator` (getter) | — | `=> meterTrack` | separador decorativo (sin requisito de contraste), como el getter `thresholdMarker`; sin color nuevo |
 | `AppSpacing.stripControlsMaxShare` | 0,35 | **se borra** | la columna de controles ya no existe |
-| `AppSpacing.meterBarExpanded` | 24 | 24 (se queda) | sigue en uso; el grosor no cambia el alto (la diana de la pastilla mide 48). Pregunta abierta 3 |
+| `AppSpacing.meterBarExpanded` | 24 | 24 (se queda) | sigue en uso; el grosor no cambia el alto (la diana de la pastilla mide 48). Decisión 3 del usuario |
 
 Se reutilizan: `groupFill` (fondo de la píldora: es el `rgba(118,118,128,.12)`
 de la propuesta B), `xxs`, `xs`, `sm`, `md`, `minTarget`, `starBadge`,
@@ -570,7 +588,7 @@ de la propuesta B), `xxs`, `xs`, `sm`, `md`, `minTarget`, `starBadge`,
 ### Textos (l10n, ES / EN)
 | Clave | Antes | Después |
 |---|---|---|
-| `alertCounterResetLabel` | «Reiniciar contador» / «Reset counter» | **«Reiniciar contador de avisos» / «Reset alert counter»** (también en compacto, pregunta abierta 2) |
+| `alertCounterResetLabel` | «Reiniciar contador» / «Reset counter» | **«Reiniciar contador de avisos» / «Reset alert counter»** (también en compacto, decisión 2 del usuario) |
 | `starCounterResetLabel` | «Reiniciar estrellas» / «Reset stars» | sin cambios |
 | `alertCounterLabel`, `starCounterLabel` | «Avisos», «Estrellas» | sin cambios. `starCounterLabel` pasa a ser la etiqueta corta de la píldora; se actualizan las descripciones `@` |
 | `alertCounterLabelLong` | «Avisos en esta sesión» | **se borra** (sin uso) |
@@ -592,7 +610,7 @@ solo hace `select` de `StarsViewModel.enabled` / `stars`,
   `iconButtons`), los dos límites siguientes y un test de propiedad: para
   anchos crecientes el paso nunca empeora (monótono).
 - **Unit** `test/ui/core/theme/app_typography_test.dart` (nuevo):
-  `meterValueExpanded` en 400 → 56, 768 → 56, 1080 → 1080 × k, 1440 → 96,
+  `meterValueExpanded` en 400 → 56, 768 → 56, 1080 → 75,6, 1440 → 96,
   2160 → 96. Mantiene las cifras tabulares.
 - **Widget** `test/ui/alert/alert_counter_test.dart` y
   `test/ui/stars/star_counter_test.dart` (se reescriben los casos
@@ -677,28 +695,3 @@ solo hace `select` de `StarsViewModel.enabled` / `stars`,
 ### Fuera de alcance (de la HU)
 El layout compacto (salvo la pastilla de HU-01), ocultar o plegar la
 franja y los textos largos de los contadores para el lector de pantalla.
-
-### Preguntas abiertas (HU-02)
-1. **Tamaño del número: «12 % del alto» choca con «~112 px a 1376 × 768».**
-   Al 12 %, una ventana de 768 de alto da 92 pt, y la franja mide ~152 px
-   (8 + 92 + 48 + 4). La HU pide ≤ 120. Las dos cifras del usuario (≈ 112
-   con 56 pt a 768, ≈ 150 en una pizarra alta con 96) cuadran con un **7 %**:
-   56 hasta 800 de alto, 75,6 a 1080, 96 desde 1372. **Propuesta: k = 0,07**,
-   con clamp 56–96. Si se queda el 12 %, hay que aceptar ~152 px a 1376 × 768
-   y cambiar el test de ≤ 120. Bloquea las cifras de T02.1 y T02.6; el resto
-   no cambia.
-2. **Nombre del ↺ de avisos también en compacto.** La HU pide «Reiniciar
-   contador de avisos» / «Reset alert counter» en la píldora. El compacto usa
-   la misma clave (`alertCounterResetLabel`), así que su tooltip también
-   cambiaría (hoy «Reiniciar contador»). **Por defecto: se cambia la clave
-   en los dos layouts.** Es un solo nombre, más claro junto a «Reiniciar
-   estrellas». La alternativa es una clave solo para expandido.
-3. **Grosor de la barra en expandido.** La propuesta B dibuja 12 px; hoy son
-   24 (`meterBarExpanded`) y la HU no lo dice. **Por defecto: 24, como
-   hoy.** No cambia el alto de la franja (la fila de la pista mide 48 por la
-   diana) y se ve mejor desde el fondo. Si se quiere la de la propuesta, se
-   usa `meterBarCompact` (14) y se borra `meterBarExpanded`.
-4. **El separador de 1 px contradice `specs/001-noisyclass-v1/design.md`
-   §2.4** («sin separadores de 1 px: se separa con espacio»). La HU y la
-   propuesta B lo piden. **Por defecto: se hace y §2.4 anota la excepción.**
-   La alternativa es un hueco `xl` sin línea.

@@ -65,7 +65,7 @@ Las bolas son decorativas (no transmiten información por sí mismas): no se les
 | Estilo | Tamaño/interlineado, peso, tracking | Uso |
 |---|---|---|
 | `meterValueCompact` | 56/56, w700, −1,2 | Número del nivel (compacto) |
-| `meterValueExpanded` | clamp(alto×k, 56, 96)/1,0, w700, −2,5; k propuesto 0,07 (plan 007 HU-02, pendiente de confirmar) | Número del nivel (expandido; antes 0,12 y 88–176) |
+| `meterValueExpanded` | clamp(alto×0,07, 56, 96)/1,0, w700, −2,5 (plan 007 HU-02, decisión del usuario 2026-12-10) | Número del nivel (expandido; antes 0,12 y 88–176) |
 | `counterExpanded` | 24/28, w700, cifras tabulares | Número de las píldoras de los contadores (expandido, plan 007 HU-02) |
 | `alertCompact` | 44/48, w800, −0,8 | Mensaje del aviso (compacto) |
 | `alertExpanded` | clamp(ancho×0,07, 72, 160)/1,05, w800, −2,0 | Mensaje del aviso (expandido) |
@@ -191,7 +191,7 @@ Plan 007 HU-02 (propuesta B, «Medidor en el borde»). Detalle:
 - Franja de vidrio a todo el ancho (margen 24, radio 24, relleno 16 / 8
   arriba / 4 abajo), en **dos pisos**. ~116 px a 1376 × 768; antes ~200.
 - **Fila superior**, de izquierda a derecha:
-  - el número (`meterValueExpanded`, 56–96 según el alto de la ventana,
+  - el número (`meterValueExpanded`, el 7 % del alto de la ventana, entre 56 y 96,
     siempre tan ancho como «100»);
   - «de 100» con el estado debajo: «Nivel de ruido», «▲ Por encima del
     umbral» en `over`, o el motivo de no tener nivel con su icono;

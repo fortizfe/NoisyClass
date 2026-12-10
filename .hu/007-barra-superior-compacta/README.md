@@ -95,8 +95,8 @@ Fuentes:
 
 ## Decisiones confirmadas
 - Propuesta B del lienzo. — fuente: usuario (2026-12-10)
-- Número del nivel en expandido: escala con el alto de la ventana entre 56 y
-  96 pt (hoy 88–176). — fuente: usuario (2026-12-10)
+- Número del nivel en expandido: el 7 % del alto de la ventana, entre 56 y
+  96 pt (hoy 12 %, 88–176). — fuente: usuario (2026-12-10)
 - Con el aviso desactivado, la pastilla se atenúa (60 %, como la marca de
   hoy), dice «Umbral 60 · Aviso desactivado» y se puede seguir arrastrando.
   — fuente: usuario (2026-12-10)
