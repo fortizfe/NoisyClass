@@ -140,6 +140,12 @@ The themes come in two groups, each under its own heading: **Pets** first
 Two cards per row; screen readers read the headings as headings, and Tab
 never stops on them.
 
+### Angry balls (plan 006, HU-01)
+With a ball theme, an alert makes the balls angry: they jump once and the
+play area shakes. They stay angry while the noise goes on and calm down
+after a second in a row under the threshold, like the pets. With the alert
+off, or while not listening, they are always calm.
+
 ### The "Little bunny" theme (plan 003)
 A second pet, after the fox in the theme picker: a kawaii cream-white bunny
 with pink ears. It behaves like the fox (sad with an alert until a second of
