@@ -6,6 +6,7 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/l10n/app_localizations_en.dart';
 import 'package:noisyclass/l10n/app_localizations_es.dart';
@@ -191,6 +192,57 @@ void main() {
           expect(model.tap(model.petRect.center), isFalse);
           await listening.toggleMicrophone();
           await run(0.3);
+          expect(model.activity, PetActivity.walking);
+        });
+
+        /// On screen and sad since the alert's first frame: the sun only
+        /// started to look sad (its face takes 0.4 s).
+        Future<void> saddenOnScreen() async {
+          model.show();
+          for (var i = 0; i < 20 && model.activity != PetActivity.sad; i++) {
+            await run(0.1, loud: true);
+          }
+          expect(model.activity, PetActivity.sad);
+          expect(model.sky.weight(SkyMood.sad), inExclusiveRange(0, 1));
+        }
+
+        Map<SkyMood, double> skyWeights() => {
+          for (final mood in SkyMood.values) mood: model.sky.weight(mood),
+        };
+
+        test('sad, a second view comes (the layout crossed the breakpoint): '
+            'still sad, the sky where it was (plan 006 HU-02)', () async {
+          await saddenOnScreen();
+          final sky = skyWeights();
+          model.show();
+          expect(skyWeights(), sky);
+          model.advance(0.016);
+          expect(model.activity, PetActivity.sad);
+        });
+
+        test('sad with two views, the first one goes: still sad '
+            '(plan 006 HU-02)', () async {
+          await saddenOnScreen();
+          model
+            ..show()
+            ..hide()
+            ..advance(0.016);
+          expect(model.activity, PetActivity.sad);
+        });
+
+        test('every view gone, it comes on screen again: happy, the sky '
+            'settled (plan 006 HU-02)', () async {
+          await saddenOnScreen();
+          model
+            ..show()
+            ..hide()
+            ..hide()
+            ..show();
+          // Settled: each face all or nothing, no change half way.
+          for (final weight in skyWeights().values) {
+            expect(weight, anyOf(0, 1));
+          }
+          model.advance(0.016);
           expect(model.activity, PetActivity.walking);
         });
 

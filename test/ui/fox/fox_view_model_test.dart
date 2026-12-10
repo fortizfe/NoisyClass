@@ -138,6 +138,21 @@ void main() {
     expect(fox.pose.sit, 0);
   });
 
+  test('a second view mounted during the shake (the layout crossed the '
+      'breakpoint): it keeps shaking and sitting (plan 006 HU-02)', () async {
+    fox.show();
+    await run(0.7, loud: true);
+    expect(fox.activity, PetActivity.sad);
+    fox.advance(0.016);
+    final before = fox.pose;
+    expect(before.shake, isNot(0), reason: 'still shaking');
+    expect(before.sit, greaterThan(0), reason: 'sitting down');
+    fox.show();
+    final after = fox.pose;
+    expect(after.shake, before.shake);
+    expect(after.sit, before.sit);
+  });
+
   group('size and place', () {
     test('about 30 % of the area high, standing on its floor, inside it', () {
       final rect = fox.petRect;
