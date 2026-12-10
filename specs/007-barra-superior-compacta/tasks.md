@@ -114,7 +114,7 @@ Diseño: `plan.md` (HU-02: decisiones del usuario y decisiones 1–4) y
 `design.md` (HU-02). Rama `hu-007-02-franja-compacta`. Las cifras del
 número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
 
-- [ ] **T02.1 Tests** (`flutter-agent`, unit)
+- [x] **T02.1 Tests** (`flutter-agent`, unit)
   - `test/ui/main/strip_fit_test.dart` (nuevo): `StripFit.choose`. Igual
     al límite → `labelled`; 0,5 por debajo → `iconButtons`; los mismos dos
     casos entre `iconButtons` y `twoRows`, con `fixed = lead + md + counters
@@ -124,7 +124,7 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
     `meterValueExpanded` en 400 y 768 → 56; 1080 → 75,6; 1440 y 2160 → 96;
     con cifras tabulares. `counterExpanded`: 24, w700, tabulares.
   Rojo: `StripFit` no existe y los valores son 88–176 y 34.
-- [ ] **T02.2 Impl.** (`flutter-agent`)
+- [x] **T02.2 Impl.** (`flutter-agent`)
   - `lib/ui/main/widgets/strip_fit.dart`: `enum StripFit` con `choose`, que
     solo importa `app_spacing.dart`.
   - `lib/ui/core/theme/app_typography.dart`: `meterValueExpanded` (alto × 0,07,
@@ -134,7 +134,7 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
     cuando deja de usarse.
   - `lib/ui/core/theme/app_colors.dart`: `Color get separator =>
     meterTrack;`.
-- [ ] **T02.3 Tests** (`flutter-agent`, widget)
+- [x] **T02.3 Tests** (`flutter-agent`, widget)
   `test/ui/alert/alert_counter_test.dart` y
   `test/ui/stars/star_counter_test.dart`: los casos `showLabel: true` pasan
   a `pill: true`, según la «Estrategia de tests» de `plan.md`:
@@ -152,7 +152,7 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
   Fuera los tests del «Reset» con etiqueta y del cambio a icono por falta
   de sitio. Rojo: `pill` y `pillMinWidth` no existen y el nombre accesible
   es «Reset counter».
-- [ ] **T02.4 Impl.** (`flutter-agent`)
+- [x] **T02.4 Impl.** (`flutter-agent`)
   - `lib/ui/core/widgets/text_width.dart` (nuevo): función `textWidth`.
     `LabeledControlButton.widthFor` la usa, y se borra
     `LabeledControlButton.semanticLabel`.
@@ -170,7 +170,7 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
     `flutter gen-l10n`.
   - `main_expanded_layout.dart`: en este paso, solo `pill: true` (la franja
     nueva llega en T02.6), para que todo compile y siga en verde.
-- [ ] **T02.5 Tests** (`flutter-agent`, widget)
+- [x] **T02.5 Tests** (`flutter-agent`, widget)
   `test/ui/main/meter_strip_test.dart` (nuevo). Fija tamaño y escala del
   texto en cada caso, según la «Estrategia de tests» de `plan.md`:
   - 1376 × 768: ≤ 120 px, orden y fila única, barra a todo el ancho,
@@ -193,7 +193,19 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
     píldoras;
   - `threshold_meter_test.dart`: tope del bucle de Tab en expandido.
   Rojo: `MeterStrip` no existe; la franja mide ~200.
-- [ ] **T02.6 Impl.** (`flutter-agent`)
+  Hecho así: `meter_strip_test` mide con Roboto (la fuente que lleva la
+  web, cargada con `FontLoader`): la fuente de los tests dibuja cada glifo
+  de 1 em, el doble que una real, y con ella ni 840 ni 1376 caben como
+  promete el diseño. Con Roboto, 1376 → paso 0 (116 px), 1000 y 840 → paso
+  2, 840 al 200 % → paso 3, 1376 al 200 % → paso 2. Se añaden un barrido de
+  840 a 2000 px (EN, ES y 150 %: nada se desborda ni se solapa, ninguna
+  píldora aprieta el número de la otra) y el arrastre de la pastilla con la
+  franja desplazada (840 × 340 al 200 %). Los tests que piden los botones
+  con etiqueta con la fuente de los tests usan `boardSize` (1920 × 800);
+  `ball_pointer_layer_test` usa 932 × 360 para que la página siga
+  desplazándose. `threshold_meter_test` no necesitó cambios: sus bucles de
+  Tab corren en compacto.
+- [x] **T02.6 Impl.** (`flutter-agent`)
   - `lib/ui/main/widgets/meter_strip.dart` (nuevo): `MeterStrip` según
     `plan.md` Decisión 3. `LayoutBuilder` y medidas (`lead` con la leyenda
     más ancha; `counters` con `pillMinWidth`; botones con la etiqueta más
@@ -205,14 +217,25 @@ número: 7 % del alto, entre 56 y 96 (decisión del usuario, 2026-12-10).
     columnas, el `ValueListenableBuilder` de la leyenda y los imports sin
     uso. Comentario de la clase.
   - `app_spacing.dart`: se borra `stripControlsMaxShare`.
-- [ ] **T02.7 integration_test** (`qa-agent`)
+  Hecho así: el separador es `StripDivider` (`strip_divider.dart`, una
+  clase por fichero). Las píldoras no van en `Flexible`: con dos `Flexible`
+  el `Row` reparte el sitio a medias y una píldora podía quedar por debajo
+  de su ancho sin etiqueta (lo encontró el barrido al 150 %). Cada una
+  recibe su `pillMinWidth` más una parte igual del sitio que sobra
+  (`LayoutBuilder` + `ConstrainedBox`); su etiqueta se desvanece dentro.
+  `SessionCounter.leadingWidth` se borra (sin uso: `pillMinWidth` usa
+  `starBadge`).
+- [x] **T02.7 integration_test** (`qa-agent`)
   `integration_test/expanded_strip_test.dart` (nuevo, 1376 × 768): arrastrar
   la pastilla de 60 a 70 (guardado), provocar un aviso, reiniciarlo con el ↺
   (por su semántica «Reset alert counter») y confirmar, y entrar y salir de
   pantalla completa (el número se recalcula). Los demás tests de integración
   siguen en verde sin cambios. `screenshots_test` (1280 × 800) regenera sus
   capturas.
-- [ ] **T02.8 Docs**
+  Hecho así: dos casos. El de la franja (pastilla 60 → 70 y ↺ con su
+  diálogo) corre en todas las plataformas; el de pantalla completa, con la
+  ventana real, solo en macOS, como `classroom_mode_test`.
+- [x] **T02.8 Docs**
   - `docs-agent`: en el README, la línea «Board or desktop: in the meter
     strip…» y la sección del plan 007: la franja en dos pisos, las píldoras
     con ↺ y el recorte con poco ancho.

@@ -115,6 +115,28 @@ bar, left of it past the middle, switching once as you drag across).
 - **Alert off** (Settings): the pill stays, dimmed, reads
   "Threshold 60 · Alert off" and can still be moved.
 
+## The meter strip on a board or desktop (plan 007, HU-02)
+
+From 840 px wide the strip on top has two floors, about half as tall as
+before (~116 px at 1376 × 768), so the balls get the room:
+
+- **Top row**: the level as a big number (7 % of the window height, 56 to
+  96 pt), "out of 100" with the state under it ("Noise level",
+  "▲ Above the threshold" in red, or why there is no level), the counters'
+  pills ("Alerts 2 ↺", "★ Stars 1 ↺"; the ↺ resets after a confirmation and
+  is named "Reset alert counter" / "Reset stars"), a thin divider and the
+  buttons (microphone, full screen, settings).
+- **Below it**: the meter bar across the whole strip, with the threshold
+  pill.
+- **Short of room** (narrow window or large text), in this order: the
+  pills' labels fade, then the buttons keep only their icon (same tooltip
+  and name), then the row splits in two (number and state on top, counters
+  and buttons below). The strip grows; nothing is cut or overlaps. The step
+  depends on the window, the language and the text size, never on the
+  state, so no button moves under the finger.
+- **Keyboard**: Tab follows the reading order: ↺ alerts, ↺ stars,
+  microphone, full screen, settings, threshold.
+
 ## Classroom mode (HU-10)
 
 - **Full screen**: the button in the control bar, or the keyboard: `F`
@@ -226,11 +248,14 @@ screen readers hear "New star! N stars".
   progress waits, and it never jumps ahead after the app was hidden.
 - An alert puts the progress back to 0 (the stars stay). With the alert
   turned off, noise that would have fired it does the same, silently.
-- **Reset** (after confirming) puts the stars and the progress back to 0,
+- **Reset** (the ↺ next to the number, after confirming) puts the stars
+  and the progress back to 0,
   without touching the alerts. Stars are never saved: each session starts
   at 0.
 - Phone: both counters sit in a glass row just above the control bar.
-  Board or desktop: in the meter strip, the stars below the alerts.
+  Board or desktop: in the meter strip, as two pills side by side,
+  "Alerts 2 ↺" and "★ Stars 1 ↺", between the number and the buttons
+  (plan 007, HU-02).
 - **Settings → Stars** (HU-02): the **Stars** switch shows or hides the
   counter (hidden, no time runs; turned on again, the stars of the session
   are still there and the progress starts from 0), and **One star every**
