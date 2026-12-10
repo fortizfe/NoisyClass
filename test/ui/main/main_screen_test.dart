@@ -362,7 +362,8 @@ void main() {
     ) async {
       await pumpMain(tester, size: expandedSize);
       final number = tester.widget<Text>(meterNumber('0'));
-      expect(number.style!.fontSize, greaterThanOrEqualTo(88));
+      // 7 % of the window height, between 56 and 96 (plan 007 HU-02).
+      expect(number.style!.fontSize, inInclusiveRange(56, 96));
     });
 
     for (final size in [compactSize, expandedSize]) {

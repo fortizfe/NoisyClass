@@ -42,6 +42,11 @@ abstract final class AppSpacing {
   /// beyond it their label wraps (large text in a narrow window).
   static const double stripControlsMaxShare = 0.35;
 
+  /// The divider between the counters and the buttons of the expanded
+  /// meter strip (plan 007 HU-02).
+  static const double stripDividerWidth = 1;
+  static const double stripDividerHeight = 32;
+
   /// Widest the alert capsule gets, as a share of the play area (HU-03).
   static const double alertWidthShare = 0.9;
 

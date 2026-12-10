@@ -88,11 +88,11 @@ abstract final class AppTypography {
     letterSpacing: -2,
   );
 
-  /// Readable from the back of the classroom: 12 % of the window height,
-  /// between 88 and 176.
+  /// Readable from the back of the classroom: 7 % of the window height,
+  /// between 56 and 96 (plan 007 HU-02).
   static TextStyle meterValueExpanded(double windowHeight) =>
       meterValueCompact.copyWith(
-        fontSize: (windowHeight * 0.12).clamp(88.0, 176.0),
+        fontSize: (windowHeight * 0.07).clamp(56.0, 96.0),
         letterSpacing: -2.5,
       );
 
@@ -103,9 +103,14 @@ abstract final class AppTypography {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
-  /// Number of alerts in the expanded meter strip: large title.
-  static final TextStyle counterExpanded = largeTitle.copyWith(
-    fontFeatures: const [FontFeature.tabularFigures()],
+  /// Number of a counter's pill in the expanded meter strip (plan 007
+  /// HU-02): 24/28, w700.
+  static const TextStyle counterExpanded = TextStyle(
+    fontSize: 24,
+    height: 28 / 24,
+    fontWeight: bold,
+    letterSpacing: -0.2,
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 
   /// "Threshold 60" in the threshold pill (plan 007 HU-01): subheadline

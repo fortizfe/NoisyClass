@@ -26,7 +26,7 @@ void main() {
   });
 
   test('counterExpanded: 24/28, w700, tabular figures', () {
-    final style = AppTypography.counterExpanded;
+    const style = AppTypography.counterExpanded;
     expect(style.fontSize, 24);
     expect(style.height, closeTo(28 / 24, 1e-9));
     expect(style.fontWeight, FontWeight.w700);
