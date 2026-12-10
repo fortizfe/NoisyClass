@@ -65,6 +65,7 @@ bolas) · Bloquea a: —
   `lib/ui/pet/view_models/pet_view_model.dart`)
 - Mismas buenas prácticas que el plan y Story en Jira bajo NOISY-31. —
   fuente: usuario (2026-12-10)
+- Diseño: contador de vistas en `PetViewModel` (`show()` solo reinicia en la primera vista; `hide()` en `dispose`), en lugar del patrón de las bolas. — fuente: usuario (2026-12-10, aceptó la Decisión 5 de `specs/006-bolas-enfadadas/plan.md`)
 
 ## Buenas prácticas exigidas
 - Tests: Test-First (`test-first`). Primero un test en rojo en

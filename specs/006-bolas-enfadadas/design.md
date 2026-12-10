@@ -51,3 +51,19 @@ humor   calm ├─────────── angry ────────
 ## 5. Layouts
 Compacto (< 840) y expandido (≥ 840), claro y oscuro, y modo aula a
 pantalla completa: idénticos al enfado actual, sin cambios de layout.
+
+## 6. HU-02 — Mascotas: aparecer frente a cambiar de layout
+Sin cambios visuales. Cambia **cuándo** la mascota «aparece» (se pone
+contenta, sin temblor, postura y cielo en su sitio):
+
+| Qué pasa | Antes | Con la HU-02 |
+|---|---|---|
+| Arranque con un tema de mascota | aparece | aparece |
+| Bolas → mascota | aparece (olvida los avisos que no vio) | igual |
+| Mascota → otra mascota | la nueva aparece | igual |
+| Cruzar el breakpoint de 840 (girar el iPad, redimensionar, modo aula a pantalla completa) | aparecía: contenta en pleno ruido | **nada cambia**: triste mientras dure el ruido, temblor hasta el final, postura y cielo sin saltos |
+
+- Vuelta a contenta: la regla de siempre (1 s seguido bajo el umbral).
+- Movimiento reducido: igual, triste y sin temblor.
+- Lectores de pantalla: ningún anuncio nuevo; un nodo decorativo, como ahora.
+- Layouts: compacto y expandido, claro y oscuro, sin cambios de layout.

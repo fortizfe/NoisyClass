@@ -65,3 +65,38 @@ verse en rojo primero.
   («vuelven a su aspecto al desaparecer el mensaje») con una nota «cambiado
   en el plan 006»; marcar estas tareas. La guía de docentes aún no existe
   (HU-12 del plan 001): nada que actualizar.
+
+## HU-02 — La mascota sigue triste al cambiar de layout
+Diseño: `plan.md` (Decisión 5) y `design.md` §6. Un PR (NOISY-33),
+revisión de `reviewer-agent`. Cada «Tests» va antes de su «Impl.» y debe
+verse en rojo primero.
+
+- [ ] **T02.1 Tests** (`flutter-agent`) `test/ui/main/main_screen_alert_test.dart`,
+  para cada mascota de `Pets.all` (VM desde `PetModels` del árbol): triste
+  con ruido, de 600 a 1000 px y de 1000 a 600 → sigue `PetActivity.sad` y el
+  sol triste (`SkyMood.sad` = 1); 1,5 s de silencio → `walking`. Mismo
+  cruce con movimiento reducido (`pumpApp(disableAnimations: true)`) →
+  sigue triste. **Rojo.** Además (verdes
+  antes y después): bolas con aviso y ruido → mascota → contenta, triste con
+  el siguiente aviso; zorro triste → conejo → conejo contento.
+- [ ] **T02.2 Tests** (`flutter-agent`) `test/ui/pet/pets_test.dart`, grupo
+  «its view model» (todas las mascotas): triste → segundo `show()` → sigue
+  triste, cielo sin reasentar; `hide()` de la primera → sigue triste;
+  `hide()` de todas y `show()` → contenta, cielo asentado. **Rojo.**
+  `test/ui/fox/fox_view_model_test.dart`: aviso → segundo `show()` dentro
+  del temblor → `pose.shake` ≠ 0 y `pose.sit` sin volver a 0. **Rojo.**
+- [ ] **T02.3 Impl.** (`flutter-agent`) `PetViewModel`: `_views`, `show()`
+  solo con la primera vista, `hide()` con `assert`; comentarios de la clase
+  y de `show()`. `PetView.dispose()` → `viewModel.hide()`; comentario en
+  `didChangeDependencies` (orden `reducedMotion` → `show()` intacto). Verde:
+  T02.1, T02.2, `test/ui/fox|bunny|elephant/`, `test/ui/pet/` y
+  «asleep, back on screen with reduced motion» (`fox_view_test.dart`) sin
+  tocarlos.
+- [ ] **T02.4 Gates** (`qa-agent`): `dart format`, `flutter analyze`,
+  cobertura ≥ 80 %, CI (test, integration, build × 6); `integration_test/fox_theme_test.dart`
+  y `pet_performance_test.dart` sin regresión (no se añade integración:
+  ver plan, Estrategia de tests de la HU-02).
+- [ ] **T02.5 Docs** (`docs-agent`): marcar estas tareas y anotar en la
+  Decisión 5 cualquier desvío de la implementación. Ningún otro spec
+  describe el `show()` de las mascotas; README sin cambios (arreglo sin
+  funcionalidad nueva; la guía de docentes aún no existe).
