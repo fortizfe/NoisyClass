@@ -41,11 +41,13 @@ Fuentes:
 | HU | Título | Prioridad | Clientes | Depende de | Jira |
 |----|--------|-----------|----------|------------|------|
 | [HU-01](HU-01-bolas-enfadadas-mientras-dura-el-ruido.md) | Las bolas siguen enfadadas mientras dura el ruido | P2 | todos | — | [NOISY-32](https://fortizfe.atlassian.net/browse/NOISY-32) |
+| [HU-02](HU-02-mascotas-tristes-al-cambiar-de-layout.md) | La mascota sigue triste al cambiar de layout | P2 | todos | HU-01 | [NOISY-33](https://fortizfe.atlassian.net/browse/NOISY-33) |
 
 "Todos" = web, macOS, Windows, Linux, Android e iOS.
 
 ## Orden de ejecución
 1. HU-01.
+2. HU-02: el mismo arreglo del cambio de layout para las mascotas (salió en la revisión del PR #28).
 
 ## Buenas prácticas del plan (aplican a todas las HUs) — fuente: usuario (2026-12-10, «todo igual» que los planes 001–005)
 - **Tests:** Test-First / TDD con la skill `test-first`: rojo, verde,
@@ -89,6 +91,7 @@ Fuentes:
 - Al pasar de una mascota a un tema de bolas, las bolas salen tranquilas,
   como las mascotas cuando aparecen. Entre dos temas de bolas, el enfado se
   mantiene. — fuente: usuario (2026-12-10)
+- HU-02 (mascotas, mismo fallo de layout) añadida tras la revisión del PR #28; la nueva mascota sale contenta entre mascotas. — fuente: usuario (2026-12-10)
 - Una HU, P2, mismas buenas prácticas, Jira `NOISY`. — fuente: usuario
   (2026-12-10)
 
