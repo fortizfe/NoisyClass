@@ -173,6 +173,17 @@ Ninguna cambia brillo: sin destellos.
 - Integración: `integration_test/panda_theme_test.dart` (aviso → triste →
   feliz con el micro falso), y capturas y fps con `NOISYCLASS_PET=panda`.
 
+### Ajustes durante la implementación
+- Con el contoneo solo se mecen el cuerpo y la cabeza; las patas siguen
+  rectas (girarlas hundía los pies lejanos ~4 unidades bajo el suelo).
+- En la bola, orejas y patas un poco hacia dentro, para quedar dentro del
+  círculo de radio 54 al rodar.
+- Tumbado y en ovillo, la banda de los hombros va junto a la cabeza para que
+  no quede tapada.
+- La cabeza se desvanece al hacerse bola, que se lee como un solo cuerpo.
+- Si el aviso corta la voltereta, la bola gira como mucho π × share por
+  fotograma al terminar la vuelta.
+
 ### Rechazado
 - Girar el dibujo de pie para la voltereta o la panza arriba: sale del rect.
 - Que la voltereta avance por la pista: tocaría `PetBrain`, común a todos.
