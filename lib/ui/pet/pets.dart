@@ -8,6 +8,9 @@ import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
+import 'package:noisyclass/ui/panda/view_models/panda_view_model.dart';
+import 'package:noisyclass/ui/panda/widgets/panda_preview_painter.dart';
+import 'package:noisyclass/ui/panda/widgets/panda_view.dart';
 import 'package:noisyclass/ui/pet/pet_entry.dart';
 
 /// The registry of pets (plan 004, HU-02): the main screen, the "Pets"
@@ -39,6 +42,14 @@ abstract final class Pets {
       create: ElephantViewModel.new,
       view: ElephantView.new,
       preview: ElephantPreviewPainter.new,
+    ),
+    // Plan 008, HU-01
+    PetEntry<PandaViewModel>(
+      id: BallThemeId.panda,
+      label: (l10n) => l10n.themePanda,
+      create: PandaViewModel.new,
+      view: PandaView.new,
+      preview: PandaPreviewPainter.new,
     ),
   ];
 

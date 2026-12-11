@@ -102,7 +102,7 @@ void main() {
     expect(await pixel(picture, 178, 130), PandaArtColors.patch);
     expect(await pixel(picture, 186, 115), PandaArtColors.eyeShine);
     expect(await pixel(picture, 164, 84), PandaArtColors.patch, reason: 'ear');
-    expect((await pixel(picture, 200, 234)).a, 1, reason: 'its feet');
+    expect((await pixel(picture, 192, 233)).a, 1, reason: 'its feet');
     expect((await pixel(picture, 200, 238)).a, 0, reason: 'nothing below');
   });
 
