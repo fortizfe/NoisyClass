@@ -107,4 +107,9 @@ Boceto: tablero «Plan 009 HU-02: tejados de ciudad» (aprobado el
   (fijadas por casa en los datos de la escena).
 - **Contraste**: los colores de noche del boceto se oscurecieron para que la
   silueta del gato llegue a 3:1 también en la noche al dormir (peor caso:
-  lo alto del muro, 3,2:1).
+  lo alto del muro, 3,2:1). Durante el fundido hacia esa noche (unos
+  segundos) hay un momento en que ni el pelo ni el contorno llegan a 3:1
+  (mínimo 2,76:1): todo color que pasa de claro a oscuro cruza las
+  luminancias 0,16–0,20, donde no basta ninguno de los dos. Pasa igual en
+  los paisajes de todas las mascotas; se comprueba en los estados de reposo
+  (revisión del PR #37).

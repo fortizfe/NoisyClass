@@ -125,6 +125,12 @@ void main() {
     }
   });
 
+  // Checked where the scene rests: by day, by night and at the end of the
+  // sleep fade. During the fade itself (a few seconds) a colour going from
+  // light to dark passes through the luminances (0.16 to 0.20) where
+  // neither the fur nor the outline reaches 3:1; no pair of colours could
+  // avoid that, and every pet's landscape, the fox's sky included, does the
+  // same (PR #37 review).
   test("the kitten's silhouette reads 3:1 on every colour of the rooftops, "
       'by day, in the sleep night of the light theme and by night (the '
       'outline or the fur)', () {

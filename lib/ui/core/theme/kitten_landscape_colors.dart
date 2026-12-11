@@ -11,7 +11,10 @@ import 'package:noisyclass/ui/core/theme/rooftops_palette.dart';
 /// information, and whatever is read over it sits on glass (tested). The
 /// light theme's night while the kitten sleeps goes as far as the fox's
 /// ([FoxLandscapeColors.sleepNight]). The night colours are dark enough for
-/// the kitten's fur to read 3:1 on them halfway there too.
+/// the kitten's fur to read 3:1 on them at that sleep night too (the sketch's
+/// were not). During the few seconds of the fade itself, as on every pet's
+/// landscape, there is a moment when neither the fur nor the outline reaches
+/// 3:1 (see kitten_landscape_colors_test.dart).
 abstract final class KittenLandscapeColors {
   static const LandscapePalette day = LandscapePalette(
     skyTop: Color(0xFFBFE6FF),
