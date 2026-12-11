@@ -10,4 +10,9 @@
   - Hecho (2026-12-11): `flutter test` 1756 en verde (las otras mascotas y `pets_test.dart` sin tocar); cobertura de `lib/ui/kitten/` 99,4 %; `dart format` y `flutter analyze` limpios; greps de red y disco limpios; `kitten_theme_test.dart` en verde en macOS. Capturas con `pet_screenshots_test.dart` en macOS (compacto y expandido, claro y oscuro: paseo, cada gracia, triste y dormido). Rendimiento (`pet_performance_test`, profile, macOS, 1440 × 900 @2x, `NOISYCLASS_PET=kitten`): 1538 fotogramas, p99 7,7 ms, 1 por encima de 16,7 ms. Sin Android de gama media ni Chrome en profile aquí, como en planes anteriores.
 
 ## HU-02 — Tejados de ciudad
-- [ ] Pendiente (tras fusionar HU-01).
+- [x] **T02.0 Boceto** aprobado por el usuario (2026-12-11), tablero «Plan 009 HU-02: tejados de ciudad» del lienzo de bocetos.
+- [x] **T02.1 Tests** `kitten_landscape_colors_test.dart` (colores del boceto, ventanas encendidas solo de noche, fundido, luna la más brillante, silueta del gato ≥ 3:1 de día, al dormir y de noche, cristal del aviso AA) y `rooftops_scenery_test.dart` (píxeles de cada capa en la escena ancha y la alta, de día y de noche; siempre las mismas ventanas encendidas; repetición sin costuras; noche al dormir con las ventanas; repintado).
+- [x] **T02.2 Impl.** `RooftopsPalette` (`LandscapeDetails`), `KittenLandscapeColors`, `RooftopsScenery` (`LandscapeScenery`); `KittenView.landscape` = `RooftopsScenery.landscape`.
+- [x] **T02.3 Tests** de la vista y del selector con los tejados; el test de silueta sobre las montañas del zorro sale de `kitten_art_colors_test.dart` (ya no anda por ahí).
+- [x] **T02.4** Capturas, fps, README, `ASSETS_LICENSES.md` y este plan.
+  - Hecho (2026-12-11): `flutter test` 1795 en verde; cobertura de los ficheros nuevos 100 %; format y analyze limpios; `kitten_theme_test` en verde en macOS. Rendimiento (profile, macOS, 1440 × 900 @2x, `NOISYCLASS_PET=kitten`): 1540 fotogramas, p99 8,3 ms, 1 por encima de 16,7 ms.
