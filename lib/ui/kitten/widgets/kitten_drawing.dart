@@ -177,7 +177,7 @@ abstract final class KittenDrawing {
 
   /// Its ball of yarn: where it sits by its front paw, and its radius.
   static const Offset _yarn = Offset(166, 220);
-  static const double _yarnRadius = 14;
+  static const double yarnRadius = 14;
 
   /// Where the kitten is drawn on the canvas: its rect, moved by the shake.
   static Rect bounds(KittenPose pose) => pose.rect.translate(pose.shake, 0);
@@ -678,12 +678,12 @@ abstract final class KittenDrawing {
       ..rotate(pose.yarnSpin)
       ..drawCircle(
         Offset.zero,
-        _yarnRadius,
+        yarnRadius,
         _fill(KittenArtColors.yarn.withValues(alpha: alpha)),
       )
       ..drawCircle(
         Offset.zero,
-        _yarnRadius,
+        yarnRadius,
         _strokeOf(KittenArtColors.yarnStrand.withValues(alpha: alpha), 1.5),
       )
       ..drawPath(
