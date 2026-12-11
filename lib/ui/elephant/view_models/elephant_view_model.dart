@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:noisyclass/domain/elephant/elephant_trick.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/domain/pet/pet_stride.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/elephant/view_models/elephant_pose.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_drawing.dart';
@@ -38,13 +39,8 @@ class ElephantViewModel extends PetViewModel<ElephantTrick> {
   double _rear = 0;
   double _spread = 0;
 
-  /// Its own clock for the steps: it only runs while it walks, and starts
-  /// again from a still stance when it walks on.
-  double _strideTime = 0;
-
-  /// How much of the steps show (0–1): they fade out when it stops and back
-  /// in when it walks on, so nothing jumps from one frame to the next.
-  double _walkWeight = 0;
+  /// Its own clock for the steps and how much of them show.
+  final PetStride _steps = PetStride();
 
   bool get _stepping => activity == PetActivity.walking && !reducedMotion;
 
@@ -67,7 +63,7 @@ class ElephantViewModel extends PetViewModel<ElephantTrick> {
   /// A steady walk; the steps keep their own time.
   @override
   double gait(double dt) {
-    if (_stepping) _strideTime += dt;
+    _steps.advance(dt, stepping: _stepping);
     return 1;
   }
 
@@ -79,8 +75,7 @@ class ElephantViewModel extends PetViewModel<ElephantTrick> {
     _raise = 0;
     _rear = 0;
     _spread = 0;
-    _strideTime = 0;
-    _walkWeight = 0;
+    _steps.reset();
   }
 
   @override
@@ -99,30 +94,23 @@ class ElephantViewModel extends PetViewModel<ElephantTrick> {
     _raise += ((raised ? 1 : 0) - _raise) * share;
     final progress = trickProgress;
     _rear +=
-        ((trick == ElephantTrick.rearUp ? _rise(progress) : 0) - _rear) * share;
+        ((trick == ElephantTrick.rearUp ? rise(progress) : 0) - _rear) * share;
     // The ears beat fast: they follow more closely.
     final quick = 1 - math.pow(1 - share, 2.5);
     _spread +=
         ((trick == ElephantTrick.earFlap
-                ? _rise(MotionTokens.elephantEarFlaps * progress)
+                ? rise(MotionTokens.elephantEarFlaps * progress)
                 : 0) -
             _spread) *
         quick;
-    _walkWeight = reducedMotion
-        ? 0
-        : _walkWeight + ((_stepping ? 1 : 0) - _walkWeight) * share;
-    if (!_stepping && _walkWeight < 0.01) _strideTime = 0;
+    _steps.blend(share, stepping: _stepping, reducedMotion: reducedMotion);
   }
-
-  /// 0 at the start of [phase]'s cycle, 1 halfway, 0 again: smooth.
-  static double _rise(double phase) =>
-      0.5 * (1 - math.cos(2 * math.pi * phase));
 
   /// The elephant as it looks now.
   ElephantPose get pose {
     final progress = trickProgress;
-    final stride = 2 * math.pi * _strideTime / _stride;
-    final steps = _walkWeight;
+    final stride = _steps.phase(_stride);
+    final steps = _steps.weight;
 
     var swing = steps * MotionTokens.elephantTrunkSwing * math.sin(stride);
     if (trick == ElephantTrick.trunkWave) {
@@ -136,7 +124,7 @@ class ElephantViewModel extends PetViewModel<ElephantTrick> {
       rect: petRect,
       facing: facing,
       sway: steps * MotionTokens.elephantSway * math.sin(stride),
-      bob: steps * _rise(2 * _strideTime / _stride),
+      bob: steps * rise(2 * _steps.time / _stride),
       trunkSwing: swing,
       trunkRaise: _raise,
       trunkHang: _droop,

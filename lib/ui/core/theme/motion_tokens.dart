@@ -198,4 +198,28 @@ abstract final class MotionTokens {
   static const double elephantRearAngle = 0.28;
   static const double elephantRearRise = 0.18;
   static const double elephantTrunkWave = 0.3;
+
+  // Plan 008, HU-01: the panda of the "Little panda" theme, as in the
+  // sketch the user approved on 2026-12-11. None of them changes any
+  // brightness: no flashes.
+
+  /// Its clumsy waddle: one stride takes this long; the whole panda rocks
+  /// this far (radians) on the middle of its feet, bobs this much and
+  /// shuffles each foot this high (sketch units); it lurches this much
+  /// faster and slower twice a stride, as fast as the fox on average.
+  static const Duration pandaStride = Duration(milliseconds: 1400);
+  static const double pandaSway = 0.09;
+  static const double pandaBob = 2;
+  static const double pandaStepHeight = 4;
+  static const double pandaLurch = 0.3;
+
+  /// The tricks: how long each lasts (the wave is the shared [petWave]).
+  /// Eating: bites in the trick. The roll: how far the ball rolls out and
+  /// back (sketch units). Belly up: kicks in the trick.
+  static const Duration pandaEatBamboo = Duration(milliseconds: 2600);
+  static const int pandaBites = 4;
+  static const Duration pandaRoll = Duration(milliseconds: 1400);
+  static const double pandaRollShift = 14;
+  static const Duration pandaBellyUp = Duration(milliseconds: 2400);
+  static const int pandaKicks = 4;
 }

@@ -130,5 +130,7 @@
   "themeBunny": "Conejito",
   "bunnySemantics": "Animación decorativa: un conejito que salta feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor.",
   "themeElephant": "Elefantito",
-  "elephantSemantics": "Animación decorativa: un elefantito que pasea feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor."
+  "elephantSemantics": "Animación decorativa: un elefantito que pasea feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor.",
+  "themePanda": "Pandita",
+  "pandaSemantics": "Animación decorativa: un pandita que pasea feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor."
 }

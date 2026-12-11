@@ -217,12 +217,14 @@ void main() {
         'Stars': find.widgetWithText(SwitchListTile, 'Stars'),
         'Star interval': sliderOf('One star every'),
         // One stop per theme, in picker order (HU-08), the pets first (plan
-        // 004, HU-01): the fox (HU-13), the bunny (plan 003) and the
-        // elephant (plan 004, HU-02). The group titles are not stops.
+        // 004, HU-01): the fox (HU-13), the bunny (plan 003), the elephant
+        // (plan 004, HU-02) and the panda (plan 008, HU-01). The group
+        // titles are not stops.
         for (final name in [
           'Little fox',
           'Little bunny',
           'Little elephant',
+          'Little panda',
           'Colored balls',
           'Faces',
           'Numbers',

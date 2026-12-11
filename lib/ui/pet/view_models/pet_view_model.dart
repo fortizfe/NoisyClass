@@ -284,6 +284,10 @@ abstract class PetViewModel<T extends Object> {
     return _reducedMotion ? 0.75 + 0.1 * stroke : 0.75 + 0.25 * stroke;
   }
 
+  /// 0 at the start of [phase]'s cycle, 1 halfway, 0 again: smooth.
+  @protected
+  double rise(double phase) => 0.5 * (1 - math.cos(2 * math.pi * phase));
+
   /// Where a falling tear is: still with reduced motion.
   @protected
   double get tearPhase =>

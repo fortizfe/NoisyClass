@@ -215,6 +215,19 @@ night in the dark one. A new landscape is a `LandscapeScenery` with its
 palettes; what only it has (here the acacias and the water) goes in its own
 `LandscapeDetails`.
 
+### The "Little panda" theme (plan 008, HU-01)
+A fourth pet, after the elephant: a classic kawaii panda, off-white with
+warm charcoal (not black) eye patches, ears, legs and shoulder band, and pink
+cheeks. It behaves like the other pets (sad with an alert until a second of
+quiet, asleep and curled up with the microphone off, a trick when tapped)
+but in its own way: it waddles on, slow and clumsy, rocking from side to
+side without leaving the floor (as fast as the fox on average), and its
+tricks are eating its own bamboo stalk, rolling over in a ball where it is,
+lying belly up kicking its legs and a paw wave (the only one with reduced
+motion, when it also stops waddling). It shares **Pet size** and
+**Animated background** with the other pets, and walks on the fox's
+mountains until it has its own bamboo forest (HU-02).
+
 ### Adding a pet (plan 004, HU-02)
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main
 screen, the "Pets" group of the theme picker, the pet rows of the settings,
@@ -224,7 +237,9 @@ read it. A new pet needs:
 1. Its own files: its rules (`lib/domain/<pet>/`), its view model (a
    `PetViewModel`), its drawing, painter, preview and view
    (`lib/ui/<pet>/`), its colours (`lib/ui/core/theme/`) and its two texts
-   (theme name and screen-reader label) in the ARB files.
+   (theme name and screen-reader label) in the ARB files. A pet whose steps
+   keep their own time (the elephant, the panda) uses `PetStride`
+   (`lib/domain/pet/pet_stride.dart`) instead of a clock of its own.
 2. A `BallThemeId` value with `isPet: true`, after the last pet (values are
    saved by name: never rename one).
 3. Its `PetEntry` in `Pets.all`, in the same order.
