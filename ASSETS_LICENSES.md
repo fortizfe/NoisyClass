@@ -170,6 +170,18 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-09.
 <!-- /plan 004, HU-03 -->
 
+<!-- plan 008, HU-01 -->
+### Panda art, theme "Little panda" (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/panda/widgets/panda_drawing.dart`](lib/ui/panda/widgets/panda_drawing.dart)
+  with the colours of `PandaArtColors`, from the sketch the user approved
+  on 2026-12-11. A kawaii cartoon panda and its bamboo stalk made of simple
+  shapes (circles, ovals, rounded rectangles, curves, lines): no image,
+  font, icon set, animation file or third-party drawing is used or traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-11.
+<!-- /plan 008, HU-01 -->
+
 <!-- HU-04 -->
 ## Sounds
 
