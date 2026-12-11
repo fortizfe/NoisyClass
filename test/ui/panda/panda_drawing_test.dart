@@ -248,6 +248,17 @@ void main() {
     expect(PandaDrawing.aspectRatio, closeTo(200 / 176, 1e-9));
   });
 
+  test('the still pose is the happy panda of the sketch, standing in its '
+      'rect', () async {
+    const still = PandaPose.still(box);
+    expect(still.rect, box);
+    expect(still.facing, 1);
+    expect(still.activity, PetActivity.walking);
+    final a = await (await image(still)).toByteData();
+    final b = await (await image(pose())).toByteData();
+    expect(a!.buffer.asUint8List(), b!.buffer.asUint8List());
+  });
+
   test('the preview paints the landscape and a happy panda, and only '
       'repaints for a new night', () async {
     final recorder = ui.PictureRecorder();
