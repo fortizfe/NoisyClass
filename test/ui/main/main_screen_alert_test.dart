@@ -9,6 +9,7 @@ import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/elephant/view_models/elephant_view_model.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
+import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
@@ -97,6 +98,7 @@ void main() {
     BunnyViewModel(:final pose) => pose.shake,
     ElephantViewModel(:final pose) => pose.shake,
     PandaViewModel(:final pose) => pose.shake,
+    KittenViewModel(:final pose) => pose.shake,
     _ => throw StateError('Unknown pet: $model'),
   };
 
