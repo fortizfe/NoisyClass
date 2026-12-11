@@ -236,6 +236,19 @@ while it sleeps, **Animated background**). Day in the light theme, night in
 the dark one. The bamboo is still scenery, always behind the panda; its own
 colours are a `BambooPalette` (`LandscapeDetails`).
 
+### The "Kitten" theme (plan 009, HU-01)
+A fifth pet, after the panda: a kawaii orange tabby with soft stripes, a
+cream belly and muzzle, pink cheeks and whiskers. It behaves like the other
+pets (sad with an alert until a second of quiet, asleep and curled up with
+its tail round it with the microphone off, a trick when tapped) but in its
+own way: it trots on lightly with its tail up and swinging (as fast as the
+fox), and its tricks are chasing its own ball of yarn, washing its face
+(the only one with reduced motion, when it also stops bobbing and swinging
+its tail), stretching with a yawn and chasing its tail round where it is.
+Sad, its ears go flat and its tail lies on the floor. It walks on the fox's
+mountains until its city rooftops (HU-02), and shares **Pet size** and
+**Animated background** with the other pets.
+
 ### Adding a pet (plan 004, HU-02)
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main
 screen, the "Pets" group of the theme picker, the pet rows of the settings,
@@ -246,7 +259,7 @@ read it. A new pet needs:
    `PetViewModel`), its drawing, painter, preview and view
    (`lib/ui/<pet>/`), its colours (`lib/ui/core/theme/`) and its two texts
    (theme name and screen-reader label) in the ARB files. A pet whose steps
-   keep their own time (the elephant, the panda) uses `PetStride`
+   keep their own time (the elephant, the panda, the kitten) uses `PetStride`
    (`lib/domain/pet/pet_stride.dart`) instead of a clock of its own.
 2. A `BallThemeId` value with `isPet: true`, after the last pet (values are
    saved by name: never rename one).
