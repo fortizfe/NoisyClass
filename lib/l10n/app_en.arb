@@ -446,5 +446,13 @@
   "pandaSemantics": "Decorative animation: a little panda that walks happily and cries when it is too noisy. The level is on the meter.",
   "@pandaSemantics": {
     "description": "Plan 008 HU-01 screen reader label of the play area with the panda theme: one decorative node; the meter gives the level."
+  },
+  "themeKitten": "Kitten",
+  "@themeKitten": {
+    "description": "Plan 009 HU-01. Name of the theme with a kawaii kitten instead of balls (theme picker), in the Pets group after the panda."
+  },
+  "kittenSemantics": "Decorative animation: a kitten that walks happily and cries when it is too noisy. The level is on the meter.",
+  "@kittenSemantics": {
+    "description": "Plan 009 HU-01 screen reader label of the play area with the kitten theme: one decorative node; the meter gives the level."
   }
 }
