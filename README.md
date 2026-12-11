@@ -225,8 +225,16 @@ side without leaving the floor (as fast as the fox on average), and its
 tricks are eating its own bamboo stalk, rolling over in a ball where it is,
 lying belly up kicking its legs and a paw wave (the only one with reduced
 motion, when it also stops waddling). It shares **Pet size** and
-**Animated background** with the other pets, and walks on the fox's
-mountains until it has its own bamboo forest (HU-02).
+**Animated background** with the other pets.
+
+### The bamboo forest of the panda (plan 008, HU-02)
+The panda walks on its own landscape: soft green hills with canes in three
+layers (thin and pale at the back, clumps with nodes and leaves in the
+middle, big canes framing the front edges), rocks and bushes, under the sky
+every pet shares (sun or moon with a face, clouds, stars at night, night
+while it sleeps, **Animated background**). Day in the light theme, night in
+the dark one. The bamboo is still scenery, always behind the panda; its own
+colours are a `BambooPalette` (`LandscapeDetails`).
 
 ### Adding a pet (plan 004, HU-02)
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main

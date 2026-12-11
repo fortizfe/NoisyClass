@@ -182,6 +182,19 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-11.
 <!-- /plan 008, HU-01 -->
 
+<!-- plan 008, HU-02 -->
+### Bamboo forest of the panda (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/panda/widgets/bamboo_scenery.dart`](lib/ui/panda/widgets/bamboo_scenery.dart)
+  with the colours of `PandaLandscapeColors`, from the sketch the user
+  approved on 2026-12-11: soft green hills, bamboo canes with nodes and
+  leaves, rocks and bushes, made of simple shapes (curves, ovals, rounded
+  rectangles, lines), under the sky of the fox's landscape. No image, font,
+  icon set or third-party drawing is used or traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-11.
+<!-- /plan 008, HU-02 -->
+
 <!-- HU-04 -->
 ## Sounds
 
