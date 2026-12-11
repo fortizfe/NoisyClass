@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
@@ -12,6 +14,7 @@ import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/panda/view_models/panda_view_model.dart';
 import 'package:noisyclass/ui/panda/widgets/panda_drawing.dart';
+import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
 import '../../fakes/fake_alert_sound_player.dart';
@@ -340,6 +343,91 @@ void main() {
       final pose = panda.pose;
       expect(pose.tuck, lessThan(0.01));
       expect(math.cos(pose.rollAngle), closeTo(1, 1e-3), reason: 'upright');
+    });
+
+    group('no frame of a trick leaves its box, whole or cut short', () {
+      /// The panda's box in the middle of a 400 × 300 image, as in
+      /// panda_drawing_test.
+      const box = Rect.fromLTWH(100, 60, 200, 176);
+
+      /// How many pixels of the panda as it looks now fall outside its own
+      /// rect (drawn in [box], without the alert's shake).
+      Future<int> outside() async {
+        final pose = panda.pose;
+        final scale = box.height / pose.rect.height;
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder)
+          ..translate(box.left, box.top)
+          ..scale(scale)
+          ..translate(-pose.rect.left - pose.shake, -pose.rect.top);
+        PandaDrawing.paint(canvas, pose);
+        final image = await recorder.endRecording().toImage(400, 300);
+        final bytes = (await image.toByteData())!;
+        var count = 0;
+        for (var y = 0; y < image.height; y++) {
+          for (var x = 0; x < image.width; x++) {
+            if (bytes.getUint8(4 * (y * image.width + x) + 3) > 0 &&
+                !box.contains(Offset(x + 0.5, y + 0.5))) {
+              count++;
+            }
+          }
+        }
+        return count;
+      }
+
+      /// [seconds] of 16 ms frames, each painted and checked; [frame] runs
+      /// one frame.
+      Future<void> check(double seconds, Future<void> Function() frame) async {
+        for (var i = 0; i < (seconds / 0.016).round(); i++) {
+          await frame();
+          expect(
+            await outside(),
+            0,
+            reason:
+                'frame $i: tuck ${panda.pose.tuck}, '
+                'angle ${panda.pose.rollAngle}',
+          );
+        }
+      }
+
+      Future<void> quiet() => run(0.016, step: 0.016);
+      Future<void> loud() => run(0.016, loud: true, step: 0.016);
+
+      for (final trick in PandaTrick.values) {
+        test('$trick, whole', () async {
+          await start(trick);
+          await check(
+            PetViewModel.seconds(switch (trick) {
+                  PandaTrick.eatBamboo => MotionTokens.pandaEatBamboo,
+                  PandaTrick.roll => MotionTokens.pandaRoll,
+                  PandaTrick.bellyUp => MotionTokens.pandaBellyUp,
+                  PandaTrick.pawWave => MotionTokens.petWave,
+                }) +
+                1,
+            quiet,
+          );
+        });
+
+        // Loud from [at] s into the trick: the alert cuts it 0.5 s later.
+        for (final at in [0.0, 0.1, 0.25, 0.4, 0.6]) {
+          test('$trick, cut by an alert ${at + 0.5} s in', () async {
+            await start(trick);
+            await check(at, quiet);
+            await check(2, loud);
+            expect(panda.activity, PetActivity.sad);
+          });
+        }
+      }
+
+      for (final at in [0.0, 0.25, 0.6, 0.9]) {
+        test('the roll, cut by the microphone going off $at s in', () async {
+          await start(PandaTrick.roll);
+          await check(at, quiet);
+          await listening.toggleMicrophone();
+          await check(2, () async => panda.advance(0.016));
+          expect(panda.activity, PetActivity.sleeping);
+        });
+      }
     });
   });
 
