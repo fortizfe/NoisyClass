@@ -4,12 +4,12 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
-import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
+import 'package:noisyclass/ui/core/theme/kitten_landscape_colors.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
-import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_painter.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_view.dart';
+import 'package:noisyclass/ui/kitten/widgets/rooftops_scenery.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/pet/pets.dart';
@@ -88,11 +88,11 @@ void main() {
   );
 
   for (final (brightness, palette) in [
-    (Brightness.light, FoxLandscapeColors.day),
-    (Brightness.dark, FoxLandscapeColors.night),
+    (Brightness.light, KittenLandscapeColors.day),
+    (Brightness.dark, KittenLandscapeColors.night),
   ]) {
-    testWidgets("${brightness.name}: the kitten on the fox's "
-        'mountains (until HU-02)', (tester) async {
+    testWidgets('${brightness.name}: the kitten on its city rooftops '
+        '(HU-02)', (tester) async {
       await pumpMain(tester, brightness: brightness);
       expect(find.byType(KittenView), findsOneWidget);
       expect(painter(), findsOneWidget);
@@ -103,7 +103,7 @@ void main() {
           .toList();
       expect(painters, hasLength(LandscapeLayer.values.length));
       for (final painter in painters) {
-        expect(painter.landscape, same(MountainScenery.landscape));
+        expect(painter.landscape, same(RooftopsScenery.landscape));
         expect(painter.palette, palette);
       }
     });
