@@ -34,6 +34,33 @@ class PandaPose {
     required this.shake,
   });
 
+  /// The happy panda of the sketch, standing still in [rect] facing right
+  /// (the theme picker's preview).
+  const new still(this.rect)
+    : facing = 1,
+      sway = 0,
+      bob = 0,
+      legLift = const [0, 0, 0, 0],
+      sit = 0,
+      tuck = 0,
+      rollAngle = 0,
+      rollShift = 0,
+      back = 0,
+      kick = 0,
+      curl = 0,
+      earDroop = 0,
+      stalk = 0,
+      chew = null,
+      pawRaise = 0,
+      activity = PetActivity.walking,
+      eyeOpen = 1,
+      smile = false,
+      tears = false,
+      tearPhase = 0,
+      snorePhase = null,
+      breath = 1,
+      shake = 0;
+
   /// Where the panda is, its feet on the bottom edge: every pose fits.
   final Rect rect;
 

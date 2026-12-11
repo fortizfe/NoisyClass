@@ -181,8 +181,14 @@ Ninguna cambia brillo: sin destellos.
 - Tumbado y en ovillo, la banda de los hombros va junto a la cabeza para que
   no quede tapada.
 - La cabeza se desvanece al hacerse bola, que se lee como un solo cuerpo.
-- Si el aviso corta la voltereta, la bola gira como mucho π × share por
-  fotograma al terminar la vuelta.
+- Si el aviso o el micro apagado cortan la voltereta, la bola termina la
+  vuelta hacia delante (como mucho π × share por fotograma) sin desplegarse:
+  primero se hace bola del todo (`tuck` ≥ 0,9 para seguir girando), sigue
+  hecha bola hasta quedar a 0,2 rad de la vuelta entera y solo entonces se
+  sienta, se ovilla o se pone de pie; la bola no respira. Desplegarse girada
+  la sacaba hasta 1361 px de su caja (review del PR #34);
+  `panda_view_model_test` pinta cada fotograma de cada gracia, entera y
+  cortada en varios momentos, y comprueba que nada sale de la caja.
 
 ### Rechazado
 - Girar el dibujo de pie para la voltereta o la panza arriba: sale del rect.

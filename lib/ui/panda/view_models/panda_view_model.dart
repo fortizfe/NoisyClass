@@ -26,6 +26,12 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
   static final double _stride = PetViewModel.seconds(MotionTokens.pandaStride);
   static const double _turn = 2 * math.pi;
 
+  /// How short of a whole turn (radians) a ball cut short starts to unfold.
+  static const double _unfoldWithin = 0.2;
+
+  /// How tucked in (0–1) a ball cut short must be to turn on.
+  static const double _tuckedFrom = 0.9;
+
   /// Its own clock for the waddle and how much of it shows.
   final PetStride _steps = PetStride();
 
@@ -108,15 +114,36 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
     final rolling = trick == PandaTrick.roll;
     double blend(double from, double to) => from + (to - from) * share;
 
+    // The ball rolls forwards through one whole turn; cut short, it goes
+    // on to the next whole turn ahead, never back.
+    if (rolling && !_rolling) _spinFrom = _wholeTurnAhead(_spin);
+    _rolling = rolling;
+    final spinTo = rolling
+        ? _spinFrom + _turn * _smooth((progress - 0.15) / 0.7)
+        : _wholeTurnAhead(_spin);
+    // Cut short, it tucks in fully before it turns on, stays a ball until
+    // the turn is nearly done, and only then unfolds into its next
+    // posture: half unfolded and upside down it pokes out of its box.
+    final left = spinTo - _spin;
+    final ball = rolling ? 0.0 : _smooth(left / _unfoldWithin);
+    final free = 1 - ball;
+    final turning = rolling
+        ? 1.0
+        : math.max(free, _smooth((_tuck - _tuckedFrom) / (1 - _tuckedFrom)));
+    _spin += math.min(math.max(0, left), math.pi) * share * turning;
+
+    _tuck = blend(
+      _tuck,
+      math.max(rolling ? _hold(progress, 0.15, 0.85) : 0, ball),
+    );
     _sit = blend(
       _sit,
       sad || trick == PandaTrick.eatBamboo || trick == PandaTrick.pawWave
-          ? 1
+          ? free
           : 0,
     );
-    _curl = blend(_curl, activity == PetActivity.sleeping ? 1 : 0);
+    _curl = blend(_curl, activity == PetActivity.sleeping ? free : 0);
     _droop = blend(_droop, sad ? 1 : 0);
-    _tuck = blend(_tuck, rolling ? _hold(progress, 0.15, 0.85) : 0);
     _back = blend(
       _back,
       trick == PandaTrick.bellyUp ? _hold(progress, 0.1, 0.85) : 0,
@@ -133,15 +160,6 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
     if (trick == PandaTrick.bellyUp) {
       _kickPhase = _turn * MotionTokens.pandaKicks * progress;
     }
-
-    // The ball rolls forwards through one whole turn; cut short, it goes
-    // on to the next whole turn ahead, never back.
-    if (rolling && !_rolling) _spinFrom = _wholeTurnAhead(_spin);
-    _rolling = rolling;
-    final spinTo = rolling
-        ? _spinFrom + _turn * _smooth((progress - 0.15) / 0.7)
-        : _wholeTurnAhead(_spin);
-    _spin += math.min(math.max(0, spinTo - _spin), math.pi) * share;
 
     _steps.blend(share, stepping: _stepping, reducedMotion: reducedMotion);
   }
@@ -161,10 +179,6 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
     return x * x * (3 - 2 * x);
   }
 
-  /// 0 at the start of [phase]'s cycle, 1 halfway, 0 again: smooth.
-  static double _rise(double phase) =>
-      0.5 * (1 - math.cos(2 * math.pi * phase));
-
   /// The panda as it looks now.
   PandaPose get pose {
     final stride = _steps.phase(_stride);
@@ -174,7 +188,7 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
       rect: petRect,
       facing: facing,
       sway: steps * MotionTokens.pandaSway * math.sin(stride),
-      bob: steps * _rise(2 * _steps.time / _stride),
+      bob: steps * rise(2 * _steps.time / _stride),
       legLift: [
         for (var leg = 0; leg < 4; leg++)
           steps *
@@ -200,7 +214,9 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
       tears: activity == PetActivity.sad,
       tearPhase: tearPhase,
       snorePhase: snorePhase,
-      breath: breath,
+      // A ball does not breathe: stretched upside down, it would poke
+      // under the floor.
+      breath: 1 + (breath - 1) * (1 - _tuck),
       shake: shake,
     );
   }

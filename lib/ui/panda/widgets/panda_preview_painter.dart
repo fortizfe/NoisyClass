@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/panda/view_models/panda_pose.dart';
 import 'package:noisyclass/ui/panda/widgets/panda_drawing.dart';
@@ -28,36 +27,13 @@ class PandaPreviewPainter extends CustomPainter {
     final width = height * PandaDrawing.aspectRatio;
     PandaDrawing.paint(
       canvas,
-      PandaPose(
-        rect: Rect.fromLTWH(
+      PandaPose.still(
+        Rect.fromLTWH(
           (size.width - width) / 2,
           size.height - height,
           width,
           height,
         ),
-        facing: 1,
-        sway: 0,
-        bob: 0,
-        legLift: const [0, 0, 0, 0],
-        sit: 0,
-        tuck: 0,
-        rollAngle: 0,
-        rollShift: 0,
-        back: 0,
-        kick: 0,
-        curl: 0,
-        earDroop: 0,
-        stalk: 0,
-        chew: null,
-        pawRaise: 0,
-        activity: PetActivity.walking,
-        eyeOpen: 1,
-        smile: false,
-        tears: false,
-        tearPhase: 0,
-        snorePhase: null,
-        breath: 1,
-        shake: 0,
       ),
     );
   }
