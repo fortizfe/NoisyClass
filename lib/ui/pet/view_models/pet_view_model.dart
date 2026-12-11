@@ -288,6 +288,26 @@ abstract class PetViewModel<T extends Object> {
   @protected
   double rise(double phase) => 0.5 * (1 - math.cos(2 * math.pi * phase));
 
+  /// 0 to 1, eased in and out (smoothstep); clamped outside 0–1.
+  @protected
+  double smooth(double t) {
+    final x = t.clamp(0.0, 1.0);
+    return x * x * (3 - 2 * x);
+  }
+
+  /// 0 to 1 over [start] of a trick's [progress], 1 until [end], back to 0
+  /// by its end: smooth.
+  @protected
+  double hold(double progress, double start, double end) => progress < start
+      ? smooth(progress / start)
+      : smooth((1 - progress) / (1 - end));
+
+  /// The first whole turn (a multiple of 2π) at or after [angle]: where a
+  /// spin cut short ends, always forwards.
+  @protected
+  double wholeTurnAhead(double angle) =>
+      (angle / (2 * math.pi) - 1e-6).ceil() * 2 * math.pi;
+
   /// Where a falling tear is: still with reduced motion.
   @protected
   double get tearPhase =>

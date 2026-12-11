@@ -25,10 +25,6 @@ class KittenViewModel extends PetViewModel<KittenTrick> {
   static final double _stride = PetViewModel.seconds(MotionTokens.kittenStride);
   static const double _turnAround = 2 * math.pi;
 
-  /// The radius of its ball of yarn (sketch units): it rolls without
-  /// slipping.
-  static const double _yarnRadius = 14;
-
   /// Its own clock for the trot and how much of it shows.
   final PetStride _steps = PetStride();
 
@@ -116,55 +112,40 @@ class KittenViewModel extends PetViewModel<KittenTrick> {
 
     // It turns round forwards through its whole turns; cut short, it goes
     // on to the next whole turn ahead, never back.
-    if (chasing && !_chasing) _turnFrom = _wholeTurnAhead(_turn);
+    if (chasing && !_chasing) _turnFrom = wholeTurnAhead(_turn);
     _chasing = chasing;
     final turnTo = chasing
         ? _turnFrom +
               _turnAround *
                   MotionTokens.kittenChaseTurns *
-                  _smooth((progress - 0.1) / 0.8)
-        : _wholeTurnAhead(_turn);
+                  smooth((progress - 0.1) / 0.8)
+        : wholeTurnAhead(_turn);
     _turn += math.min(math.max(0, turnTo - _turn), math.pi) * share;
 
     _sit = blend(_sit, sad || trick == KittenTrick.washFace ? 1 : 0);
     _stretch = blend(
       _stretch,
-      trick == KittenTrick.stretch ? _hold(progress, 0.2, 0.8) : 0,
+      trick == KittenTrick.stretch ? hold(progress, 0.2, 0.8) : 0,
     );
     _yawn = blend(
       _yawn,
-      trick == KittenTrick.stretch ? _hold(progress, 0.35, 0.7) : 0,
+      trick == KittenTrick.stretch ? hold(progress, 0.35, 0.7) : 0,
     );
     _curl = blend(_curl, activity == PetActivity.sleeping ? 1 : 0);
-    _chase = blend(_chase, chasing ? _hold(progress, 0.1, 0.9) : 0);
+    _chase = blend(_chase, chasing ? hold(progress, 0.1, 0.9) : 0);
     _droop = blend(_droop, sad ? 1 : 0);
     _yarn = blend(
       _yarn,
-      trick == KittenTrick.chaseYarn ? _hold(progress, 0.12, 0.88) : 0,
+      trick == KittenTrick.chaseYarn ? hold(progress, 0.12, 0.88) : 0,
     );
     _wash = blend(
       _wash,
-      trick == KittenTrick.washFace ? _hold(progress, 0.12, 0.88) : 0,
+      trick == KittenTrick.washFace ? hold(progress, 0.12, 0.88) : 0,
     );
     _tail = reducedMotion ? 0 : blend(_tail, _swinging ? 1 : 0);
     if (!_swinging && _tail < 0.01) _tail = 0;
 
     _steps.blend(share, stepping: _stepping, reducedMotion: reducedMotion);
-  }
-
-  static double _wholeTurnAhead(double angle) =>
-      (angle / _turnAround - 1e-6).ceil() * _turnAround;
-
-  /// 0 to 1 over [start] of the trick, 1 until [end], back to 0 by its end:
-  /// smooth.
-  static double _hold(double progress, double start, double end) =>
-      progress < start
-      ? _smooth(progress / start)
-      : _smooth((1 - progress) / (1 - end));
-
-  static double _smooth(double t) {
-    final x = t.clamp(0.0, 1.0);
-    return x * x * (3 - 2 * x);
   }
 
   /// Where the bat of the yarn is, 0–1 of one bat: the paw goes up and
@@ -204,7 +185,7 @@ class KittenViewModel extends PetViewModel<KittenTrick> {
       earDroop: _droop,
       yarn: _yarn,
       yarnShift: shift,
-      yarnSpin: shift / _yarnRadius,
+      yarnSpin: shift / KittenDrawing.yarnRadius,
       bat: (bat < 0.4 ? math.sin(math.pi * bat / 0.4) : 0) * _yarn,
       wash: _wash,
       rub: washing
