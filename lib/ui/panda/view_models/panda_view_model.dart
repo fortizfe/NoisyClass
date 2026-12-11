@@ -179,10 +179,6 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
     return x * x * (3 - 2 * x);
   }
 
-  /// 0 at the start of [phase]'s cycle, 1 halfway, 0 again: smooth.
-  static double _rise(double phase) =>
-      0.5 * (1 - math.cos(2 * math.pi * phase));
-
   /// The panda as it looks now.
   PandaPose get pose {
     final stride = _steps.phase(_stride);
@@ -192,7 +188,7 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
       rect: petRect,
       facing: facing,
       sway: steps * MotionTokens.pandaSway * math.sin(stride),
-      bob: steps * _rise(2 * _steps.time / _stride),
+      bob: steps * rise(2 * _steps.time / _stride),
       legLift: [
         for (var leg = 0; leg < 4; leg++)
           steps *

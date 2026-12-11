@@ -94,21 +94,17 @@ class ElephantViewModel extends PetViewModel<ElephantTrick> {
     _raise += ((raised ? 1 : 0) - _raise) * share;
     final progress = trickProgress;
     _rear +=
-        ((trick == ElephantTrick.rearUp ? _rise(progress) : 0) - _rear) * share;
+        ((trick == ElephantTrick.rearUp ? rise(progress) : 0) - _rear) * share;
     // The ears beat fast: they follow more closely.
     final quick = 1 - math.pow(1 - share, 2.5);
     _spread +=
         ((trick == ElephantTrick.earFlap
-                ? _rise(MotionTokens.elephantEarFlaps * progress)
+                ? rise(MotionTokens.elephantEarFlaps * progress)
                 : 0) -
             _spread) *
         quick;
     _steps.blend(share, stepping: _stepping, reducedMotion: reducedMotion);
   }
-
-  /// 0 at the start of [phase]'s cycle, 1 halfway, 0 again: smooth.
-  static double _rise(double phase) =>
-      0.5 * (1 - math.cos(2 * math.pi * phase));
 
   /// The elephant as it looks now.
   ElephantPose get pose {
@@ -128,7 +124,7 @@ class ElephantViewModel extends PetViewModel<ElephantTrick> {
       rect: petRect,
       facing: facing,
       sway: steps * MotionTokens.elephantSway * math.sin(stride),
-      bob: steps * _rise(2 * _steps.time / _stride),
+      bob: steps * rise(2 * _steps.time / _stride),
       trunkSwing: swing,
       trunkRaise: _raise,
       trunkHang: _droop,
