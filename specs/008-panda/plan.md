@@ -248,5 +248,21 @@ roca y las colinas; muy ancho sin costuras; noche al dormir; repinta solo
 con otro paisaje; fundido a medias), con `test/helpers/landscape_pixels.dart`.
 `panda_view_test.dart` y `theme_picker_test.dart` pasan a ver el bosque.
 
+### Ajustes durante la implementación (HU-02)
+- Las colinas empiezan y acaban a la misma altura para repetirse sin
+  costura: en el boceto el suelo ancho acababa en 390 (empieza en 392) y en
+  la escena alta las colinas lejanas en 436 (440), las medias en 494 (500)
+  y el suelo en 568 (570); se igualan al inicio.
+- Las hojas de las cañas de delante salen por los lados de la escena (la
+  de x 780 llega a 826): cada copia pinta también las cañas de delante de
+  sus vecinas (una copia más a cada lado), así todas las copias son iguales
+  (test con el área muy ancha y con una vertical de dos copias).
+- Las hojas de las cañas medias y de delante son proporcionales al ancho de
+  la caña; las de la izquierda, el reflejo de las de la derecha (el boceto
+  las tenía un 5 % más cortas).
+- En los tests de costura se tolera hasta 8/255 en el borde antialiasado de
+  una caña inclinada (redondea distinto en cada copia); una costura o un
+  hueco se van mucho más lejos.
+
 Rechazado: ampliar `LandscapePalette` con campos de bambú (los demás paisajes
 cargarían colores que no usan); cañas delante del panda (lo taparían).

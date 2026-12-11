@@ -10,6 +10,7 @@ import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
 import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/elephant_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
+import 'package:noisyclass/ui/core/theme/panda_landscape_colors.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_preview_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
@@ -506,11 +507,11 @@ void main() {
 
   group('the panda (plan 008, HU-01)', () {
     for (final (brightness, palette) in [
-      (Brightness.light, FoxLandscapeColors.day),
-      (Brightness.dark, FoxLandscapeColors.night),
+      (Brightness.light, PandaLandscapeColors.day),
+      (Brightness.dark, PandaLandscapeColors.night),
     ]) {
-      testWidgets('${brightness.name}: its card previews the panda on the '
-          "fox's mountains until its bamboo forest (HU-02)", (tester) async {
+      testWidgets('${brightness.name}: its card previews the panda in its '
+          'bamboo forest (HU-02)', (tester) async {
         await openThemes(tester, brightness: brightness);
         final preview = tester
             .widgetList<CustomPaint>(

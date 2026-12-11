@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 
 /// The hills of one pet's landscape, under the sky every pet shares: the
-/// fox's mountains (plan 002, HU-03), the bunny's meadow (plan 003, HU-02)
-/// or the elephant's savanna (plan 004, HU-03). Drawn in the scene's own
+/// fox's mountains (plan 002, HU-03), the bunny's meadow (plan 003, HU-02),
+/// the elephant's savanna (plan 004, HU-03) or the panda's bamboo forest
+/// (plan 008, HU-02). Drawn in the scene's own
 /// coordinates (`LandscapeLayout`: 800 × 450 wide, 360 × 640 tall), already
 /// scaled by the painter.
 abstract class LandscapeScenery {
