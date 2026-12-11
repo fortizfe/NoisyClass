@@ -195,6 +195,19 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-11.
 <!-- /plan 008, HU-02 -->
 
+<!-- plan 009, HU-01 -->
+### Kitten art, theme "Kitten" (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/kitten/widgets/kitten_drawing.dart`](lib/ui/kitten/widgets/kitten_drawing.dart)
+  with the colours of `KittenArtColors`, from the sketch the user approved
+  on 2026-12-11. A kawaii cartoon tabby kitten and its ball of yarn made of
+  simple shapes (circles, ovals, triangles, rounded rectangles, curves,
+  lines): no image, font, icon set, animation file or third-party drawing
+  is used or traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-11.
+<!-- /plan 009, HU-01 -->
+
 <!-- HU-04 -->
 ## Sounds
 

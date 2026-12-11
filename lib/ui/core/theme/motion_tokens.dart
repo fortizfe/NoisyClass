@@ -222,4 +222,31 @@ abstract final class MotionTokens {
   static const double pandaRollShift = 14;
   static const Duration pandaBellyUp = Duration(milliseconds: 2400);
   static const int pandaKicks = 4;
+
+  // Plan 009, HU-01: the kitten of the "Kitten" theme, as in the sketch the
+  // user approved on 2026-12-11. None of them changes any brightness: no
+  // flashes.
+
+  /// Its light trot: one stride takes this long; the body bobs this much
+  /// and each pair of feet steps this high (sketch units), as fast as the
+  /// fox. Its tail up swings this far (radians) on its base, faster while
+  /// it plays with its yarn.
+  static const Duration kittenStride = Duration(milliseconds: 900);
+  static const double kittenBob = 3;
+  static const double kittenStepHeight = 5;
+  static const Duration kittenTailWag = Duration(milliseconds: 1800);
+  static const Duration kittenFastTailWag = Duration(milliseconds: 600);
+  static const double kittenTailSwing = 0.12;
+
+  /// The tricks: how long each lasts. The yarn: bats in the trick and how
+  /// far the ball rolls out (sketch units). Washing: rubs in the trick.
+  /// Chasing its tail: whole turns in the trick.
+  static const Duration kittenChaseYarn = Duration(milliseconds: 2400);
+  static const int kittenBats = 3;
+  static const double kittenYarnRoll = 12;
+  static const Duration kittenWashFace = Duration(milliseconds: 2000);
+  static const int kittenRubs = 4;
+  static const Duration kittenStretch = Duration(milliseconds: 2400);
+  static const Duration kittenChaseTail = Duration(milliseconds: 1600);
+  static const int kittenChaseTurns = 2;
 }

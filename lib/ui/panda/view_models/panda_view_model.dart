@@ -116,25 +116,25 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
 
     // The ball rolls forwards through one whole turn; cut short, it goes
     // on to the next whole turn ahead, never back.
-    if (rolling && !_rolling) _spinFrom = _wholeTurnAhead(_spin);
+    if (rolling && !_rolling) _spinFrom = wholeTurnAhead(_spin);
     _rolling = rolling;
     final spinTo = rolling
-        ? _spinFrom + _turn * _smooth((progress - 0.15) / 0.7)
-        : _wholeTurnAhead(_spin);
+        ? _spinFrom + _turn * smooth((progress - 0.15) / 0.7)
+        : wholeTurnAhead(_spin);
     // Cut short, it tucks in fully before it turns on, stays a ball until
     // the turn is nearly done, and only then unfolds into its next
     // posture: half unfolded and upside down it pokes out of its box.
     final left = spinTo - _spin;
-    final ball = rolling ? 0.0 : _smooth(left / _unfoldWithin);
+    final ball = rolling ? 0.0 : smooth(left / _unfoldWithin);
     final free = 1 - ball;
     final turning = rolling
         ? 1.0
-        : math.max(free, _smooth((_tuck - _tuckedFrom) / (1 - _tuckedFrom)));
+        : math.max(free, smooth((_tuck - _tuckedFrom) / (1 - _tuckedFrom)));
     _spin += math.min(math.max(0, left), math.pi) * share * turning;
 
     _tuck = blend(
       _tuck,
-      math.max(rolling ? _hold(progress, 0.15, 0.85) : 0, ball),
+      math.max(rolling ? hold(progress, 0.15, 0.85) : 0, ball),
     );
     _sit = blend(
       _sit,
@@ -146,11 +146,11 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
     _droop = blend(_droop, sad ? 1 : 0);
     _back = blend(
       _back,
-      trick == PandaTrick.bellyUp ? _hold(progress, 0.1, 0.85) : 0,
+      trick == PandaTrick.bellyUp ? hold(progress, 0.1, 0.85) : 0,
     );
     _stalk = blend(
       _stalk,
-      trick == PandaTrick.eatBamboo ? _hold(progress, 0.12, 0.88) : 0,
+      trick == PandaTrick.eatBamboo ? hold(progress, 0.12, 0.88) : 0,
     );
     _paw = blend(_paw, trick == PandaTrick.pawWave ? wave(progress) : 0);
     _shift = blend(
@@ -162,21 +162,6 @@ class PandaViewModel extends PetViewModel<PandaTrick> {
     }
 
     _steps.blend(share, stepping: _stepping, reducedMotion: reducedMotion);
-  }
-
-  static double _wholeTurnAhead(double angle) =>
-      (angle / _turn - 1e-6).ceil() * _turn;
-
-  /// 0 to 1 over [start] of the trick, 1 until [end], back to 0 by its end:
-  /// smooth.
-  static double _hold(double progress, double start, double end) =>
-      progress < start
-      ? _smooth(progress / start)
-      : _smooth((1 - progress) / (1 - end));
-
-  static double _smooth(double t) {
-    final x = t.clamp(0.0, 1.0);
-    return x * x * (3 - 2 * x);
   }
 
   /// The panda as it looks now.

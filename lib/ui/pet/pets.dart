@@ -8,6 +8,9 @@ import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
+import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
+import 'package:noisyclass/ui/kitten/widgets/kitten_preview_painter.dart';
+import 'package:noisyclass/ui/kitten/widgets/kitten_view.dart';
 import 'package:noisyclass/ui/panda/view_models/panda_view_model.dart';
 import 'package:noisyclass/ui/panda/widgets/panda_preview_painter.dart';
 import 'package:noisyclass/ui/panda/widgets/panda_view.dart';
@@ -50,6 +53,14 @@ abstract final class Pets {
       create: PandaViewModel.new,
       view: PandaView.new,
       preview: PandaPreviewPainter.new,
+    ),
+    // Plan 009, HU-01
+    PetEntry<KittenViewModel>(
+      id: BallThemeId.kitten,
+      label: (l10n) => l10n.themeKitten,
+      create: KittenViewModel.new,
+      view: KittenView.new,
+      preview: KittenPreviewPainter.new,
     ),
   ];
 
