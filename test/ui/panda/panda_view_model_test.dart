@@ -104,10 +104,7 @@ void main() {
       'proportion', () async {
     await settings.update(settings.settings.copyWith(petSize: 0.4));
     expect(panda.petRect.height, closeTo(240, 0.01));
-    expect(
-      panda.petRect.width,
-      closeTo(240 * PandaDrawing.aspectRatio, 0.01),
-    );
+    expect(panda.petRect.width, closeTo(240 * PandaDrawing.aspectRatio, 0.01));
     expect(panda.petRect.bottom, 600);
   });
 
