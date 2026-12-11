@@ -14,7 +14,10 @@
 
 ## HU-02 — Bosque de bambú
 - [x] **T02.0 Boceto** aprobado por el usuario (2026-12-11), tablero «Plan 008 HU-02: bosque de bambú» de https://claude.ai/artifact/MGbhP8C5fgx6b8Sj5gohHr
-- [ ] **T02.1 Tests** `bamboo_scenery_test.dart` (píxeles ancho y alto, día y noche, sin costuras, noche al dormir, fundido) y `panda_landscape_colors_test.dart` (colores del boceto, mismo cielo, la luna lo más claro, silueta 3:1, cristal AA) (flutter-agent).
-- [ ] **T02.2 Impl.** `BambooPalette`, `PandaLandscapeColors`, `BambooScenery`; `PandaView.landscape` (flutter-agent).
-- [ ] **T02.3 Tests** `panda_view_test.dart` y `theme_picker_test.dart` con el bosque (flutter-agent).
-- [ ] **T02.4** Capturas y fps en profile en el PR; README, `ASSETS_LICENSES.md` y este plan (flutter-agent).
+- [x] **T02.1 Tests** `bamboo_scenery_test.dart` (píxeles ancho y alto, día y noche, sin costuras, noche al dormir, fundido) y `panda_landscape_colors_test.dart` (colores del boceto, mismo cielo, la luna lo más claro, silueta 3:1, cristal AA) (flutter-agent).
+- [x] **T02.2 Impl.** `BambooPalette`, `PandaLandscapeColors`, `BambooScenery`; `PandaView.landscape` (flutter-agent).
+- [x] **T02.3 Tests** `panda_view_test.dart` y `theme_picker_test.dart` con el bosque (flutter-agent).
+- [x] **T02.4** Capturas y fps en profile en el PR; README, `ASSETS_LICENSES.md` y este plan (flutter-agent).
+  - Hecho: README (sección del bosque), `ASSETS_LICENSES.md`, este plan (ajustes en `plan.md`) y capturas con `pet_screenshots_test.dart` en macOS (`NOISYCLASS_PET=panda`) y del selector claro/oscuro (`screenshots_test.dart`, `NOISYCLASS_SCREENSHOTS_THEME=panda`), para subirlas al PR. Rendimiento (`pet_performance_test`, profile, macOS, 1440 × 900 @2x, `NOISYCLASS_PET=panda`, 2026-12-11): 1537 fotogramas, p99 9,4 ms (total; build 2,4 ms), 2 por encima de 16,7 ms. Sin Android de gama media ni Chrome en profile aquí, como en planes anteriores.
+- [ ] **T02.5** Revisión Test-First, cobertura ≥ 80 % y tests de zorro, conejo y elefante en verde (qa-agent).
+  - Estado (flutter-agent, 2026-12-11): `flutter test` 1611 en verde (zorro, conejo, elefante y `pets_test.dart` sin tocar), cobertura 99,02 % como en la CI, `dart format` y `flutter analyze --fatal-infos` limpios, greps de red y disco limpios, `panda_theme_test.dart` en verde en macOS. Falta la revisión de qa-agent.
