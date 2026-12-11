@@ -28,6 +28,15 @@ void main() {
         layers: const {LandscapeLayer.hills},
       );
 
+  /// The same colour and opacity, give or take the antialiasing of a
+  /// leaning cane's edge, which rounds a little apart from one copy to the
+  /// next (a seam or a gap would be far off).
+  void alike(Color a, Color b, String where) {
+    for (final (x, y) in [(a.r, b.r), (a.g, b.g), (a.b, b.b), (a.a, b.a)]) {
+      expect(x, closeTo(y, 8 / 255), reason: '$where: $a ≠ $b');
+    }
+  }
+
   test('it is the landscape of the panda (and of its card)', () {
     expect(PandaView.landscape, same(BambooScenery.landscape));
   });
@@ -79,12 +88,8 @@ void main() {
     );
     for (final y in [20, 100, 250, 305, 350, 380, 420, 446]) {
       for (var x = 0; x < 800; x++) {
-        expect(pixel(image, x, y), pixel(image, x + 800, y), reason: '$x, $y');
-        expect(
-          pixel(image, x + 800, y),
-          pixel(image, x + 1600, y),
-          reason: '$x, $y',
-        );
+        alike(pixel(image, x, y), pixel(image, x + 800, y), '$x, $y');
+        alike(pixel(image, x + 800, y), pixel(image, x + 1600, y), '$x, $y');
       }
     }
   });
@@ -98,7 +103,7 @@ void main() {
     );
     for (final y in [100, 300, 440, 500, 570, 636]) {
       for (var x = 0; x < 240; x++) {
-        expect(pixel(image, x, y), pixel(image, x + 360, y), reason: '$x, $y');
+        alike(pixel(image, x, y), pixel(image, x + 360, y), '$x, $y');
       }
     }
   });

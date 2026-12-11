@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/panda/view_models/panda_view_model.dart';
+import 'package:noisyclass/ui/panda/widgets/bamboo_scenery.dart';
 import 'package:noisyclass/ui/panda/widgets/panda_painter.dart';
 import 'package:noisyclass/ui/pet/widgets/pet_landscape.dart';
 import 'package:noisyclass/ui/pet/widgets/pet_view.dart';
@@ -11,8 +11,8 @@ import 'package:noisyclass/ui/pet/widgets/pet_view.dart';
 class PandaView extends StatelessWidget {
   const new({required this.viewModel, super.key});
 
-  /// Where it walks: the fox's mountains until its bamboo forest (HU-02).
-  static const PetLandscape landscape = MountainScenery.landscape;
+  /// Where it walks: its bamboo forest (HU-02).
+  static const PetLandscape landscape = BambooScenery.landscape;
 
   final PandaViewModel viewModel;
 
