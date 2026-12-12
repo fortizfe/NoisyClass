@@ -1,6 +1,6 @@
 # NoisyClass Pet Sheet v1
 
-Status: draft (plan 010, HU-01). Version: 1.
+Status: v1 (plan 010, HU-01). Version: 1.
 
 A pet sheet describes a NoisyClass pet as data: one image with every frame
 of every state, and a manifest (`pet.json`) that says what each row is. The

@@ -156,7 +156,8 @@ hacen con `../../fakes/`. `tool/` ya pasa por `dart format` y
 **Cómo se ejecuta**: `flutter test <fichero>` con un test-herramienta, como
 pide la HU («lo más simple»). `dart run` no sirve (no hay `dart:ui`) y
 `flutter run -d flutter-tester` es más frágil y no está documentado para
-esto. `flutter test` acepta rutas fuera de `test/`; la CI solo ejecuta
+esto. `flutter test` acepta rutas fuera de `test/` (comprobado al implementar
+con `tool/pet_sheet/validate_pet_sheet_test.dart`); la CI solo ejecuta
 `test/`, así que lo de `tool/` nunca escribe en CI. Si al implementar
 `flutter test tool/...` fallara, las entradas pasan a `test/tool/` con
 `@Tags(['tool'])` y se excluyen con `--exclude-tags` (no cambia nada más).
