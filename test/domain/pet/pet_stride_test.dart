@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/domain/pet/pet_stride.dart';
 
 /// The clock of a pet's own steps and how much of them shows (plan 008,
-/// HU-01): taken out of the elephant, shared with the panda.
+/// HU-01): taken out of the elephant; today the kitten's.
 void main() {
   late PetStride stride;
 

@@ -91,11 +91,11 @@ abstract final class MotionTokens {
   /// The clouds drift at this share of the fox's walking speed.
   static const double cloudDriftShare = 0.1;
 
-  // The pets drawn in code (the panda of plan 008 and those after it).
+  // The pets drawn in code (the kitten of plan 009).
   // Procedural: everything is a function of time, no keyframes. The pet*
-  // tokens are shared; the others are each pet's own. The fox, the bunny
-  // and the elephant are drawn from their sheets since plan 011 (HU-03 to
-  // HU-05).
+  // tokens are shared; the others are each pet's own. The fox, the bunny,
+  // the elephant and the panda are drawn from their sheets since plan 011
+  // (HU-03 to HU-06).
 
   /// Walking speed, in pet heights per second; slower with reduced motion.
   static const double petWalkSpeed = 0.6;
@@ -124,30 +124,6 @@ abstract final class MotionTokens {
   /// Where a tear and the "z" stay with reduced motion (0–1 of their path).
   static const double petStillTear = 0.35;
   static const double petStillSnore = 0.5;
-
-  // Plan 008, HU-01: the panda of the "Little panda" theme, as in the
-  // sketch the user approved on 2026-12-11. None of them changes any
-  // brightness: no flashes.
-
-  /// Its clumsy waddle: one stride takes this long; the whole panda rocks
-  /// this far (radians) on the middle of its feet, bobs this much and
-  /// shuffles each foot this high (sketch units); it lurches this much
-  /// faster and slower twice a stride, as fast as the fox on average.
-  static const Duration pandaStride = Duration(milliseconds: 1400);
-  static const double pandaSway = 0.09;
-  static const double pandaBob = 2;
-  static const double pandaStepHeight = 4;
-  static const double pandaLurch = 0.3;
-
-  /// The tricks: how long each lasts (the wave is the shared [petWave]).
-  /// Eating: bites in the trick. The roll: how far the ball rolls out and
-  /// back (sketch units). Belly up: kicks in the trick.
-  static const Duration pandaEatBamboo = Duration(milliseconds: 2600);
-  static const int pandaBites = 4;
-  static const Duration pandaRoll = Duration(milliseconds: 1400);
-  static const double pandaRollShift = 14;
-  static const Duration pandaBellyUp = Duration(milliseconds: 2400);
-  static const int pandaKicks = 4;
 
   // Plan 009, HU-01: the kitten of the "Kitten" theme, as in the sketch the
   // user approved on 2026-12-11. None of them changes any brightness: no
