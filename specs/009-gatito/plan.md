@@ -86,3 +86,30 @@ cola tiene la forma **triste** (caída) y la de **perseguirse la cola**
   largo barría por debajo del suelo durante la transición.
 - Sentado, la cola no se balancea (está en el suelo); de pie y en las
   gracias, sí.
+
+## HU-02 — Tejados de ciudad (NOISY-48)
+
+Boceto: tablero «Plan 009 HU-02: tejados de ciudad» (aprobado el
+2026-12-11).
+
+- **El muro como suelo**: la mascota siempre apoya en el borde inferior del
+  área, así que lo alto del muro es la franja de abajo de la escena (la
+  `meadow` de la paleta), con su borde lejano y las juntas de las piedras.
+  No hace falta tocar `PetViewModel` ni `PetView`.
+- **Capas** (`RooftopsScenery`, una `LandscapeScenery` más): ciudad lejana
+  (`far`, con ventanitas), casas con fachada, tejado (`mid`), chimenea y
+  ventanas, tejados cercanos con filas de tejas y sus chimeneas, y el muro.
+  Se pintan capa a capa en todas las copias, como el bambú, y nada pasa de
+  los lados de la escena: se repite sin costuras.
+- **Ventanas encendidas**: `RooftopsPalette.litWindow` es el cristal de día
+  y luz cálida de noche, así que se encienden con el mismo fundido que la
+  noche (también al dormir) y nunca parpadean. Siempre son las mismas
+  (fijadas por casa en los datos de la escena).
+- **Contraste**: los colores de noche del boceto se oscurecieron para que la
+  silueta del gato llegue a 3:1 también en la noche al dormir (peor caso:
+  lo alto del muro, 3,2:1). Durante el fundido hacia esa noche (unos
+  segundos) hay un momento en que ni el pelo ni el contorno llegan a 3:1
+  (mínimo 2,76:1): todo color que pasa de claro a oscuro cruza las
+  luminancias 0,16–0,20, donde no basta ninguno de los dos. Pasa igual en
+  los paisajes de todas las mascotas; se comprueba en los estados de reposo
+  (revisión del PR #37).

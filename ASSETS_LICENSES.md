@@ -208,6 +208,19 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-11.
 <!-- /plan 009, HU-01 -->
 
+<!-- plan 009, HU-02 -->
+### City rooftops of the kitten (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/kitten/widgets/rooftops_scenery.dart`](lib/ui/kitten/widgets/rooftops_scenery.dart)
+  with the colours of `KittenLandscapeColors`, from the sketch the user
+  approved on 2026-12-11: a far city, houses with windows and chimneys,
+  tiled roofs and the top of a wall, made of simple shapes (rectangles,
+  triangles, curves, lines), under the sky of the fox's landscape. No
+  image, font, icon set or third-party drawing is used or traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-11.
+<!-- /plan 009, HU-02 -->
+
 <!-- HU-04 -->
 ## Sounds
 

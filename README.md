@@ -245,9 +245,20 @@ own way: it trots on lightly with its tail up and swinging (as fast as the
 fox), and its tricks are chasing its own ball of yarn, washing its face
 (the only one with reduced motion, when it also stops bobbing and swinging
 its tail), stretching with a yawn and chasing its tail round where it is.
-Sad, its ears go flat and its tail lies on the floor. It walks on the fox's
-mountains until its city rooftops (HU-02), and shares **Pet size** and
-**Animated background** with the other pets.
+Sad, its ears go flat and its tail lies on the floor. It walks along the
+top of a wall in front of its city rooftops (HU-02), and shares **Pet size**
+and **Animated background** with the other pets.
+
+### The city rooftops of the kitten (plan 009, HU-02)
+The kitten walks along the top of a wall that crosses the whole scene. Behind
+it is a city in three layers: a pale far city with little windows, a row of
+houses with facades, windows and chimneys, and big tiled roofs just behind
+the wall. Above it is the sky every pet shares (sun or moon with a face,
+clouds, stars at night, night while it sleeps, **Animated background**). It
+is day in the light theme and night in the dark one, when some windows glow
+with a fixed warm light. The same windows always glow, and they light up
+with the night's fade, without flickering. Nothing in the city moves; its own
+colours are a `RooftopsPalette` (`LandscapeDetails`).
 
 ### Adding a pet (plan 004, HU-02)
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main

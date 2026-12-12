@@ -1,10 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/kitten_art_colors.dart';
-import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 
 import '../../../helpers/contrast.dart';
 
@@ -15,7 +11,8 @@ void main() {
     expect(KittenArtColors.stripe, const Color(0xFFE0884A));
     expect(KittenArtColors.cream, const Color(0xFFFFF3E2));
     // Darker than the sketch's 5A3420: 3:1 on the clouds of the sleep
-    // night.
+    // night (the silhouette on the rooftops is in
+    // kitten_landscape_colors_test.dart).
     expect(KittenArtColors.outline, const Color(0xFF4B2A19));
     expect(KittenArtColors.eye, const Color(0xFF2A1A12));
     expect(KittenArtColors.eyeShine, const Color(0xFFFFFFFF));
@@ -38,37 +35,5 @@ void main() {
       contrast(KittenArtColors.eyeShine, KittenArtColors.eye),
       greaterThanOrEqualTo(3),
     );
-  });
-
-  test("the kitten's silhouette reads 3:1 on every colour of the fox's "
-      'mountains (where it walks until HU-02), by day, in the sleep night '
-      'of the light theme and by night (the outline or the fur)', () {
-    for (final t in [0.0, FoxLandscapeColors.sleepNight, 1.0]) {
-      final p = LandscapePalette.lerp(
-        FoxLandscapeColors.day,
-        FoxLandscapeColors.night,
-        t,
-      );
-      for (final colour in [
-        p.skyTop,
-        p.skyBottom,
-        p.orb,
-        p.cloud,
-        p.far,
-        p.snow,
-        p.mid,
-        p.meadow,
-        p.flower,
-      ]) {
-        expect(
-          math.max(
-            contrast(KittenArtColors.outline, colour),
-            contrast(KittenArtColors.fur, colour),
-          ),
-          greaterThanOrEqualTo(3),
-          reason: '$colour at $t',
-        );
-      }
-    }
   });
 }

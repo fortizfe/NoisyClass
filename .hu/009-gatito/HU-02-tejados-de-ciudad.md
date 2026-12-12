@@ -101,7 +101,7 @@ Bloqueada por: HU-01 (el tema Gatito). · Bloquea a: nada.
 - Documentación: README y `specs/`.
 
 ## Definition of Done
-- [ ] Boceto de los tejados (día y noche, compacto y expandido) aprobado por el usuario
+- [x] Boceto de los tejados (día y noche, compacto y expandido) aprobado por el usuario (2026-12-11)
 - [ ] Todos los criterios Given/When/Then pasan con tests automatizados
 - [ ] Capturas en el PR (claro y oscuro; feliz, triste y dormido) y medida de fps
 - [ ] Arte registrado en `ASSETS_LICENSES.md`
