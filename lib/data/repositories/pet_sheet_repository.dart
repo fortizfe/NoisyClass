@@ -1,26 +1,19 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 
-/// A pet sheet ready to draw: its manifest, and its image decoded with
-/// cells of `cellWidth` × `cellHeight` pixels (scaled, see
-/// [PetSheetRepository.decodedCell]).
-typedef PetSheet = ({
-  PetSheetManifest manifest,
-  ui.Image image,
-  int cellWidth,
-  int cellHeight,
-});
+/// A pet sheet ready to draw: its manifest and its decoded image.
+typedef PetSheet = ({PetSheetManifest manifest, ui.Image image});
 
 /// The source of truth of one pet sheet bundled with the app (plan 010,
 /// HU-03): reads its `pet.json` and its image from the app's assets (never
-/// the disk nor the network) and decodes the image once per session,
-/// scaled down to at most [maxTextureSide] pixels a side.
+/// the disk nor the network) and decodes the image once per session. The
+/// format keeps every sheet within 4096 px a side
+/// (`PetSheetFormat.maxImageSide`), so it is decoded at its own size.
 ///
-/// The image size is checked against the manifest before decoding. If
+/// The image's size is checked against the manifest. If
 /// anything is wrong, [failed] is set, the error is reported (seen while
 /// debugging) and the app goes on without the pet. Listeners are told once,
 /// when it is loaded or has failed.
@@ -37,10 +30,6 @@ class PetSheetRepository extends ChangeNotifier {
   bool _failed = false;
   Future<void>? _loading;
 
-  /// The largest side the decoded sheet may have: within the texture
-  /// limit of modest GPUs and of WebGL on phones.
-  static const int maxTextureSide = 4096;
-
   /// The sheet; null while it loads or if it failed.
   PetSheet? get sheet => _sheet;
 
@@ -49,23 +38,6 @@ class PetSheetRepository extends ChangeNotifier {
 
   /// Loads it, once: later calls get the same future.
   Future<void> load() => _loading ??= _load();
-
-  /// The size of a decoded cell: the sheet scaled by
-  /// `min(1, 4096 / width, 4096 / height)`, in whole pixels, so no frame
-  /// falls between pixels.
-  static ({int width, int height}) decodedCell(PetSheetManifest manifest) {
-    final scale = math.min(
-      1,
-      math.min(
-        maxTextureSide / manifest.imageWidth,
-        maxTextureSide / manifest.imageHeight,
-      ),
-    );
-    return (
-      width: (manifest.cellWidth * scale).floor(),
-      height: (manifest.cellHeight * scale).floor(),
-    );
-  }
 
   Future<void> _load() async {
     try {
@@ -80,31 +52,21 @@ class PetSheetRepository extends ChangeNotifier {
       final buffer = await ui.ImmutableBuffer.fromUint8List(
         data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
       );
-      final cell = decodedCell(manifest);
       final codec = await ui.instantiateImageCodecWithSize(
         buffer,
         getTargetSize: (width, height) {
-          // Before decoding: a sheet of another size is never decoded.
           if (width != manifest.imageWidth || height != manifest.imageHeight) {
             throw FormatException(
               'the image is $width × $height px, the manifest says '
               '${manifest.imageWidth} × ${manifest.imageHeight}',
             );
           }
-          return ui.TargetImageSize(
-            width: manifest.columns * cell.width,
-            height: manifest.rows.length * cell.height,
-          );
+          return ui.TargetImageSize(width: width, height: height);
         },
       );
       final frame = await codec.getNextFrame();
       codec.dispose();
-      _sheet = (
-        manifest: manifest,
-        image: frame.image,
-        cellWidth: cell.width,
-        cellHeight: cell.height,
-      );
+      _sheet = (manifest: manifest, image: frame.image);
     } on Object catch (error, stack) {
       _failed = true;
       FlutterError.reportError(

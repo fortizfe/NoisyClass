@@ -58,7 +58,7 @@ void main() {
     expect(repository.failed, isFalse);
     expect(sheet.image.width, lessThanOrEqualTo(4096));
     expect(sheet.image.height, lessThanOrEqualTo(4096));
-    expect(sheet.image.width, sheet.manifest.columns * sheet.cellWidth);
-    expect(sheet.image.height, sheet.manifest.rows.length * sheet.cellHeight);
+    expect(sheet.image.width, sheet.manifest.imageWidth);
+    expect(sheet.image.height, sheet.manifest.imageHeight);
   });
 }

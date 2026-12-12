@@ -28,11 +28,11 @@ class KittenSheetArt implements PetSheetArt {
 
   static const int _cellWidth = PetSheetFormat.defaultCellWidth;
   static const int _cellHeight = PetSheetFormat.defaultCellHeight;
-  static const int _ground = 392;
+  static const int _ground = 318;
 
-  /// Where the kitten stands in a cell: 352 wide, in its own proportion,
+  /// Where the kitten stands in a cell: 286 wide, in its own proportion,
   /// its feet on the ground line.
-  static const double _boxWidth = 352;
+  static const double _boxWidth = 286;
   static const double _boxHeight = _boxWidth / KittenDrawing.aspectRatio;
   static const Rect _box = Rect.fromLTWH(
     (_cellWidth - _boxWidth) / 2,

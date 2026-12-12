@@ -29,19 +29,18 @@ typedef _Transition = ({
 /// first frame of `idle`, or rests on the first frame of `sad` or `sleep`;
 /// the trick (only the gentle one, the brain's choice) still plays.
 class PetSheetPlayer {
-  new(this._manifest)
-    : _walk = _manifest.rowOf('walk')!,
-      _walkLeft = _manifest.rowOf('walk-left'),
-      _idle = _manifest.rowOf('idle')!,
-      _sadEnter = _manifest.rowOf('sad-enter')!,
-      _sad = _manifest.rowOf('sad')!,
-      _sadExit = _manifest.rowOf('sad-exit'),
-      _sleepEnter = _manifest.rowOf('sleep-enter')!,
-      _sleep = _manifest.rowOf('sleep')! {
+  new(PetSheetManifest manifest)
+    : _walk = manifest.rowOf('walk')!,
+      _walkLeft = manifest.rowOf('walk-left'),
+      _idle = manifest.rowOf('idle')!,
+      _sadEnter = manifest.rowOf('sad-enter')!,
+      _sad = manifest.rowOf('sad')!,
+      _sadExit = manifest.rowOf('sad-exit'),
+      _sleepEnter = manifest.rowOf('sleep-enter')!,
+      _sleep = manifest.rowOf('sleep')! {
     settle(PetActivity.walking);
   }
 
-  final PetSheetManifest _manifest;
   final PetSheetRow _walk;
   final PetSheetRow? _walkLeft;
   final PetSheetRow _idle;
@@ -61,9 +60,6 @@ class PetSheetPlayer {
   PetSheetRow? _shownRow;
   int _rowElapsed = 0;
   late PetSheetFrame _current;
-
-  /// The sheet it plays.
-  PetSheetManifest get manifest => _manifest;
 
   PetSheetFrame get current => _current;
 
@@ -214,8 +210,7 @@ class PetSheetPlayer {
     return row.durations.length - 1;
   }
 
-  static int _total(PetSheetRow row) =>
-      row.durations.fold(0, (sum, ms) => sum + ms) * 1000;
+  static int _total(PetSheetRow row) => row.totalMs * 1000;
 
   static PetActivity _postureOf(PetActivity activity) => switch (activity) {
     PetActivity.sad => PetActivity.sad,

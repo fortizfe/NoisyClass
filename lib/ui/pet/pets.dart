@@ -107,6 +107,11 @@ abstract final class Pets {
 
   /// The little penguin's sheet: decoded once per session, shared by its
   /// play area and its preview (a cache of a bundled asset).
+  // ponytail: a static cache next to the registry, not built in lib/app/
+  // and never disposed (the image lives for the session). Ceiling: one or
+  // two sheet pets. Upgrade path: once the registry needs per-instance
+  // state, `AppDependencies` builds one PetSheetRepository per sheet pet
+  // and provides them, and `Pets` takes them in.
   static final PetSheetRepository _penguinSheet = PetSheetRepository(
     folder: 'assets/pets/penguin/',
   );

@@ -71,8 +71,7 @@ class SheetPetViewModel extends PetViewModel<PetSheetRow> {
   double get maxLift => 0;
 
   @override
-  double trickSeconds(PetSheetRow trick) =>
-      trick.durations.fold(0, (sum, ms) => sum + ms) / 1000;
+  double trickSeconds(PetSheetRow trick) => trick.totalMs / 1000;
 
   /// It does not slide along while it gets up or wakes.
   @override
@@ -112,8 +111,8 @@ class SheetPetViewModel extends PetViewModel<PetSheetRow> {
     if (loaded == null || player == null) return null;
     final manifest = loaded.manifest;
     final PetSheetFrame(:row, :frame, :mirrored) = player.current;
-    final width = loaded.cellWidth.toDouble();
-    final height = loaded.cellHeight.toDouble();
+    final width = manifest.cellWidth.toDouble();
+    final height = manifest.cellHeight.toDouble();
     final rect = petRect;
     return (
       image: loaded.image,

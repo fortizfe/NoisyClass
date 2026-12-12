@@ -28,8 +28,8 @@ class SheetPetPreviewPainter extends CustomPainter {
     if (loaded == null) return;
     final manifest = loaded.manifest;
     final idle = manifest.rows.indexWhere((row) => row.state == 'idle');
-    final cellWidth = loaded.cellWidth.toDouble();
-    final cellHeight = loaded.cellHeight.toDouble();
+    final cellWidth = manifest.cellWidth.toDouble();
+    final cellHeight = manifest.cellHeight.toDouble();
     // The box goes from the top of the cell to the ground line, as in the
     // play area.
     final height = size.height * 0.8;

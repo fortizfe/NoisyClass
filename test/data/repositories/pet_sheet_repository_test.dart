@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/data/repositories/pet_sheet_repository.dart';
-import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_mode.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
@@ -11,28 +10,6 @@ import '../../../tool/pet_sheet/pet_sheet_exporter.dart';
 import '../../domain/pet_sheet/pet_sheet_samples.dart';
 import '../../fakes/memory_asset_bundle.dart';
 import '../../helpers/sample_pet_sheet.dart';
-
-/// A manifest of [rows] rows of 12 frames of 384 × 416 (any states: only
-/// the size counts here).
-PetSheetManifest _big(int rows) => PetSheetManifest(
-  id: 'big',
-  name: (es: 'Grande', en: 'Big'),
-  semantics: (es: 'Grande.', en: 'Big.'),
-  image: 'sheet.png',
-  cellWidth: 384,
-  cellHeight: 416,
-  groundLine: 392,
-  author: 'Tests',
-  license: 'Own art',
-  rows: [
-    for (var i = 0; i < rows; i++)
-      PetSheetRow(
-        state: 'trick-$i',
-        durations: List.filled(12, 100),
-        mode: PetSheetMode.once,
-      ),
-  ],
-);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +28,7 @@ void main() {
     return errors;
   }
 
-  test('loads the manifest and the sheet, at full size under 4096 px, and '
+  test('loads the manifest and the sheet, at its own size, and '
       'tells its listeners once', () async {
     final repository = await SamplePetSheet.repository();
     var told = 0;
@@ -63,7 +40,6 @@ void main() {
     final sheet = repository.sheet!;
     expect(sheet.manifest.id, 'test-pet');
     expect((sheet.image.width, sheet.image.height), (256, 512));
-    expect((sheet.cellWidth, sheet.cellHeight), (64, 64));
     expect(repository.failed, isFalse);
     expect(told, 1);
   });
@@ -76,18 +52,6 @@ void main() {
     await repository.load();
 
     expect(assets.loads, 2); // pet.json and sheet.png
-  });
-
-  test('decodes scaled down to at most 4096 px a side, in whole-pixel '
-      'cells', () {
-    expect(PetSheetRepository.decodedCell(PetSheetSamples.manifest()), (
-      width: 64,
-      height: 64,
-    ));
-    // 12 × 10 cells: 4608 × 4160 px, scaled by 4096 / 4608.
-    expect(PetSheetRepository.decodedCell(_big(10)), (width: 341, height: 369));
-    // 12 × 12 cells: 4608 × 4992 px, scaled by 4096 / 4992.
-    expect(PetSheetRepository.decodedCell(_big(12)), (width: 315, height: 341));
   });
 
   group('a sheet that cannot be loaded: no pet, an error reported, and the '

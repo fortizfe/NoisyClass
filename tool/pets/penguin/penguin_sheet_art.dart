@@ -22,11 +22,15 @@ import 'penguin_sheet_pose.dart';
 class PenguinSheetArt implements PetSheetArt {
   new();
 
-  static const int _ground = 392;
+  static const int _ground = 318;
+
+  /// It is drawn in a 384 × 416 cell (ground line 392.3) and scaled down
+  /// to the format's default cell, 312 × 338.
+  static const double _scale = 312 / 384;
   static const double _line = 5;
 
   /// How far above the ground line the feet rest.
-  static const double _clearance = 3;
+  static const double _clearance = 1.5;
 
   /// The frames of each row (milliseconds each), as in the sketch.
   static const Map<String, List<int>> _rows = {
@@ -61,11 +65,11 @@ class PenguinSheetArt implements PetSheetArt {
     name: (es: 'Pingüinito', en: 'Little penguin'),
     semantics: (
       es:
-          'Un pingüinito pasea por el paisaje. El nivel de ruido se lee en '
-          'el medidor.',
+          'Animación decorativa: un pingüinito que pasea feliz y llora '
+          'cuando hay demasiado ruido. El nivel se lee en el medidor.',
       en:
-          'A little penguin walks across the landscape. The noise level is '
-          'on the meter.',
+          'Decorative animation: a little penguin that walks happily and '
+          'cries when it is too noisy. The level is on the meter.',
     ),
     image: 'sheet.png',
     cellWidth: PetSheetFormat.defaultCellWidth,
@@ -89,16 +93,17 @@ class PenguinSheetArt implements PetSheetArt {
     final p = PenguinSheetPose.of(state, frame, _rows[state]!.length);
     canvas
       ..save()
+      ..scale(_scale)
       // The point between its feet, just above the ground line (the
       // outline included): the ground line is the first row below the feet.
       ..translate(
-        manifest.cellWidth / 2 + p.shiftX,
-        _ground - _line / 2 - _clearance - p.lift,
+        manifest.cellWidth / _scale / 2 + p.shiftX,
+        _ground / _scale - _line / 2 - _clearance - p.lift,
       );
     if (p.lie > 0) {
       // Lying: it turns forward round its middle, onto its belly.
       canvas
-        ..translate(0, 45 * p.lie)
+        ..translate(0, 43 * p.lie)
         ..translate(0, -138)
         ..rotate(1.45 * p.lie)
         ..translate(0, 138);

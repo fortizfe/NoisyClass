@@ -128,8 +128,9 @@ posturas y tiempos. Ficheros de una mascota (nada en `lib/`):
   gato o una flor) cuenta como parte de la figura: dentro de la celda, con
   el mismo trazo y sin salirse del margen. No son objetos los efectos
   sueltos (polvo, chispas, líneas de velocidad), que no van.
-- Celda por defecto de la especificación (384 × 416) y línea de suelo en
-  392, como la lámina del gato, salvo que la mascota necesite otra cosa.
+- Celda por defecto de la especificación (312 × 338) y línea de suelo en
+  318, como el gato y el pingüino, salvo que la mascota necesite otra cosa.
+  La lámina entera no pasa de 4096 px por lado (el validador la rechaza).
 - Sus colores van en `tool/pets/<id>/`, no en `lib/ui/core/theme/`: la
   regla de tokens es del código de la app, y la app no dibuja la mascota,
   solo lee su lámina.

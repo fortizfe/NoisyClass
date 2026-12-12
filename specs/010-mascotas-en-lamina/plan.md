@@ -1059,6 +1059,19 @@ ocupando la celda como el gato (nota para el arte, abajo).
   ejemplo (nota de HU-02).
 - `ASSETS_LICENSES.md`: la entrada del pingüino (la escribe la skill).
 
+### Cambio tras la revisión del PR #40 (usuario, 2026-12-12)
+Flutter web descodifica la imagen entera antes de pedir el tamaño
+reducido (`instantiateImageCodecWithSize`), así que una lámina de
+4608 × 4160 no se libraba del límite de textura en web. El usuario eligió
+**tope en el formato**: `PetSheetFormat.maxImageSide` = 4096 (el lector
+rechaza un manifiesto cuya lámina pase de 4096 px por lado), celda por
+defecto **312 × 338** (1,625 × la de Codex: la lámina más grande, 12 × 12,
+cabe), `groundLine` 318 en el gato y el pingüino. El repositorio ya no
+escala ni guarda tamaños de celda: descodifica la lámina a su tamaño. El
+pingüino se dibuja en 384 × 416 y se escala a 312/384 (lámina
+3744 × 3380, ~0,93 MB). Lo de «escala ≤ 4096» y «4608 × 4160» que sigue
+en este plan queda sustituido por esto.
+
 ### Decisiones confirmadas (usuario, 2026-12-12)
 - **El cerebro aprende sus gracias tarde** (`PetBrain.teach`), como propone
   este plan; descartado precargar los manifiestos en `main()`.

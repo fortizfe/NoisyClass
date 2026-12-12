@@ -53,15 +53,15 @@ void main() {
     expect(manifest.name, (es: 'Pingüinito', en: 'Little penguin'));
     expect(manifest.semantics, (
       es:
-          'Un pingüinito pasea por el paisaje. El nivel de ruido se lee en '
-          'el medidor.',
+          'Animación decorativa: un pingüinito que pasea feliz y llora '
+          'cuando hay demasiado ruido. El nivel se lee en el medidor.',
       en:
-          'A little penguin walks across the landscape. The noise level is '
-          'on the meter.',
+          'Decorative animation: a little penguin that walks happily and '
+          'cries when it is too noisy. The level is on the meter.',
     ));
     expect(manifest.cellWidth, PetSheetFormat.defaultCellWidth);
     expect(manifest.cellHeight, PetSheetFormat.defaultCellHeight);
-    expect(manifest.groundLine, 392);
+    expect(manifest.groundLine, 318);
   });
 
   test('its exported sheet passes the validator, also once decoded', () async {

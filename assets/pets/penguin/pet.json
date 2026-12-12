@@ -6,15 +6,15 @@
     "en": "Little penguin"
   },
   "semantics": {
-    "es": "Un pingüinito pasea por el paisaje. El nivel de ruido se lee en el medidor.",
-    "en": "A little penguin walks across the landscape. The noise level is on the meter."
+    "es": "Animación decorativa: un pingüinito que pasea feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor.",
+    "en": "Decorative animation: a little penguin that walks happily and cries when it is too noisy. The level is on the meter."
   },
   "image": "sheet.png",
   "cell": {
-    "width": 384,
-    "height": 416
+    "width": 312,
+    "height": 338
   },
-  "groundLine": 392,
+  "groundLine": 318,
   "author": "NoisyClass contributors",
   "license": "Own art, drawn in code (see ASSETS_LICENSES.md)",
   "rows": [
