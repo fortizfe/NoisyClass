@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_format.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_validator.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
+import 'package:noisyclass/ui/core/theme/ice_floe_palette.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
+import 'package:noisyclass/ui/core/theme/penguin_landscape_colors.dart';
 
 import '../../../../tool/pet_sheet/check_pet_sheet.dart';
 import '../../../../tool/pet_sheet/decode_pet_sheet.dart';
@@ -89,14 +91,15 @@ void main() {
     expect(issues, isEmpty, reason: issues.join('\n'));
   });
 
-  test('its silhouette stands out ≥ 3:1 on the fox mountains, by day, at '
-      'the sleeping night and by night', () {
+  test('its silhouette stands out ≥ 3:1 on its ice floe, by day, at the '
+      'sleeping night and by night', () {
     for (final t in [0.0, FoxLandscapeColors.sleepNight, 1.0]) {
       final p = LandscapePalette.lerp(
-        FoxLandscapeColors.day,
-        FoxLandscapeColors.night,
+        PenguinLandscapeColors.day,
+        PenguinLandscapeColors.night,
         t,
       );
+      final d = p.details! as IceFloePalette;
       final ground = <Color>[
         p.skyTop,
         p.skyBottom,
@@ -106,6 +109,10 @@ void main() {
         p.snow,
         p.mid,
         p.meadow,
+        d.sea,
+        d.glint,
+        d.icebergShade,
+        d.iceEdge,
       ];
       for (final c in ground) {
         final ratio = [

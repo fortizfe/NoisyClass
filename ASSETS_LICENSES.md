@@ -221,6 +221,20 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-11.
 <!-- /plan 009, HU-02 -->
 
+<!-- plan 010, HU-04 -->
+### Polar ice floe of the penguin (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/penguin/widgets/ice_floe_scenery.dart`](lib/ui/penguin/widgets/ice_floe_scenery.dart)
+  with the colours of `PenguinLandscapeColors`, from the sketch the user
+  approved on 2026-12-12: snowy far and near peaks, a still sea with
+  glints and icebergs, and an ice floe with cracks, made of simple shapes
+  (polygons, rectangles, curves, lines), under the sky of the fox's
+  landscape. No image, font, icon set or third-party drawing is used or
+  traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-12.
+<!-- /plan 010, HU-04 -->
+
 <!-- plan 010, HU-03 -->
 ### Little penguin art, pet sheet (`assets/pets/penguin/`)
 - Author: NoisyClass project (own work), drawn in code by

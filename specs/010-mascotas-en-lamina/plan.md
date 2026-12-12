@@ -1084,3 +1084,241 @@ en este plan queda sustituido por esto.
   claro `#BCCBE6` (opción B: el lomo cumple ≥ 3:1 por sí solo); gracias
   `trick-belly-slide`, `trick-flap`, `trick-wave` (suave) y
   `trick-hop-spin`.
+
+## HU-04 — Banquisa polar (NOISY-53)
+
+### Resumen
+- Una `LandscapeScenery` más, como los tejados del gato (plan 009, HU-02)
+  y el bambú del panda (plan 008, HU-02): `IceFloeScenery` con su paleta.
+  **No cambian** `LandscapePalette`, `LandscapePainter`, las capas
+  (`LandscapeLayer`), `PetView`, `SheetPetView`, `SheetPetPainter` ni
+  `SheetPetPreviewPainter`: el cielo (sol y luna con cara, nubes,
+  estrellas), el día y la noche por modo, la noche al dormir (tope
+  `FoxLandscapeColors.sleepNight`), el fundido y el cielo quieto con
+  movimiento reducido ya los da el pintor común.
+- **Registro**: en `lib/ui/pet/pets.dart` la entrada del pingüino cambia
+  `MountainScenery.landscape` por `IceFloeScenery.landscape` en `view` y en
+  `preview` (y su comentario). Nada más del motor de láminas.
+- **Decisión del Handoff (agua e icebergs)**: sí necesitan colores propios
+  fuera de `LandscapePalette`, pero solo cuatro: el mar, sus brillos, la
+  cara en sombra de los icebergs y el borde del hielo. Van en
+  `IceFloePalette extends LandscapeDetails`. La cara iluminada de los
+  icebergs y la nieve de las montañas usan `snow` (es el mismo hielo). Todo
+  está quieto: ni olas, ni brillos que se muevan, ni reflejos.
+- **El arte del pingüino no cambia** (aprobado en HU-03). Los colores de la
+  banquisa están elegidos para que su silueta llegue a ≥ 3:1 en reposo y,
+  además, **durante todo el fundido** (calculado abajo), cosa que el gato no
+  consigue.
+
+### Ficheros
+Nuevos (uno por clase):
+- `lib/ui/core/theme/ice_floe_palette.dart` — `IceFloePalette extends
+  LandscapeDetails` (`sea`, `glint`, `icebergShade`, `iceEdge`), con
+  `lerpTo` como `RooftopsPalette` (devuelve `this` en 0 y `other` en 1).
+- `lib/ui/core/theme/penguin_landscape_colors.dart` —
+  `abstract final class PenguinLandscapeColors` con `day` y `night`
+  (`LandscapePalette`, tabla abajo). Comentario como el del gato: decorativo,
+  lo que se lee encima va sobre cristal (probado), tope de la noche al
+  dormir el del zorro.
+- `lib/ui/penguin/widgets/ice_floe_scenery.dart` — `IceFloeScenery extends
+  LandscapeScenery` con `static const PetLandscape landscape =
+  PetLandscape(scenery: IceFloeScenery(), day: PenguinLandscapeColors.day,
+  night: PenguinLandscapeColors.night)`. Carpeta nueva `lib/ui/penguin/`:
+  cada paisaje vive en la carpeta de su mascota (`kitten/`, `panda/`,
+  `fox/`…); `lib/ui/pet/widgets/` es la maquinaria común.
+- `test/ui/core/theme/penguin_landscape_colors_test.dart`.
+- `test/ui/penguin/ice_floe_scenery_test.dart`.
+
+Cambiados:
+- `lib/ui/pet/pets.dart` (dos `landscape:` y el comentario de la entrada).
+- `test/tool/pets/penguin/penguin_sheet_test.dart`: el test de contraste
+  pasa a la banquisa (abajo).
+- `tool/pets/penguin/penguin_sheet_colors.dart`: solo el comentario
+  («sobre la banquisa» en vez de «sobre las montañas del zorro»); ningún
+  color cambia, la lámina no se vuelve a exportar.
+- `test/ui/pet/penguin_entry_test.dart`: el paisaje de la vista, de la
+  vista previa y de la pantalla principal.
+- `ASSETS_LICENSES.md`, `README.md`.
+
+### La escena (`IceFloeScenery`)
+Coordenadas de la escena (`LandscapeLayout`: ancha 800 × 450, alta
+360 × 640). La mascota apoya siempre en el borde inferior del área, así que
+el témpano es la franja de abajo, como el muro del gato y el prado del
+zorro: no se toca `PetViewModel` ni `PetView`.
+
+De atrás adelante, **capa a capa en todas las copias** (`starts`), como los
+tejados, para que una copia nunca tape a su vecina:
+
+1. **Montañas lejanas** (`far`): una cresta de picos con
+   `LandscapeScenery.tiled` (picos = puntos finales de las curvas, así
+   salen puntiagudos; valles = controles), que empieza y acaba a la misma
+   altura 1 unidad fuera de los lados. **Nieve** (`snow`) en cada pico:
+   triángulo con el borde de abajo en zigzag, pintado con
+   `clipPath` sobre la cresta, así nunca sobresale de la ladera sea cual sea
+   su pendiente. Pálidas y pequeñas.
+2. **Montañas cercanas** (`mid`): otra cresta igual, más grande (picos más
+   anchos, nieve más honda) y más oscura que la lejana: «más grandes y
+   nítidas las de delante» por tamaño y contraste, sin color de sombra
+   (pregunta 2).
+3. **Mar** (`sea`): un rectángulo desde el horizonte hasta abajo en cada
+   copia (`start − 1` a `start + ancho + 1`); tapa el pie de las montañas,
+   así la orilla lejana es una recta.
+4. **Brillos del mar** (`glint`): unas rayitas horizontales de punta redonda
+   (trazo ~3), en sitios fijos, entre el horizonte y el témpano, lejos de
+   los icebergs. Quietas.
+5. **Icebergs**: una forma facetada (puntos normalizados del boceto)
+   escalada por iceberg (`x`, línea de flotación, ancho, alto); cara
+   iluminada en `snow` y la faceta derecha en `icebergShade`. Dentro de la
+   escena (nunca cruzan los lados) y con la base en el agua.
+6. **Témpano**: una cresta suave (`LandscapeScenery.tiled`) pintada en
+   `iceEdge` y la misma desplazada `_edge` (~6) hacia abajo en `meadow`:
+   queda una franja de borde lejano, como `wallEdge` del muro. Unas grietas
+   cortas (`iceEdge`, trazo ~2,5) en sitios fijos (pregunta 3).
+
+Ninguna forma cruza los lados de la escena salvo las crestas y bandas, que
+empiezan y acaban a la misma altura: se repite sin costuras y sin pintar
+vecinas (lección del bambú). El sol se pinta encima (pintor común).
+
+Números de partida (los definitivos, del boceto aprobado, como en los
+otros paisajes):
+
+| | ancha 800 × 450 | alta 360 × 640 |
+|---|---|---|
+| picos lejanos | y 175–230, 4–5 picos | y 360–420, 2–3 picos |
+| picos cercanos | y 215–265, 3–4 picos | y 410–450, 2 picos |
+| horizonte (mar) | y 300 | y 480 |
+| icebergs | 3: grande (x ~560, flotación ~345, 120 × 70), pequeño (x ~150, ~330, 60 × 34), diminuto (x ~330, ~318, 30 × 16) | 2: (x ~250, ~530, 90 × 54), (x ~80, ~505, 34 × 20) |
+| témpano (borde) | y 372–388 | y 572–588 |
+
+Datos como en los tejados: `typedef _Floe = ({...})` con `far`, `farCaps`,
+`near`, `nearCaps`, `horizon`, `glints`, `icebergs`, `floe`, `cracks`;
+`const _Floe _wide` y `_tall`. Sin clases nuevas aparte de la escena.
+
+### Paleta (`PenguinLandscapeColors`)
+Cielo, sol, luna, nubes y estrellas: **los del zorro** (test, como el gato).
+Sin flores: `flower` = `flowerCentre` = `meadow` (como el gato y el panda).
+
+| | día | noche |
+|---|---|---|
+| `far` (montañas lejanas) | #D7DEF3 | #41427A |
+| `snow` (nieve, cara iluminada de los icebergs) | #FFFFFF | #A9B3D6 |
+| `mid` (montañas cercanas) | #A9C0E4 | #2B3866 |
+| `meadow` (témpano) | #EEF4FB | #56658F |
+| `sea` | #8CC0E6 | #1B2C55 |
+| `glint` | #DDF0FC | #4A6596 |
+| `icebergShade` | #C4D8EF | #6E7BA6 |
+| `iceEdge` (borde del témpano, grietas) | #CADDF1 | #3A4872 |
+
+Calculado (WCAG, como `test/helpers/contrast.dart`; pingüino: contorno
+`#1E2640`, L 0,020; lomo `#BCCBE6`, L 0,591):
+- **Silueta ≥ 3:1** (el mayor de contorno y lomo). El contorno llega a 3:1
+  sobre todo color con L ≥ 0,161 y el lomo sobre todo color con L ≤ 0,164:
+  los dos rangos se solapan, así que ningún color puede caer en medio. Por
+  eso pasa también en el fundido, no solo en reposo.
+
+  | | día | noche al dormir (0,8) | noche |
+  |---|---|---|---|
+  | `far` | 11,11 (contorno) | 3,54 (lomo) | 5,61 (lomo) |
+  | `snow` | 14,93 (c) | 8,45 (c) | 7,19 (c) |
+  | `mid` | 8,07 (c) | 4,58 (l) | 6,89 (l) |
+  | `meadow` | 13,49 (c) | 3,88 (c) | 3,51 (l) |
+  | `sea` | 7,68 (c) | 5,47 (l) | 8,34 (l) |
+  | `glint` | 12,76 (c) | 3,76 (c) | 3,57 (l) |
+  | `icebergShade` | 10,25 (c) | 4,56 (c) | 3,59 (c) |
+  | `iceEdge` | 10,75 (c) | 3,49 (l) | 5,46 (l) |
+
+  Peor caso con el cielo común: 3,32 (`skyBottom`, noche al dormir) y 3,45
+  (nubes, noche). En todo el fundido (0–1, cada 1 %): mínimo 3,02 (nubes
+  del cielo común, ~94 %) y 3,02 en la escena (`mid`, ~59 %). De día el
+  lomo y la barriga casi se funden con el hielo (lomo/témpano 1,48:1): la
+  silueta la lleva el contorno (13,49:1), como se previó (pregunta 1).
+- **Cristal del aviso, de los avisos del micro y del panel de ajustes**
+  (los tres son `GlassSurface`: `glass` sobre la escena; el mismo test que
+  los otros paisajes cubre los tres), peor color de la escena:
+  - Claro, día: texto principal 18,56, secundario 5,22, icono rojo 4,76
+    (sobre `sea`).
+  - Claro, noche al dormir 0,8 (peor punto del fundido 5–100 %):
+    principal 15,07, secundario 4,57, rojo 3,86 (sobre `sea`; el cielo
+    común da lo mismo, 4,57 en `skyTop`).
+  - Oscuro, noche: principal 9,34, secundario 4,84, rojo 3,31 (sobre la
+    luna, común a todas); en la escena 11,30 / 5,63 / 4,00 (`snow`).
+- De noche la luna es lo más claro (L 0,88; la nieve 0,46).
+
+Los números se recalculan en los tests: si el boceto cambia un color, el
+test decide.
+
+### Rendimiento, movimiento y accesibilidad
+- Nada de la escena se mueve: la capa `hills` solo se repinta al cambiar la
+  noche (capas de `PetView`); un `clipPath` por capa de montañas y unas
+  decenas de caminos, como los tejados. Sin `FlashMeter` nuevo: no hay nada
+  nuevo que destelle (el mar y el hielo están quietos).
+- Decorativo: ninguna `Semantics` nueva (la etiqueta del pingüino es la de
+  `SheetPetView`).
+- Nada tapa al pingüino: el paisaje está debajo de `PetView`.
+
+### Tests (Test-First)
+- `test/ui/core/theme/penguin_landscape_colors_test.dart` (como el del
+  gato): colores del boceto aprobado; sin flores (`flower`,
+  `flowerCentre` = `meadow`); el mismo cielo que el zorro; `lerp` de
+  `IceFloePalette` a medias y `same` en 0 y 1; de noche la luna es lo más
+  claro; cristal AA (texto principal y secundario 4,5:1, rojo 3:1) sobre
+  cada color, de día, de noche y en la noche al dormir del 5 al 100 %.
+- `test/tool/pets/penguin/penguin_sheet_test.dart`: el test de contraste
+  pasa a `PenguinLandscapeColors` con **todos** los colores (detalles
+  incluidos) y en **todo el fundido** (`t` de 0 a 1 cada 0,05, más
+  `sleepNight`), no solo en reposo. El título deja de decir «fox
+  mountains».
+- `test/ui/penguin/ice_floe_scenery_test.dart` (píxeles con
+  `test/helpers/landscape_pixels.dart`, `layers: {hills}`): ancha y alta,
+  día y noche: montaña lejana, su nieve, montaña cercana, su nieve, mar,
+  un brillo, un iceberg (cara iluminada y sombra), borde del témpano,
+  témpano y una grieta; **el témpano ocupa la franja de abajo de lado a
+  lado** (fila y 440 en la ancha, 630 en la alta, en varios x: `meadow` o
+  `iceEdge`), así el pingüino apoya en hielo; la nieve no sobresale de la
+  ladera (un píxel justo fuera de un pico es cielo/transparente); muy ancha
+  (2400 × 450) y vertical de dos copias (600 × 640) sin costuras
+  (`alike`, 8/255); noche al dormir en el tema claro (`meadow` y `sea` a
+  `sleepNight`); repinta solo con otro paisaje; a medias del fundido, cada
+  color a medias.
+- `test/ui/pet/penguin_entry_test.dart`: la vista (`SheetPetView`) y la
+  vista previa (`SheetPetPreviewPainter`) del registro usan
+  `IceFloeScenery.landscape`; y un `testWidgets` por modo (claro → `day`,
+  oscuro → `night`) con la pantalla principal en el tema pingüino: los
+  tres `LandscapePainter` con la banquisa y su paleta (como
+  `kitten_view_test.dart`).
+- Sin cambios y en verde: `pets_test.dart` (vista previa de día y noche,
+  pantalla principal), `sheet_pet_view_test.dart` (usa las montañas como
+  paisaje cualquiera), `theme_picker_test.dart`, los de las otras cinco.
+- Integración (`qa-agent`): capturas con `pet_screenshots_test.dart` y fps
+  con `pet_performance_test.dart` (`NOISYCLASS_PET=penguin`): claro y
+  oscuro; feliz, triste y dormido; Android de gama media y Chrome.
+
+### Documentación y licencias
+- `ASSETS_LICENSES.md`: «Polar ice floe of the penguin (no files: drawn at
+  run time)», como los tejados (autor, `ice_floe_scenery.dart` con
+  `PenguinLandscapeColors`, boceto y fecha, formas simples, GPL-3.0).
+- `README.md`: en «The "Little penguin" theme», que pasea por su banquisa
+  (quitar «on the mountains until HU-04»).
+- Este plan: fecha de aprobación del boceto y ajustes al programar.
+
+### Rechazado
+- Campos de mar e iceberg en `LandscapePalette`: los otros cinco paisajes
+  cargarían colores que no usan.
+- Un color propio para la cara iluminada de los icebergs: es `snow`.
+- Mar con olas o brillos que se mueven, reflejos de los icebergs, auroras:
+  fuera de alcance (y riesgo de destellos).
+- Nieve con forma calculada por pendiente: el `clipPath` sobre la cresta lo
+  resuelve con un triángulo.
+- Sacar la nieve del zorro a `LandscapeScenery`: la del zorro es redonda y
+  esta puntiaguda; no hay nada que compartir.
+- La escena en `lib/ui/pet/widgets/`: esa carpeta es lo común.
+
+### Decisiones confirmadas (usuario, 2026-12-12)
+Boceto aprobado el 2026-12-12 («Apruebo el boceto con las decisiones
+recomendadas»): https://claude.ai/artifact/DoEiCYmRD2B4qezF7kZGWV
+(`build/landscape_sketches/ice_floe/sketch.html`). Coordenadas de partida
+del boceto: las de la tabla de arriba (picos, horizonte, icebergs,
+témpano), con la mascota de pie al fondo del área.
+1. **Témpano pálido de día** (#EEF4FB): se queda; lo separa el contorno.
+2. **Sin ladera en sombra** en las montañas cercanas (sin `mountainShade`).
+3. **Grietas quietas** en el témpano: 3 en la ancha y 2 en la alta.

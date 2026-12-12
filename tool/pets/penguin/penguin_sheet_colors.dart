@@ -3,7 +3,7 @@ import 'dart:ui';
 /// The colours of the Little penguin's sheet (plan 010, HU-03), from the
 /// sketch the user approved on 2026-12-12 with the very light slate back
 /// (option B), so that [outline] or [body] stands out ≥ 3:1 on every
-/// colour of the fox mountains, by day and by night.
+/// colour of its polar ice floe (plan 010, HU-04), by day and by night.
 ///
 /// They live here and not in `lib/ui/core/theme/`: the app never draws the
 /// penguin, it only reads its sheet.
