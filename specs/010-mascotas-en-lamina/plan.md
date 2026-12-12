@@ -611,3 +611,460 @@ exportador y el validador ya están probados en HU-01.
    mascotas.
 3. Boceto del pingüino en HU-03 sobre las montañas del zorro; la banquisa,
    en el boceto de HU-04.
+
+## HU-03 — Tema «Pingüinito» desde su lámina (NOISY-52)
+
+### Resumen
+- **El arte** lo crea la skill `crear-mascota` (decisión confirmada):
+  `tool/pets/penguin/`, `test/tool/pets/penguin/penguin_sheet_test.dart`
+  (validez, determinismo, assets al día y contraste ≥ 3:1 sobre las montañas
+  del zorro) y `assets/pets/penguin/` (`pet.json`, `sheet.png`). Boceto sobre
+  las montañas del zorro, aprobado antes de dibujar. Este diseño no lo repite.
+- **El motor** es genérico y no sabe que es un pingüino:
+  - Dominio (Dart puro): `PetSheetPlayer` elige fila y fotograma por tiempo,
+    con entradas, salidas, reflejo y movimiento reducido.
+  - Datos: `PetSheetRepository` lee el manifiesto y la lámina de los assets,
+    comprueba el tamaño por la cabecera y la decodifica **a escala, una vez
+    por sesión**, compartida por la vista y la vista previa.
+  - UI (`lib/ui/pet/`): `SheetPetViewModel extends PetViewModel<PetSheetRow>`
+    (cerebro, tristeza, sueño, cielo, tamaño, toque, temblor, «z» y
+    movimiento reducido salen de la base) y `SheetPetView`,
+    `SheetPetPainter`, `SheetPetPreviewPainter`.
+- **Registro**: `BallThemeId.penguin` (tras `kitten`), una `PetEntry` en
+  `Pets` tras el gato, `assets/pets/penguin/` en `pubspec.yaml`, y dos textos
+  ES/EN en los ARB. Pantalla, selector y ajustes no cambian.
+- **Un cambio pequeño en lo común**: el cerebro aprende sus gracias cuando
+  la lámina termina de cargar (`PetBrain.teach`). Las otras cinco mascotas
+  no cambian de comportamiento (mismo orden de `Random`).
+
+### El problema que decide la forma: las gracias llegan tarde
+`PetBrain` necesita sus gracias al construirse y `PetEntry.create` es
+síncrono (lo llama `PetModels.of` al mostrar el tema), pero el manifiesto se
+lee de los assets, que es asíncrono. Opciones:
+- **Elegida — el cerebro aprende sus gracias después.** El ViewModel se crea
+  al momento, como los demás, y arranca la carga. Hasta que llega la lámina
+  el cerebro pasea sin gracias (el toque no hace nada y el temporizador se
+  reprograma); también así se queda si la lámina falla: activo, triste y
+  dormido funcionan igual y solo se ve el paisaje (criterio de la HU).
+  Cambio en `lib/domain/pet/pet_brain.dart` (~10 líneas):
+  - `gentleTrick` pasa a `T?`; el `assert` admite `tricks` vacío
+    (`tricks.isEmpty == (gentleTrick == null)`, y si hay, al menos 2).
+  - `void teach(List<T> tricks, T gentleTrick)`: las fija (mismo `assert`,
+    `gentleTrick` dentro de `tricks`) y olvida `_lastTrick`.
+  - Sin gracias: `tap` devuelve `false`, y al vencer el temporizador se
+    vuelve a programar en vez de empezar una. Con gracias, el código y el
+    consumo de `Random` son los de hoy.
+  - `PetViewModel`: `required T? gentleTrick` y
+    `@protected void teachTricks(List<T> tricks, T gentleTrick)`, que llama
+    a `teach`.
+- Rechazado: leer los manifiestos en `main()` antes de `runApp` y pasarlos a
+  las mascotas (cambia `PetModelFactory`, y con él los constructores de las
+  cinco mascotas, o deja un estado global que cada test tendría que
+  precargar); declarar los nombres de las gracias en la `PetEntry` (duplica
+  el manifiesto: la HU pide que baste con la lámina); «huecos» de gracia
+  fijos (`0..3`) que se mapean a filas (con 2 o 3 gracias rompe «nunca dos
+  veces seguidas»).
+
+### Dominio: `lib/domain/pet_sheet/pet_sheet_player.dart`
+`PetSheetPlayer` (una clase, Dart puro, sin `dart:ui`). Se crea con el
+`PetSheetManifest` ya válido.
+
+```dart
+typedef PetSheetFrame = ({PetSheetRow row, int frame, bool mirrored});
+
+class PetSheetPlayer {
+  new(this._manifest);
+  PetSheetFrame get current;
+  /// En una fila de entrada o salida: el ViewModel no avanza por la pista
+  /// ni acepta toques mientras tanto.
+  bool get settling;
+  /// En reposo en la postura de [activity], sin transición (al mostrarse).
+  void settle(PetActivity activity);
+  void advance(double dt, {required PetActivity activity, PetSheetRow? trick,
+      required double trickProgress, required int facing,
+      required bool reducedMotion});
+}
+```
+
+**Posturas y transiciones.** Tres posturas de reposo: *de pie* (paseo y
+gracias), *triste* y *dormido*. La postura que se quiere sale de
+`activity`: `walking`/`trick` → de pie, `sad` → triste, `sleeping` →
+dormido. Si la actual no es la querida, se pasa por una fila `once`:
+
+| De → a | Fila | Sentido |
+|---|---|---|
+| de pie → triste | `sad-enter` | adelante |
+| triste → de pie | `sad-exit` si existe; si no, `sad-enter` | adelante / atrás |
+| de pie → dormido | `sleep-enter` | adelante |
+| dormido → de pie | `sleep-enter` | atrás |
+| triste ↔ dormido | por *de pie*: la salida de una y la entrada de la otra | encadenadas |
+
+- **Cambio a mitad de transición** (p. ej. se apaga el micro mientras se
+  despierta): la fila en curso se invierte **desde el fotograma en el que
+  está** (`elapsed = total − elapsed`), sin salto. Al acabar una
+  transición, si la postura querida sigue siendo otra, empieza la
+  siguiente.
+- **Gracia cortada por el aviso**: el cerebro ya está en `sad` y sin
+  gracia; la postura actual es *de pie*, así que empieza `sad-enter` desde
+  su fotograma 0 (criterio: «pasa directamente a `sad-enter`»). El corte
+  del fotograma de la gracia al primero de `sad-enter` es el único salto
+  admitido, como dice la HU.
+- **Gracia → paseo**: sin fila de transición; la gracia acaba de pie (regla
+  del formato) y sigue `walk` desde su fotograma 0. Igual al empezar una
+  gracia: de `walk` al fotograma 0 de la gracia (de pie).
+
+**Fotograma por tiempo.**
+- Filas `loop` (`walk`, `walk-left`, `sad`, `sleep`): un reloj de fila en ms
+  que se pone a 0 cada vez que cambia la fila mostrada; fotograma =
+  el de `elapsed % total` recorriendo `durations` acumuladas (≤ 12, búsqueda
+  lineal; sin tabla precalculada).
+- Filas `once` de transición: el de `elapsed` (adelante) o `total − elapsed`
+  (atrás), limitado al último fotograma; al pasar de `total` termina.
+- **Gracias**: no llevan reloj propio, el fotograma sale de
+  `trickProgress × total` del cerebro (así gracia y cerebro acaban a la vez,
+  sin deriva). Limitado al último fotograma.
+- **Mapa de gracias**: el tipo de gracia de `PetViewModel`/`PetBrain` es la
+  propia `PetSheetRow` (`T = PetSheetRow`, identidad por instancia del
+  manifiesto). `tricks` = filas con `PetSheetFormat.isTrick(state)` en el
+  orden del manifiesto; `gentleTrick` = la de `gentle: true`;
+  `trickSeconds(row)` = suma de `durations` / 1000.
+
+**Reflejo.** Mirando a la izquierda (`facing == −1`): si existe `walk-left`,
+el paseo usa esa fila sin reflejar; **todas las demás filas** (y `walk` si
+no hay `walk-left`) se reflejan, como hacen las cinco mascotas al dibujarse
+con `scale(facing, 1)`. Mirando a la derecha, nada se refleja.
+
+**Movimiento reducido** (sistema o app): sin transiciones (si había una, se
+abandona y queda en reposo en la postura querida). De pie y paseando:
+primer fotograma de `idle`, quieto (el ViewModel ya avanza despacio con
+`petReducedWalkSpeed`). Triste: primer fotograma de `sad`; dormido: primer
+fotograma de `sleep` (por el formato son el final de sus entradas). La
+gracia (solo la suave, la elige el cerebro) se reproduce con sus
+duraciones: es la «gracia suave» de la HU.
+
+`ponytail:` `idle` solo se usa por su primer fotograma: el cerebro nunca se
+queda quieto con movimiento normal. Techo: un área tan estrecha que la
+mascota no tiene pista «camina en el sitio». Mejora: con pista 0, `idle` en
+bucle en vez de `walk` (una condición en el reproductor).
+
+### Datos: `lib/data/repositories/pet_sheet_repository.dart`
+`PetSheetRepository extends ChangeNotifier` (como `SettingsRepository`):
+fuente de verdad de una lámina empaquetada.
+
+```dart
+typedef PetSheet = ({PetSheetManifest manifest, ui.Image image,
+    int cellWidth, int cellHeight}); // celda decodificada, en px
+
+class PetSheetRepository extends ChangeNotifier {
+  new({required this.folder, AssetBundle? bundle}); // rootBundle por defecto
+  final String folder;                 // 'assets/pets/penguin/'
+  PetSheet? get sheet;                 // null mientras carga o si falló
+  bool get failed;
+  Future<void> load();                 // idempotente: una sola carga
+  static const int maxTextureSide = 4096;
+  static ({int width, int height}) decodedCell(PetSheetManifest manifest);
+}
+```
+
+`load()` (la primera llamada; las siguientes devuelven el mismo `Future`):
+1. `bundle.loadString('${folder}pet.json')` → `PetSheetManifest.parse`. Con
+   problemas → fallo (se informan todos en el mensaje).
+2. `bundle.load('$folder${manifest.image}')` →
+   `ui.ImmutableBuffer.fromUint8List` →
+   `ui.instantiateImageCodecWithSize(buffer, getTargetSize: …)`. En
+   `getTargetSize(w, h)` (antes de decodificar) se compara `w × h` con
+   `manifest.imageWidth × imageHeight`; si no cuadra, lanza (fallo sin
+   decodificar nada). Si cuadra, devuelve
+   `columns × decodedCell.width` por `rows × decodedCell.height`.
+   (`instantiateImageCodecWithSize` en vez de `ImageDescriptor`, que usa la
+   herramienta, porque es la API de tamaño destino documentada también en
+   web; comprobarlo en el smoke test web.)
+3. `codec.getNextFrame()` → `image`; se liberan codec y buffer. Guarda
+   `sheet`, `notifyListeners()`.
+4. Cualquier excepción: `failed = true`, `notifyListeners()` y
+   `FlutterError.reportError(FlutterErrorDetails(library: 'pet sheets',
+   context: ErrorDescription('while loading $folder'), …))`, igual que
+   `SettingsRepository._report`: se ve en depuración y nunca cierra la app.
+
+**Escala de decodificación** (`decodedCell`, función pura y probada con
+números): `s = min(1, 4096 / imageWidth, 4096 / imageHeight)`;
+`cellWidth = ⌊manifest.cellWidth × s⌋`, `cellHeight = ⌊cellHeight × s⌋`.
+Las celdas quedan en píxeles enteros (el recorte de cada fotograma no cae
+entre píxeles) y el margen de seguridad del formato (8 px, ≥ 7 px tras
+escalar) evita que el filtrado mezcle celdas vecinas.
+- Pingüino previsto (≤ 12 columnas × 10–11 filas de 384 × 416): ≈ 4092 ×
+  3690–4059 px, **≈ 60–66 MB** decodificada, bajo el límite de textura de
+  4096 px (GPUs modestas, WebGL en móvil). A tamaño completo serían 4608 ×
+  4576 px ≈ 84 MB y pasaría del límite.
+- No depende de la ventana: se decodifica una vez y no se repite al
+  redimensionar ni al cruzar el punto de corte.
+- `ponytail:` **memoria y nitidez**. La lámina decodificada vive toda la
+  sesión desde que se elige el tema o se abre el selector (la HU pide
+  decodificar una vez). Techo: ~66 MB por mascota de lámina; con varias
+  mascotas de lámina abiertas en una sesión, se suman. Mejora: liberar la
+  imagen al ocultar el tema (contar vistas como `PetViewModel.show/hide`) o
+  decodificar al tamaño de la pantalla (`display.size × maxPetSize`). Y la
+  celda de 416 px se amplía en pantallas densas (un móvil a tamaño grande
+  pide ~1200 px): se ve suave, nunca pixelada. Mejora: celda de 512 (el
+  máximo del formato) en mascotas futuras.
+
+Sin disco ni red: solo `AssetBundle` (assets empaquetados); ningún nombre
+contiene `File(` ni `fetch(` (grep de la CI). Sin validar píxeles en la app
+(recorrer 60 MB en cada arranque): la validez de los píxeles la garantiza el
+test de la lámina en CI; la app comprueba manifiesto y tamaño (nota de
+HU-01).
+
+Dónde vive la instancia: una por mascota de lámina, `static final` privada
+en `Pets` (`PetSheetRepository(folder: 'assets/pets/penguin/')`). Es la
+caché de un asset inmutable, como `rootBundle`: la comparten el ViewModel y
+la vista previa del selector (que no recibe el ViewModel), y así se
+decodifica una sola vez. Rechazado: un `Provider` (la vista previa es un
+`CustomPainter` creado sin contexto, `preview({night})`); un `PetSheetLoader`
+servicio aparte más el repositorio (dos clases para una llamada a
+`AssetBundle`).
+
+### ViewModel: `lib/ui/pet/view_models/sheet_pet_view_model.dart`
+`SheetPetViewModel extends PetViewModel<PetSheetRow>`, constructor con los
+cuatro de siempre más `required PetSheetRepository sheet`; pasa
+`tricks: const [], gentleTrick: null` a la base. Escucha `sheet` y llama a
+`sheet.load()`; cuando hay lámina (o si ya la había):
+`teachTricks(trucos del manifiesto, la suave)`, crea su `PetSheetPlayer` y
+lo asienta en la actividad actual (`settle`), sin animación.
+
+| Gancho de `PetViewModel` | En la mascota de lámina |
+|---|---|
+| `aspectRatio` | `cellWidth / groundLine` del manifiesto (la caja de la mascota va de lo alto de la celda a la línea de suelo); antes de cargar, `defaultCellWidth / defaultCellHeight` (no se dibuja nada). |
+| `maxLift` | `0`: todo, también el «saltito con giro», está dentro de la celda (regla del formato). |
+| `trickSeconds(row)` | suma de `durations` / 1000. |
+| `gait(dt)` | `0` mientras `player.settling` (no se desliza por la pista mientras se levanta o se despierta), si no `1`: velocidad media igual a las demás. |
+| `blendPosture` | nada (las posturas están en la lámina). |
+| `resetPosture` | `player?.settle(PetActivity.walking)`: de pie al momento, como las demás al mostrarse. |
+| `tap(at)` | `false` si `player == null` o `player.settling`; si no, la base. |
+| `advance(dt)` | `super.advance(dt)` y luego `player?.advance(dt, activity:, trick:, trickProgress:, facing:, reducedMotion:)`. El painter pinta después, en la fase de pintado del mismo fotograma. |
+
+Lo que lee el painter, un registro (no una clase):
+
+```dart
+typedef SheetPetPose = ({ui.Image image, Rect source, Rect target,
+    bool mirrored, int facing, double shake, double? snorePhase});
+SheetPetPose? get pose; // null mientras carga o si falló: solo paisaje
+```
+- `source`: la celda `(frame, fila)` de la imagen decodificada,
+  `Rect.fromLTWH(frame × cw, filaIndex × ch, cw, ch)` con `cw`, `ch` de
+  `PetSheet`.
+- `target`: `Rect.fromLTWH(petRect.left, petRect.top, petRect.width,
+  petRect.height × cellHeight / groundLine)`: la línea de suelo cae en
+  `petRect.bottom` (el suelo del área) y la franja de la celda bajo el suelo
+  (transparente por el formato) queda fuera y la recorta el `ClipRRect` de
+  `PetView`. Así se cumple «la misma regla de tamaño» (`petHeight`) y «cabe
+  y sigue dentro» con los tests comunes.
+- `shake` y `snorePhase` de la base (temblor y «z», quietas con movimiento
+  reducido).
+
+`ponytail:` la altura de la mascota es la de la celda hasta el suelo: si un
+arte deja mucho aire arriba (para el saltito), se ve más pequeño que las
+demás al mismo «Tamaño de la mascota». La skill dibuja la figura de pie
+ocupando la celda como el gato (nota para el arte, abajo).
+
+### Vistas: `lib/ui/pet/widgets/`
+- `sheet_pet_view.dart` — `SheetPetView` (`StatelessWidget`): `viewModel`,
+  `landscape` (`PetLandscape`) y `label`
+  (`String Function(AppLocalizations)`); devuelve `PetView(viewModel,
+  painter: SheetPetPainter(viewModel), landscape, label: label(l10n))`. Es
+  la «vista propia» que exige `pets_test.dart` (`runtimeType` ≠ `PetView`).
+- `sheet_pet_painter.dart` — `SheetPetPainter` (`repaint:
+  viewModel.frame`, como `KittenPainter`). Con `pose == null` no pinta
+  nada. Si no: `translate(shake, 0)`; si `mirrored`, reflejo sobre el
+  centro de `target` (`translate`, `scale(−1, 1)`); `drawImageRect(image,
+  source, target, Paint()..filterQuality = FilterQuality.medium)` —
+  bilineal con mipmaps: suaviza al reducir y al ampliar sin el coste de
+  `high` (bicúbico) en cada fotograma; las celdas en píxeles enteros y el
+  margen evitan parpadeos entre fotogramas. Un `drawImageRect` por
+  fotograma; `drawAtlas` no hace falta para un solo sprite.
+  Las «z»: método privado `_paintSnore` con la forma y el movimiento de las
+  del gato (dos «z», medio ciclo de desfase, se desvanecen), en
+  coordenadas relativas a `petRect` (inicio en `0,8 × ancho` del lado al
+  que mira, `0,55 × alto`; tamaño y trazo proporcionales a la altura), sin
+  reflejar (una «z» reflejada se lee mal). Color: token nuevo
+  `SheetPetColors.snore` (`lib/ui/core/theme/sheet_pet_colors.dart`, el
+  mismo gris `0xFF8E8E93` que las cinco). No hay un dibujo de «z» común que
+  reutilizar: cada mascota tiene el suyo privado; extraerlo ahora tocaría
+  las cinco (fuera de alcance).
+  `ponytail:` la «z» sale en un punto fijo de la caja. Techo: una mascota
+  que duerma con la cabeza en otro sitio. Mejora: un campo opcional en el
+  manifiesto (v1 ignora los desconocidos) con el ancla de las «z».
+- `sheet_pet_preview_painter.dart` — `SheetPetPreviewPainter({required
+  PetSheetRepository sheet, required PetLandscape landscape, double night =
+  0})`, `super(repaint: sheet)`: paisaje (`LandscapePainter`, como
+  `KittenPreviewPainter`) y, si hay lámina, el primer fotograma de `idle`
+  centrado con la misma caja (0,8 del alto, suelo abajo); mientras carga,
+  solo el paisaje (y se repinta solo al llegar). `shouldRepaint`: otra
+  `night` u otra lámina. La `preview` de la entrada llama a `sheet.load()`
+  (idempotente) al crear el painter, así el selector arranca la carga si el
+  tema aún no se ha mostrado.
+
+### Registro y textos
+- `lib/domain/models/ball_theme_id.dart`: `penguin(isPet: true)` tras
+  `kitten` (y el comentario).
+- `lib/ui/pet/pets.dart`: `static final PetSheetRepository _penguinSheet` y
+  la entrada tras el gato (`// Plan 010, HU-03`), con closures:
+  `create: ({listening, alert, settings, random}) =>
+  SheetPetViewModel(…, sheet: _penguinSheet)`;
+  `view: ({viewModel, key}) => SheetPetView(viewModel, landscape:
+  MountainScenery.landscape, label: (l10n) => l10n.penguinSemantics)`;
+  `preview: ({night = 0}) => SheetPetPreviewPainter(sheet: _penguinSheet
+  ..load(), landscape: MountainScenery.landscape, night: night)`.
+  HU-04 solo cambia `landscape` en las dos closures. `ponytail:` closures en
+  línea para una sola mascota de lámina; con la segunda, una función
+  `sheetPet(id:, label:, semantics:, folder:, landscape:)` en el mismo
+  fichero.
+- `pubspec.yaml`: `- assets/pets/penguin/` (con comentario de licencia como
+  los sonidos). Ojo: `contact-sheet.png` nunca se copia ahí (lo dice la
+  skill).
+- ARB (`app_es.arb`, `app_en.arb`): `themePenguin` «Pingüinito» / «Little
+  penguin» y `penguinSemantics`.
+- **De dónde sale cada texto**: los dos, de los ARB, **con el texto exacto
+  del manifiesto** (un test los compara). Por qué: la etiqueta del selector
+  y la del lector de pantalla se piden de forma síncrona
+  (`PetEntry.label(l10n)`, `build` de la vista), antes de que el manifiesto
+  haya cargado y también si falla; los ARB siguen el idioma de la app
+  (`AppLanguage`, con EN de reserva) como el resto, y `pets_test.dart`
+  comprueba los nombres con `AppLocalizationsEs/En`. El manifiesto sigue
+  siendo el origen (lo escribe la skill); el test evita que se separen.
+  Rechazado: leer `semantics` del manifiesto en la vista (la etiqueta
+  cambiaría al terminar la carga y faltaría si falla).
+
+### Notas para el arte (skill, paso 1 y 3)
+- `id` `penguin`; nombres «Pingüinito» / «Little penguin»; gracias
+  `trick-belly-slide`, `trick-flap`, `trick-wave` (`gentle`),
+  `trick-spin-hop` (nombres sugeridos; los fija el manifiesto). Celda 384 ×
+  416, `groundLine` 392, colores en `tool/pets/penguin/`.
+- La figura de pie ocupa la caja como el gato (de ~8 px bajo el margen
+  superior al suelo, dejando sitio al saltito dentro de la celda): así su
+  tamaño en pantalla casa con las demás.
+- `walk` mira a la derecha y su ciclo avanza lo que la app lo mueve:
+  ~0,6 alturas de mascota por segundo (`MotionTokens.petWalkSpeed`); con
+  un ciclo de ~0,9 s, ~0,54 alturas por zancada completa, para que los pies
+  no patinen. Sin `walk-left` (se refleja).
+- Lo demás ya lo exige el formato: entradas que acaban en el primer
+  fotograma de `sad`/`sleep`, gracias de pie a de pie, lágrimas pegadas,
+  sin «z» ni temblor, ≤ 3 destellos/s.
+
+### Tests (Test-First)
+- **Reproductor** `test/domain/pet_sheet/pet_sheet_player_test.dart`
+  (unit, manifiesto sintético en código, duraciones desiguales): fotograma
+  por tiempo en `loop` (y que vuelve a 0) y en `once` (limitado al último);
+  gracia por `trickProgress`; `walk` reflejado mirando a la izquierda y sin
+  reflejar con `walk-left`; el resto de filas reflejadas a la izquierda;
+  de pie → `sad-enter` → `sad`; salida con `sad-exit` y, sin ella,
+  `sad-enter` al revés; dormir y despertar con `sleep-enter` adelante y
+  atrás; gracia cortada → `sad-enter` desde 0; inversión a mitad desde el
+  fotograma en curso; triste → dormido pasando por de pie; `settling`
+  verdadero solo en transiciones; movimiento reducido: `idle` 0 al pasear,
+  `sad` 0, `sleep` 0, sin transiciones (y abandona la que había), la gracia
+  suave se reproduce; `settle`.
+- **Cerebro** `test/domain/pet/pet_brain_test.dart` (ampliar): sin gracias
+  pasea, `tap` → `false` y a los 40 s no ha hecho ninguna; tras `teach`,
+  gracias sin repetir y la suave con movimiento reducido; los tests de
+  siempre, igual (mismo `Random`).
+- **Repositorio** `test/data/repositories/pet_sheet_repository_test.dart`:
+  un `AssetBundle` en memoria (subclase de `CachingAssetBundle` con
+  `load` sobre un mapa) con una lámina sintética pequeña exportada en el
+  test (`PetSheetExporter.export` con un `PetSheetArt` de círculos 64 × 64,
+  como en `pet_sheet_exporter_test.dart`; nada binario en el repo):
+  carga → `sheet` con el manifiesto y una imagen del tamaño esperado,
+  notifica una vez; dos `load()` leen el bundle una vez; `decodedCell` con
+  números (escala 1 bajo 4096; 12 × 10 de 384 × 416 → 341 × 369; 12 × 12 →
+  315 × 341; celdas enteras); fallos → `sheet == null`, `failed`, un error
+  informado (capturado con `FlutterError.onError`) y ninguna excepción hacia
+  fuera: manifiesto inválido, JSON roto, imagen que falta, imagen que no es
+  PNG/WebP, tamaño que no cuadra (detectado antes de decodificar). Test
+  plano (`test`, no `testWidgets`): la decodificación de `dart:ui` es
+  asíncrona de verdad.
+- **ViewModel** `test/ui/pet/sheet_pet_view_model_test.dart` (unit, el
+  arnés de `kitten_view_model_test.dart` con el repositorio sobre la lámina
+  sintética): antes de cargar, `pose == null`, pasea y `tap` → `false`;
+  tras `await sheet.load()`, las gracias son las del manifiesto y duran la
+  suma de sus duraciones; tocar → gracia y su fila; a la izquierda,
+  `mirrored`; aviso → `sad-enter` → `sad`; al acabar, `petRect.left` no se
+  mueve mientras sale (`gait` 0) y luego pasea; micro apagado → dormido con
+  `snorePhase`; `target.bottom` = suelo + franja bajo el suelo a escala, y
+  la línea de suelo en el suelo del área; `aspectRatio` =
+  `cellWidth / groundLine`, `maxLift` 0; movimiento reducido → `idle` 0;
+  lámina fallida → `pose` siempre `null`, triste y dormido funcionan.
+- **Vista y painters** `test/ui/pet/sheet_pet_view_test.dart` (widget):
+  mientras carga, el painter de la mascota no pinta nada
+  (`paints..drawImageRect` no aparece) y el paisaje sí; con la lámina
+  cargada (`tester.runAsync(sheet.load)`), un `drawImageRect` con
+  `FilterQuality.medium` y, mirando a la izquierda, reflejado; dormido, la
+  «z»; `Semantics` con el label dado y nada más (decorativa). Vista previa:
+  solo paisaje sin lámina, con lámina el primer fotograma de `idle`; se
+  repinta al cargar.
+- **Comunes del registro** `test/ui/pet/pets_test.dart`: cubre al pingüino
+  sin tests nuevos (orden, nombre único ES/EN, vista previa de día y de
+  noche, ViewModel, pantalla). Un cambio de una línea en el `setUp` de «its
+  view model»: `if (model is SheetPetViewModel) await model.sheet.load();`
+  (las gracias llegan con la lámina), y
+  `TestWidgetsFlutterBinding.ensureInitialized()` al principio de `main`
+  (el `rootBundle` real en un `test` plano). Carga la lámina real una vez
+  por isolate (caché estática).
+- **Entrada del pingüino** `test/ui/pet/penguin_entry_test.dart`:
+  `assets/pets/penguin/pet.json` por `rootBundle` se lee sin problemas; los
+  ARB `themePenguin`/`penguinSemantics` ES y EN son iguales a `name` y
+  `semantics` del manifiesto; el pingüino va justo tras el gato en `Pets`;
+  la carga real termina con `sheet` y celdas ≤ 4096 / columnas.
+- **La lámina y su contraste**: `test/tool/pets/penguin/penguin_sheet_test.dart`
+  (lo escribe la skill): válida, determinista, assets al día, y silueta
+  (`outline`, `body` de `PenguinSheetColors`) ≥ 3:1 contra los colores de
+  `MountainScenery` de día, en la noche al dormir y de noche (decisión
+  confirmada). HU-04 lo amplía a la banquisa.
+- **Integración** `integration_test/penguin_theme_test.dart`: copia de
+  `kitten_theme_test.dart` con `BallThemeId.penguin` y
+  `SheetPetPainter`; tras abrir la pantalla, espera (bombeando, máx. 5 s) a
+  `pose != null`; aviso → triste mientras suena → feliz tras 1 s de calma;
+  toque → gracia; micro apagado → dormido y noche. Corre en el job
+  `integration` (todo `integration_test/`).
+- **Capturas y rendimiento**: los tests existentes con
+  `--dart-define=NOISYCLASS_PET=penguin` (`pet_screenshots_test.dart`,
+  `pet_performance_test.dart`): capturas claro/oscuro de feliz, cada
+  gracia, triste y dormido, y percentiles de fotograma en profile (Android
+  de gama media y Chrome) en el PR. Si las capturas salen sin pingüino, el
+  test espera a la lámina como el de integración (cambio de pocas líneas,
+  genérico: espera a `sheet` si el modelo es `SheetPetViewModel`).
+- **Las otras cinco**: sus tests, sin cambios, en verde (el cambio del
+  cerebro no altera su `Random`).
+
+### Rendimiento y memoria
+- Por fotograma: un `drawImageRect` en su `RepaintBoundary` (el de
+  `PetView`), y el reproductor recorre ≤ 12 duraciones. Ni widgets
+  reconstruidos ni asignaciones grandes; el paisaje no se repinta (capas de
+  `PetView`).
+- La decodificación va en el hilo de E/S del motor, no en el de UI: el
+  primer fotograma del tema no se bloquea (se ve el paisaje).
+- Memoria: ~60–66 MB de textura para el pingüino, una vez por sesión
+  (`ponytail:` arriba). Tamaño del PNG en el paquete: lo da la skill; se
+  anota en el PR (afecta a la descarga web).
+
+### Documentación
+- README: «The "Little penguin" theme (plan 010, HU-03)» (qué hace; que es
+  una mascota de lámina; sobre las montañas hasta HU-04) y, en «Adding a
+  pet», el camino de lámina: assets + `pubspec.yaml` + `BallThemeId` +
+  entrada con `SheetPetViewModel` + ARB.
+- `docs/pet-sheet-v1.md`: sección corta «How the app plays a sheet»
+  (escala de decodificación ≤ 4096 px por lado, todas las filas reflejadas
+  a la izquierda salvo `walk-left`, transiciones encadenadas por de pie e
+  invertidas a mitad, movimiento reducido, «z» en un punto fijo, solo
+  `idle[0]`).
+- Skill `crear-mascota`: una línea que nombra `tool/pets/penguin/` como
+  ejemplo (nota de HU-02).
+- `ASSETS_LICENSES.md`: la entrada del pingüino (la escribe la skill).
+
+### Preguntas abiertas
+1. **Memoria frente a nitidez**: decodificar a ≤ 4096 px por lado (~60–66
+   MB, la mejor nitidez en pizarra) y mantenerla la sesión, como propone
+   este plan; ¿o prefieres 2048 px (~15 MB, más suave en pantallas
+   grandes)? No cambia la estructura, solo `maxTextureSide`.
+2. **Reflejo de todas las filas a la izquierda** (no solo `walk`), como las
+   mascotas dibujadas en código. Lo decide este plan; la especificación
+   solo habla de `walk`, así que se añade a `docs/pet-sheet-v1.md`.
+   Confírmalo si esperabas otra cosa.
