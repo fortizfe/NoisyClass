@@ -145,6 +145,8 @@ void main() {
         'an image in a folder': (json) => json['image'] = 'art/sheet.png',
         'an image going up': (json) => json['image'] = '../sheet.png',
         'a GIF image': (json) => json['image'] = 'sheet.gif',
+        'an image with two dots': (json) => json['image'] = 'sheet..png',
+        'a hidden image': (json) => json['image'] = '.png',
         'a cell 0 wide': (json) =>
             (json['cell']! as Map<String, Object?>)['width'] = 0,
         'a negative cell': (json) =>
@@ -290,6 +292,11 @@ void main() {
   });
 
   group('PetSheetFormat', () {
+    test('an image name may have dots between its parts', () {
+      expect(PetSheetFormat.imagePattern.hasMatch('kitten.v1.png'), isTrue);
+      expect(PetSheetFormat.imagePattern.hasMatch('sheet.webp'), isTrue);
+    });
+
     test('ground tolerance and safety margin of the default cell', () {
       expect(PetSheetFormat.groundTolerance(416), 5);
       expect(PetSheetFormat.safetyMargin(384, 416), 8);

@@ -7,10 +7,5 @@ enum PetSheetMode {
   once;
 
   /// The mode named [name] in a manifest, or null if there is none.
-  static PetSheetMode? named(String name) {
-    for (final mode in values) {
-      if (mode.name == name) return mode;
-    }
-    return null;
-  }
+  static PetSheetMode? named(String name) => values.asNameMap()[name];
 }

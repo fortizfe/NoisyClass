@@ -49,7 +49,13 @@ abstract final class PetSheetFormat {
 
   static final RegExp idPattern = RegExp(r'^[a-z][a-z0-9-]{0,31}$');
   static final RegExp trickPattern = RegExp(r'^trick-[a-z0-9]+(-[a-z0-9]+)*$');
-  static final RegExp imagePattern = RegExp(r'^[A-Za-z0-9_.-]+\.(png|webp)$');
+  static final RegExp imagePattern = RegExp(
+    r'^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*\.(png|webp)$',
+  );
+
+  /// The largest side a sheet can have: 12 frames, or 12 rows, of the
+  /// largest cell. A bigger image is refused before it is decoded.
+  static const int maxImageSide = maxFrames * maxCell;
 
   static bool isTrick(String state) => trickPattern.hasMatch(state);
 

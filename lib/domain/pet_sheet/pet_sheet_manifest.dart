@@ -59,12 +59,8 @@ class PetSheetManifest {
   int get imageHeight => rows.length * cellHeight;
 
   /// The row of [state], or null if the sheet has none.
-  PetSheetRow? rowOf(String state) {
-    for (final row in rows) {
-      if (row.state == state) return row;
-    }
-    return null;
-  }
+  PetSheetRow? rowOf(String state) =>
+      rows.where((row) => row.state == state).firstOrNull;
 
   Map<String, Object?> toJson() => {
     'version': PetSheetFormat.version,
