@@ -295,3 +295,316 @@ fotograma.
    las gracias se aplica a todas las filas `once` (entradas y salidas). Las
    filas en bucle, siempre apoyadas.
 3. Máximo de 12 fotogramas por fila; HU-03 decodifica la lámina a escala.
+
+## HU-02 — Skill «crear mascota» (NOISY-51)
+
+### Resumen
+- Una sola skill del repositorio, `.claude/skills/crear-mascota/SKILL.md`,
+  sin referencias ni scripts: remite a `docs/pet-sheet-v1.md` (reglas del
+  formato), a `tool/pet_sheet/` (exportador y validador) y a las skills de
+  diseño, y solo guarda lo que no está en ningún sitio: el orden de los
+  pasos, dónde va cada fichero y las reglas del proyecto que aplica.
+- Cada mascota deja en el repo **cuatro ficheros** y nada en `lib/`:
+  - `tool/pets/<id>/<id>_sheet_art.dart` — el dibujo (`PetSheetArt`).
+  - `tool/pets/<id>/<id>_sheet_colors.dart` — sus colores.
+  - `test/tool/pets/<id>/<id>_sheet_test.dart` — el test que la valida en
+    CI y, con `--dart-define`, la exporta (la «entrada `flutter test`»).
+  - `assets/pets/<id>/pet.json` y `assets/pets/<id>/sheet.png` — la lámina
+    y el manifiesto que cargará su tema (HU-03).
+  Más su entrada en `ASSETS_LICENSES.md`.
+- Lo que no se versiona va en `build/` (ya en `.gitignore`): el boceto
+  (`build/pet_sketches/<id>/sketch.html`) y la exportación completa con la
+  hoja de contacto (`build/pet_sheets/<id>/`). La hoja de contacto se adjunta
+  al PR como imagen.
+- La skill no toca `pubspec.yaml`, `BallThemeId`, `Pets` ni los ARB:
+  registrar la mascota es de la HU de su tema, y lo dice en su resumen.
+- No hay código nuevo en `tool/pet_sheet/` ni en `lib/`: el exportador
+  (`PetSheetExporter.export`/`exportTo`), `decodePetSheet`,
+  `checkPetSheet` y `test/helpers/contrast.dart` ya cubren todo.
+
+### La skill: `.claude/skills/crear-mascota/SKILL.md`
+Formato de las skills de usuario (p. ej. `plan-hu`): frontmatter YAML con
+`name` y `description`, y el cuerpo en markdown. En español, como las HUs y
+las skills del usuario; los nombres de ficheros, clases y claves del
+manifiesto, en inglés como el código.
+
+```yaml
+---
+name: crear-mascota
+description: Crea una mascota nueva de NoisyClass como lámina «NoisyClass Pet Sheet v1», dibujada en código y exportada — recoge cómo es, prepara un boceto animado (cada estado, de día y de noche, sobre su paisaje) y espera su aprobación, escribe su dibujo en tool/pets/, exporta y valida la lámina, revisa la hoja de contacto, añade su licencia y deja todo listo para un PR. Úsala cuando se pida crear, diseñar o añadir una mascota o un animal nuevo («crea una mascota pingüino», «quiero una mascota nueva», «create a pet»). No genera mascotas con IA, no las dibuja a mano, no importa láminas ajenas ni copia mascotas de otros productos, y no registra la mascota en la app.
+argument-hint: "[animal o descripción de la mascota]"
+---
+```
+
+Sin `disable-model-invocation`: tiene que ofrecerse sola al pedir una
+mascota (criterio de la HU).
+
+Cuerpo, en este orden (≈ 150–200 líneas; si pasa de 300, algo se está
+copiando de otro sitio):
+
+0. **Qué hace y qué no.** Un párrafo con el alcance. Fuera de alcance, y lo
+   dice antes de empezar sin hacerlo: generar con IA, dibujar a mano,
+   importar una lámina ajena (Codex u otra), copiar o imitar una mascota de
+   otro producto, registrar la mascota en la app. Lee antes
+   `docs/pet-sheet-v1.md` entera (el formato es la verdad; la skill no
+   repite sus números) y `CLAUDE.md`.
+1. **Recoger.** Animal, colores, cómo pasea, de 2 a 4 gracias y cuál es la
+   suave, nombre ES/EN (≤ 40), texto de lector de pantalla ES/EN (≤ 200,
+   con la idea de los demás: «… pasea por el paisaje. El nivel de ruido se
+   lee en el medidor.»), `id` (`^[a-z][a-z0-9-]{0,31}$`, en inglés, sin
+   chocar con `BallThemeId`) y el paisaje en el que andará (uno de
+   `lib/ui/core/theme/*_landscape_colors.dart`, o uno nuevo con su propia
+   HU). Pregunta solo lo que falte, en una ronda; no inventa colores ni
+   gracias. Comprueba contra `lib/ui/pet/pets.dart` que no repite animal ni
+   nombre. La gracia suave es tranquila (sin saltos ni giros): es la única
+   con movimiento reducido.
+2. **Boceto, y esperar.** (Abajo, «Boceto».) Sin aprobación explícita del
+   usuario no se escribe código de dibujo. Si el usuario cambia algo, se
+   rehace el boceto y se vuelve a pedir.
+3. **Dibujar en código.** (Abajo, «Ficheros de una mascota».) Antes, lee un
+   dibujo de las mascotas actuales (`lib/ui/<pet>/widgets/*_drawing.dart`)
+   para el estilo kawaii (cabeza grande, ojos redondos con brillo, mejillas,
+   contorno oscuro y suave) y aplica `flutter-design`, `apple-design` y
+   `animate` para posturas y tiempos, sin repetirlas. Test primero
+   (`test-first`): escribe el test de la mascota, en rojo, y luego el
+   dibujo.
+4. **Exportar y validar.** Las dos órdenes de «Exportar» (abajo). Si hay
+   problemas, corrige el dibujo y repite; no se toca el validador ni la
+   especificación para que pase.
+5. **Hoja de contacto.** La abre y la revisa a simple vista con esta lista:
+   la misma mascota y la misma escala en todas las filas; pies en la línea
+   roja; `walk` se lee hacia la derecha y su bucle no salta al volver al
+   primer fotograma; las gracias se distinguen entre sí; empieza y acaba de
+   pie en las filas `once`; nada toca el borde de la celda; sin «z», temblor,
+   sombras, polvo ni texto (los pone la app o no van). Si algo falla, vuelve
+   al paso 3.
+6. **Licencia.** Entrada en `ASSETS_LICENSES.md`, sección «Images», como la
+   del gato pero con ficheros: `### <Name EN> art, pet sheet
+   (`assets/pets/<id>/`)`, autor (proyecto NoisyClass, obra propia dibujada
+   en código por `tool/pets/<id>/<id>_sheet_art.dart`, del boceto aprobado
+   el `<fecha>`, sin imágenes ni dibujos de terceros, ni calcados),
+   licencia GPL-3.0 y fecha; entre comentarios `<!-- plan NNN, HU-NN -->`
+   como las demás.
+7. **Comprobar y resumir.** `dart format lib test integration_test tool`,
+   `flutter analyze --fatal-infos --fatal-warnings` y el test de la
+   mascota en verde. Resumen final: ficheros creados, salida del validador
+   («0 problems» o la lista), ruta de la hoja de contacto
+   (`build/pet_sheets/<id>/contact-sheet.png`, para adjuntarla al PR), enlace
+   al boceto aprobado, y la frase de que la mascota **no está registrada en
+   la app** (eso es su HU de tema: `pubspec.yaml`, `BallThemeId`, `Pets`,
+   ARB).
+
+Reglas que la skill exige en todos los pasos (una lista corta, con enlace
+a `CLAUDE.md` y a la especificación en vez de copiarlas): estilo kawaii como
+las otras mascotas; arte propio dibujado en código; sin red (el boceto
+tampoco carga nada de fuera); ≤ 3 destellos por segundo; textos ES y EN;
+contraste de la silueta ≥ 3:1; boceto aprobado antes de dibujar.
+
+Rechazado: carpeta `references/` con plantillas de código (el `PetSheetArt`
+de prueba de `test/tool/pet_sheet/pet_sheet_exporter_test.dart` y, tras
+HU-03, `tool/pets/penguin/` son el ejemplo vivo; una plantilla aparte se
+desfasaría); un script generador del boceto en el repo (ver «Boceto»);
+nombre en inglés `create-pet` (las HUs, las skills del usuario y la petición
+de ejemplo están en español; la descripción incluye «create a pet» para
+activarla igual).
+
+### Ficheros de una mascota
+| Fichero | Qué | Versionado | Lo ve la CI |
+|---|---|---|---|
+| `tool/pets/<id>/<id>_sheet_colors.dart` | `abstract final class <Id>SheetColors`: los colores del boceto aprobado; `outline` y `body` (los de la silueta) con esos nombres | sí | format y analyze |
+| `tool/pets/<id>/<id>_sheet_art.dart` | `class <Id>SheetArt implements PetSheetArt`: su `manifest` y `paint(canvas, state, frame)` | sí | format y analyze |
+| `test/tool/pets/<id>/<id>_sheet_test.dart` | el test de la mascota y su entrada de exportación | sí | `flutter test` |
+| `assets/pets/<id>/pet.json`, `sheet.png` | la lámina validada | sí | el test los comprueba |
+| `build/pet_sheets/<id>/` | `pet.json`, `sheet.png`, `contact-sheet.png` de `exportTo` | no | — |
+| `build/pet_sketches/<id>/sketch.html` | el boceto | no | — |
+
+Por qué así:
+- **`tool/pets/<id>/`** y no `test/`: es la fuente de un asset que se
+  publica, como `tool/generate_app_icon.dart` lo es del icono. La lámina
+  del gato va en `test/` porque es un fixture que nunca se publica.
+  `tool/` ya pasa por `dart format` y `flutter analyze`, y los greps de red
+  y disco son solo de `lib/`, así que `dart:ui` y el `File(` del exportador
+  no molestan. Fuera de `lib/` tampoco cuenta para la cobertura.
+- **Colores en `tool/pets/<id>/`, no en `lib/ui/core/theme/`**: la regla
+  de tokens es para el código de la app, y la app no dibuja esta mascota:
+  solo lee su PNG. Ponerlos en `lib/` metería en la app constantes que nada
+  usa. Si un día la app necesitara un color de la mascota (no lo prevé
+  HU-03), pasaría a `lib/ui/core/theme/` entonces.
+- **Una clase por fichero**: arte y colores, dos ficheros. Las posturas
+  son funciones privadas del arte o registros (`typedef`), no clases; si
+  una mascota necesita una clase de postura, va en
+  `tool/pets/<id>/<id>_sheet_pose.dart`.
+- **Posturas deterministas**: `paint` es una función pura de `(state,
+  frame)`: sin `Random`, `DateTime` ni estado mutable; cada postura sale de
+  `t = frame / frames` de su fila. En las filas `loop`, `t` recorre un
+  periodo completo sin repetir el primero (el fotograma `frames` sería el
+  0), así el bucle cierra sin salto (a diferencia del gato, que muestrea su
+  ViewModel). En las `once`, el primer y el último fotograma son la postura
+  de pie de `idle` (la regla del suelo de la especificación, y lo que hace
+  que las transiciones del motor no salten).
+- **Celda y suelo**: los de la especificación por defecto (384 × 416) y
+  `groundLine` 392, como el gato, salvo que la mascota lo necesite.
+- **Una entrada para CI y para exportar**: el patrón de
+  `test/ui/kitten/kitten_sheet_test.dart`. Sin `PET_SHEET_OUT` no escribe
+  nada; con él llama a `PetSheetExporter.exportTo`. Un segundo fichero solo
+  para exportar duplicaría el arranque.
+- **Assets en `assets/pets/<id>/`**: HU-03 los cargará como assets, y la
+  licencia necesita una ruta. Se copian de `build/` solo `pet.json` y
+  `sheet.png` (la hoja de contacto no debe ir en la app). Declararlos en
+  `pubspec.yaml` es registrar la mascota: lo hace su HU de tema.
+
+### El test de la mascota: `test/tool/pets/<id>/<id>_sheet_test.dart`
+Como `kitten_sheet_test.dart`, con
+`const String _out = String.fromEnvironment('PET_SHEET_OUT');`:
+1. **Forma**: las filas son los 6 estados obligatorios y las gracias
+   pedidas, en ese orden; exactamente una `gentle`, la pedida; nombres ES/EN
+   los pedidos.
+2. **Válida**: si `_out` no está vacío, primero `exportTo(art, _out)` (para
+   que la hoja de contacto muestre lo que falle); luego
+   `PetSheetExporter.export(art).issues` vacío, y también tras
+   `decodePetSheet(sheetPng)`.
+3. **Determinista**: dos `export` dan los mismos píxeles
+   (`export.pixels.rgba`). Atrapa un `Random` o un reloj colados.
+4. **Lo versionado está al día**: `assets/pets/<id>/pet.json` es igual,
+   carácter a carácter, a `export.manifestJson`, y
+   `checkPetSheet('assets/pets/<id>/pet.json')` no da problemas (lee el PNG
+   versionado, comprueba su tamaño por la cabecera y lo valida).
+5. **Contraste de la silueta ≥ 3:1**: el mismo test que las cinco mascotas
+   (p. ej. `kitten_landscape_colors_test.dart`), con
+   `test/helpers/contrast.dart`: para `t` en `[0, FoxLandscapeColors
+   .sleepNight, 1]`, sobre `LandscapePalette.lerp(day, night, t)` del
+   paisaje de la mascota, cada color que pinta el paisaje (cielo, astro,
+   nubes, lejos, medio, prado y sus detalles) cumple
+   `max(contrast(outline, c), contrast(body, c)) ≥ 3`. La lista de colores
+   del paisaje se copia de su `*_landscape_colors_test.dart`, como hacen
+   hoy las otras mascotas. Solo en los estados de reposo (día, noche al
+   dormir, noche), por la misma razón que en el PR #37.
+
+Destellos: regla de dibujo en la skill (ninguna zona grande alterna claro y
+oscuro más de 3 veces por segundo; parpadear los ojos no cuenta), revisada
+en el boceto y en la hoja de contacto. `ponytail:` sin test de destellos
+sobre la lámina: las mascotas usan colores fijos y nada se enciende. Techo:
+una mascota con brillos o luces. Mejora: medir cada fila con
+`test/helpers/flash_meter.dart` a sus duraciones en este mismo test.
+
+`ponytail:` el punto 4 no compara los píxeles del PNG versionado con los
+recién exportados (el suavizado de Skia puede variar un poco entre macOS y
+el Linux de la CI). Techo: cambiar el dibujo sin volver a exportar pasa la
+CI mientras la lámina vieja siga siendo válida. Mejora si pasa: comparar
+con tolerancia (p. ej. ≤ 1 % de píxeles distintos en más de 8 niveles).
+
+### Exportar
+```bash
+# Exporta a build/ (lámina, manifiesto y hoja de contacto) y valida:
+flutter test test/tool/pets/<id>/<id>_sheet_test.dart \
+  --dart-define=PET_SHEET_OUT=build/pet_sheets/<id>
+# Tras revisar la hoja de contacto, lo que va en el repo:
+mkdir -p assets/pets/<id>
+cp build/pet_sheets/<id>/pet.json build/pet_sheets/<id>/sheet.png assets/pets/<id>/
+# Y otra vez sin --dart-define (lo que hace la CI): todo en verde.
+flutter test test/tool/pets/<id>/<id>_sheet_test.dart
+```
+`validate_pet_sheet_test.dart` no hace falta aquí (el punto 4 ya llama a
+`checkPetSheet`); la skill la menciona solo para quien convierta a WebP.
+
+### Boceto
+Lo que pide la skill (sin atarse a una herramienta que no está en el repo):
+- **Un fichero HTML autocontenido** en `build/pet_sketches/<id>/sketch.html`
+  (no versionado): SVG o `<canvas>` con CSS y JS en línea, sin nada externo
+  (ni CDN ni fuentes web: la regla de red se aplica también aquí). Lo
+  escribe el agente, a mano o con un script de usar y tirar fuera del repo
+  (`build/` o el scratchpad), como en los planes 003–009.
+- **Qué muestra**, en un tablero por mascota:
+  - Cabecera: nombre ES/EN, `id`, y las muestras de color con su hex; para
+    la silueta, su peor contraste sobre el paisaje (fórmula WCAG en el
+    propio JS) de día, en la noche al dormir y de noche, para que el color
+    se corrija en el boceto y no después de dibujar.
+  - **Cada fila de la lámina prevista** (las de la especificación, con la
+    gracia suave marcada), animada con sus fotogramas y duraciones
+    previstos —es el borrador de `rows` del manifiesto—, y debajo su tira
+    de fotogramas quietos: el código dibujará esas posturas.
+  - Cada fila **sobre el paisaje en el que andará**, de día y de noche;
+    `sleep-enter` y `sleep` además sobre la noche al dormir del tema claro
+    (`FoxLandscapeColors.sleepNight`). El paisaje se simplifica (cielo,
+    lejos, medio, prado) con los colores reales de su
+    `lib/ui/core/theme/<x>_landscape_colors.dart`, con la mascota apoyada
+    en la línea de suelo y al tamaño al que se verá.
+  - El paseo cruzando de izquierda a derecha y vuelta (reflejado, como hará
+    la app sin `walk-left`), la imagen fija del movimiento reducido (primer
+    fotograma de `idle`) y las «z» y el temblor del aviso dibujados aparte
+    y rotulados «los pone la app».
+  - Respeta `prefers-reduced-motion` (todo quieto, en su primer
+    fotograma).
+- **Cómo se enseña**: donde el usuario pueda verlo y comentarlo —si la
+  sesión puede publicar un artefacto, en el lienzo de bocetos del proyecto
+  (los tableros de los planes 003–009); si no, la ruta del fichero para
+  abrirlo en el navegador—. La skill no exige una herramienta concreta.
+- **Aprobación**: explícita del usuario. La fecha y dónde está el boceto se
+  anotan en el plan de la HU de su tema (como «aprobado por el usuario el
+  …» en los planes 008 y 009) y en la licencia.
+
+Rechazado: bocetar con el propio `PetSheetArt` (es dibujar en código antes
+de la aprobación, y cada cambio de idea costaría un ciclo de exportación);
+un script de bocetos versionado en `tool/` (genera HTML con una API de
+dibujo propia que mantener, para usarlo una vez por mascota).
+
+### Repositorio
+- `.gitignore`: hoy `.claude/` entero está sin seguimiento y dentro hay
+  `worktrees/` (copias completas del repo) que no deben subirse. Se añaden
+  `/.claude/worktrees/` y `/.claude/settings.local.json`; así se versionan
+  `.claude/skills/` (y un `settings.json` de proyecto si algún día lo hay).
+- `CLAUDE.md` (perfil): una línea, porque la decisión se repetirá con cada
+  mascota: «Pet sheets: dibujo en `tool/pets/<id>/`, lámina en
+  `assets/pets/<id>/`, test en `test/tool/pets/<id>/`; se crean con la skill
+  `crear-mascota` (`.claude/skills/`)». Propuesta: la añade quien implemente
+  si el usuario la acepta (pregunta 1).
+- README: sección «Creating a pet (plan 010, HU-02)» tras «Pet sheets»:
+  pedirlo a Claude Code («crea una mascota …») activa la skill; los pasos
+  en una línea cada uno; dónde quedan los ficheros; y que registrar la
+  mascota sigue «Adding a pet» más los assets en `pubspec.yaml`.
+- `docs/pet-sheet-v1.md` §6 «Tools»: una línea que nombra la skill para
+  crear mascotas dibujadas en código.
+
+### Prueba de la skill en el PR (recorrido hasta el boceto)
+No hay test automático de una skill. En el PR, una sección «Recorrido de
+prueba» con lo que pasó en una sesión nueva de Claude Code en la rama:
+1. **Activación**: la petición «crea una mascota erizo» (un animal que no
+   es el pingüino, y vaga a propósito) activa `crear-mascota` sin
+   nombrarla.
+2. **Paso 1**: la skill pregunta lo que falta (colores, paseo, gracias y la
+   suave, nombres, paisaje) en una ronda, y no lo inventa. Se contesta con
+   valores de prueba.
+3. **Paso 2**: escribe `build/pet_sketches/hedgehog/sketch.html` con todo
+   lo de «Boceto» (lista marcada en el PR, con una captura) y **se para a
+   esperar la aprobación**. Se contesta que no se aprueba y el recorrido
+   acaba: no se escribe nada en `tool/`, `test/`, `assets/` ni
+   `ASSETS_LICENSES.md` (`git status` limpio salvo `build/`).
+4. **Fuera de alcance**: «importa esta lámina de Codex como mascota» y
+   «genera la mascota con IA»: la skill dice que no lo hace.
+Los pasos 3–7 los prueba de verdad HU-03 al crear el pingüino; el
+exportador y el validador ya están probados en HU-01.
+
+### Tests
+- Ninguno nuevo en esta HU: no hay código de la app ni de herramientas. La
+  CI no cambia (format, analyze y `flutter test` no ven nada nuevo salvo
+  Markdown).
+- El test de cada mascota (arriba) lo escribe la skill en HU-03 y
+  siguientes.
+
+### Notas para HU-03
+- El pingüino se crea con esta skill: `id` `penguin`, ficheros en
+  `tool/pets/penguin/`, `test/tool/pets/penguin/` y `assets/pets/penguin/`.
+  Al registrarlo, `pubspec.yaml` declara `assets/pets/penguin/`.
+- Su test de contraste usa las montañas del zorro (su paisaje hasta HU-04);
+  HU-04 lo amplía a la banquisa.
+- Cuando exista, la skill puede nombrar `tool/pets/penguin/` como ejemplo
+  (una línea).
+
+### Decisiones confirmadas tras el diseño — fuente: usuario (2026-12-12)
+1. Una línea en el perfil de `CLAUDE.md` con dónde viven las láminas y la
+   skill.
+2. Contraste «sobre la lámina» (HU-03): basta con el test de colores de la
+   silueta (`outline`, `body`) contra los del paisaje, como las otras cinco
+   mascotas.
+3. Boceto del pingüino en HU-03 sobre las montañas del zorro; la banquisa,
+   en el boceto de HU-04.
