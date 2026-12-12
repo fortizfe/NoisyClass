@@ -260,6 +260,19 @@ with a fixed warm light. The same windows always glow, and they light up
 with the night's fade, without flickering. Nothing in the city moves; its own
 colours are a `RooftopsPalette` (`LandscapeDetails`).
 
+### The "Little penguin" theme (plan 010, HU-03)
+A sixth pet, after the kitten, and the first drawn from a pet sheet
+(`assets/pets/penguin/`, made with the `crear-mascota` skill): a kawaii
+penguin with a very light slate back, a white belly and face, an orange
+beak and feet and pink cheeks. It waddles from side to side with its
+flippers out. Its tricks are sliding on its belly, flapping, waving (the
+only one with reduced motion) and a little hop with a turn. Like the other
+pets, it gets sad with an alert until a second of quiet, falls asleep
+sitting with the microphone off, and does a trick when tapped. It walks on
+the fox's mountains for now, and shares **Pet size** and **Animated
+background** with the other pets. While its sheet loads (once per session)
+the landscape shows without it.
+
 ### Adding a pet (plan 004, HU-02)
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main
 screen, the "Pets" group of the theme picker, the pet rows of the settings,
@@ -275,6 +288,12 @@ read it. A new pet needs:
 2. A `BallThemeId` value with `isPet: true`, after the last pet (values are
    saved by name: never rename one).
 3. Its `PetEntry` in `Pets.all`, in the same order.
+
+A pet drawn as a sheet (plan 010) needs no code of its own: its sheet in
+`assets/pets/<id>/` (declared in `pubspec.yaml`), its `BallThemeId`, a
+`PetEntry` that makes a `SheetPetViewModel` over a `PetSheetRepository`
+with a `SheetPetView` and a `SheetPetPreviewPainter` (see the penguin's),
+and its two ARB texts, the same as its manifest's.
 
 The shared tests then cover it: in the picker, chosen and saved, sad, asleep,
 tricks, inside the area, accessible. `NOISYCLASS_PET=<id>` runs the pet

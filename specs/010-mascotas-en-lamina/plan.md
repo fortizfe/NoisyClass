@@ -937,7 +937,7 @@ ocupando la celda como el gato (nota para el arte, abajo).
 ### Notas para el arte (skill, paso 1 y 3)
 - `id` `penguin`; nombres «Pingüinito» / «Little penguin»; gracias
   `trick-belly-slide`, `trick-flap`, `trick-wave` (`gentle`),
-  `trick-spin-hop` (nombres sugeridos; los fija el manifiesto). Celda 384 ×
+  `trick-hop-spin` (los fija el manifiesto). Celda 384 ×
   416, `groundLine` 392, colores en `tool/pets/penguin/`.
 - La figura de pie ocupa la caja como el gato (de ~8 px bajo el margen
   superior al suelo, dejando sitio al saltito dentro de la celda): así su

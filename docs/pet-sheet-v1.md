@@ -171,6 +171,26 @@ decoded, so an image of absurd size is rejected the same way.
   (`.claude/skills/crear-mascota/SKILL.md`) walks through a new pet drawn
   in code, from sketch to a validated sheet in `assets/pets/<id>/`.
 
+### How the app plays a sheet (plan 010, HU-03)
+- It reads `pet.json` and the image from the app's assets only (never the
+  disk or the network). It checks the image's size against the manifest
+  before decoding, and decodes it once per session, scaled down so that no
+  side passes 4096 px. Cells are whole pixels. A sheet that fails leaves
+  the landscape without its pet, and the error is reported in debug.
+- The pet's box goes from the top of the cell to `groundLine`, and the
+  ground line rests on the area's floor.
+- Facing left, every row is mirrored except `walk-left`.
+- From one rest posture to another (standing, sad, asleep) it plays a
+  `once` row, forwards or backwards. Sad to asleep chains through standing.
+  A change halfway turns the row back from the frame it is on. A trick cut
+  by an alert goes straight to `sad-enter`. It does not move along nor take
+  taps while it gets up or wakes.
+- With reduced motion there are no transitions. Walking, it shows the
+  first frame of `idle`, still; sad and asleep, the first frame of `sad`
+  and `sleep`. Only the gentle trick plays.
+- The app draws the alert's shake and the "z" itself, at a fixed point of
+  the box, on the side the pet faces.
+
 ## 7. Compared with Codex pets
 
 Source: the `hatch-pet` skill of `openai/skills`

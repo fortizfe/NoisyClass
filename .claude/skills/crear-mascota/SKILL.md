@@ -134,7 +134,7 @@ posturas y tiempos. Ficheros de una mascota (nada en `lib/`):
   regla de tokens es del código de la app, y la app no dibuja la mascota,
   solo lee su lámina.
 - Ejemplo de `PetSheetArt`: el de `test/tool/pet_sheet/pet_sheet_exporter_test.dart`
-  y, cuando exista, `tool/pets/penguin/`.
+  y `tool/pets/penguin/`, el pingüino (plan 010, HU-03).
 
 El test (patrón de `test/ui/kitten/kitten_sheet_test.dart`, con
 `const String _out = String.fromEnvironment('PET_SHEET_OUT');`) comprueba:
