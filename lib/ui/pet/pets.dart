@@ -9,9 +9,7 @@ import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_preview_painter.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_view.dart';
-import 'package:noisyclass/ui/panda/view_models/panda_view_model.dart';
-import 'package:noisyclass/ui/panda/widgets/panda_preview_painter.dart';
-import 'package:noisyclass/ui/panda/widgets/panda_view.dart';
+import 'package:noisyclass/ui/panda/widgets/bamboo_scenery.dart';
 import 'package:noisyclass/ui/penguin/widgets/ice_floe_scenery.dart';
 import 'package:noisyclass/ui/pet/pet_entry.dart';
 import 'package:noisyclass/ui/pet/view_models/sheet_pet_view_model.dart';
@@ -52,13 +50,14 @@ abstract final class Pets {
       sheet: _elephantSheet,
       landscape: SavannaScenery.landscape,
     ),
-    // Plan 008, HU-01
-    PetEntry<PandaViewModel>(
+    // Plan 008, HU-01; drawn from its pet sheet since plan 011, HU-06,
+    // still in its bamboo forest.
+    _sheetPet(
       id: BallThemeId.panda,
       label: (l10n) => l10n.themePanda,
-      create: PandaViewModel.new,
-      view: PandaView.new,
-      preview: PandaPreviewPainter.new,
+      semantics: (l10n) => l10n.pandaSemantics,
+      sheet: _pandaSheet,
+      landscape: BambooScenery.landscape,
     ),
     // Plan 009, HU-01
     PetEntry<KittenViewModel>(
@@ -139,6 +138,9 @@ abstract final class Pets {
   );
   static final PetSheetRepository _elephantSheet = PetSheetRepository(
     folder: 'assets/pets/elephant/',
+  );
+  static final PetSheetRepository _pandaSheet = PetSheetRepository(
+    folder: 'assets/pets/panda/',
   );
   static final PetSheetRepository _penguinSheet = PetSheetRepository(
     folder: 'assets/pets/penguin/',

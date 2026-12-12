@@ -252,6 +252,14 @@ lying belly up kicking its legs and a paw wave (the only one with reduced
 motion, when it also stops waddling). It shares **Pet size** and
 **Animated background** with the other pets.
 
+Since plan 011 (HU-06) the panda is drawn from its pet sheet
+(`assets/pets/panda/`, made with the `crear-mascota` skill), now in profile
+like the fox, the bunny and the elephant: it still waddles clumsily,
+rocking from side to side, and keeps its four tricks: a paw wave, now
+sitting (the only one with reduced motion), eating its bamboo stalk,
+rolling over in a ball and kicking its legs on its back. A teacher who had
+it chosen keeps it.
+
 ### The bamboo forest of the panda (plan 008, HU-02)
 The panda walks on its own landscape: soft green hills with canes in three
 layers (thin and pale at the back, clumps with nodes and leaves in the
@@ -320,7 +328,7 @@ read it. A new pet needs:
    `PetViewModel`), its drawing, painter, preview and view
    (`lib/ui/<pet>/`), its colours (`lib/ui/core/theme/`) and its two texts
    (theme name and screen-reader label) in the ARB files. A pet whose steps
-   keep their own time (the panda, the kitten) uses `PetStride`
+   keep their own time (the kitten) uses `PetStride`
    (`lib/domain/pet/pet_stride.dart`) instead of a clock of its own.
 2. A `BallThemeId` value with `isPet: true`, after the last pet (values are
    saved by name: never rename one).

@@ -50,12 +50,13 @@ flutter:
     # HU-04: alert sounds (CC0 1.0, see ASSETS_LICENSES.md).
     - assets/sounds/
     # The pets' sheets (own art, GPL-3.0, see ASSETS_LICENSES.md): the
-    # little fox, bunny and elephant (plan 011, HU-03 to HU-05) and the
-    # little penguin (plan 010, HU-03). Only pet.json and sheet.png go in
-    # each.
+    # little fox, bunny, elephant and panda (plan 011, HU-03 to HU-06) and
+    # the little penguin (plan 010, HU-03). Only pet.json and sheet.png go
+    # in each.
     - assets/pets/fox/
     - assets/pets/bunny/
     - assets/pets/elephant/
+    - assets/pets/panda/
     - assets/pets/penguin/
 
   # Bundled so Flutter web never downloads Roboto from fonts.gstatic.com.

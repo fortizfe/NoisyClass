@@ -10,7 +10,6 @@ import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
-import 'package:noisyclass/ui/panda/view_models/panda_view_model.dart';
 import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/pet/pets.dart';
 import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
@@ -92,7 +91,6 @@ void main() {
 
   /// The alert's sideways shake of [model]'s pet now; 0 without one.
   double shakeOf(PetViewModel<Object> model) => switch (model) {
-    PandaViewModel(:final pose) => pose.shake,
     KittenViewModel(:final pose) => pose.shake,
     // Plan 010: nothing drawn until its sheet loads, and nothing shakes.
     SheetPetViewModel(:final pose) => pose?.shake ?? 0,

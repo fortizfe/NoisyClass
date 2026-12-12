@@ -33,8 +33,7 @@ typedef _Shape = ({
 /// Its postures are placements of the same pieces (body, belly, head, four
 /// legs, tail), all inside that box: standing, sitting, stretching, curled
 /// up asleep, and turned to its tail. A pose blends between them with its
-/// weights, so it never leaves its box and never jumps, as the panda's
-/// drawing does (plan 008).
+/// weights, so it never leaves its box and never jumps.
 abstract final class KittenDrawing {
   static const double _boxWidth = 200;
   static const double _top = 60;

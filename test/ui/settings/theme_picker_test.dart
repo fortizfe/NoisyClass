@@ -14,7 +14,6 @@ import 'package:noisyclass/ui/core/theme/panda_landscape_colors.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_preview_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
-import 'package:noisyclass/ui/panda/widgets/panda_preview_painter.dart';
 import 'package:noisyclass/ui/pet/widgets/sheet_pet_preview_painter.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
@@ -577,7 +576,7 @@ void main() {
               ),
             )
             .map((paint) => paint.painter)
-            .whereType<PandaPreviewPainter>()
+            .whereType<SheetPetPreviewPainter>()
             .single;
         expect(preview.palette, palette);
       });
