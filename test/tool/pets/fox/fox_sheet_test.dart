@@ -13,6 +13,7 @@ import '../../../../tool/pet_sheet/pet_sheet_exporter.dart';
 import '../../../../tool/pets/fox/fox_sheet_art.dart';
 import '../../../../tool/pets/fox/fox_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
+import '../../../helpers/sheet_drift.dart';
 
 /// Where to write the fox's sheet and contact sheet, for a look or for a
 /// PR: `--dart-define=PET_SHEET_OUT=build/pet_sheets/fox`. Without it
@@ -86,11 +87,19 @@ void main() {
     final export = await PetSheetExporter.export(art);
 
     expect(File(_manifestPath).readAsStringSync(), export.manifestJson);
-    expect(
+    // The pixels, not the PNG's bytes: the edges come out a little
+    // different on Linux (the CI) than on macOS, where it is exported.
+    final committed = await decodePetSheet(
       File(_manifestPath.replaceFirst('pet.json', 'sheet.png'))
           .readAsBytesSync(),
-      export.sheetPng,
-      reason: 'sheet.png is not the one this art draws: export it again',
+    );
+    final drift = sheetDrift(art.manifest, committed, export.pixels);
+    expect(
+      drift,
+      isEmpty,
+      reason:
+          'sheet.png is not what this art draws: export it again\n'
+          '${drift.join('\n')}',
     );
     final issues = await checkPetSheet(_manifestPath);
     expect(issues, isEmpty, reason: issues.join('\n'));
