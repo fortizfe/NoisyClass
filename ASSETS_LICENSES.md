@@ -221,6 +221,20 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-11.
 <!-- /plan 009, HU-02 -->
 
+<!-- plan 010, HU-03 -->
+### Little penguin art, pet sheet (`assets/pets/penguin/`)
+- Author: NoisyClass project (own work), drawn in code by
+  [`tool/pets/penguin/penguin_sheet_art.dart`](tool/pets/penguin/penguin_sheet_art.dart)
+  with the colours of `PenguinSheetColors`, from the sketch the user
+  approved on 2026-12-12: a kawaii penguin with a very light slate back, a
+  white belly and face, an orange beak and feet and pink cheeks, made of
+  ovals and curves; it waddles, slides on its belly, flaps, waves and hops
+  with a turn. No image, font, icon set or third-party drawing is used or
+  traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-12.
+<!-- /plan 010, HU-03 -->
+
 <!-- HU-04 -->
 ## Sounds
 

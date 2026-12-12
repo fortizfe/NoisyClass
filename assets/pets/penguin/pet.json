@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "id": "penguin",
+  "name": {
+    "es": "Pingüinito",
+    "en": "Little penguin"
+  },
+  "semantics": {
+    "es": "Un pingüinito pasea por el paisaje. El nivel de ruido se lee en el medidor.",
+    "en": "A little penguin walks across the landscape. The noise level is on the meter."
+  },
+  "image": "sheet.png",
+  "cell": {
+    "width": 384,
+    "height": 416
+  },
+  "groundLine": 392,
+  "author": "NoisyClass contributors",
+  "license": "Own art, drawn in code (see ASSETS_LICENSES.md)",
+  "rows": [
+    {
+      "state": "walk",
+      "mode": "loop",
+      "durations": [
+        112,
+        112,
+        112,
+        112,
+        112,
+        112,
+        112,
+        112
+      ]
+    },
+    {
+      "state": "idle",
+      "mode": "loop",
+      "durations": [
+        3850,
+        150
+      ]
+    },
+    {
+      "state": "sad-enter",
+      "mode": "once",
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    {
+      "state": "sad",
+      "mode": "loop",
+      "durations": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "state": "sleep-enter",
+      "mode": "once",
+      "durations": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    {
+      "state": "sleep",
+      "mode": "loop",
+      "durations": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+      ]
+    },
+    {
+      "state": "trick-belly-slide",
+      "mode": "once",
+      "durations": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ]
+    },
+    {
+      "state": "trick-flap",
+      "mode": "once",
+      "durations": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    {
+      "state": "trick-wave",
+      "mode": "once",
+      "gentle": true,
+      "durations": [
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167
+      ]
+    },
+    {
+      "state": "trick-hop-spin",
+      "mode": "once",
+      "durations": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ]
+    }
+  ]
+}
