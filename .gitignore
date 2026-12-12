@@ -58,3 +58,7 @@ key.properties
 
 # Vercel CLI link and build output (project/org ids come from CI secrets)
 .vercel/
+
+# Claude Code: local worktrees and settings (the project skills in .claude/skills/ are versioned)
+/.claude/worktrees/
+/.claude/settings.local.json
