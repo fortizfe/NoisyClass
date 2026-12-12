@@ -116,14 +116,16 @@ class PetSheetRepository extends ChangeNotifier {
     if (_sheet case final sheet?) {
       _preview = await _guarded(() => _cut(sheet));
     } else {
-      _preview = await _guarded(() async {
-        final whole = await _decodeForPreview();
-        try {
-          return await _cut(whole);
-        } finally {
-          _dispose(whole.image);
-        }
-      });
+      _preview = await _guarded(
+        () => _inTurn(() async {
+          final whole = await _decodeNow();
+          try {
+            return await _cut(whole);
+          } finally {
+            _dispose(whole.image);
+          }
+        }),
+      );
     }
     if (_preview == null) return;
     if (_disposed) {
@@ -154,12 +156,14 @@ class PetSheetRepository extends ChangeNotifier {
     }
   }
 
-  /// The whole sheet, decoded once the previews before it are cut.
-  Future<PetSheet> _decodeForPreview() {
+  /// Runs [work] (decode a whole sheet, cut its preview and free it) once
+  /// the previews before it are done: their turn lasts until the whole
+  /// sheet is freed, not just until it is decoded.
+  static Future<PetSheet> _inTurn(Future<PetSheet> Function() work) {
     final done = Completer<PetSheet>();
     _previews = _previews.then((_) async {
       try {
-        done.complete(await _decodeNow());
+        done.complete(await work());
       } on Object catch (error, stack) {
         done.completeError(error, stack);
       }
