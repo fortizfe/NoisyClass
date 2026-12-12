@@ -135,6 +135,20 @@ void main() {
     expect(PetSheetRepository.liveSheets, 0);
   });
 
+  test('released and asked for again while it loads: the decode under way '
+      'is kept, never a second one', () async {
+    final repository = await fresh();
+
+    final first = repository.load();
+    repository.release();
+    final second = repository.load();
+    await Future.wait([first, second]);
+
+    expect(repository.sheet, isNotNull);
+    expect(PetSheetRepository.liveSheets, 1);
+    expect(PetSheetRepository.mostLiveSheets, 1);
+  });
+
   test('the preview stays when the sheet is released', () async {
     final repository = await fresh();
     await repository.load();

@@ -42,8 +42,10 @@ class PetSheetRepository extends ChangeNotifier {
   Future<void>? _loading;
   Future<void>? _previewLoading;
 
-  /// Bumped by [release]: a load that started before it keeps nothing.
-  int _generation = 0;
+  /// Set by [release] while the sheet is still loading: it is freed when it
+  /// arrives, unless [load] asks for it again first (then the decode under
+  /// way is kept, never started twice).
+  bool _dropWhenLoaded = false;
 
   /// Set by [dispose]: whatever arrives later is freed, and nobody is told.
   bool _disposed = false;
@@ -76,26 +78,33 @@ class PetSheetRepository extends ChangeNotifier {
 
   /// Loads the whole sheet, once until it is released: later calls get the
   /// same future.
-  Future<void> load() => _loading ??= _load();
+  Future<void> load() {
+    _dropWhenLoaded = false;
+    return _loading ??= _load();
+  }
 
   /// Loads [preview], once.
   Future<void> loadPreview() => _previewLoading ??= _loadPreview();
 
   /// Frees the whole sheet (the pet left the screen). The preview stays.
   void release() {
-    _generation++;
-    _loading = null;
     final sheet = _sheet;
-    if (sheet == null) return;
+    if (sheet == null) {
+      // Still loading (or failed): drop it when it arrives.
+      _dropWhenLoaded = _loading != null;
+      return;
+    }
     _sheet = null;
+    _loading = null;
     _dispose(sheet.image);
   }
 
   Future<void> _load() async {
-    final generation = _generation;
     final loaded = await _guarded(_decodeNow);
     if (loaded == null) return;
-    if (generation != _generation) {
+    if (_dropWhenLoaded || _disposed) {
+      _dropWhenLoaded = false;
+      _loading = null;
       _dispose(loaded.image);
       return;
     }
