@@ -1,6 +1,6 @@
 ---
 name: crear-mascota
-description: Crea una mascota nueva de NoisyClass como lámina «NoisyClass Pet Sheet v1», dibujada en código y exportada — recoge cómo es, prepara un boceto animado (cada estado, de día y de noche, sobre su paisaje) y espera su aprobación, escribe su dibujo en tool/pets/, exporta y valida la lámina, revisa la hoja de contacto, añade su licencia y deja todo listo para un PR. Úsala cuando se pida crear, diseñar o añadir una mascota o un animal nuevo («crea una mascota pingüino», «quiero una mascota nueva», «create a pet»). No genera mascotas con IA, no las dibuja a mano, no importa láminas ajenas ni copia mascotas de otros productos, y no registra la mascota en la app.
+description: Crea una mascota nueva de NoisyClass como lámina «NoisyClass Pet Sheet v1», dibujada en código y exportada — recoge cómo es, prepara un boceto animado (cada estado, de día y de noche, sobre su paisaje) y espera su aprobación, escribe su dibujo en tool/pets/, exporta y valida la lámina, revisa la hoja de contacto, añade su licencia y deja todo listo para un PR. Úsala cuando se pida crear, diseñar o añadir una mascota o un animal nuevo («crea una mascota pingüino», «quiero una mascota nueva», «create a pet»), y también para rehacer en lámina una mascota que hoy se dibuja en código, en modo sustituir («rehaz el Zorrito con la skill», «sustituye el conejo», «pasa el panda a lámina»). No genera mascotas con IA, no las dibuja a mano, no importa láminas ajenas ni copia mascotas de otros productos, y no registra la mascota en la app.
 argument-hint: "[animal o descripción de la mascota]"
 ---
 
@@ -11,6 +11,22 @@ todos los fotogramas y su `pet.json`), dibujada en código y exportada con
 las herramientas del repositorio. El resultado queda listo para un PR, con
 el mismo cuidado que las mascotas actuales (zorro, conejo, elefante, panda y
 gato): kawaii, accesible y sin sorpresas para quien revisa.
+
+## Dos modos
+- **Mascota nueva** (por defecto): un animal que aún no está en la app.
+- **Sustituir una mascota existente**: rehacer en lámina una mascota de
+  `lib/ui/pet/pets.dart` que hoy se dibuja en código (su entrada no usa
+  `SheetPetViewModel`). Se conserva su identidad (animal, `id`, nombres
+  ES/EN y paisaje) y se rediseña todo lo demás. Entras en este modo cuando
+  te piden rehacer, sustituir o pasar a lámina una mascota que ya existe, y
+  lo dices al empezar: «Modo sustituir: <Nombre>».
+
+Si la mascota que piden sustituir ya sale de su lámina (como el pingüino),
+no la sustituyas: explica que este modo solo cubre las mascotas dibujadas
+en código.
+
+Cada paso indica lo que cambia en modo sustituir. Lo que no se indica es
+igual en los dos.
 
 ## Antes de empezar
 
@@ -32,6 +48,9 @@ gato): kawaii, accesible y sin sorpresas para quien revisa.
 - Copiar o imitar una mascota, personaje o marca de otro producto.
 - Registrar la mascota en la app (`pubspec.yaml`, `BallThemeId`, `Pets`,
   ARB): eso lo hace la HU del tema de la mascota.
+- En modo sustituir, cambiar la entrada de `Pets` o borrar el dibujo en
+  código de `lib/`: también es de la HU de la mascota.
+- Sustituir una mascota que ya está en lámina.
 
 Si te piden algo de esta lista, explica que queda fuera de la skill y
 ofrece el camino que sí cubre: una mascota propia dibujada en código.
@@ -72,6 +91,22 @@ concretas; no inventes gracias ni el carácter de la mascota):
 
 Comprueba en `lib/ui/pet/pets.dart` que no repites animal ni nombre.
 
+**En modo sustituir**, no preguntes lo que se conserva y fíjalo así:
+- Animal: el de la mascota.
+- `id`: el nombre de su valor de `BallThemeId` (p. ej. `fox`), para que el
+  tema que cada docente tiene guardado siga funcionando.
+- Nombres ES/EN: los de su clave `theme<Id>` en `lib/l10n/app_es.arb` y
+  `app_en.arb`.
+- Paisaje: el que pinta hoy su vista (`lib/ui/<id>/widgets/*_scenery.dart`)
+  con sus `*_landscape_colors.dart`.
+
+Pregunta solo los colores, el paseo, las gracias (y cuál es la suave) y el
+texto del lector de pantalla. Da como punto de partida lo que tiene hoy (sus
+colores en `lib/ui/core/theme/`, sus gracias en `lib/domain/<id>/` y su
+etiqueta en el ARB), pero el usuario puede cambiarlo todo. La comprobación
+de duplicados no cuenta la propia mascota que se sustituye, pero sí todas
+las demás.
+
 ### 2. Boceto, y esperar la aprobación
 Escribe un HTML autocontenido en `build/pet_sketches/<id>/sketch.html`
 (SVG o `<canvas>`, CSS y JS en línea, nada externo). Lo escribes tú, a mano
@@ -92,6 +127,14 @@ o con un script de usar y tirar fuera del repo. Debe mostrar:
   app; la imagen fija del movimiento reducido (primer fotograma de `idle`);
   y las «z» y el temblor del aviso aparte, rotulados «los pone la app».
 - Respeta `prefers-reduced-motion` (todo quieto en su primer fotograma).
+- **En modo sustituir**, la mascota actual al lado, rotulada «Ahora», para
+  comparar. Sácala sin añadir nada al repositorio: un test de usar y tirar
+  en `build/pet_sketches/<id>/current_test.dart` que pinta su
+  `<Id>PreviewPainter` (de día y de noche, si los distingue) en un
+  `PictureRecorder` a 2× y guarda el PNG con `toByteData(format: png)` en
+  `build/pet_sketches/<id>/current.png`. Ejecútalo con
+  `flutter test build/pet_sketches/<id>/current_test.dart` e incrusta el PNG
+  en el HTML como `data:` en base64 (nada externo).
 
 Enséñalo donde el usuario pueda verlo: en el lienzo de bocetos del
 proyecto si la sesión puede publicar un artefacto; si no, da la ruta del
@@ -188,6 +231,12 @@ Abre `build/pet_sheets/<id>/contact-sheet.png` y míralo con esta lista:
 Si algo falla, vuelve al paso 3.
 
 ### 6. Licencia
+**En modo sustituir**, la mascota ya tiene una entrada de arte («… art,
+theme "…" (no files: drawn at run time)»). Sustitúyela en su sitio, sin
+duplicarla, por la de la plantilla de abajo, y añade al final de `Author:`
+«It replaces the earlier code-drawn art of plan NNN.». La entrada de su
+paisaje no se toca.
+
 Añade su entrada en `ASSETS_LICENSES.md`, sección «Images», entre
 comentarios `<!-- plan NNN, HU-NN -->` como las demás:
 
@@ -215,3 +264,9 @@ Termina con un resumen:
 - y que la mascota **no está registrada en la app**: eso lo hace la HU de
   su tema (declarar `assets/pets/<id>/` en `pubspec.yaml`, `BallThemeId`,
   `Pets` y los textos ARB).
+- **En modo sustituir**, en lugar de lo anterior: la app sigue mostrando la
+  mascota dibujada en código hasta que la HU de la mascota declare
+  `assets/pets/<id>/` en `pubspec.yaml`, pase su entrada de `Pets` a
+  `SheetPetViewModel` (como el pingüino) y borre su dibujo, painter,
+  preview, vista, ViewModel y gracias de `lib/` con sus tests. Su
+  `BallThemeId`, sus textos ARB y su paisaje se quedan.
