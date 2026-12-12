@@ -151,17 +151,21 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-09.
 <!-- /plan 003, HU-02 -->
 
-<!-- plan 004, HU-02 -->
-### Elephant art, theme "Little elephant" (no files: drawn at run time)
+<!-- plan 011, HU-05 -->
+### Little elephant art, pet sheet (`assets/pets/elephant/`)
 - Author: NoisyClass project (own work), drawn in code by
-  [`lib/ui/elephant/widgets/elephant_drawing.dart`](lib/ui/elephant/widgets/elephant_drawing.dart)
-  with the colours of `ElephantArtColors`, from the sketch the user approved
-  on 2026-12-09. A kawaii cartoon elephant made of simple shapes (ovals,
-  rounded rectangles, curves, lines): no image, font, icon set, animation
-  file or third-party drawing is used or traced.
+  [`tool/pets/elephant/elephant_sheet_art.dart`](tool/pets/elephant/elephant_sheet_art.dart)
+  with the colours of `ElephantSheetColors`, from the sketch the user
+  approved on 2026-12-12: a kawaii blue-grey elephant in profile with its
+  face in three-quarter view, a big pink ear, a ringed trunk, a tuft of hair,
+  four pillar legs with toenails and one pink cheek, made of ovals, rounded
+  rectangles, curves and lines; it walks in heavy swaying steps, waves its
+  trunk, flaps its ears, rears up and trumpets. No image, font, icon set or
+  third-party drawing is used or traced. It replaces the earlier code-drawn
+  art of plan 004, HU-02.
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
-- Created: 2026-12-09.
-<!-- /plan 004, HU-02 -->
+- Created: 2026-12-12.
+<!-- /plan 011 -->
 
 <!-- plan 004, HU-03 -->
 ### Savanna of the elephant (no files: drawn at run time)

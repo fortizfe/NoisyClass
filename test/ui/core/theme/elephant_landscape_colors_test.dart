@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
-import 'package:noisyclass/ui/core/theme/elephant_art_colors.dart';
 import 'package:noisyclass/ui/core/theme/elephant_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/theme/savanna_palette.dart';
 
+import '../../../../tool/pets/elephant/elephant_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
 
 /// The savanna of the elephant (plan 004, HU-03): the approved sketch's
@@ -88,8 +88,8 @@ void main() {
       ]) {
         expect(
           math.max(
-            contrast(ElephantArtColors.outline, colour),
-            contrast(ElephantArtColors.skin, colour),
+            contrast(ElephantSheetColors.outline, colour),
+            contrast(ElephantSheetColors.body, colour),
           ),
           greaterThanOrEqualTo(3),
           reason: '$colour at $t',

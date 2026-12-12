@@ -91,10 +91,11 @@ abstract final class MotionTokens {
   /// The clouds drift at this share of the fox's walking speed.
   static const double cloudDriftShare = 0.1;
 
-  // The pets drawn in code (the elephant of plan 004 and those after it).
+  // The pets drawn in code (the panda of plan 008 and those after it).
   // Procedural: everything is a function of time, no keyframes. The pet*
-  // tokens are shared; the others are each pet's own. The fox and the
-  // bunny are drawn from their sheets since plan 011 (HU-03, HU-04).
+  // tokens are shared; the others are each pet's own. The fox, the bunny
+  // and the elephant are drawn from their sheets since plan 011 (HU-03 to
+  // HU-05).
 
   /// Walking speed, in pet heights per second; slower with reduced motion.
   static const double petWalkSpeed = 0.6;
@@ -123,32 +124,6 @@ abstract final class MotionTokens {
   /// Where a tear and the "z" stay with reduced motion (0–1 of their path).
   static const double petStillTear = 0.35;
   static const double petStillSnore = 0.5;
-
-  // Plan 004, HU-02: the elephant of the "Little elephant" theme, as in
-  // the sketch the user approved on 2026-12-09.
-
-  /// Its heavy steps: one stride (both pairs of legs) takes this long; the
-  /// body sways this far (radians) and bobs this much (sketch units), the
-  /// trunk swings this far, a foot lifts this high (sketch units) and it
-  /// never leaves the floor.
-  static const Duration elephantStride = Duration(milliseconds: 1600);
-  static const double elephantSway = 0.045;
-  static const double elephantBob = 2;
-  static const double elephantTrunkSwing = 0.16;
-  static const double elephantStepHeight = 6;
-
-  /// The tricks: how long each lasts (the wave is the shared [petWave]).
-  static const Duration elephantSpray = Duration(milliseconds: 2200);
-  static const Duration elephantEarFlap = Duration(milliseconds: 1600);
-  static const Duration elephantRearUp = Duration(milliseconds: 2400);
-
-  /// Flapping: ear beats in the trick. Rearing: how far it tilts back
-  /// (radians) and how high that takes its ears (share of its height).
-  /// The trunk wave: how far the raised trunk swings (radians).
-  static const int elephantEarFlaps = 4;
-  static const double elephantRearAngle = 0.28;
-  static const double elephantRearRise = 0.18;
-  static const double elephantTrunkWave = 0.3;
 
   // Plan 008, HU-01: the panda of the "Little panda" theme, as in the
   // sketch the user approved on 2026-12-11. None of them changes any

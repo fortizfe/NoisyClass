@@ -223,6 +223,14 @@ flapping its ears, rearing up on its back legs and a trunk wave (the only
 one with reduced motion, when it also stops swaying). It shares **Pet size**
 and **Animated background** with the other pets.
 
+Since plan 011 (HU-05) the elephant is drawn from its pet sheet
+(`assets/pets/elephant/`, made with the `crear-mascota` skill), now in
+profile like the fox and the bunny: it walks in heavy swaying steps, and its
+tricks are waving its trunk (the only one with reduced motion), flapping its
+ears, rearing up on its back legs and a happy trumpet (it replaces the water
+spray, since a sheet carries no effects). A teacher who had it chosen keeps
+it.
+
 ### The savanna of the elephant (plan 004, HU-03)
 The elephant walks on its own landscape: soft golden hills with
 flat-topped acacias and bushes, and a still waterhole on the ground, under

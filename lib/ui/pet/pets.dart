@@ -4,9 +4,7 @@ import 'package:noisyclass/data/repositories/pet_sheet_repository.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/bunny/widgets/meadow_scenery.dart';
-import 'package:noisyclass/ui/elephant/view_models/elephant_view_model.dart';
-import 'package:noisyclass/ui/elephant/widgets/elephant_preview_painter.dart';
-import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
+import 'package:noisyclass/ui/elephant/widgets/savanna_scenery.dart';
 import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_preview_painter.dart';
@@ -45,13 +43,14 @@ abstract final class Pets {
       sheet: _bunnySheet,
       landscape: MeadowScenery.landscape,
     ),
-    // Plan 004, HU-02
-    PetEntry<ElephantViewModel>(
+    // Plan 004, HU-02; drawn from its pet sheet since plan 011, HU-05,
+    // still on its savanna with a waterhole.
+    _sheetPet(
       id: BallThemeId.elephant,
       label: (l10n) => l10n.themeElephant,
-      create: ElephantViewModel.new,
-      view: ElephantView.new,
-      preview: ElephantPreviewPainter.new,
+      semantics: (l10n) => l10n.elephantSemantics,
+      sheet: _elephantSheet,
+      landscape: SavannaScenery.landscape,
     ),
     // Plan 008, HU-01
     PetEntry<PandaViewModel>(
@@ -137,6 +136,9 @@ abstract final class Pets {
   );
   static final PetSheetRepository _bunnySheet = PetSheetRepository(
     folder: 'assets/pets/bunny/',
+  );
+  static final PetSheetRepository _elephantSheet = PetSheetRepository(
+    folder: 'assets/pets/elephant/',
   );
   static final PetSheetRepository _penguinSheet = PetSheetRepository(
     folder: 'assets/pets/penguin/',

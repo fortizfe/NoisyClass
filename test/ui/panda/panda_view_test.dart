@@ -5,7 +5,6 @@ import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/panda_landscape_colors.dart';
-import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/panda/view_models/panda_view_model.dart';
@@ -15,6 +14,7 @@ import 'package:noisyclass/ui/panda/widgets/panda_view.dart';
 import 'package:noisyclass/ui/pet/pets.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/sheet_pet_view.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
 import '../../fakes/fake_microphone_service.dart';
@@ -119,7 +119,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
-    expect(find.byType(ElephantView), findsOneWidget);
+    expect(find.byType(SheetPetView), findsOneWidget);
     expect(find.byType(PandaView), findsNothing);
   });
 
