@@ -19,8 +19,9 @@ typedef PetSheet = ({PetSheetManifest manifest, ui.Image image});
 /// - [loadPreview] keeps only [preview], the first cell of `idle`, for the
 ///   theme picker: cut from the sheet if it is loaded, else from a whole
 ///   sheet decoded for it and freed at once.
-/// - Whole sheets are decoded one at a time across every sheet, so the
-///   pet on screen and one being cut for a preview are the most there are.
+/// - The previews' whole sheets are decoded one at a time across every
+///   sheet, so the pet on screen and one being cut for a preview are the
+///   most there are.
 ///
 /// The image's size is checked against the manifest. If anything is wrong,
 /// [failed] is set, the error is reported (seen while debugging) and the
@@ -44,6 +45,9 @@ class PetSheetRepository extends ChangeNotifier {
   /// Bumped by [release]: a load that started before it keeps nothing.
   int _generation = 0;
 
+  /// Set by [dispose]: whatever arrives later is freed, and nobody is told.
+  bool _disposed = false;
+
   /// The whole sheets decoded right now, across every sheet, and the most
   /// there have been at once: the memory the sheets take.
   static int get liveSheets => _live;
@@ -51,8 +55,10 @@ class PetSheetRepository extends ChangeNotifier {
   static int _live = 0;
   static int _most = 0;
 
-  /// Whole sheets wait here to be decoded, one at a time.
-  static Future<void> _decoding = Future.value();
+  /// The whole sheets decoded to cut a preview wait here, one at a time.
+  /// The pet on screen never waits: a preview whose decode hangs (an asset
+  /// fetch, on the web) holds up only the other previews.
+  static Future<void> _previews = Future.value();
 
   /// Starts counting again (for tests).
   @visibleForTesting
@@ -87,7 +93,7 @@ class PetSheetRepository extends ChangeNotifier {
 
   Future<void> _load() async {
     final generation = _generation;
-    final loaded = await _guarded(_decode);
+    final loaded = await _guarded(_decodeNow);
     if (loaded == null) return;
     if (generation != _generation) {
       _dispose(loaded.image);
@@ -102,7 +108,7 @@ class PetSheetRepository extends ChangeNotifier {
       _preview = await _guarded(() => _cut(sheet));
     } else {
       _preview = await _guarded(() async {
-        final whole = await _decode();
+        final whole = await _decodeForPreview();
         try {
           return await _cut(whole);
         } finally {
@@ -110,7 +116,13 @@ class PetSheetRepository extends ChangeNotifier {
         }
       });
     }
-    if (_preview != null) notifyListeners();
+    if (_preview == null) return;
+    if (_disposed) {
+      _preview!.image.dispose();
+      _preview = null;
+      return;
+    }
+    notifyListeners();
   }
 
   /// Runs [work]; if it throws, marks the sheet failed, reports it, tells
@@ -128,15 +140,15 @@ class PetSheetRepository extends ChangeNotifier {
           context: ErrorDescription('while loading $folder'),
         ),
       );
-      notifyListeners();
+      if (!_disposed) notifyListeners();
       return null;
     }
   }
 
-  /// The whole sheet, decoded once the sheets before it are.
-  Future<PetSheet> _decode() {
+  /// The whole sheet, decoded once the previews before it are cut.
+  Future<PetSheet> _decodeForPreview() {
     final done = Completer<PetSheet>();
-    _decoding = _decoding.then((_) async {
+    _previews = _previews.then((_) async {
       try {
         done.complete(await _decodeNow());
       } on Object catch (error, stack) {
@@ -210,6 +222,7 @@ class PetSheetRepository extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     release();
     _preview?.image.dispose();
     super.dispose();

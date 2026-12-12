@@ -120,6 +120,21 @@ void main() {
     expect(PetSheetRepository.liveSheets, 0);
   });
 
+  test('disposed while its preview loads: the preview is freed and nobody '
+      'is told', () async {
+    final repository = await SamplePetSheet.repository();
+    var told = 0;
+    repository.addListener(() => told++);
+
+    final loading = repository.loadPreview();
+    repository.dispose();
+    await loading;
+
+    expect(repository.preview, isNull);
+    expect(told, 0);
+    expect(PetSheetRepository.liveSheets, 0);
+  });
+
   test('the preview stays when the sheet is released', () async {
     final repository = await fresh();
     await repository.load();

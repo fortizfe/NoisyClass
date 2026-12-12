@@ -66,7 +66,11 @@ lámina serían unos 300 MB.
 - **Dado** el selector de temas abierto, **cuando** muestra las vistas
   previas de las mascotas en lámina, **entonces** cada vista previa usa solo
   la imagen de la mascota quieta (el primer fotograma de `idle`, a su
-  tamaño de tarjeta), sin decodificar la lámina entera.
+  tamaño de tarjeta), sin guardar la lámina entera: para recortarla se
+  decodifica una lámina cada vez y se libera enseguida, así que nunca hay
+  más de dos decodificadas a la vez (la de la mascota en pantalla y la que
+  se recorta), como pide la Definition of Done. Ajustado tras la revisión
+  del PR #45.
 - **Dado** el selector cerrado, **cuando** la mascota elegida es de lámina,
   **entonces** solo su lámina queda decodificada en memoria; las demás se
   liberan (o no se llegan a cargar).
