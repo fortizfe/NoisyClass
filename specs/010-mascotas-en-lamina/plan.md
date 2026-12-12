@@ -1059,12 +1059,15 @@ ocupando la celda como el gato (nota para el arte, abajo).
   ejemplo (nota de HU-02).
 - `ASSETS_LICENSES.md`: la entrada del pingüino (la escribe la skill).
 
-### Preguntas abiertas
-1. **Memoria frente a nitidez**: decodificar a ≤ 4096 px por lado (~60–66
-   MB, la mejor nitidez en pizarra) y mantenerla la sesión, como propone
-   este plan; ¿o prefieres 2048 px (~15 MB, más suave en pantallas
-   grandes)? No cambia la estructura, solo `maxTextureSide`.
-2. **Reflejo de todas las filas a la izquierda** (no solo `walk`), como las
-   mascotas dibujadas en código. Lo decide este plan; la especificación
-   solo habla de `walk`, así que se añade a `docs/pet-sheet-v1.md`.
-   Confírmalo si esperabas otra cosa.
+### Decisiones confirmadas (usuario, 2026-12-12)
+- **El cerebro aprende sus gracias tarde** (`PetBrain.teach`), como propone
+  este plan; descartado precargar los manifiestos en `main()`.
+- **Memoria frente a nitidez**: se decodifica a ≤ 4096 px por lado
+  (~60–66 MB) y se mantiene la sesión.
+- **Reflejo**: a la izquierda se reflejan todas las filas (salvo
+  `walk-left`), como las mascotas dibujadas en código; se añade a
+  `docs/pet-sheet-v1.md`.
+- **Boceto del pingüino** aprobado el 2026-12-12 con el lomo pizarra muy
+  claro `#BCCBE6` (opción B: el lomo cumple ≥ 3:1 por sí solo); gracias
+  `trick-belly-slide`, `trick-flap`, `trick-wave` (suave) y
+  `trick-hop-spin`.

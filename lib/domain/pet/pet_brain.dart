@@ -9,13 +9,22 @@ import 'package:noisyclass/domain/pet/pet_activity.dart';
 /// (never the same twice in a row), or when tapped; with reduced motion
 /// only its [_gentleTrick]. How long each trick lasts is the caller's
 /// (`trickSeconds`): it is animation timing.
+///
+/// A pet whose tricks come later (a pet sheet that is still loading, plan
+/// 010) starts with none and is taught them with [teach]: until then it
+/// walks, gets sad and sleeps, but does no trick.
 class PetBrain<T extends Object> {
   new({
     required this._random,
     required this._tricks,
     required this._gentleTrick,
     required this._trickSeconds,
-  }) : assert(_tricks.length > 1, 'never twice in a row needs two tricks') {
+  }) : assert(
+         _tricks.isEmpty
+             ? _gentleTrick == null
+             : _tricks.length > 1 && _tricks.contains(_gentleTrick),
+         'never twice in a row needs two tricks, the gentle one among them',
+       ) {
     _scheduleTrick();
   }
 
@@ -24,8 +33,8 @@ class PetBrain<T extends Object> {
   static const double maxTrickGapSeconds = 40;
 
   final math.Random _random;
-  final List<T> _tricks;
-  final T _gentleTrick;
+  List<T> _tricks;
+  T? _gentleTrick;
   final double Function(T trick) _trickSeconds;
 
   PetActivity _activity = PetActivity.walking;
@@ -50,6 +59,17 @@ class PetBrain<T extends Object> {
 
   /// 1 facing right, −1 facing left.
   int get facing => _facing;
+
+  /// Its tricks, from now on (for a pet that started without them).
+  void teach(List<T> tricks, T gentleTrick) {
+    assert(
+      tricks.length > 1 && tricks.contains(gentleTrick),
+      'never twice in a row needs two tricks, the gentle one among them',
+    );
+    _tricks = tricks;
+    _gentleTrick = gentleTrick;
+    _lastTrick = null;
+  }
 
   /// [dt] seconds went by. [speed] is how much of the track it walks per
   /// second. With [reducedMotion] the only trick is the gentle one.
@@ -78,13 +98,18 @@ class PetBrain<T extends Object> {
     }
     _walk(dt, speed);
     _untilTrick -= dt;
-    if (_untilTrick <= 1e-9) _startTrick(reducedMotion: reducedMotion);
+    if (_untilTrick > 1e-9) return;
+    if (_tricks.isEmpty) {
+      _scheduleTrick();
+    } else {
+      _startTrick(reducedMotion: reducedMotion);
+    }
   }
 
   /// A tap on the pet: a trick at once, if it is walking. Returns whether
   /// it started one.
   bool tap({required bool reducedMotion}) {
-    if (_activity != PetActivity.walking) return false;
+    if (_activity != PetActivity.walking || _tricks.isEmpty) return false;
     _startTrick(reducedMotion: reducedMotion);
     return true;
   }
@@ -103,7 +128,7 @@ class PetBrain<T extends Object> {
   void _startTrick({required bool reducedMotion}) {
     final T trick;
     if (reducedMotion) {
-      trick = _gentleTrick;
+      trick = _gentleTrick!;
     } else {
       final choices = [
         for (final t in _tricks)
