@@ -280,6 +280,34 @@ The shared tests then cover it: in the picker, chosen and saved, sad, asleep,
 tricks, inside the area, accessible. `NOISYCLASS_PET=<id>` runs the pet
 screenshots and the performance test with it.
 
+### Pet sheets (plan 010, HU-01)
+A pet can also be described as data: a **pet sheet**, one image with every
+frame of every state and a `pet.json` manifest. The format, **NoisyClass Pet
+Sheet v1**, is specified in [`docs/pet-sheet-v1.md`](docs/pet-sheet-v1.md)
+(inspired by Codex pets, with the app's own states: walk, idle, sad, asleep
+and 2–4 tricks). Its rules live in `lib/domain/pet_sheet/`
+(`PetSheetManifest.parse`, `PetSheetValidator`); the app does not play
+sheets yet (plan 010, HU-03).
+
+The tools need Flutter's engine, so they run under `flutter test`:
+
+- **Export** a pet drawn in code (a `PetSheetArt`, `tool/pet_sheet/`) with
+  `PetSheetExporter.exportTo(art, folder)`: it writes `pet.json`,
+  `sheet.png` and `contact-sheet.png` and returns what is wrong. The
+  Kitten is the reference sheet, made in the tests and never shipped:
+
+  ```bash
+  flutter test test/ui/kitten/kitten_sheet_test.dart \
+    --dart-define=PET_SHEET_OUT=build/pet_sheets/kitten
+  ```
+- **Validate** any sheet folder (PNG, or lossless WebP made with
+  `cwebp -lossless -exact`):
+
+  ```bash
+  flutter test tool/pet_sheet/validate_pet_sheet_test.dart \
+    --dart-define=PET_SHEET=build/pet_sheets/kitten/pet.json
+  ```
+
 ### Appearance (plan 002, HU-05)
 The **Appearance** section of the settings chooses **System** (the default:
 the app follows the light or dark mode of the device), **Light** or
@@ -391,6 +419,8 @@ lib/
   l10n/            app_en.arb / app_es.arb (generated Dart is not versioned)
 test/              mirrors lib/ (fakes in test/fakes, helpers in test/helpers)
 integration_test/  end-to-end flows with a fake microphone
+tool/              app icon generator and pet sheet tools (tool/pet_sheet)
+docs/              NoisyClass Pet Sheet v1 format
 ```
 
 Licences of bundled fonts, sounds and art: [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md).
