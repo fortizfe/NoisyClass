@@ -11,13 +11,13 @@ import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
 import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
-import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_preview_painter.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_view.dart';
 import 'package:noisyclass/ui/panda/view_models/panda_view_model.dart';
 import 'package:noisyclass/ui/panda/widgets/panda_preview_painter.dart';
 import 'package:noisyclass/ui/panda/widgets/panda_view.dart';
+import 'package:noisyclass/ui/penguin/widgets/ice_floe_scenery.dart';
 import 'package:noisyclass/ui/pet/pet_entry.dart';
 import 'package:noisyclass/ui/pet/view_models/sheet_pet_view_model.dart';
 import 'package:noisyclass/ui/pet/widgets/sheet_pet_preview_painter.dart';
@@ -69,8 +69,8 @@ abstract final class Pets {
       view: KittenView.new,
       preview: KittenPreviewPainter.new,
     ),
-    // Plan 010, HU-03: drawn from its pet sheet, on the fox's mountains
-    // until it has its own landscape (HU-04).
+    // Plan 010, HU-03: drawn from its pet sheet; on its polar ice floe
+    // (HU-04).
     PetEntry<SheetPetViewModel>(
       id: BallThemeId.penguin,
       label: (l10n) => l10n.themePenguin,
@@ -89,7 +89,7 @@ abstract final class Pets {
           ),
       view: ({required viewModel, key}) => SheetPetView(
         viewModel: viewModel,
-        landscape: MountainScenery.landscape,
+        landscape: IceFloeScenery.landscape,
         label: (l10n) => l10n.penguinSemantics,
         key: key,
       ),
@@ -98,7 +98,7 @@ abstract final class Pets {
         unawaited(_penguinSheet.load());
         return SheetPetPreviewPainter(
           sheet: _penguinSheet,
-          landscape: MountainScenery.landscape,
+          landscape: IceFloeScenery.landscape,
           night: night,
         );
       },
