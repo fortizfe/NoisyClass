@@ -111,7 +111,9 @@ must be fully transparent.
   touch it.
 - Nothing within the **safety margin** of a cell's edge.
 - No effects apart from the body (attached tears are fine; no dust, speed
-  lines, sparkles), no shadows, no text, no background.
+  lines, sparkles), no shadows, no text, no background. An object the pet
+  takes out and uses in a trick (the kitten's ball of yarn, a flower) is
+  part of the figure: inside the cell, in the same style.
 - No more than 3 flashes per second in any row (WCAG 2.3.1): no frame
   alternates large light and dark areas faster than that.
 - Own art only; its source and licence in `ASSETS_LICENSES.md` when it ships.

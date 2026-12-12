@@ -53,14 +53,17 @@ ofrece el camino que sí cubre: una mascota propia dibujada en código.
 
 ### 1. Recoger cómo es
 Necesitas, y preguntas solo lo que falte (una ronda, con opciones
-concretas; no inventes colores ni gracias):
-- Animal y colores (cuerpo, contorno, detalles).
+concretas; no inventes gracias ni el carácter de la mascota):
+- Animal y colores (cuerpo, contorno, detalles). Si los describen con
+  palabras, propón tú los hex; si para llegar al contraste de la silueta
+  hay que aclarar u oscurecer alguno, dilo en el boceto con el porqué.
 - Cómo pasea (p. ej. a saltitos, balanceándose).
 - De 2 a 4 gracias, y cuál es la **suave**: tranquila, sin saltos ni
   giros, porque es la única con movimiento reducido.
 - Nombre en ES y EN (para el selector) y texto del lector de pantalla en
   ES y EN, con la idea de las demás: «Un … pasea por el paisaje. El nivel
-  de ruido se lee en el medidor.»
+  de ruido se lee en el medidor.» Si no lo dan, propónlo así y que lo
+  confirmen.
 - `id` en inglés (el patrón está en la especificación), que no choque con
   ningún valor de `BallThemeId`.
 - El paisaje en el que andará: uno de `lib/ui/core/theme/*_landscape_colors.dart`
@@ -81,8 +84,9 @@ o con un script de usar y tirar fuera del repo. Debe mostrar:
   `rows` del manifiesto.
 - Cada fila sobre el paisaje en el que andará (simplificado, con sus
   colores reales), de día y de noche; las filas de dormir también sobre la
-  noche al dormir. La mascota apoyada en la línea de suelo, al tamaño al
-  que se verá.
+  noche al dormir. La mascota apoyada en la línea de suelo y al tamaño de
+  las otras mascotas en el área (la celda se escala a la altura de la
+  mascota, «Tamaño de la mascota»).
 - El paseo cruzando de izquierda a derecha y vuelta, reflejado como hará la
   app; la imagen fija del movimiento reducido (primer fotograma de `idle`);
   y las «z» y el temblor del aviso aparte, rotulados «los pone la app».
@@ -112,9 +116,15 @@ posturas y tiempos. Ficheros de una mascota (nada en `lib/`):
 - **Posturas deterministas**: `paint` depende solo de `(state, frame)`, sin
   `Random`, relojes ni estado. Cada postura sale de `t = frame / frames`.
   En las filas en bucle, `t` recorre un periodo completo sin repetir el
-  primer fotograma, para que el bucle cierre sin salto. En las filas que se
-  reproducen una vez, el primer y el último fotograma son la postura de pie
-  de `idle`.
+  primer fotograma, para que el bucle cierre sin salto. Las filas que se
+  reproducen una vez empiezan en la postura de pie de `idle`; las gracias
+  también acaban en ella, `sad-enter` acaba en el primer fotograma de `sad`
+  y `sleep-enter` en el primero de `sleep`, para que el motor no salte al
+  encadenarlas. El primer y el último fotograma, siempre en el suelo.
+- Un objeto que la mascota saca y usa en una gracia (como el ovillo del
+  gato o una flor) cuenta como parte de la figura: dentro de la celda, con
+  el mismo trazo y sin salirse del margen. No son objetos los efectos
+  sueltos (polvo, chispas, líneas de velocidad), que no van.
 - Celda y línea de suelo por defecto de la especificación, salvo que la
   mascota necesite otra cosa.
 - Ejemplo de `PetSheetArt`: el de `test/tool/pet_sheet/pet_sheet_exporter_test.dart`
@@ -158,6 +168,8 @@ Abre `build/pet_sheets/<id>/contact-sheet.png` y míralo con esta lista:
 - La misma mascota y la misma escala en todas las filas.
 - Los pies sobre la línea roja (solo despegan en medio de las filas que se
   reproducen una vez, si la postura lo pide).
+- Las gracias empiezan y acaban de pie; `sad-enter` acaba como empieza
+  `sad`, y `sleep-enter` como empieza `sleep`.
 - `walk` se lee hacia la derecha y su bucle no salta al volver al primer
   fotograma.
 - Las gracias se distinguen entre sí.
