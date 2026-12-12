@@ -59,12 +59,14 @@ void main() {
       'elephant',
       'panda',
       'kitten',
+      'penguin',
     ]);
     expect(AppLanguage.values.map((v) => v.name), ['system', 'es', 'en']);
   });
 
   test('the pets are the fox, the bunny (plan 003), the elephant (plan '
-      '004), the panda (plan 008) and the kitten (plan 009)', () {
+      '004), the panda (plan 008), the kitten (plan 009) and the little '
+      'penguin (plan 010)', () {
     expect(
       [
         for (final id in BallThemeId.values)
@@ -76,6 +78,7 @@ void main() {
         BallThemeId.elephant,
         BallThemeId.panda,
         BallThemeId.kitten,
+        BallThemeId.penguin,
       ],
     );
   });

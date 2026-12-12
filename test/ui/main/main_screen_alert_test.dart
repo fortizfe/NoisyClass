@@ -17,6 +17,7 @@ import 'package:noisyclass/ui/panda/view_models/panda_view_model.dart';
 import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/pet/pets.dart';
 import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
+import 'package:noisyclass/ui/pet/view_models/sheet_pet_view_model.dart';
 import 'package:noisyclass/ui/pet/widgets/pet_view.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -99,6 +100,8 @@ void main() {
     ElephantViewModel(:final pose) => pose.shake,
     PandaViewModel(:final pose) => pose.shake,
     KittenViewModel(:final pose) => pose.shake,
+    // Plan 010: nothing drawn until its sheet loads, and nothing shakes.
+    SheetPetViewModel(:final pose) => pose?.shake ?? 0,
     _ => throw StateError('Unknown pet: $model'),
   };
 
