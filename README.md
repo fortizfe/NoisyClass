@@ -223,6 +223,14 @@ flapping its ears, rearing up on its back legs and a trunk wave (the only
 one with reduced motion, when it also stops swaying). It shares **Pet size**
 and **Animated background** with the other pets.
 
+Since plan 011 (HU-05) the elephant is drawn from its pet sheet
+(`assets/pets/elephant/`, made with the `crear-mascota` skill), now in
+profile like the fox and the bunny: it walks in heavy swaying steps, and its
+tricks are waving its trunk (the only one with reduced motion), flapping its
+ears, rearing up on its back legs and a happy trumpet (it replaces the water
+spray, since a sheet carries no effects). A teacher who had it chosen keeps
+it.
+
 ### The savanna of the elephant (plan 004, HU-03)
 The elephant walks on its own landscape: soft golden hills with
 flat-topped acacias and bushes, and a still waterhole on the ground, under
@@ -312,7 +320,7 @@ read it. A new pet needs:
    `PetViewModel`), its drawing, painter, preview and view
    (`lib/ui/<pet>/`), its colours (`lib/ui/core/theme/`) and its two texts
    (theme name and screen-reader label) in the ARB files. A pet whose steps
-   keep their own time (the elephant, the panda, the kitten) uses `PetStride`
+   keep their own time (the panda, the kitten) uses `PetStride`
    (`lib/domain/pet/pet_stride.dart`) instead of a clock of its own.
 2. A `BallThemeId` value with `isPet: true`, after the last pet (values are
    saved by name: never rename one).

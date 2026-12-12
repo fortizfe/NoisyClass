@@ -59,3 +59,46 @@ NOISY-55: Por hacer → En curso (al empezar) → En revisión (al abrir el PR) 
 Listo (*Close HU* tras el merge), visible en su historial de Jira. Los
 proyectos sin `Jira workflow` no cambian: todas las reglas nuevas empiezan
 con esa condición.
+
+## HU-03 a HU-07 — Cada mascota, desde su lámina (NOISY-57 a NOISY-61)
+
+### Resumen
+- Cada mascota se rehace con `crear-mascota` en modo sustituir (HU-02): un
+  boceto aprobado por el usuario y, a partir de él, su dibujo en
+  `tool/pets/<id>/` (`<Id>SheetArt`, su pose, sus colores, ojos y boca), su
+  lámina en `assets/pets/<id>/` y su test en `test/tool/pets/<id>/`.
+- En la app, su entrada de `lib/ui/pet/pets.dart` pasa a `_sheetPet(...)`
+  (`SheetPetViewModel`, `SheetPetView`, `SheetPetPreviewPainter`) con un
+  `PetSheetRepository` estático y su mismo paisaje. Se conservan el
+  `BallThemeId`, los nombres y el lugar en «Mascotas». Se borran su vista,
+  ViewModel, pose, painters, dibujo, gracias, colores y motion tokens de
+  `lib/`, con sus tests.
+- La lámina versionada se compara por píxeles (`test/helpers/sheet_drift.dart`)
+  y no byte a byte, porque el suavizado de bordes cambia entre macOS y Linux
+  (CI del #44).
+- `test/ui/pet/<id>_entry_test.dart` comprueba que los textos de la app
+  (`theme<Id>`, `<id>Semantics`) son los del manifiesto, el orden de la
+  mascota y que su lámina carga dentro de 4096 px.
+
+### Memoria de las láminas (HU-04)
+Una lámina de 3744 × 3380 ocupa 48 MiB decodificada.
+- `PetSheetRepository.load()` guarda la lámina entera solo mientras la
+  mascota está en pantalla. `PetViewModel.onShown`/`onHidden` llaman a
+  `load`/`release` cuando se monta su primera vista o se va la última. Si se
+  libera mientras carga, solo se marca para tirarla al llegar, y si se pide
+  otra vez antes, se reaprovecha la decodificación en curso.
+- `loadPreview()` guarda solo la primera celda de `idle` para el selector
+  (0,4 MiB). Se recorta de la lámina si ya está cargada; si no, se decodifica
+  la lámina entera en una cola estática, de una en una, y se libera antes de
+  dar paso a la siguiente.
+- Máximo: dos láminas a la vez, la de la mascota en pantalla y la que se
+  recorta. `liveSheets`/`mostLiveSheets` lo cuentan, y
+  `integration_test/pet_sheet_memory_test.dart` lo comprueba (CI de Linux
+  del #45: la cola daba paso al decodificar, no al liberar).
+
+### Pruebas
+Por mascota: su test de lámina (forma, validador, determinismo, lámina al día
+y contraste ≥ 3:1 sobre su paisaje), su `entry_test`, su test de
+integración (`integration_test/<id>_theme_test.dart`), capturas y medida de
+rendimiento en perfil. El contraste de la silueta solo lo comprueba el test
+de la lámina (review del #46).

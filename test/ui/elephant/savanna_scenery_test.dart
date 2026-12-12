@@ -1,15 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/pet_sky.dart';
 import 'package:noisyclass/ui/core/theme/elephant_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/savanna_palette.dart';
-import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
 import 'package:noisyclass/ui/elephant/widgets/savanna_scenery.dart';
+import 'package:noisyclass/ui/pet/pets.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/sheet_pet_preview_painter.dart';
 
 import '../../helpers/landscape_pixels.dart';
 
@@ -29,7 +31,12 @@ void main() {
       );
 
   test('it is the landscape of the elephant (and of its card)', () {
-    expect(ElephantView.landscape, same(SavannaScenery.landscape));
+    final preview = Pets.of(BallThemeId.elephant).preview();
+
+    expect(
+      (preview as SheetPetPreviewPainter).landscape,
+      same(SavannaScenery.landscape),
+    );
   });
 
   for (final palette in [

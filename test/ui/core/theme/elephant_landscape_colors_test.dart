@@ -1,9 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
-import 'package:noisyclass/ui/core/theme/elephant_art_colors.dart';
 import 'package:noisyclass/ui/core/theme/elephant_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
@@ -69,32 +66,6 @@ void main() {
     double lum(Color c) => c.computeLuminance();
     for (final color in ground(night)..remove(night.orb)) {
       expect(lum(color), lessThan(lum(night.orb)), reason: '$color');
-    }
-  });
-
-  test("the elephant's silhouette reads 3:1 on every colour of the "
-      'savanna, by day, in the sleep night of the light theme and by night '
-      '(the outline or the skin)', () {
-    for (final t in [0.0, FoxLandscapeColors.sleepNight, 1.0]) {
-      final palette = LandscapePalette.lerp(day, night, t);
-      for (final colour in [
-        palette.skyTop,
-        palette.skyBottom,
-        palette.cloud,
-        palette.far,
-        palette.mid,
-        palette.meadow,
-        ..._details(palette),
-      ]) {
-        expect(
-          math.max(
-            contrast(ElephantArtColors.outline, colour),
-            contrast(ElephantArtColors.skin, colour),
-          ),
-          greaterThanOrEqualTo(3),
-          reason: '$colour at $t',
-        );
-      }
     }
   });
 

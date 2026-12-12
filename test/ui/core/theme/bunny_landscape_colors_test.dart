@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
@@ -9,7 +7,6 @@ import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/meadow_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 
-import '../../../../tool/pets/bunny/bunny_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
 
 /// The carrot meadow of the bunny (plan 003, HU-02): the approved sketch's
@@ -81,32 +78,6 @@ void main() {
     double lum(Color c) => c.computeLuminance();
     for (final color in ground(night)..remove(night.orb)) {
       expect(lum(color), lessThan(lum(night.orb)), reason: '$color');
-    }
-  });
-
-  test("the bunny's silhouette reads 3:1 on every colour of the meadow, "
-      'by day, in the sleep night of the light theme and by night (the '
-      'outline or the fur)', () {
-    for (final t in [0.0, FoxLandscapeColors.sleepNight, 1.0]) {
-      final palette = LandscapePalette.lerp(day, night, t);
-      for (final colour in [
-        palette.skyTop,
-        palette.skyBottom,
-        palette.cloud,
-        palette.far,
-        palette.mid,
-        palette.meadow,
-        ..._details(palette),
-      ]) {
-        expect(
-          math.max(
-            contrast(BunnySheetColors.outline, colour),
-            contrast(BunnySheetColors.body, colour),
-          ),
-          greaterThanOrEqualTo(3),
-          reason: '$colour at $t',
-        );
-      }
     }
   });
 
