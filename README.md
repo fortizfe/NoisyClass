@@ -269,9 +269,21 @@ flippers out. Its tricks are sliding on its belly, flapping, waving (the
 only one with reduced motion) and a little hop with a turn. Like the other
 pets, it gets sad with an alert until a second of quiet, falls asleep
 sitting with the microphone off, and does a trick when tapped. It walks on
-the fox's mountains for now, and shares **Pet size** and **Animated
+its polar ice floe (HU-04), and shares **Pet size** and **Animated
 background** with the other pets. While its sheet loads (once per session)
 the landscape shows without it.
+
+### The polar ice floe of the penguin (plan 010, HU-04)
+The penguin walks on a pale ice floe that crosses the bottom of the scene,
+with its far edge and a few cracks. Behind it is a still sea with a few
+glints and faceted icebergs, and two ranges of snowy peaks: pale small ones
+far away, bigger and darker ones nearer. Above it is the sky every pet
+shares (sun or moon with a face, clouds, stars at night, night while it
+sleeps, **Animated background**). It is day in the light theme and night in
+the dark one. Nothing on the ice or the sea moves; its own colours are an
+`IceFloePalette` (`LandscapeDetails`). The penguin's dark outline and light
+body together read 3:1 on every colour of it, all through the fade between
+day and night.
 
 ### Adding a pet (plan 004, HU-02)
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main

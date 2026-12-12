@@ -10,11 +10,14 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
+import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/pet/pet_models.dart';
+import 'package:noisyclass/ui/pet/view_models/sheet_pet_view_model.dart';
 import 'package:noisyclass/ui/pet/widgets/pet_view.dart';
+import 'package:noisyclass/ui/pet/widgets/sheet_pet_painter.dart';
 import 'package:provider/provider.dart';
 
 import '../test/fakes/fake_alert_sound_player.dart';
@@ -32,7 +35,7 @@ import '../test/fakes/pcm.dart';
 ///   --dart-define=NOISYCLASS_PET=bunny
 /// ```
 /// `NOISYCLASS_PET` is the `BallThemeId` of any pet: `fox` (the default),
-/// `bunny`, … The PNGs go to the
+/// `bunny`, … `penguin` (drawn from its sheet, plan 010). The PNGs go to the
 /// app's temporary directory (inside its sandbox container on macOS); the
 /// test prints where.
 const bool _enabled = bool.fromEnvironment('NOISYCLASS_SCREENSHOTS');
@@ -106,6 +109,16 @@ void main() {
           screen,
           listen: false,
         ).of(BallThemeId.values.byName(_pet));
+        // A pet drawn from a sheet (plan 010): wait until its sheet is
+        // decoded (off the UI thread), so it is in the pictures.
+        if (pet is SheetPetViewModel) {
+          for (var i = 0; i < 50 && pet.pose == null; i++) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 100)),
+            );
+            await tester.pump();
+          }
+        }
         await capture(tester, key, '${layout}_${brightness.name}_walking');
 
         // Taps: each of the four tricks, caught about a third of the way.
@@ -113,15 +126,23 @@ void main() {
           find.byWidgetPredicate(
             (w) =>
                 w is CustomPaint &&
-                w.painter ==
-                    tester.widget<PetView>(find.byType(PetView)).painter,
+                (w.painter is SheetPetPainter ||
+                    find.byType(PetView).evaluate().isNotEmpty &&
+                        w.painter ==
+                            tester
+                                .widget<PetView>(find.byType(PetView))
+                                .painter),
           ),
         );
         final seen = <String>{};
         for (var i = 0; i < 20 && seen.length < 4; i++) {
           await tester.tapAt(area + pet.petRect.center);
           await frames(30);
-          final trick = (pet.trick as Enum?)?.name;
+          final trick = switch (pet.trick) {
+            final PetSheetRow row => row.state,
+            final Enum value => value.name,
+            _ => null,
+          };
           if (trick != null && seen.add(trick)) {
             await capture(tester, key, '${layout}_${brightness.name}_$trick');
           }
