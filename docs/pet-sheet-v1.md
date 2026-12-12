@@ -105,8 +105,10 @@ must be fully transparent.
   `walk-left`).
 - Its feet stand on the ground line: the lowest row of the figure is at most
   the **ground tolerance** above it, and nothing of the figure goes below
-  it. Frames in the middle of a trick may leave the ground (a jump); the
-  first and last frame of a trick touch it.
+  it. Rows played `once` (tricks, `sad-enter`, `sad-exit`, `sleep-enter`)
+  start and end standing: their first and last frame touch the ground, the
+  frames in between may leave it (a hop, curling up). Looping rows always
+  touch it.
 - Nothing within the **safety margin** of a cell's edge.
 - No effects apart from the body (attached tears are fine; no dust, speed
   lines, sparkles), no shadows, no text, no background.
@@ -121,7 +123,8 @@ must be fully transparent.
 - **Ground tolerance**: `max(2, ceil(cell.height × 1 %))` px — 5 px at 416.
   For each frame let `bottom` be the lowest pixel row of the figure (0 at
   the top of the cell). Below ground: `bottom ≥ groundLine`. Off the ground
-  (rows that must touch it): `bottom < groundLine − tolerance`.
+  (looping rows, and the first and last frame of `once` rows):
+  `bottom < groundLine − tolerance`.
 - **Safety margin**: `max(2, ceil(min(cell.width, cell.height) × 2 %))` px —
   8 px at 384 × 416. No pixel with alpha > 0 in that band of any cell.
 

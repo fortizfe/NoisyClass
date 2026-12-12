@@ -45,9 +45,11 @@ especificación):
   pide; añadirlo como opcional si una mascota lo necesita).
 - **Estados desconocidos** son error (casi siempre una errata); **campos
   desconocidos** se ignoran.
-- **Suelo en las gracias**: el primer y el último fotograma tocan el suelo
-  (la gracia empieza y acaba de pie); los de en medio pueden despegar (el
-  «saltito con giro» del pingüino) pero nunca bajar de la línea.
+- **Suelo en las filas `once`** (gracias, `sad-enter`, `sad-exit`,
+  `sleep-enter`): el primer y el último fotograma tocan el suelo (empiezan
+  y acaban de pie); los de en medio pueden despegar (el «saltito con giro»
+  del pingüino, el gato al acurrucarse) pero nunca bajar de la línea. Las
+  filas en bucle, siempre apoyadas.
 - **`image`**: solo nombre de fichero (`.png`/`.webp`), sin `/`, `\` ni
   `..`: el manifiesto no es de fiar.
 - **Límites** para no confiar en el manifiesto: celda 64–512 por lado,
@@ -286,6 +288,9 @@ fotograma.
 1. `docs/pet-sheet-v1.md` en inglés, como el README y las claves del
    manifiesto.
 2. Suelo en las gracias: primer y último fotograma en el suelo; los de en
-   medio pueden despegar, nunca bajar de la línea. Las demás filas, siempre
-   apoyadas.
+   medio pueden despegar, nunca bajar de la línea.
+4. Al implementar, el Gatito real se despega ~8 px a mitad de acurrucarse
+   (`sleep-enter`, fotogramas 1 y 2; tolerancia 5 px): la misma regla de
+   las gracias se aplica a todas las filas `once` (entradas y salidas). Las
+   filas en bucle, siempre apoyadas.
 3. Máximo de 12 fotogramas por fila; HU-03 decodifica la lámina a escala.

@@ -2,8 +2,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_issue.dart';
+import 'package:noisyclass/domain/pet_sheet/pet_sheet_mode.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_pixels.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_problem.dart';
+import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_validator.dart';
 
 import 'pet_sheet_samples.dart';
@@ -11,6 +13,7 @@ import 'pet_sheet_samples.dart';
 // Rows of the sample sheet (PetSheetSamples.defaultRows).
 const walk = 0;
 const idle = 1;
+const sadEnter = 2;
 const sad = 3;
 const hop = 6;
 const wave = 7;
@@ -126,6 +129,43 @@ void main() {
       (PetSheetProblem.offGround, 0),
       (PetSheetProblem.offGround, 2),
     ]);
+  });
+
+  test('an entry row may leave the ground between its first and last '
+      'frame, as a trick', () {
+    final sheet = validSheet();
+    final entry =
+        SampleSheet.valid(
+            PetSheetSamples.manifest(
+              rows: [
+                for (final row in PetSheetSamples.defaultRows)
+                  if (row.state == 'sad-enter')
+                    const PetSheetRow(
+                      state: 'sad-enter',
+                      durations: [120, 120, 120],
+                      mode: PetSheetMode.once,
+                    )
+                  else
+                    row,
+              ],
+            ),
+          )
+          ..clear(sadEnter, 1)
+          ..figure(sadEnter, 1, bottom: 40);
+    expect(check(entry), isEmpty);
+
+    sheet
+      ..clear(sadEnter, 0)
+      ..figure(sadEnter, 0, bottom: 40);
+    expect(check(sheet).single.problem, PetSheetProblem.offGround);
+  });
+
+  test('a looping row never leaves the ground', () {
+    final sheet = validSheet()
+      ..clear(walk, 1)
+      ..figure(walk, 1, bottom: 40);
+
+    expect(check(sheet).single.problem, PetSheetProblem.offGround);
   });
 
   test('a one-frame trick stands on the ground', () {

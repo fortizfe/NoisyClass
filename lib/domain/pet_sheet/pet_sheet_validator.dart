@@ -1,6 +1,7 @@
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_format.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_issue.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
+import 'package:noisyclass/domain/pet_sheet/pet_sheet_mode.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_pixels.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_problem.dart';
 
@@ -120,9 +121,11 @@ abstract final class PetSheetValidator {
     }
     final tolerance = PetSheetFormat.groundTolerance(cellHeight);
     final last = sheetRow.frames - 1;
-    final mayJump =
-        PetSheetFormat.isTrick(sheetRow.state) && column > 0 && column < last;
-    if (!mayJump && bottom < ground - tolerance) {
+    // Rows played once (tricks, entries and exits) start and end standing;
+    // in between they may leave the ground (a hop, curling up).
+    final mayLeave =
+        sheetRow.mode == PetSheetMode.once && column > 0 && column < last;
+    if (!mayLeave && bottom < ground - tolerance) {
       report(
         PetSheetProblem.offGround,
         'off the ground (bottom $bottom < ${ground - tolerance}: the feet '
