@@ -72,6 +72,9 @@ void main() {
       expectColor(pixel(image, 400, 381), d.iceEdge, 'floe, far edge');
       expectColor(pixel(image, 400, 400), palette.meadow, 'ice floe');
       expectColor(pixel(image, 300, 440), palette.meadow, 'ice, bottom');
+      expectColor(pixel(image, 10, 446), palette.meadow, 'ice, left side');
+      expectColor(pixel(image, 790, 446), palette.meadow, 'ice, right side');
+      expectColor(pixel(image, 460, 426), d.iceEdge, 'a crack');
     });
 
     test('$name, tall (portrait areas): its own scene', () async {
@@ -85,6 +88,13 @@ void main() {
       expectColor(pixel(image, 160, 495), d.sea, 'sea');
       expectColor(pixel(image, 230, 522), palette.snow, 'iceberg, lit');
       expectColor(pixel(image, 180, 600), palette.meadow, 'ice floe');
+      expectColor(pixel(image, 10, 636), palette.meadow, 'ice, left side');
+      expectColor(pixel(image, 350, 636), palette.meadow, 'ice, right side');
+      expectColor(pixel(image, 180, 581), d.iceEdge, 'floe, far edge');
+      expectColor(pixel(image, 220, 385), palette.far, 'far mountains');
+      expectColor(pixel(image, 90, 420), palette.snow, 'near peak, snow');
+      expectColor(pixel(image, 158, 512), d.glint, 'a glint');
+      expectColor(pixel(image, 280, 520), d.icebergShade, 'iceberg, shade');
     });
   }
 

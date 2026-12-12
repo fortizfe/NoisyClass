@@ -118,6 +118,7 @@ void main() {
             );
             await tester.pump();
           }
+          expect(pet.pose, isNotNull, reason: 'its sheet never loaded');
         }
         await capture(tester, key, '${layout}_${brightness.name}_walking');
 

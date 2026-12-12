@@ -90,12 +90,14 @@ class IceFloeScenery extends LandscapeScenery {
       ..drawPath(lit, Paint()..color = palette.snow)
       ..drawPath(shade, Paint()..color = details.icebergShade);
 
+    final edgeOnce = _floe(scene.floe, width, bottom);
+    final iceOnce = _floe(scene.floe + _edge, width, bottom);
     final edge = Path();
     final ice = Path();
     final cracks = Path();
     for (final start in starts) {
-      edge.addPath(_floe(scene.floe, width, bottom), Offset(start, 0));
-      ice.addPath(_floe(scene.floe + _edge, width, bottom), Offset(start, 0));
+      edge.addPath(edgeOnce, Offset(start, 0));
+      ice.addPath(iceOnce, Offset(start, 0));
       for (final (x, y, length) in scene.cracks) {
         cracks
           ..moveTo(start + x, y)
