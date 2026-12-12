@@ -131,11 +131,12 @@ abstract final class Pets {
   // and never disposed (the image lives for the session). A sheet of the
   // default 12 × 10 cells of 312 × 338 is 3744 × 3380 RGBA: about 50 MB
   // decoded. Ceiling: two sheets decoded at once (about 100 MB: the chosen
-  // pet and one more from the picker); past that, plan 011 must pay it
-  // before HU-07. Upgrade path: the picker's previews decode only the idle
-  // cell (a small image of their own), and a sheet that is not the chosen
-  // theme's is released when the picker closes; then `AppDependencies`
-  // builds one PetSheetRepository per sheet pet and provides them.
+  // pet and one more from the picker); plan 011, HU-04 pays it before a
+  // third sheet arrives. Upgrade path: the picker's previews decode only
+  // the idle cell (a small image of their own), and a sheet that is not
+  // the chosen theme's is released when the picker closes; then
+  // `AppDependencies` builds one PetSheetRepository per sheet pet and
+  // provides them.
   static final PetSheetRepository _foxSheet = PetSheetRepository(
     folder: 'assets/pets/fox/',
   );

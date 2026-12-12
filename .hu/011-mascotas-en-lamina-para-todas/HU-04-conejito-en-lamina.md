@@ -58,6 +58,25 @@ menos.
   la entrada del Conejito describe el arte de su lámina y no la del dibujo
   anterior.
 
+### Memoria de las láminas (tarea añadida tras la revisión del PR #44)
+Cada lámina de 3744 × 3380 ocupa unos 50 MB al decodificarse y hoy no se
+libera nunca (caché estática en `Pets`). Con el zorro por defecto y el
+pingüino, abrir el selector ya deja unos 100 MB; con las seis mascotas en
+lámina serían unos 300 MB.
+- **Dado** el selector de temas abierto, **cuando** muestra las vistas
+  previas de las mascotas en lámina, **entonces** cada vista previa usa solo
+  la imagen de la mascota quieta (el primer fotograma de `idle`, a su
+  tamaño de tarjeta), sin decodificar la lámina entera.
+- **Dado** el selector cerrado, **cuando** la mascota elegida es de lámina,
+  **entonces** solo su lámina queda decodificada en memoria; las demás se
+  liberan (o no se llegan a cargar).
+- **Dado** que cambio de tema a otra mascota de lámina, **cuando** se carga
+  la nueva, **entonces** la anterior se libera y nunca hay más de dos
+  láminas enteras decodificadas a la vez.
+- **Dado** el cambio, **cuando** se mide, **entonces** un test lo comprueba
+  (láminas cargadas tras abrir y cerrar el selector, y tras cambiar de
+  tema) y el PR da la memoria antes y después.
+
 ### Movimiento reducido, accesibilidad y rendimiento
 - **Dado** el movimiento reducido (del sistema o de la app), **cuando** el
   Conejito está feliz, **entonces** avanza despacio con su imagen fija y su
@@ -85,6 +104,10 @@ Bloqueada por: HU-03 (cambios en `pets.dart` y tests comunes). · Bloquea a: HU-
 - Colores, paseo, gracias (y la suave) y texto del lector de pantalla se
   deciden en el boceto. — fuente: usuario (2026-12-12, rediseño libre)
 
+- La memoria de las láminas (vistas previas con la imagen quieta y liberar
+  las láminas que no son del tema elegido) se resuelve en esta HU, antes de
+  la tercera lámina. — fuente: usuario (2026-12-12, tras la revisión del
+  PR #44)
 - Buenas prácticas iguales que el plan 010; sin sonidos propios. — fuente:
   usuario (2026-12-12)
 
@@ -114,6 +137,7 @@ Bloqueada por: HU-03 (cambios en `pets.dart` y tests comunes). · Bloquea a: HU-
 - [ ] Todos los criterios Given/When/Then pasan con tests automatizados
 - [ ] Capturas en el PR (claro y oscuro; feliz, cada gracia, triste y dormido), hoja de contacto y medida de fps
 - [ ] `ASSETS_LICENSES.md` actualizado
+- [ ] Memoria de las láminas: vistas previas sin la lámina entera, como mucho dos láminas decodificadas, con su test y la medida en el PR
 - [ ] Revisión de `reviewer-agent`; CI en verde; tarjeta de Jira en «Listo» tras el merge
 
 ## Fuera de alcance
@@ -127,4 +151,8 @@ Bloqueada por: HU-03 (cambios en `pets.dart` y tests comunes). · Bloquea a: HU-
   mueve de carpeta al quedarse sola.
 - Cómo pasa su entrada de `Pets` a `SheetPetViewModel` sin tocar el
   selector ni los ajustes.
+- Cómo se obtiene la imagen quieta de la vista previa (recortar la celda de
+  `idle` al cargar o en el exportador) y quién libera las láminas
+  (`PetSheetRepository`, el registro o `AppDependencies`), según la vía
+  de mejora anotada en `lib/ui/pet/pets.dart`.
 
