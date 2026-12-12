@@ -105,10 +105,13 @@ must be fully transparent.
   `walk-left`).
 - Its feet stand on the ground line: the lowest row of the figure is at most
   the **ground tolerance** above it, and nothing of the figure goes below
-  it. Rows played `once` (tricks, `sad-enter`, `sad-exit`, `sleep-enter`)
-  start and end standing: their first and last frame touch the ground, the
-  frames in between may leave it (a hop, curling up). Looping rows always
-  touch it.
+  it. In rows played `once` (tricks, `sad-enter`, `sad-exit`,
+  `sleep-enter`) the first and last frame touch the ground and the frames in
+  between may leave it (a hop, curling up). Looping rows always touch it.
+- Rows played `once` link the states without a jump: tricks start and end
+  in the standing pose of `idle`; `sad-enter` and `sleep-enter` start
+  standing and end on the first frame of `sad` and `sleep`; `sad-exit`
+  goes from the first frame of `sad` back to standing.
 - Nothing within the **safety margin** of a cell's edge.
 - No effects apart from the body (attached tears are fine; no dust, speed
   lines, sparkles), no shadows, no text, no background. An object the pet

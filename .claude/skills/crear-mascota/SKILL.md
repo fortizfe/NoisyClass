@@ -22,7 +22,8 @@ gato): kawaii, accesible y sin sorpresas para quien revisa.
   licencias).
 - Herramientas que ya existen y no se tocan: `tool/pet_sheet/`
   (`PetSheetArt`, `PetSheetExporter.export` y `exportTo`,
-  `checkPetSheet`, `decodePetSheet`) y `test/helpers/contrast.dart`.
+  `checkPetSheet`, `decodePetSheet`), `PetSheetValidator`
+  (`lib/domain/pet_sheet/`) y `test/helpers/contrast.dart`.
 
 ### Qué no hace (dilo antes de empezar y no lo hagas)
 - Generar la mascota con IA o a partir de imágenes generadas.
@@ -117,16 +118,21 @@ posturas y tiempos. Ficheros de una mascota (nada en `lib/`):
   `Random`, relojes ni estado. Cada postura sale de `t = frame / frames`.
   En las filas en bucle, `t` recorre un periodo completo sin repetir el
   primer fotograma, para que el bucle cierre sin salto. Las filas que se
-  reproducen una vez empiezan en la postura de pie de `idle`; las gracias
-  también acaban en ella, `sad-enter` acaba en el primer fotograma de `sad`
-  y `sleep-enter` en el primero de `sleep`, para que el motor no salte al
-  encadenarlas. El primer y el último fotograma, siempre en el suelo.
+  reproducen una vez enlazan los estados sin salto (la especificación,
+  sección 4): las gracias y `sad-enter` y `sleep-enter` empiezan en la
+  postura de pie de `idle`; las gracias acaban en ella, `sad-enter` en el
+  primer fotograma de `sad` y `sleep-enter` en el primero de `sleep`;
+  `sad-exit`, si la hay, va del primer fotograma de `sad` a la postura de
+  pie. El primer y el último fotograma, siempre en el suelo.
 - Un objeto que la mascota saca y usa en una gracia (como el ovillo del
   gato o una flor) cuenta como parte de la figura: dentro de la celda, con
   el mismo trazo y sin salirse del margen. No son objetos los efectos
   sueltos (polvo, chispas, líneas de velocidad), que no van.
-- Celda y línea de suelo por defecto de la especificación, salvo que la
-  mascota necesite otra cosa.
+- Celda por defecto de la especificación (384 × 416) y línea de suelo en
+  392, como la lámina del gato, salvo que la mascota necesite otra cosa.
+- Sus colores van en `tool/pets/<id>/`, no en `lib/ui/core/theme/`: la
+  regla de tokens es del código de la app, y la app no dibuja la mascota,
+  solo lee su lámina.
 - Ejemplo de `PetSheetArt`: el de `test/tool/pet_sheet/pet_sheet_exporter_test.dart`
   y, cuando exista, `tool/pets/penguin/`.
 
@@ -137,7 +143,7 @@ El test (patrón de `test/ui/kitten/kitten_sheet_test.dart`, con
 2. **Válida**: si `_out` no está vacío, primero `PetSheetExporter.exportTo(art, _out)`
    (para que la hoja de contacto muestre lo que falle); luego
    `PetSheetExporter.export(art).issues` vacío, y también tras
-   `decodePetSheet(sheetPng)`.
+   `PetSheetValidator.check(art.manifest, await decodePetSheet(sheetPng))`.
 3. **Determinista**: dos `export` dan los mismos píxeles.
 4. **Lo versionado está al día**: `assets/pets/<id>/pet.json` es igual,
    carácter a carácter, a `export.manifestJson`, y
@@ -145,9 +151,11 @@ El test (patrón de `test/ui/kitten/kitten_sheet_test.dart`, con
 5. **Contraste de la silueta**: para `t` en
    `[0, FoxLandscapeColors.sleepNight, 1]`, sobre
    `LandscapePalette.lerp(day, night, t)` de su paisaje, cada color que
-   pinta el paisaje cumple `max(contrast(outline, c), contrast(body, c)) ≥ 3`
-   (lista de colores como en el `*_landscape_colors_test.dart` de ese
-   paisaje).
+   pinta el paisaje cumple `max(contrast(outline, c), contrast(body, c)) ≥ 3`.
+   Los colores: `skyTop`, `skyBottom`, `orb`, `cloud`, `far`, `snow`,
+   `mid` y `meadow` de la `LandscapePalette`, más los detalles grandes del
+   paisaje si tiene (los que su `*_landscape_colors_test.dart` comprueba
+   para su mascota, como los tejados del gato).
 
 ### 4. Exportar y validar
 ```bash

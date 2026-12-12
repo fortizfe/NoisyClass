@@ -374,8 +374,8 @@ copiando de otro sitio):
 5. **Hoja de contacto.** La abre y la revisa a simple vista con esta lista:
    la misma mascota y la misma escala en todas las filas; pies en la línea
    roja; `walk` se lee hacia la derecha y su bucle no salta al volver al
-   primer fotograma; las gracias se distinguen entre sí; empieza y acaba de
-   pie en las filas `once`; nada toca el borde de la celda; sin «z», temblor,
+   primer fotograma; las gracias se distinguen entre sí; las filas `once`
+   enlazan sin salto (especificación, sección 4); nada toca el borde de la celda; sin «z», temblor,
    sombras, polvo ni texto (los pone la app o no van). Si algo falla, vuelve
    al paso 3.
 6. **Licencia.** Entrada en `ASSETS_LICENSES.md`, sección «Images», como la
@@ -439,9 +439,12 @@ Por qué así:
   `t = frame / frames` de su fila. En las filas `loop`, `t` recorre un
   periodo completo sin repetir el primero (el fotograma `frames` sería el
   0), así el bucle cierra sin salto (a diferencia del gato, que muestrea su
-  ViewModel). En las `once`, el primer y el último fotograma son la postura
-  de pie de `idle` (la regla del suelo de la especificación, y lo que hace
-  que las transiciones del motor no salten).
+  ViewModel). Las `once` enlazan los estados sin salto: las gracias
+  empiezan y acaban de pie; `sad-enter` y `sleep-enter` empiezan de pie y
+  acaban en el primer fotograma de `sad` y `sleep`; `sad-exit` va de `sad`
+  a de pie (especificación, sección 4; corregido tras el recorrido de
+  prueba y la revisión del PR #39). La skill es la referencia del flujo;
+  esta sección guarda el porqué.
 - **Celda y suelo**: los de la especificación por defecto (384 × 416) y
   `groundLine` 392, como el gato, salvo que la mascota lo necesite.
 - **Una entrada para CI y para exportar**: el patrón de
