@@ -50,7 +50,6 @@ igual en los dos.
   ARB): eso lo hace la HU del tema de la mascota.
 - En modo sustituir, cambiar la entrada de `Pets` o borrar el dibujo en
   código de `lib/`: también es de la HU de la mascota.
-- Sustituir una mascota que ya está en lámina.
 
 Si te piden algo de esta lista, explica que queda fuera de la skill y
 ofrece el camino que sí cubre: una mascota propia dibujada en código.
@@ -234,8 +233,11 @@ Si algo falla, vuelve al paso 3.
 **En modo sustituir**, la mascota ya tiene una entrada de arte («… art,
 theme "…" (no files: drawn at run time)»). Sustitúyela en su sitio, sin
 duplicarla, por la de la plantilla de abajo, y añade al final de `Author:`
-«It replaces the earlier code-drawn art of plan NNN.». La entrada de su
-paisaje no se toca.
+«It replaces the earlier code-drawn art of plan NNN, HU-NN.», con el plan y
+la HU de su comentario `<!-- … -->` (el zorro solo tiene `HU-13`: es el plan
+001). Ese comentario se cambia por `<!-- plan NNN, HU-NN -->` de la HU que
+sustituye a la mascota, y su cierre, por `<!-- /plan NNN -->` si lo tiene.
+La entrada de su paisaje no se toca.
 
 Añade su entrada en `ASSETS_LICENSES.md`, sección «Images», entre
 comentarios `<!-- plan NNN, HU-NN -->` como las demás:
@@ -269,4 +271,7 @@ Termina con un resumen:
   `assets/pets/<id>/` en `pubspec.yaml`, pase su entrada de `Pets` a
   `SheetPetViewModel` (como el pingüino) y borre su dibujo, painter,
   preview, vista, ViewModel y gracias de `lib/` con sus tests. Su
-  `BallThemeId`, sus textos ARB y su paisaje se quedan.
+  `BallThemeId`, su nombre (`theme<Id>`) y su paisaje se quedan. Si el
+  texto del lector de pantalla ha cambiado, la HU también actualiza
+  `<id>Semantics` en `app_es.arb` y `app_en.arb`, porque la app lo lee de
+  ahí y no del `pet.json` (como `l10n.penguinSemantics`).
