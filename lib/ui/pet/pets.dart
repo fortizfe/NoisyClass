@@ -8,9 +8,7 @@ import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
 import 'package:noisyclass/ui/elephant/view_models/elephant_view_model.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_preview_painter.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
-import 'package:noisyclass/ui/fox/view_models/fox_view_model.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
+import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_preview_painter.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_view.dart';
@@ -29,13 +27,39 @@ import 'package:noisyclass/ui/pet/widgets/sheet_pet_view.dart';
 /// one entry here, in the order the pets arrived.
 abstract final class Pets {
   static final List<PetEntry> all = [
-    // HU-13
-    PetEntry<FoxViewModel>(
+    // HU-13; drawn from its pet sheet since plan 011, HU-03, still on its
+    // mountains.
+    PetEntry<SheetPetViewModel>(
       id: BallThemeId.fox,
       label: (l10n) => l10n.themeFox,
-      create: FoxViewModel.new,
-      view: FoxView.new,
-      preview: FoxPreviewPainter.new,
+      create:
+          ({
+            required listening,
+            required alert,
+            required settings,
+            required random,
+          }) => SheetPetViewModel(
+            listening: listening,
+            alert: alert,
+            settings: settings,
+            random: random,
+            sheet: _foxSheet,
+          ),
+      view: ({required viewModel, key}) => SheetPetView(
+        viewModel: viewModel,
+        landscape: MountainScenery.landscape,
+        label: (l10n) => l10n.foxSemantics,
+        key: key,
+      ),
+      preview: ({night = 0}) {
+        // The picker may show it before its theme: start loading here too.
+        unawaited(_foxSheet.load());
+        return SheetPetPreviewPainter(
+          sheet: _foxSheet,
+          landscape: MountainScenery.landscape,
+          night: night,
+        );
+      },
     ),
     // Plan 003, HU-01
     PetEntry<BunnyViewModel>(
@@ -105,13 +129,17 @@ abstract final class Pets {
     ),
   ];
 
-  /// The little penguin's sheet: decoded once per session, shared by its
-  /// play area and its preview (a cache of a bundled asset).
+  /// The sheets of the pets drawn from one: each decoded once per session,
+  /// shared by its play area and its preview (a cache of a bundled asset).
+  /// Only the one of the chosen theme (or of a preview on screen) loads.
   // ponytail: a static cache next to the registry, not built in lib/app/
-  // and never disposed (the image lives for the session). Ceiling: one or
-  // two sheet pets. Upgrade path: once the registry needs per-instance
-  // state, `AppDependencies` builds one PetSheetRepository per sheet pet
-  // and provides them, and `Pets` takes them in.
+  // and never disposed (the image lives for the session). Ceiling: a few
+  // sheet pets. Upgrade path: once the registry needs per-instance state,
+  // `AppDependencies` builds one PetSheetRepository per sheet pet and
+  // provides them, and `Pets` takes them in.
+  static final PetSheetRepository _foxSheet = PetSheetRepository(
+    folder: 'assets/pets/fox/',
+  );
   static final PetSheetRepository _penguinSheet = PetSheetRepository(
     folder: 'assets/pets/penguin/',
   );

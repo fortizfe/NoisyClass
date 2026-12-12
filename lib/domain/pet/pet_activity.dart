@@ -3,7 +3,7 @@ enum PetActivity {
   /// Walking from side to side: happy, listening, no alert.
   walking,
 
-  /// Doing a trick (`FoxTrick`), standing where it was.
+  /// Doing a trick, standing where it was.
   trick,
 
   /// Sitting and crying: an alert fired and the level is still over the

@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
-import 'package:noisyclass/ui/core/theme/fox_art_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 
+import '../../../../tool/pets/fox/fox_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
 
 /// The mountain landscape of the fox (plan 002, HU-03): the approved
@@ -57,7 +57,7 @@ void main() {
     for (final color in [day.far, day.mid, day.meadow]) {
       expect(
         chroma(color),
-        lessThan(chroma(FoxArtColors.fur)),
+        lessThan(chroma(FoxSheetColors.body)),
         reason: '$color',
       );
     }

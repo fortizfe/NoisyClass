@@ -91,47 +91,29 @@ abstract final class MotionTokens {
   /// The clouds drift at this share of the fox's walking speed.
   static const double cloudDriftShare = 0.1;
 
-  // The pets of the pet themes: the fox (HU-13) and the bunny (plan 003).
+  // The pets drawn in code (the bunny of plan 003 and those after it).
   // Procedural: everything is a function of time, no keyframes. The pet*
-  // tokens are shared; the fox* and bunny* ones are each pet's own.
+  // tokens are shared; the others are each pet's own. The fox is drawn
+  // from its sheet since plan 011, HU-03.
 
   /// Walking speed, in pet heights per second (on average for the bunny's
   /// hops); slower with reduced motion.
   static const double petWalkSpeed = 0.6;
   static const double petReducedWalkSpeed = 0.3;
 
-  /// One hop while walking (none with reduced motion), and how high, as a
-  /// share of the fox's height.
-  static const Duration foxHop = Duration(milliseconds: 500);
-  static const double foxHopHeight = 0.08;
-
-  /// How far the body squashes when it lands (1 = none).
-  static const double foxLandingSquash = 0.94;
-
   /// Time constant of every change of posture (sitting down, ears
   /// drooping): smooth, never a jump.
   static const Duration petPoseBlend = Duration(milliseconds: 120);
-
-  /// Tail wag period and swing (radians); sitting and wagging is faster.
-  static const Duration foxTailWag = Duration(milliseconds: 1000);
-  static const Duration foxFastTailWag = Duration(milliseconds: 400);
-  static const double foxTailSwing = 0.2;
-  static const double foxFastTailSwing = 0.35;
 
   /// A blink every few seconds, this long.
   static const Duration petBlinkEvery = Duration(seconds: 4);
   static const Duration petBlink = Duration(milliseconds: 150);
 
-  /// The tricks: how long each lasts.
+  /// The wave trick: how long it lasts.
   static const Duration petWave = Duration(milliseconds: 1600);
-  static const Duration foxSpin = Duration(milliseconds: 1000);
-  static const Duration foxHeartJump = Duration(milliseconds: 1200);
-  static const Duration foxSitWag = Duration(milliseconds: 2400);
 
-  /// Paw strokes in a wave, and the jump of the heart trick (share of the
-  /// fox's height).
+  /// Paw strokes in a wave.
   static const int petWaveStrokes = 3;
-  static const double foxHeartJumpHeight = 0.35;
 
   /// A tear falls this long; asleep, a "z" floats up this long; asleep,
   /// one breath.

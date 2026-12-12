@@ -13,11 +13,11 @@ import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/kitten_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/panda_landscape_colors.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_preview_painter.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_preview_painter.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_preview_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/panda/widgets/panda_preview_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/sheet_pet_preview_painter.dart';
 import 'package:noisyclass/ui/playground/skins/ball_mood.dart';
 import 'package:noisyclass/ui/playground/skins/ball_skins.dart';
 import 'package:noisyclass/ui/playground/skins/face_ball_skin.dart';
@@ -393,7 +393,7 @@ void main() {
             ),
           )
           .map((paint) => paint.painter)
-          .whereType<FoxPreviewPainter>();
+          .whereType<SheetPetPreviewPainter>();
       expect(previews, hasLength(1));
     });
 
@@ -412,7 +412,7 @@ void main() {
               ),
             )
             .map((paint) => paint.painter)
-            .whereType<FoxPreviewPainter>()
+            .whereType<SheetPetPreviewPainter>()
             .single;
         expect(preview.palette, palette);
       });
