@@ -1,30 +1,19 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
-import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/kitten/kitten_trick.dart';
-import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_format.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
-import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/kitten/view_models/kitten_pose.dart';
 import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
 import 'package:noisyclass/ui/kitten/widgets/kitten_drawing.dart';
-import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
-import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 
 import '../../../tool/pet_sheet/pet_sheet_art.dart';
-import '../../fakes/fake_alert_sound_player.dart';
-import '../../fakes/fake_clock.dart';
-import '../../fakes/fake_microphone_service.dart';
-import '../../fakes/pcm.dart';
-import '../../helpers/pump_app.dart';
+import 'kitten_sheet_rig.dart';
 
 /// The Kitten (plan 009) as a pet sheet: the reference sheet of plan 010,
 /// HU-01. Its poses come from its real [KittenViewModel], driven the way
@@ -90,15 +79,16 @@ class KittenSheetArt implements PetSheetArt {
 
   /// Drives a kitten through every state and records its poses.
   static Future<KittenSheetArt> record() async {
-    final rig = _Rig();
+    final rig = KittenSheetRig();
     await rig.start();
     try {
       final poses = <String, List<(int, KittenPose)>>{};
 
       // Walking: one stride, facing right.
-      while (rig.kitten.pose.facing != 1) {
+      for (var i = 0; i < 400 && rig.kitten.pose.facing != 1; i++) {
         await rig.run(0.05);
       }
+      expect(rig.kitten.pose.facing, 1, reason: 'the kitten never faced right');
       poses['walk'] = await rig.sample(
         8,
         PetViewModel.seconds(MotionTokens.kittenStride) / 8,
@@ -155,7 +145,7 @@ class KittenSheetArt implements PetSheetArt {
           'trick-stretch',
           'trick-chase-tail',
         ])
-          state: poses[state]!,
+          state: [for (final (ms, pose) in poses[state]!) (ms, _placed(pose))],
       });
     } finally {
       rig.dispose();
@@ -192,102 +182,4 @@ class KittenSheetArt implements PetSheetArt {
     breath: pose.breath,
     shake: 0,
   );
-}
-
-/// A kitten with a fake microphone and clock, as in its own tests.
-class _Rig {
-  final FakeMicrophoneService microphone = FakeMicrophoneService();
-  final FakeClock clock = FakeClock();
-  late final SettingsRepository settings;
-  late final ListeningViewModel listening = listeningViewModel(
-    microphone,
-    settings: settings,
-  );
-  late final PlaygroundViewModel playground = playgroundViewModel(
-    listening,
-    settings: settings,
-  );
-  late final AlertViewModel alert;
-  late final KittenViewModel kitten;
-
-  Future<void> start() async {
-    // Quick alerts: 0.5 s over the threshold, no pause between them.
-    settings = SettingsRepository(
-      initial: const AppSettings(sustainSeconds: 0.5, cooldownSeconds: 0),
-    );
-    alert = AlertViewModel(
-      listening: listening,
-      settings: settings,
-      playground: playground,
-      sounds: AlertSoundRepository(player: FakeAlertSoundPlayer()),
-      random: math.Random(7),
-      clock: clock.call,
-    );
-    kitten = KittenViewModel(
-      listening: listening,
-      alert: alert,
-      settings: settings,
-      random: math.Random(1),
-    )..resize(800, 600);
-    await listening.start();
-  }
-
-  /// [seconds] of frames every [step] s, loud or silent; with the
-  /// microphone off, no samples.
-  Future<void> run(
-    double seconds, {
-    bool loud = false,
-    bool listening = true,
-    double step = 0.02,
-  }) async {
-    for (var i = 0; i < (seconds / step).round(); i++) {
-      clock.advance(step);
-      if (listening) microphone.emit(loud ? loudPcm(rms: 0.3) : silentPcm());
-      await pumpEventQueue();
-      kitten.advance(step);
-    }
-  }
-
-  Future<void> runUntil(PetActivity activity, {bool loud = false}) async {
-    for (var i = 0; i < 500 && kitten.activity != activity; i++) {
-      await run(0.01, loud: loud, step: 0.01);
-    }
-    expect(kitten.activity, activity);
-  }
-
-  /// Taps until it starts [trick].
-  Future<void> startTrick(KittenTrick trick) async {
-    for (var i = 0; i < 40 && kitten.trick != trick; i++) {
-      if (kitten.trick == null) kitten.tap(kitten.petRect.center);
-      if (kitten.trick != trick) await run(3);
-    }
-    expect(kitten.trick, trick);
-  }
-
-  /// [count] poses, [every] s apart, from now; each shown for [ms] s
-  /// ([every] by default).
-  Future<List<(int, KittenPose)>> sample(
-    int count,
-    double every, {
-    double? ms,
-    bool loud = false,
-    bool listening = true,
-  }) async {
-    final duration = ((ms ?? every) * 1000).round();
-    final poses = <(int, KittenPose)>[];
-    for (var frame = 0; frame < count; frame++) {
-      if (frame > 0) {
-        await run(every, loud: loud, listening: listening, step: every / 4);
-      }
-      poses.add((duration, KittenSheetArt._placed(kitten.pose)));
-    }
-    return poses;
-  }
-
-  void dispose() {
-    kitten.dispose();
-    alert.dispose();
-    playground.dispose();
-    listening.dispose();
-  }
 }
