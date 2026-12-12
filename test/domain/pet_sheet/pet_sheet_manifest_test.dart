@@ -298,8 +298,39 @@ void main() {
     });
 
     test('ground tolerance and safety margin of the default cell', () {
-      expect(PetSheetFormat.groundTolerance(416), 5);
-      expect(PetSheetFormat.safetyMargin(384, 416), 8);
+      expect(PetSheetFormat.groundTolerance(338), 4);
+      expect(PetSheetFormat.safetyMargin(312, 338), 7);
+    });
+
+    test('the biggest sheet of the default cell fits in 4096 px', () {
+      const side = PetSheetFormat.maxImageSide;
+      const rows = 6 + 2 + PetSheetFormat.maxTricks;
+      expect(
+        PetSheetFormat.maxFrames * PetSheetFormat.defaultCellWidth,
+        lessThanOrEqualTo(side),
+      );
+      expect(rows * PetSheetFormat.defaultCellHeight, lessThanOrEqualTo(side));
+    });
+
+    test('a sheet wider or taller than 4096 px is badValue at "cell"', () {
+      final wide = PetSheetSamples.json()
+        ..['cell'] = {'width': 512, 'height': 64};
+      rowsOf(wide)[6]['durations'] = List.filled(12, 100);
+      final tall = PetSheetSamples.json()
+        ..['cell'] = {'width': 64, 'height': 512}
+        ..['groundLine'] = 500;
+      // A ninth row: 9 × 512 px.
+      rowsOf(tall).add({
+        'state': 'trick-flap',
+        'mode': 'once',
+        'durations': [100],
+      });
+
+      for (final json in [wide, tall]) {
+        final issue = issuesOf(json).single;
+        expect(issue.problem, PetSheetProblem.badValue);
+        expect(issue.toString(), contains('no side may pass 4096 px'));
+      }
     });
 
     test('small cells keep at least 2 px', () {

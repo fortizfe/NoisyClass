@@ -22,6 +22,9 @@ class PetSheetRow {
 
   int get frames => durations.length;
 
+  /// How long the whole row lasts, in ms.
+  int get totalMs => durations.fold(0, (sum, ms) => sum + ms);
+
   Map<String, Object?> toJson() => {
     'state': state,
     'mode': mode.name,

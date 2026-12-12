@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_format.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_issue.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
@@ -44,6 +46,19 @@ class PetSheetManifestReader {
     final author = _string(json, 'author', PetSheetFormat.maxTextLength);
     final license = _string(json, 'license', PetSheetFormat.maxTextLength);
     final rows = _rows();
+    if (width != null && height != null) {
+      const most = PetSheetFormat.maxImageSide;
+      final columns = rows.fold(0, (most, row) => math.max(most, row.frames));
+      final sheetWidth = columns * width;
+      final sheetHeight = rows.length * height;
+      if (sheetWidth > most || sheetHeight > most) {
+        _bad(
+          'cell',
+          'the sheet would be $sheetWidth × $sheetHeight px ($columns '
+              'columns × ${rows.length} rows); no side may pass $most px',
+        );
+      }
+    }
     return PetSheetManifest(
       id: id ?? '',
       name: name ?? (es: '', en: ''),

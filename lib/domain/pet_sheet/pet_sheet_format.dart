@@ -32,8 +32,11 @@ abstract final class PetSheetFormat {
 
   static const int minCell = 64;
   static const int maxCell = 512;
-  static const int defaultCellWidth = 384;
-  static const int defaultCellHeight = 416;
+
+  /// 1.625 times Codex's cell (192 × 208): the biggest sheet (12 frames,
+  /// 12 rows) of it fits in [maxImageSide].
+  static const int defaultCellWidth = 312;
+  static const int defaultCellHeight = 338;
 
   static const int maxFrames = 12;
   static const int minDuration = 1;
@@ -53,9 +56,11 @@ abstract final class PetSheetFormat {
     r'^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*\.(png|webp)$',
   );
 
-  /// The largest side a sheet can have: 12 frames, or 12 rows, of the
-  /// largest cell. A bigger image is refused before it is decoded.
-  static const int maxImageSide = maxFrames * maxCell;
+  /// The largest side a sheet can have, within the texture limit of
+  /// modest GPUs and of WebGL on phones (Flutter web decodes the whole
+  /// image, whatever size is asked for). A bigger image is refused before
+  /// it is decoded.
+  static const int maxImageSide = 4096;
 
   static bool isTrick(String state) => trickPattern.hasMatch(state);
 

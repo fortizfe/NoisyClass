@@ -251,4 +251,68 @@ void main() {
       expect(brain.trick, BunnyTrick.wave);
     });
   });
+
+  group('tricks learnt late (plan 010, HU-03)', () {
+    PetBrain<String> untaught() => PetBrain<String>(
+      random: math.Random(1),
+      tricks: const [],
+      gentleTrick: null,
+      trickSeconds: (_) => 2,
+    );
+
+    test('without tricks it walks, a tap does nothing and no timed trick '
+        'ever starts', () {
+      final pet = untaught();
+
+      expect(pet.tap(reducedMotion: false), isFalse);
+      run(pet, 100, onStep: () => expect(pet.activity, PetActivity.walking));
+      expect(pet.trick, isNull);
+    });
+
+    test('without tricks it still gets sad and falls asleep', () {
+      final pet = untaught();
+
+      run(pet, 1, sad: true);
+      expect(pet.activity, PetActivity.sad);
+      run(pet, 1, listening: false);
+      expect(pet.activity, PetActivity.sleeping);
+    });
+
+    test('once taught, it does its tricks, never the same twice in a row', () {
+      final pet = untaught()..teach(const ['slide', 'flap', 'wave'], 'wave');
+      final seen = <String>[];
+
+      for (var i = 0; i < 30; i++) {
+        expect(pet.tap(reducedMotion: false), isTrue);
+        seen.add(pet.trick!);
+        run(pet, 2.1);
+      }
+      expect(seen.toSet(), {'slide', 'flap', 'wave'});
+      for (var i = 1; i < seen.length; i++) {
+        expect(seen[i], isNot(seen[i - 1]));
+      }
+    });
+
+    test('once taught, with reduced motion only its gentle trick', () {
+      final pet = untaught()
+        ..teach(const ['slide', 'wave'], 'wave')
+        ..tap(reducedMotion: true);
+
+      expect(pet.trick, 'wave');
+    });
+
+    test('once taught, a timed trick starts within the usual gap', () {
+      final pet = untaught();
+      run(pet, 10);
+      pet.teach(const ['slide', 'wave'], 'wave');
+
+      var started = false;
+      run(
+        pet,
+        PetBrain.maxTrickGapSeconds,
+        onStep: () => started = started || pet.trick != null,
+      );
+      expect(started, isTrue);
+    });
+  });
 }

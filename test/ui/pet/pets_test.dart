@@ -16,6 +16,7 @@ import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/pet/pets.dart';
 import 'package:noisyclass/ui/pet/view_models/pet_view_model.dart';
+import 'package:noisyclass/ui/pet/view_models/sheet_pet_view_model.dart';
 import 'package:noisyclass/ui/pet/widgets/pet_view.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
@@ -28,6 +29,8 @@ import '../../helpers/pump_app.dart';
 /// The registry of pets (plan 004, HU-02) and what every pet in it shares,
 /// checked for each: a new pet in the registry gets these tests for free.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('the registry has every pet theme, in the order of BallThemeId', () {
     expect(
       [for (final pet in Pets.all) pet.id],
@@ -126,6 +129,10 @@ void main() {
           );
           model = petViewModel(pet, listening, alert, settings)
             ..resize(800, 600);
+          // A pet drawn from its sheet learns its tricks with it (plan 010).
+          if (model case final SheetPetViewModel sheetPet) {
+            await sheetPet.sheet.load();
+          }
           await listening.start();
         });
 

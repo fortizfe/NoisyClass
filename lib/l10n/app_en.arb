@@ -454,5 +454,13 @@
   "kittenSemantics": "Decorative animation: a kitten that walks happily and cries when it is too noisy. The level is on the meter.",
   "@kittenSemantics": {
     "description": "Plan 009 HU-01 screen reader label of the play area with the kitten theme: one decorative node; the meter gives the level."
+  },
+  "themePenguin": "Little penguin",
+  "@themePenguin": {
+    "description": "Plan 010 HU-03. Name of the theme with a kawaii penguin drawn from its pet sheet (theme picker), in the Pets group after the kitten. The same text as the name in assets/pets/penguin/pet.json."
+  },
+  "penguinSemantics": "Decorative animation: a little penguin that walks happily and cries when it is too noisy. The level is on the meter.",
+  "@penguinSemantics": {
+    "description": "Plan 010 HU-03 screen reader label of the play area with the little penguin theme: one decorative node; the meter gives the level. The same text as semantics in assets/pets/penguin/pet.json."
   }
 }

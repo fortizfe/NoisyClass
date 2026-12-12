@@ -218,14 +218,16 @@ void main() {
         'Star interval': sliderOf('One star every'),
         // One stop per theme, in picker order (HU-08), the pets first (plan
         // 004, HU-01): the fox (HU-13), the bunny (plan 003), the elephant
-        // (plan 004, HU-02), the panda (plan 008, HU-01) and the kitten
-        // (plan 009, HU-01). The group titles are not stops.
+        // (plan 004, HU-02), the panda (plan 008, HU-01), the kitten
+        // (plan 009, HU-01) and the little penguin (plan 010, HU-03). The
+        // group titles are not stops.
         for (final name in [
           'Little fox',
           'Little bunny',
           'Little elephant',
           'Little panda',
           'Kitten',
+          'Little penguin',
           'Colored balls',
           'Faces',
           'Numbers',

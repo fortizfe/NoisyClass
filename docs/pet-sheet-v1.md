@@ -37,8 +37,8 @@ A pet is a folder with two files:
     "en": "A kitten walks across the landscape. The noise level is on the meter."
   },
   "image": "sheet.png",
-  "cell": { "width": 384, "height": 416 },
-  "groundLine": 392,
+  "cell": { "width": 312, "height": 338 },
+  "groundLine": 318,
   "author": "NoisyClass contributors",
   "license": "Own art, drawn in code (see ASSETS_LICENSES.md)",
   "rows": [
@@ -61,7 +61,7 @@ A pet is a folder with two files:
 | `name.es`, `name.en` | string | Shown in the theme picker. 1–40 characters. |
 | `semantics.es`, `semantics.en` | string | Screen-reader label of the play area. 1–200 characters. |
 | `image` | string | File name in the same folder, ending in `.png` or `.webp`. No `/`, `\` or `..`. |
-| `cell.width`, `cell.height` | integer | Pixels, 64–512 each. Default **384 × 416** (twice Codex's cell). |
+| `cell.width`, `cell.height` | integer | Pixels, 64–512 each. Default **312 × 338** (1.625 times Codex's cell, so the biggest sheet fits in 4096 px). The whole sheet, `columns × cell.width` by `rows × cell.height`, is at most **4096 px a side**. |
 | `groundLine` | integer | Pixels from the top of a cell to the floor the pet stands on (section 4). Between the safety margin and `cell.height − margin`. |
 | `author`, `license` | string | 1–200 characters. Also recorded in `ASSETS_LICENSES.md` when the sheet ships. |
 | `rows` | array | One entry per image row, top to bottom (section 3). |
@@ -125,13 +125,13 @@ must be fully transparent.
 
 - A pixel is **of the figure** when its alpha is ≥ 128 (anti-aliased edges
   below that do not count for the ground and empty-frame checks).
-- **Ground tolerance**: `max(2, ceil(cell.height × 1 %))` px — 5 px at 416.
+- **Ground tolerance**: `max(2, ceil(cell.height × 1 %))` px — 4 px at 338.
   For each frame let `bottom` be the lowest pixel row of the figure (0 at
   the top of the cell). Below ground: `bottom ≥ groundLine`. Off the ground
   (looping rows, and the first and last frame of `once` rows):
   `bottom < groundLine − tolerance`.
 - **Safety margin**: `max(2, ceil(min(cell.width, cell.height) × 2 %))` px —
-  8 px at 384 × 416. No pixel with alpha > 0 in that band of any cell.
+  7 px at 312 × 338. No pixel with alpha > 0 in that band of any cell.
 
 ## 5. What the validator checks
 
@@ -141,7 +141,10 @@ a sheet with any problem is invalid. A valid sheet reports nothing.
 1. Manifest: valid JSON object, every required field, values in range
    (section 2), required states present, 2–4 tricks, exactly one gentle,
    each state's mode, no duplicate or unknown state.
-2. Image size: exactly `columns × cell.width` by `rows × cell.height`.
+2. Image size: exactly `columns × cell.width` by `rows × cell.height`,
+   at most 4096 px a side (the texture limit of modest GPUs and of WebGL
+   on phones; Flutter web decodes the whole image whatever size is asked
+   for). The manifest is refused if its sheet would be bigger.
 3. Each declared frame has at least one figure pixel (not empty).
 4. Unused cells: every byte 0 (no alpha, no hidden colour).
 5. Used cells: no hidden colour (alpha 0 with RGB ≠ 0). Limit: Flutter
@@ -171,6 +174,26 @@ decoded, so an image of absurd size is rejected the same way.
   (`.claude/skills/crear-mascota/SKILL.md`) walks through a new pet drawn
   in code, from sketch to a validated sheet in `assets/pets/<id>/`.
 
+### How the app plays a sheet (plan 010, HU-03)
+- It reads `pet.json` and the image from the app's assets only (never the
+  disk or the network). It checks the image's size against the manifest
+  and decodes it once per session, at its own size (the format keeps it
+  within 4096 px a side). A sheet that fails leaves
+  the landscape without its pet, and the error is reported in debug.
+- The pet's box goes from the top of the cell to `groundLine`, and the
+  ground line rests on the area's floor.
+- Facing left, every row is mirrored except `walk-left`.
+- From one rest posture to another (standing, sad, asleep) it plays a
+  `once` row, forwards or backwards. Sad to asleep chains through standing.
+  A change halfway turns the row back from the frame it is on. A trick cut
+  by an alert goes straight to `sad-enter`. It does not move along nor take
+  taps while it gets up or wakes.
+- With reduced motion there are no transitions. Walking, it shows the
+  first frame of `idle`, still; sad and asleep, the first frame of `sad`
+  and `sleep`. Only the gentle trick plays.
+- The app draws the alert's shake and the "z" itself, at a fixed point of
+  the box, on the side the pet faces.
+
 ## 7. Compared with Codex pets
 
 Source: the `hatch-pet` skill of `openai/skills`
@@ -182,7 +205,7 @@ Source: the `hatch-pet` skill of `openai/skills`
 | Files | `pet.json` + `spritesheet.webp` | `pet.json` + PNG or WebP |
 | Manifest | `id`, `displayName`, `description`, `spritesheetPath` | `id`, names and screen-reader texts in ES and EN, cell, ground line, rows with durations and mode, author, licence |
 | Grid | Fixed 8 × 9 cells, 1536 × 1872 | Columns = longest row (≤ 12), one row per declared state |
-| Cell | 192 × 208, fixed | Declared; 384 × 416 by default |
+| Cell | 192 × 208, fixed | Declared; 312 × 338 by default; sheet ≤ 4096 px a side |
 | States | idle, running-right, running-left, waving, jumping, failed, waiting, running, review (coding-agent moods) | walk, idle, sad, sleep, 2–4 tricks (one gentle), with entry/exit rows (classroom moods) |
 | Timing | Per-frame durations in the skill's docs, not in the file | Per-frame durations and mode in the manifest |
 | Transitions | None (cut between rows) | `sad-enter` / `sad-exit` / `sleep-enter`, played forwards or backwards |

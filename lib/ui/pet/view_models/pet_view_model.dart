@@ -38,7 +38,7 @@ abstract class PetViewModel<T extends Object> {
     required this._settings,
     required math.Random random,
     required List<T> tricks,
-    required T gentleTrick,
+    required T? gentleTrick,
   }) : _alert = alert {
     _brain = PetBrain<T>(
       random: random,
@@ -103,6 +103,12 @@ abstract class PetViewModel<T extends Object> {
   /// Back to a happy posture at once (it comes on screen).
   @protected
   void resetPosture();
+
+  /// Its tricks, for a pet that started without them because they come
+  /// later (a pet sheet that is still loading, plan 010).
+  @protected
+  void teachTricks(List<T> tricks, T gentleTrick) =>
+      _brain.teach(tricks, gentleTrick);
 
   /// Counts frames: the painter repaints on each.
   ValueListenable<int> get frame => _frame;

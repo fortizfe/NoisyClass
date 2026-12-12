@@ -49,6 +49,9 @@ flutter:
     - assets/icon/app_icon.png
     # HU-04: alert sounds (CC0 1.0, see ASSETS_LICENSES.md).
     - assets/sounds/
+    # Plan 010, HU-03: the little penguin's pet sheet (own art, GPL-3.0,
+    # see ASSETS_LICENSES.md). Only pet.json and sheet.png go in there.
+    - assets/pets/penguin/
 
   # Bundled so Flutter web never downloads Roboto from fonts.gstatic.com.
   # Native platforms use the system font (design.md 2.3). Licence: ASSETS_LICENSES.md.
