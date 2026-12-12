@@ -308,6 +308,23 @@ The tools need Flutter's engine, so they run under `flutter test`:
     --dart-define=PET_SHEET=build/pet_sheets/kitten/pet.json
   ```
 
+### Creating a pet (plan 010, HU-02)
+Ask Claude Code for a new pet ("crea una mascota pingüino", "create a pet")
+and the project skill [`crear-mascota`](.claude/skills/crear-mascota/SKILL.md)
+guides it from start to PR:
+
+1. It gathers what the pet is like (animal, colours, walk, 2–4 tricks and
+   the gentle one, ES/EN names, landscape).
+2. It makes an animated sketch and **waits for your approval**.
+3. It draws the pet in code: `tool/pets/<id>/` (art and colours), with its
+   test in `test/tool/pets/<id>/`.
+4. It exports and validates the sheet into `assets/pets/<id>/`.
+5. It checks the contact sheet, adds the art to `ASSETS_LICENSES.md` and
+   sums up.
+
+It never registers the pet in the app: that is its theme's own work
+("Adding a pet" above, plus `assets/pets/<id>/` in `pubspec.yaml`).
+
 ### Appearance (plan 002, HU-05)
 The **Appearance** section of the settings chooses **System** (the default:
 the app follows the light or dark mode of the device), **Light** or

@@ -20,3 +20,4 @@ accounts, no network.
 - CI: `.github/workflows/ci.yml` (jobs `test`, `integration`, `build` × 6). Release script: none (versions in `pubspec.yaml`, `x.y.z+build`).
 - App icon: art in `tool/generate_app_icon.dart` → `dart run tool/generate_app_icon.dart && dart run flutter_launcher_icons` (Linux window icon set in `linux/runner/my_application.cc`).
 - Asset licences: every font, sound or image goes in `ASSETS_LICENSES.md` (source, licence, date).
+- Pet sheets (plan 010): format `docs/pet-sheet-v1.md`; art in `tool/pets/<id>/`, sheet in `assets/pets/<id>/`, test in `test/tool/pets/<id>/`. New pets are made with the skill `crear-mascota` (`.claude/skills/`).

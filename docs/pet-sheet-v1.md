@@ -162,6 +162,9 @@ decoded, so an image of absurd size is rejected the same way.
   see the README section "Pet sheets".
 - **Validator** for any sheet folder (PNG or WebP):
   `flutter test tool/pet_sheet/validate_pet_sheet_test.dart --dart-define=PET_SHEET=path/to/pet.json`.
+- **Creating a pet**: the project skill `crear-mascota`
+  (`.claude/skills/crear-mascota/SKILL.md`) walks through a new pet drawn
+  in code, from sketch to a validated sheet in `assets/pets/<id>/`.
 
 ## 7. Compared with Codex pets
 
