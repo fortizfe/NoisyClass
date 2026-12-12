@@ -109,9 +109,6 @@ abstract final class MotionTokens {
   static const Duration petBlinkEvery = Duration(seconds: 4);
   static const Duration petBlink = Duration(milliseconds: 150);
 
-  /// The wave trick: how long it lasts.
-  static const Duration petWave = Duration(milliseconds: 1600);
-
   /// Paw strokes in a wave.
   static const int petWaveStrokes = 3;
 
