@@ -51,10 +51,11 @@ estado «En revisión» para ver qué está esperando review.
   Historia se queda en «En revisión».
 - **Dado** una HU cuyo PR está fusionado, **cuando** se ejecuta «cerrar HU»
   (lo pide el usuario, o la lanza `architect-agent` al empezar la siguiente
-  HU del plan), **entonces** se comprueba el merge con `gh pr view` y la
-  Historia pasa a «Listo». Si era la última HU del Epic que no estaba en
+  HU del plan), **entonces** se busca su PR por la rama (que acaba en
+  `-NOISY-NN`, nunca por texto), se comprueba con `gh` que está fusionado y
+  la Historia pasa a «Listo». Si era la última HU del Epic que no estaba en
   «Listo», el Epic también pasa.
-- **Dado** «cerrar HU» con el PR abierto, cerrado sin fusionar o sin PR,
+- **Dado** «cerrar HU» con el PR abierto, cerrado sin fusionar, sin PR o con varios,
   **cuando** se ejecuta, **entonces** no transiciona nada y lo dice.
 
 ### Casos borde

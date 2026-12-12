@@ -25,8 +25,12 @@ HUs: `.hu/011-mascotas-en-lamina-para-todas/` · Jira: épica NOISY-54.
     Lo sabe por el `CLAUDE.md` del proyecto, que siempre está en contexto.
   - `reviewer-agent` (precarga `user-story`): si la Historia sigue «En
     curso», la pasa a «En revisión». Es su único cambio fuera de la review.
-- *Close HU* comprueba el merge con `gh pr list --state all --search
-  NOISY-NN`. Solo `MERGED` cuenta.
+- *Close HU* busca el PR por la rama, no por texto: `gh pr list --state
+  all --json number,state,headRefName` filtrado a las ramas que acaban en
+  `-NOISY-NN`. Con `--search NOISY-56` salía el #32 de NOISY-36, porque
+  GitHub separa la clave en palabras (review del #42). Solo cuenta un único
+  PR `MERGED`; si no hay ninguno, hay varios o no está fusionado, no se mueve
+  nada.
 
 ### Ficheros
 | Fichero | Cambio |
