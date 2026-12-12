@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-/// The steps of a pet that walks with its own stride (the elephant's heavy
-/// steps, plan 004; the panda's waddle, plan 008): a clock that only runs
+/// The steps of a pet that walks with its own stride (the panda's waddle,
+/// plan 008; the kitten's, after it): a clock that only runs
 /// while it steps, and how much of the steps show ([weight], 0–1), fading
 /// out when it stops and back in when it walks on, so nothing jumps from
 /// one frame to the next.

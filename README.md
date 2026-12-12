@@ -320,7 +320,7 @@ read it. A new pet needs:
    `PetViewModel`), its drawing, painter, preview and view
    (`lib/ui/<pet>/`), its colours (`lib/ui/core/theme/`) and its two texts
    (theme name and screen-reader label) in the ARB files. A pet whose steps
-   keep their own time (the elephant, the panda, the kitten) uses `PetStride`
+   keep their own time (the panda, the kitten) uses `PetStride`
    (`lib/domain/pet/pet_stride.dart`) instead of a clock of its own.
 2. A `BallThemeId` value with `isPet: true`, after the last pet (values are
    saved by name: never rename one).
