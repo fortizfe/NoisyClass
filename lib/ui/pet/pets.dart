@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:noisyclass/data/repositories/pet_sheet_repository.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
+import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
@@ -18,6 +19,7 @@ import 'package:noisyclass/ui/panda/widgets/panda_view.dart';
 import 'package:noisyclass/ui/penguin/widgets/ice_floe_scenery.dart';
 import 'package:noisyclass/ui/pet/pet_entry.dart';
 import 'package:noisyclass/ui/pet/view_models/sheet_pet_view_model.dart';
+import 'package:noisyclass/ui/pet/widgets/pet_landscape.dart';
 import 'package:noisyclass/ui/pet/widgets/sheet_pet_preview_painter.dart';
 import 'package:noisyclass/ui/pet/widgets/sheet_pet_view.dart';
 
@@ -29,37 +31,12 @@ abstract final class Pets {
   static final List<PetEntry> all = [
     // HU-13; drawn from its pet sheet since plan 011, HU-03, still on its
     // mountains.
-    PetEntry<SheetPetViewModel>(
+    _sheetPet(
       id: BallThemeId.fox,
       label: (l10n) => l10n.themeFox,
-      create:
-          ({
-            required listening,
-            required alert,
-            required settings,
-            required random,
-          }) => SheetPetViewModel(
-            listening: listening,
-            alert: alert,
-            settings: settings,
-            random: random,
-            sheet: _foxSheet,
-          ),
-      view: ({required viewModel, key}) => SheetPetView(
-        viewModel: viewModel,
-        landscape: MountainScenery.landscape,
-        label: (l10n) => l10n.foxSemantics,
-        key: key,
-      ),
-      preview: ({night = 0}) {
-        // The picker may show it before its theme: start loading here too.
-        unawaited(_foxSheet.load());
-        return SheetPetPreviewPainter(
-          sheet: _foxSheet,
-          landscape: MountainScenery.landscape,
-          night: night,
-        );
-      },
+      semantics: (l10n) => l10n.foxSemantics,
+      sheet: _foxSheet,
+      landscape: MountainScenery.landscape,
     ),
     // Plan 003, HU-01
     PetEntry<BunnyViewModel>(
@@ -95,48 +72,70 @@ abstract final class Pets {
     ),
     // Plan 010, HU-03: drawn from its pet sheet; on its polar ice floe
     // (HU-04).
-    PetEntry<SheetPetViewModel>(
+    _sheetPet(
       id: BallThemeId.penguin,
       label: (l10n) => l10n.themePenguin,
-      create:
-          ({
-            required listening,
-            required alert,
-            required settings,
-            required random,
-          }) => SheetPetViewModel(
-            listening: listening,
-            alert: alert,
-            settings: settings,
-            random: random,
-            sheet: _penguinSheet,
-          ),
-      view: ({required viewModel, key}) => SheetPetView(
-        viewModel: viewModel,
-        landscape: IceFloeScenery.landscape,
-        label: (l10n) => l10n.penguinSemantics,
-        key: key,
-      ),
-      preview: ({night = 0}) {
-        // The picker may show it before its theme: start loading here too.
-        unawaited(_penguinSheet.load());
-        return SheetPetPreviewPainter(
-          sheet: _penguinSheet,
-          landscape: IceFloeScenery.landscape,
-          night: night,
-        );
-      },
+      semantics: (l10n) => l10n.penguinSemantics,
+      sheet: _penguinSheet,
+      landscape: IceFloeScenery.landscape,
     ),
   ];
 
+  /// A pet drawn from [sheet] on [landscape] (plan 010): its play area and
+  /// its preview share the sheet, with [semantics] as its screen reader
+  /// label.
+  static PetEntry<SheetPetViewModel> _sheetPet({
+    required BallThemeId id,
+    required String Function(AppLocalizations l10n) label,
+    required String Function(AppLocalizations l10n) semantics,
+    required PetSheetRepository sheet,
+    required PetLandscape landscape,
+  }) => PetEntry<SheetPetViewModel>(
+    id: id,
+    label: label,
+    create:
+        ({
+          required listening,
+          required alert,
+          required settings,
+          required random,
+        }) => SheetPetViewModel(
+          listening: listening,
+          alert: alert,
+          settings: settings,
+          random: random,
+          sheet: sheet,
+        ),
+    view: ({required viewModel, key}) => SheetPetView(
+      viewModel: viewModel,
+      landscape: landscape,
+      label: semantics,
+      key: key,
+    ),
+    preview: ({night = 0}) {
+      // The picker may show it before its theme: start loading here too.
+      unawaited(sheet.load());
+      return SheetPetPreviewPainter(
+        sheet: sheet,
+        landscape: landscape,
+        night: night,
+      );
+    },
+  );
+
   /// The sheets of the pets drawn from one: each decoded once per session,
   /// shared by its play area and its preview (a cache of a bundled asset).
-  /// Only the one of the chosen theme (or of a preview on screen) loads.
+  /// Only the one of the chosen theme, and those of the previews the
+  /// theme picker shows, load.
   // ponytail: a static cache next to the registry, not built in lib/app/
-  // and never disposed (the image lives for the session). Ceiling: a few
-  // sheet pets. Upgrade path: once the registry needs per-instance state,
-  // `AppDependencies` builds one PetSheetRepository per sheet pet and
-  // provides them, and `Pets` takes them in.
+  // and never disposed (the image lives for the session). A sheet of the
+  // default 12 × 10 cells of 312 × 338 is 3744 × 3380 RGBA: about 50 MB
+  // decoded. Ceiling: two sheets decoded at once (about 100 MB: the chosen
+  // pet and one more from the picker); past that, plan 011 must pay it
+  // before HU-07. Upgrade path: the picker's previews decode only the idle
+  // cell (a small image of their own), and a sheet that is not the chosen
+  // theme's is released when the picker closes; then `AppDependencies`
+  // builds one PetSheetRepository per sheet pet and provides them.
   static final PetSheetRepository _foxSheet = PetSheetRepository(
     folder: 'assets/pets/fox/',
   );

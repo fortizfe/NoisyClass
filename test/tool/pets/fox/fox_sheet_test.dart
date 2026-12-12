@@ -86,6 +86,12 @@ void main() {
     final export = await PetSheetExporter.export(art);
 
     expect(File(_manifestPath).readAsStringSync(), export.manifestJson);
+    expect(
+      File(_manifestPath.replaceFirst('pet.json', 'sheet.png'))
+          .readAsBytesSync(),
+      export.sheetPng,
+      reason: 'sheet.png is not the one this art draws: export it again',
+    );
     final issues = await checkPetSheet(_manifestPath);
     expect(issues, isEmpty, reason: issues.join('\n'));
   });
