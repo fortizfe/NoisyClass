@@ -14,7 +14,7 @@ accounts, no network.
 - Network rule: the app makes NO network calls. No INTERNET permission in android/app/src/main, no network.client in macOS Release, CSP connect-src 'self' on web, sent as an HTTP header from vercel.json (not a <meta> in web/index.html: it breaks `flutter run -d chrome` debug/hot reload). CI greps lib/ for network APIs (dart:io HttpClient, package:http, XMLHttpRequest/HttpRequest, fetch, dart:html, EventSource, sendBeacon).
 - Privacy: audio only in memory; never written to disk. CI greps lib/ for File(/path_provider.
 - Breakpoint: compact < 840 ≤ expanded (window width).
-- Tokens: lib/ui/core/theme/ only. Web font: bundled Roboto; native: system font.
+- Tokens: lib/ui/core/theme/ only (app code; pets drawn as sheets keep their colours in tool/pets/<id>/, since the app only reads their sheet). Web font: bundled Roboto; native: system font.
 - Gates: dart format, flutter analyze (very_good_analysis), coverage ≥ 80 % (generated l10n excluded), build of 6 platforms.
 - i18n: ES + EN via gen-l10n (lib/l10n/*.arb); fallback EN.
 - CI: `.github/workflows/ci.yml` (jobs `test`, `integration`, `build` × 6). Release script: none (versions in `pubspec.yaml`, `x.y.z+build`).
