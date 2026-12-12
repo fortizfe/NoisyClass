@@ -139,12 +139,18 @@ a sheet with any problem is invalid. A valid sheet reports nothing.
 2. Image size: exactly `columns × cell.width` by `rows × cell.height`.
 3. Each declared frame has at least one figure pixel (not empty).
 4. Unused cells: every byte 0 (no alpha, no hidden colour).
-5. Used cells: no hidden colour (alpha 0 with RGB ≠ 0).
+5. Used cells: no hidden colour (alpha 0 with RGB ≠ 0). Limit: Flutter
+   decodes images with colour multiplied by alpha, so colour hidden under
+   alpha 0 in a PNG or WebP file is lost before the validator sees it (and
+   can never show in the app). The check applies to the pixels the
+   exporter draws; a file made outside it is not checked for this.
 6. Ground: nothing below it; feet on it within the tolerance (section 4).
 7. Safety margin: nothing in the band.
 
 Sizes and counts are checked before anything is allocated or scanned, so an
-absurd manifest is rejected, never crashes the tool or the app.
+absurd manifest is rejected, never crashes the tool or the app. The image's
+size is read from its header and compared with the manifest before it is
+decoded, so an image of absurd size is rejected the same way.
 
 ## 6. Tools
 
