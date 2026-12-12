@@ -8,8 +8,8 @@ import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/app_theme_mode.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
+import 'package:noisyclass/ui/pet/widgets/sheet_pet_view.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
@@ -161,7 +161,9 @@ void main() {
     await tester.tap(find.text(l10n.startButton));
     await wait();
     await wait();
-    final small = tester.widget<FoxView>(find.byType(FoxView)).viewModel;
+    final small = tester
+        .widget<SheetPetView>(find.byType(SheetPetView))
+        .viewModel;
     final before = small.petRect.height;
 
     await tester.tap(find.bySemanticsLabel(l10n.settingsTitle).first);

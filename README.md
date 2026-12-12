@@ -170,6 +170,12 @@ shows two more rows:
 Both values are kept with the other settings, and "Reset settings" brings
 back the defaults.
 
+Since plan 011 (HU-03) the fox is drawn from its pet sheet
+(`assets/pets/fox/`, made with the `crear-mascota` skill): it trots, and its
+tricks are waving a paw (the only one with reduced motion), turning on the
+spot, sitting and wagging its tail, and chasing its tail. A teacher who had
+it chosen keeps it.
+
 ### The theme picker (plan 004, HU-01)
 The themes come in two groups, each under its own heading: **Pets** first
 (the fox, the bunny, and more pets in the order they arrive), then **Balls**.

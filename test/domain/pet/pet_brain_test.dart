@@ -2,16 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noisyclass/domain/bunny/bunny_trick.dart';
-import 'package:noisyclass/domain/fox/fox_trick.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/pet_brain.dart';
 
 void main() {
   /// Every trick lasts 2 s in these tests.
-  PetBrain<FoxTrick> brain({int seed = 1}) => PetBrain<FoxTrick>(
+  PetBrain<_Trick> brain({int seed = 1}) => PetBrain<_Trick>(
     random: math.Random(seed),
-    tricks: FoxTrick.values,
-    gentleTrick: FoxTrick.wave,
+    tricks: _Trick.values,
+    gentleTrick: _Trick.wave,
     trickSeconds: (_) => 2,
   );
 
@@ -79,7 +78,7 @@ void main() {
       for (final seed in [1, 2, 3, 4, 5]) {
         final fox = brain(seed: seed);
         final starts = <double>[];
-        final tricks = <FoxTrick>[];
+        final tricks = <_Trick>[];
         var t = 0.0;
         var wasTrick = false;
         double? xAtStart;
@@ -110,9 +109,9 @@ void main() {
 
     test('all four tricks come up', () {
       final fox = brain();
-      final seen = <FoxTrick>{};
-      run(fox, 3000, onStep: () => seen.add(fox.trick ?? FoxTrick.wave));
-      expect(seen, FoxTrick.values.toSet());
+      final seen = <_Trick>{};
+      run(fox, 3000, onStep: () => seen.add(fox.trick ?? _Trick.wave));
+      expect(seen, _Trick.values.toSet());
     });
 
     test('the trick progresses from 0 to 1 over its length', () {
@@ -152,7 +151,7 @@ void main() {
 
     test('with reduced motion the only trick is the wave', () {
       final fox = brain();
-      final seen = <FoxTrick>{};
+      final seen = <_Trick>{};
       fox.tap(reducedMotion: true);
       seen.add(fox.trick!);
       run(
@@ -163,7 +162,7 @@ void main() {
           if (fox.trick != null) seen.add(fox.trick!);
         },
       );
-      expect(seen, {FoxTrick.wave});
+      expect(seen, {_Trick.wave});
     });
   });
 
@@ -316,3 +315,7 @@ void main() {
     });
   });
 }
+
+/// Four tricks, the first the gentle one, as a pet drawn in code has (the
+/// fox's of HU-13, before it was drawn from its sheet in plan 011).
+enum _Trick { wave, spin, heartJump, sitWag }

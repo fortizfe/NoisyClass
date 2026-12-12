@@ -10,12 +10,12 @@ import 'package:noisyclass/ui/bunny/widgets/bunny_painter.dart';
 import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
 import 'package:noisyclass/ui/bunny/widgets/meadow_scenery.dart';
 import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
-import 'package:noisyclass/ui/fox/widgets/fox_view.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/pet/pets.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/sheet_pet_view.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
 
@@ -92,7 +92,7 @@ void main() {
       'no fox', (tester) async {
     await pumpMain(tester);
     expect(find.byType(BunnyView), findsOneWidget);
-    expect(find.byType(FoxView), findsNothing);
+    expect(find.byType(SheetPetView), findsNothing);
     expect(find.byType(PlaygroundView), findsNothing);
     expect(
       find.byWidgetPredicate(
@@ -151,7 +151,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
-    expect(find.byType(FoxView), findsOneWidget);
+    expect(find.byType(SheetPetView), findsOneWidget);
     expect(find.byType(BunnyView), findsNothing);
   });
 

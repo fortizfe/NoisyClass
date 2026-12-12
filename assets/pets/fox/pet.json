@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "id": "fox",
+  "name": {
+    "es": "Zorrito",
+    "en": "Little fox"
+  },
+  "semantics": {
+    "es": "Animación decorativa: un zorrito que pasea feliz y llora cuando hay demasiado ruido. El nivel se lee en el medidor.",
+    "en": "Decorative animation: a little fox that walks happily and cries when it is too noisy. The level is on the meter."
+  },
+  "image": "sheet.png",
+  "cell": {
+    "width": 312,
+    "height": 338
+  },
+  "groundLine": 318,
+  "author": "NoisyClass contributors",
+  "license": "Own art, drawn in code (see ASSETS_LICENSES.md)",
+  "rows": [
+    {
+      "state": "walk",
+      "mode": "loop",
+      "durations": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    {
+      "state": "idle",
+      "mode": "loop",
+      "durations": [
+        3850,
+        150
+      ]
+    },
+    {
+      "state": "sad-enter",
+      "mode": "once",
+      "durations": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    {
+      "state": "sad",
+      "mode": "loop",
+      "durations": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "state": "sleep-enter",
+      "mode": "once",
+      "durations": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    {
+      "state": "sleep",
+      "mode": "loop",
+      "durations": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+      ]
+    },
+    {
+      "state": "trick-wave",
+      "mode": "once",
+      "gentle": true,
+      "durations": [
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167,
+        167
+      ]
+    },
+    {
+      "state": "trick-spin",
+      "mode": "once",
+      "durations": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    {
+      "state": "trick-sit-wag",
+      "mode": "once",
+      "durations": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ]
+    },
+    {
+      "state": "trick-chase-tail",
+      "mode": "once",
+      "durations": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ]
+    }
+  ]
+}
