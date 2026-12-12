@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -9,14 +10,22 @@ typedef PetSheet = ({PetSheetManifest manifest, ui.Image image});
 
 /// The source of truth of one pet sheet bundled with the app (plan 010,
 /// HU-03): reads its `pet.json` and its image from the app's assets (never
-/// the disk nor the network) and decodes the image once per session. The
-/// format keeps every sheet within 4096 px a side
-/// (`PetSheetFormat.maxImageSide`), so it is decoded at its own size.
+/// the disk nor the network). The format keeps every sheet within 4096 px a
+/// side (`PetSheetFormat.maxImageSide`), so it is decoded at its own size.
 ///
-/// The image's size is checked against the manifest. If
-/// anything is wrong, [failed] is set, the error is reported (seen while
-/// debugging) and the app goes on without the pet. Listeners are told once,
-/// when it is loaded or has failed.
+/// A whole sheet decoded is about 50 MB (plan 011, HU-04), so:
+/// - [load] keeps the whole [sheet] for the pet on screen, and [release]
+///   frees it when the pet leaves the screen; it loads again when asked.
+/// - [loadPreview] keeps only [preview], the first cell of `idle`, for the
+///   theme picker: cut from the sheet if it is loaded, else from a whole
+///   sheet decoded for it and freed at once.
+/// - Whole sheets are decoded one at a time across every sheet, so the
+///   pet on screen and one being cut for a preview are the most there are.
+///
+/// The image's size is checked against the manifest. If anything is wrong,
+/// [failed] is set, the error is reported (seen while debugging) and the
+/// app goes on without the pet. Listeners are told when the sheet or the
+/// preview arrives, or when it has failed.
 class PetSheetRepository extends ChangeNotifier {
   new({required this.folder, AssetBundle? bundle})
     : _bundle = bundle ?? rootBundle;
@@ -27,46 +36,88 @@ class PetSheetRepository extends ChangeNotifier {
   final AssetBundle _bundle;
 
   PetSheet? _sheet;
+  PetSheet? _preview;
   bool _failed = false;
   Future<void>? _loading;
+  Future<void>? _previewLoading;
 
-  /// The sheet; null while it loads or if it failed.
+  /// Bumped by [release]: a load that started before it keeps nothing.
+  int _generation = 0;
+
+  /// The whole sheets decoded right now, across every sheet, and the most
+  /// there have been at once: the memory the sheets take.
+  static int get liveSheets => _live;
+  static int get mostLiveSheets => _most;
+  static int _live = 0;
+  static int _most = 0;
+
+  /// Whole sheets wait here to be decoded, one at a time.
+  static Future<void> _decoding = Future.value();
+
+  /// Starts counting again (for tests).
+  @visibleForTesting
+  static void resetCounts() => _most = _live;
+
+  /// The whole sheet; null while it loads, after [release] or if it failed.
   PetSheet? get sheet => _sheet;
+
+  /// The first cell of `idle`, for the theme picker; null until
+  /// [loadPreview] is done or if it failed.
+  PetSheet? get preview => _preview;
 
   /// Whether it could not be loaded.
   bool get failed => _failed;
 
-  /// Loads it, once: later calls get the same future.
+  /// Loads the whole sheet, once until it is released: later calls get the
+  /// same future.
   Future<void> load() => _loading ??= _load();
 
+  /// Loads [preview], once.
+  Future<void> loadPreview() => _previewLoading ??= _loadPreview();
+
+  /// Frees the whole sheet (the pet left the screen). The preview stays.
+  void release() {
+    _generation++;
+    _loading = null;
+    final sheet = _sheet;
+    if (sheet == null) return;
+    _sheet = null;
+    _dispose(sheet.image);
+  }
+
   Future<void> _load() async {
+    final generation = _generation;
+    final loaded = await _guarded(_decode);
+    if (loaded == null) return;
+    if (generation != _generation) {
+      _dispose(loaded.image);
+      return;
+    }
+    _sheet = loaded;
+    notifyListeners();
+  }
+
+  Future<void> _loadPreview() async {
+    if (_sheet case final sheet?) {
+      _preview = await _guarded(() => _cut(sheet));
+    } else {
+      _preview = await _guarded(() async {
+        final whole = await _decode();
+        try {
+          return await _cut(whole);
+        } finally {
+          _dispose(whole.image);
+        }
+      });
+    }
+    if (_preview != null) notifyListeners();
+  }
+
+  /// Runs [work]; if it throws, marks the sheet failed, reports it, tells
+  /// the listeners and gives null.
+  Future<PetSheet?> _guarded(Future<PetSheet> Function() work) async {
     try {
-      final parsed = PetSheetManifest.parse(
-        await _bundle.loadString('${folder}pet.json', cache: false),
-      );
-      final manifest = parsed.manifest;
-      if (manifest == null) {
-        throw FormatException(parsed.issues.join('; '));
-      }
-      final data = await _bundle.load('$folder${manifest.image}');
-      final buffer = await ui.ImmutableBuffer.fromUint8List(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      );
-      final codec = await ui.instantiateImageCodecWithSize(
-        buffer,
-        getTargetSize: (width, height) {
-          if (width != manifest.imageWidth || height != manifest.imageHeight) {
-            throw FormatException(
-              'the image is $width × $height px, the manifest says '
-              '${manifest.imageWidth} × ${manifest.imageHeight}',
-            );
-          }
-          return ui.TargetImageSize(width: width, height: height);
-        },
-      );
-      final frame = await codec.getNextFrame();
-      codec.dispose();
-      _sheet = (manifest: manifest, image: frame.image);
+      return await work();
     } on Object catch (error, stack) {
       _failed = true;
       FlutterError.reportError(
@@ -77,13 +128,90 @@ class PetSheetRepository extends ChangeNotifier {
           context: ErrorDescription('while loading $folder'),
         ),
       );
+      notifyListeners();
+      return null;
     }
-    notifyListeners();
+  }
+
+  /// The whole sheet, decoded once the sheets before it are.
+  Future<PetSheet> _decode() {
+    final done = Completer<PetSheet>();
+    _decoding = _decoding.then((_) async {
+      try {
+        done.complete(await _decodeNow());
+      } on Object catch (error, stack) {
+        done.completeError(error, stack);
+      }
+    });
+    return done.future;
+  }
+
+  Future<PetSheet> _decodeNow() async {
+    final parsed = PetSheetManifest.parse(
+      await _bundle.loadString('${folder}pet.json', cache: false),
+    );
+    final manifest = parsed.manifest;
+    if (manifest == null) {
+      throw FormatException(parsed.issues.join('; '));
+    }
+    final data = await _bundle.load('$folder${manifest.image}');
+    final buffer = await ui.ImmutableBuffer.fromUint8List(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
+    final codec = await ui.instantiateImageCodecWithSize(
+      buffer,
+      getTargetSize: (width, height) {
+        if (width != manifest.imageWidth || height != manifest.imageHeight) {
+          throw FormatException(
+            'the image is $width × $height px, the manifest says '
+            '${manifest.imageWidth} × ${manifest.imageHeight}',
+          );
+        }
+        return ui.TargetImageSize(width: width, height: height);
+      },
+    );
+    final frame = await codec.getNextFrame();
+    codec.dispose();
+    _live++;
+    if (_live > _most) _most = _live;
+    return (manifest: manifest, image: frame.image);
+  }
+
+  /// The first cell of `idle` of [sheet], as an image of its own.
+  static Future<PetSheet> _cut(PetSheet sheet) async {
+    final manifest = sheet.manifest;
+    final idle = manifest.rows.indexWhere((row) => row.state == 'idle');
+    final width = manifest.cellWidth;
+    final height = manifest.cellHeight;
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawImageRect(
+      sheet.image,
+      ui.Rect.fromLTWH(
+        0,
+        idle * height.toDouble(),
+        width.toDouble(),
+        height.toDouble(),
+      ),
+      ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+      ui.Paint(),
+    );
+    final picture = recorder.endRecording();
+    try {
+      return (manifest: manifest, image: await picture.toImage(width, height));
+    } finally {
+      picture.dispose();
+    }
+  }
+
+  static void _dispose(ui.Image image) {
+    image.dispose();
+    _live--;
   }
 
   @override
   void dispose() {
-    _sheet?.image.dispose();
+    release();
+    _preview?.image.dispose();
     super.dispose();
   }
 }

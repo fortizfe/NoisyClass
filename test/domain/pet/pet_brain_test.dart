@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:noisyclass/domain/bunny/bunny_trick.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/pet_brain.dart';
 
@@ -218,16 +217,16 @@ void main() {
   });
 
   group("another pet's tricks (plan 003)", () {
-    PetBrain<BunnyTrick> bunny() => PetBrain<BunnyTrick>(
+    PetBrain<_OtherTrick> bunny() => PetBrain<_OtherTrick>(
       random: math.Random(3),
-      tricks: BunnyTrick.values,
-      gentleTrick: BunnyTrick.wave,
+      tricks: _OtherTrick.values,
+      gentleTrick: _OtherTrick.wave,
       trickSeconds: (_) => 1,
     );
 
     test('only its own tricks, never the same twice in a row', () {
       final brain = bunny();
-      final seen = <BunnyTrick>[];
+      final seen = <_OtherTrick>[];
       for (var i = 0; i < 40; i++) {
         brain.tap(reducedMotion: false);
         seen.add(brain.trick!);
@@ -239,7 +238,7 @@ void main() {
           speed: 0.1,
         );
       }
-      expect(seen.toSet(), BunnyTrick.values.toSet());
+      expect(seen.toSet(), _OtherTrick.values.toSet());
       for (var i = 1; i < seen.length; i++) {
         expect(seen[i], isNot(seen[i - 1]));
       }
@@ -247,7 +246,7 @@ void main() {
 
     test('with reduced motion, only its gentle trick', () {
       final brain = bunny()..tap(reducedMotion: true);
-      expect(brain.trick, BunnyTrick.wave);
+      expect(brain.trick, _OtherTrick.wave);
     });
   });
 
@@ -319,3 +318,7 @@ void main() {
 /// Four tricks, the first the gentle one, as a pet drawn in code has (the
 /// fox's of HU-13, before it was drawn from its sheet in plan 011).
 enum _Trick { wave, spin, heartJump, sitWag }
+
+/// Another pet's four tricks, the last the gentle one (the bunny's of plan
+/// 003, before it was drawn from its sheet in plan 011).
+enum _OtherTrick { binky, faceWash, earsNose, wave }

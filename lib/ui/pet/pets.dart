@@ -3,9 +3,7 @@ import 'dart:async';
 import 'package:noisyclass/data/repositories/pet_sheet_repository.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
-import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
-import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
+import 'package:noisyclass/ui/bunny/widgets/meadow_scenery.dart';
 import 'package:noisyclass/ui/elephant/view_models/elephant_view_model.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_preview_painter.dart';
 import 'package:noisyclass/ui/elephant/widgets/elephant_view.dart';
@@ -38,13 +36,14 @@ abstract final class Pets {
       sheet: _foxSheet,
       landscape: MountainScenery.landscape,
     ),
-    // Plan 003, HU-01
-    PetEntry<BunnyViewModel>(
+    // Plan 003, HU-01; drawn from its pet sheet since plan 011, HU-04,
+    // still on its carrot meadow.
+    _sheetPet(
       id: BallThemeId.bunny,
       label: (l10n) => l10n.themeBunny,
-      create: BunnyViewModel.new,
-      view: BunnyView.new,
-      preview: BunnyPreviewPainter.new,
+      semantics: (l10n) => l10n.bunnySemantics,
+      sheet: _bunnySheet,
+      landscape: MeadowScenery.landscape,
     ),
     // Plan 004, HU-02
     PetEntry<ElephantViewModel>(
@@ -113,8 +112,8 @@ abstract final class Pets {
       key: key,
     ),
     preview: ({night = 0}) {
-      // The picker may show it before its theme: start loading here too.
-      unawaited(sheet.load());
+      // Only its still image: never the whole sheet (plan 011, HU-04).
+      unawaited(sheet.loadPreview());
       return SheetPetPreviewPainter(
         sheet: sheet,
         landscape: landscape,
@@ -123,22 +122,21 @@ abstract final class Pets {
     },
   );
 
-  /// The sheets of the pets drawn from one: each decoded once per session,
-  /// shared by its play area and its preview (a cache of a bundled asset).
-  /// Only the one of the chosen theme, and those of the previews the
-  /// theme picker shows, load.
-  // ponytail: a static cache next to the registry, not built in lib/app/
-  // and never disposed (the image lives for the session). A sheet of the
-  // default 12 × 10 cells of 312 × 338 is 3744 × 3380 RGBA: about 50 MB
-  // decoded. Ceiling: two sheets decoded at once (about 100 MB: the chosen
-  // pet and one more from the picker); plan 011, HU-04 pays it before a
-  // third sheet arrives. Upgrade path: the picker's previews decode only
-  // the idle cell (a small image of their own), and a sheet that is not
-  // the chosen theme's is released when the picker closes; then
+  /// The sheets of the pets drawn from one, shared by each pet's play area
+  /// and its preview (a cache of bundled assets). A whole sheet is about
+  /// 50 MB decoded: only the pet on screen keeps its own, and the previews
+  /// keep only a still image (plan 011, HU-04; see [PetSheetRepository]).
+  // ponytail: static, next to the registry, not built in lib/app/. Ceiling:
+  // two whole sheets decoded at once (the pet on screen and one being cut
+  // for a preview, about 100 MB), whatever the number of sheet pets.
+  // Upgrade path: once the registry needs per-instance state,
   // `AppDependencies` builds one PetSheetRepository per sheet pet and
   // provides them.
   static final PetSheetRepository _foxSheet = PetSheetRepository(
     folder: 'assets/pets/fox/',
+  );
+  static final PetSheetRepository _bunnySheet = PetSheetRepository(
+    folder: 'assets/pets/bunny/',
   );
   static final PetSheetRepository _penguinSheet = PetSheetRepository(
     folder: 'assets/pets/penguin/',
