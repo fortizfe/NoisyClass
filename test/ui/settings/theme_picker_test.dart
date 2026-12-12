@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
-import 'package:noisyclass/ui/bunny/widgets/bunny_preview_painter.dart';
 import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/elephant_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
@@ -637,7 +636,7 @@ void main() {
               ),
             )
             .map((paint) => paint.painter)
-            .whereType<BunnyPreviewPainter>()
+            .whereType<SheetPetPreviewPainter>()
             .single;
         expect(preview.palette, palette);
       });

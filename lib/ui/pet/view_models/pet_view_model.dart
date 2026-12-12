@@ -165,13 +165,22 @@ abstract class PetViewModel<T extends Object> {
     _shakeElapsed = null;
     resetPosture();
     _sky.settle(activity: _brain.activity, animated: _animated);
+    onShown();
   }
 
   /// A view of the pet went away (it calls this from its dispose).
   void hide() {
     assert(_views > 0, 'hide() without show()');
-    _views--;
+    if (--_views == 0) onHidden();
   }
+
+  /// The pet came on screen (its first view was mounted).
+  @protected
+  void onShown() {}
+
+  /// The pet left the screen (its last view went away).
+  @protected
+  void onHidden() {}
 
   /// The play area is [width] × [height] logical px.
   void resize(double width, double height) {

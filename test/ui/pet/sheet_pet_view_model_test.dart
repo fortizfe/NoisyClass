@@ -240,4 +240,34 @@ void main() {
       expect(pet.pose, isNull);
     });
   });
+
+  group('on screen and off (plan 011, HU-04)', () {
+    setUp(() async {
+      await build(await SamplePetSheet.repository());
+    });
+
+    test('shown, it loads its whole sheet; when its last view goes, it '
+        'releases it; shown again, it loads it again and plays on', () async {
+      expect(sheet.sheet, isNull, reason: 'nothing until it is shown');
+
+      pet.show();
+      await sheet.load();
+      expect(sheet.sheet, isNotNull);
+      expect(pet.pose, isNotNull);
+
+      pet
+        ..show() // a second view, as when the layout crosses the breakpoint
+        ..hide();
+      expect(sheet.sheet, isNotNull, reason: 'one view is still there');
+
+      pet.hide();
+      expect(sheet.sheet, isNull);
+      expect(pet.pose, isNull);
+
+      pet.show();
+      await sheet.load();
+      expect(pet.pose, isNotNull);
+      expect(pet.tap(pet.petRect.center), isTrue, reason: 'its tricks stay');
+    });
+  });
 }

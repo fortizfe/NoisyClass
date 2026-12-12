@@ -6,8 +6,10 @@ import 'package:noisyclass/ui/pet/widgets/pet_landscape.dart';
 
 /// The still preview of a pet drawn from its sheet in the theme picker
 /// (plan 010, HU-03): the first frame of `idle`, standing in the middle,
-/// on a small copy of its [landscape] ([night]: day or night). While the
-/// sheet loads, only the landscape; it repaints when the sheet arrives.
+/// on a small copy of its [landscape] ([night]: day or night). It draws
+/// the sheet's [PetSheetRepository.preview], never the whole sheet (plan
+/// 011, HU-04). While it loads, only the landscape; it repaints when the
+/// preview arrives.
 class SheetPetPreviewPainter extends CustomPainter {
   new({required this.sheet, required this.landscape, this.night = 0})
     : super(repaint: sheet);
@@ -24,10 +26,9 @@ class SheetPetPreviewPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     LandscapePainter(landscape: landscape, night: night).paint(canvas, size);
-    final loaded = sheet.sheet;
+    final loaded = sheet.preview;
     if (loaded == null) return;
     final manifest = loaded.manifest;
-    final idle = manifest.rows.indexWhere((row) => row.state == 'idle');
     final cellWidth = manifest.cellWidth.toDouble();
     final cellHeight = manifest.cellHeight.toDouble();
     // The box goes from the top of the cell to the ground line, as in the
@@ -39,7 +40,7 @@ class SheetPetPreviewPainter extends CustomPainter {
       ..clipRect(Offset.zero & size)
       ..drawImageRect(
         loaded.image,
-        Rect.fromLTWH(0, idle * cellHeight, cellWidth, cellHeight),
+        Rect.fromLTWH(0, 0, cellWidth, cellHeight),
         Rect.fromLTWH(
           (size.width - width) / 2,
           size.height - height,

@@ -39,10 +39,10 @@ class SheetPetViewModel extends PetViewModel<PetSheetRow> {
   }) : super(tricks: const [], gentleTrick: null) {
     sheet.addListener(_onSheet);
     _onSheet();
-    unawaited(sheet.load());
   }
 
-  /// Its sheet, loaded once and shared with its preview.
+  /// Its sheet, shared with its preview: the whole sheet is loaded while
+  /// the pet is on screen and released when it leaves (plan 011, HU-04).
   final PetSheetRepository sheet;
   PetSheetPlayer? _player;
 
@@ -134,6 +134,12 @@ class SheetPetViewModel extends PetViewModel<PetSheetRow> {
       snorePhase: snorePhase,
     );
   }
+
+  @override
+  void onShown() => unawaited(sheet.load());
+
+  @override
+  void onHidden() => sheet.release();
 
   @override
   void dispose() {

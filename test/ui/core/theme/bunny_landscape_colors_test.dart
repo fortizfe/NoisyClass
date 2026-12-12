@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
-import 'package:noisyclass/ui/core/theme/bunny_art_colors.dart';
 import 'package:noisyclass/ui/core/theme/bunny_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/meadow_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 
+import '../../../../tool/pets/bunny/bunny_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
 
 /// The carrot meadow of the bunny (plan 003, HU-02): the approved sketch's
@@ -100,8 +100,8 @@ void main() {
       ]) {
         expect(
           math.max(
-            contrast(BunnyArtColors.outline, colour),
-            contrast(BunnyArtColors.fur, colour),
+            contrast(BunnySheetColors.outline, colour),
+            contrast(BunnySheetColors.body, colour),
           ),
           greaterThanOrEqualTo(3),
           reason: '$colour at $t',

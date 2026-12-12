@@ -202,6 +202,17 @@ out, daisies and tufts of grass, under the same living sky as the fox's
 mountains (day or night with the theme, the sun's face, night while it
 sleeps).
 
+Since plan 011 (HU-04) the bunny is drawn from its pet sheet
+(`assets/pets/bunny/`, made with the `crear-mascota` skill): it moves on in
+short quick hops, and its tricks are waving a paw (the only one with reduced
+motion), a binky with a turn in the air, washing its face, and wiggling its
+ears and nose. A teacher who had it chosen keeps it.
+
+Each sheet takes about 50 MB once decoded, so only the pet on screen keeps
+its whole sheet: the theme picker shows a still image of each pet, decoded
+one at a time, and a pet that leaves the screen frees its sheet (plan 011,
+HU-04).
+
 ### The "Little elephant" theme (plan 004, HU-02)
 A third pet, after the bunny: a kawaii pastel grey-blue elephant with pink
 ears and cheeks. It behaves like the other pets (sad with an alert until a

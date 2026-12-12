@@ -99,8 +99,9 @@ void main() {
     expect(calls.paths, 2);
   });
 
-  test('the preview: the landscape while the sheet loads, then the first '
-      'frame of idle; it repaints when the sheet arrives', () async {
+  test('the preview: the landscape while its still image loads, then that '
+      'image (the first frame of idle, never the whole sheet); it repaints '
+      'when it arrives', () async {
     final preview = SheetPetPreviewPainter(
       sheet: sheet,
       landscape: MountainScenery.landscape,
@@ -109,14 +110,15 @@ void main() {
     preview.addListener(() => repainted++);
 
     expect(paint(preview, size: const Size(160, 72)).images, isEmpty);
-    await sheet.load();
+    await sheet.loadPreview();
     expect(repainted, 1);
 
     final calls = paint(preview, size: const Size(160, 72));
     expect(calls.images, hasLength(1));
     final (source, _, _) = calls.images.single;
-    // idle is the second row of the sample sheet.
-    expect(source, const Rect.fromLTWH(0, 64, 64, 64));
+    // The whole still image, one cell of the sample sheet.
+    expect(source, const Rect.fromLTWH(0, 0, 64, 64));
+    expect(sheet.sheet, isNull);
   });
 
   test('the preview repaints for another night, landscape or sheet', () {

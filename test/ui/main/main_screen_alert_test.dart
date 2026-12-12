@@ -5,7 +5,6 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
-import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/elephant/view_models/elephant_view_model.dart';
 import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
@@ -94,7 +93,6 @@ void main() {
 
   /// The alert's sideways shake of [model]'s pet now; 0 without one.
   double shakeOf(PetViewModel<Object> model) => switch (model) {
-    BunnyViewModel(:final pose) => pose.shake,
     ElephantViewModel(:final pose) => pose.shake,
     PandaViewModel(:final pose) => pose.shake,
     KittenViewModel(:final pose) => pose.shake,

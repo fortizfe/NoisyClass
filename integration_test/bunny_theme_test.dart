@@ -8,11 +8,11 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
-import 'package:noisyclass/ui/bunny/view_models/bunny_view_model.dart';
-import 'package:noisyclass/ui/bunny/widgets/bunny_painter.dart';
-import 'package:noisyclass/ui/bunny/widgets/bunny_view.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/pet/pet_models.dart';
+import 'package:noisyclass/ui/pet/view_models/sheet_pet_view_model.dart';
+import 'package:noisyclass/ui/pet/widgets/sheet_pet_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/sheet_pet_view.dart';
 import 'package:noisyclass/ui/start/widgets/start_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -21,10 +21,12 @@ import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 
-/// Plan 003, HU-01 end to end, in real time: with the "Little bunny" theme
-/// an alert makes the bunny sad, it stays sad while the noise goes on, and
-/// a second of quiet makes it happy; a tap makes it do a trick; the
-/// microphone off puts it to sleep, and the sky follows it as with the bunny.
+/// Plan 003 end to end, in real time, with the bunny drawn from its sheet
+/// since plan 011, HU-04: with the "Little bunny" theme its sheet loads and
+/// it is drawn; an alert makes it sad, it stays sad while the noise goes
+/// on, and a second of quiet makes it happy; a tap makes it do one of its
+/// sheet's tricks; the microphone off puts it to sleep, and the sky
+/// follows it as with the other pets.
 /// The bunny never stops moving, so nothing settles.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -52,12 +54,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byType(MainScreen), findsOneWidget);
-    expect(find.byType(BunnyView), findsOneWidget);
+    expect(find.byType(SheetPetView), findsOneWidget);
     final bunny = Provider.of<PetModels>(
       tester.element(find.byType(MainScreen)),
       listen: false,
-    ).of(BallThemeId.bunny) as BunnyViewModel;
+    ).of(BallThemeId.bunny) as SheetPetViewModel;
     expect(bunny.activity, PetActivity.walking);
+
+    // Its sheet loads (decoded once, off the UI thread): then it is drawn.
+    for (var i = 0; i < 50 && bunny.pose == null; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+    }
+    expect(bunny.pose, isNotNull);
+    expect(bunny.sheet.failed, isFalse);
 
     /// [seconds] of loud or silent chunks, one every 100 ms.
     Future<void> sound(double seconds, {required bool loud}) async {
@@ -77,15 +89,16 @@ void main() {
     expect(bunny.activity, PetActivity.walking);
     expect(bunny.sky.weight(SkyMood.happy), 1, reason: 'the sun smiles');
 
-    // A tap on the bunny: a trick.
+    // A tap on the bunny: one of its sheet's tricks.
     final area = tester.getTopLeft(
       find.byWidgetPredicate(
-        (w) => w is CustomPaint && w.painter is BunnyPainter,
+        (w) => w is CustomPaint && w.painter is SheetPetPainter,
       ),
     );
     await tester.tapAt(area + bunny.petRect.center);
     await tester.pump(const Duration(milliseconds: 100));
     expect(bunny.activity, PetActivity.trick);
+    expect(bunny.trick!.state, startsWith('trick-'));
 
     // Microphone off: asleep.
     await tester.tap(find.bySemanticsLabel(l10n.micTurnOff));
