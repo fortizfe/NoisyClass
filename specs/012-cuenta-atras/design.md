@@ -232,10 +232,14 @@ compacto: el mismo contenido en la hoja (360 de ancho → 296 útiles)
   («12 minutes» / «1 minute»…), con los plurales de HU-01
   (`countdownMinutes` / `countdownSeconds`); sin `label`: la unidad dice
   qué selector es.
-- Anuncio al cambiar: el valor es región viva (Android) y además
-  `AnnounceOnChange(announceOnAppear: false, trigger: value)` (iOS, macOS,
-  Windows, Linux), el mismo reparto que el resto de la app. Al pulsar − o +
-  se oye el valor nuevo aunque el foco esté en el botón.
+- Anuncio al cambiar con − / + o las flechas: un punto de 1 × 1 con región
+  viva propio, vacío hasta el primer cambio (Android y la web; el valor no
+  es región viva porque no tiene `label`), y además
+  `AnnounceOnChange(announceOnAppear: false)` (iOS, macOS, Windows, Linux),
+  el mismo reparto que el resto de la app. Al pulsar − o + se oye el valor
+  nuevo aunque el foco esté en el botón. Al ajustar el valor con el lector
+  (deslizar en VoiceOver, ajuste de TalkBack) no se anuncia nada más: el
+  lector ya dice el valor nuevo del nodo ajustable (revisión del PR #50).
 - Al aplicar se anuncia «Duración: 1 minuto 30 segundos»
   (`countdownApplied`, `AnnounceOnChange` sobre la duración aplicada, sin
   anuncio al abrir).

@@ -544,6 +544,20 @@ visibles (fuera de la semántica).
   como disparador (también al aplicar la misma duración agotada) y, para
   Android y la web, un punto de 1 × 1 con región viva como el de las
   estrellas.
+- **Revisión del PR #50 — el anuncio de los selectores (desviación de
+  `design.md` §11, corregida allí).** El valor no es región viva: sin
+  `label` (P2: dice solo «12 minutos») Android y la web no hablan una región
+  viva, así que el valor nuevo va a un punto de 1 × 1 con región viva
+  propio (`LiveRegionOverlay`, en `ui/core/widgets/`, el mismo que usan las
+  estrellas y Aplicar), vacío hasta el primer cambio.
+- **Qué anuncia y qué no (sin dispositivo, a comprobar en T02.11).** Solo
+  − / + y las flechas anuncian el valor nuevo (`AnnounceOnChange` en iOS,
+  macOS, Windows y Linux; la región viva en Android y la web). Las acciones
+  de ajuste del lector (deslizar arriba / abajo en VoiceOver, ajuste de
+  TalkBack) no anuncian y vacían la región viva: el lector ya dice el valor
+  nuevo de un nodo ajustable, y anunciarlo además lo diría dos veces. Si en
+  algún lector el ajuste queda mudo, se vuelve a anunciar en ese camino
+  (`_step(…, announce: true)` en `CountdownStepper`).
 - ↑ / ↓ aceptan también la repetición de tecla del sistema (mantener la
   flecha); − y + no repiten, como pide §12.
 - `CountdownRibbon` selecciona `durationSeconds`, como decía la Decisión 10;

@@ -150,7 +150,11 @@ PR terminado en `(plan 012 HU-02, NOISY-64)`.
 - [ ] **T02.11 Calidad** (`qa-agent`)
   Test-first visible en el historial; `dart format`, `flutter analyze`,
   cobertura ≥ 80 %; probar a mano el ajuste con VoiceOver (deslizar arriba /
-  abajo) y TalkBack, y que − / + anuncian el valor nuevo.
+  abajo) y TalkBack, y que − / + anuncian el valor nuevo. Tras la revisión
+  del PR #50: con VoiceOver (iOS y macOS) y TalkBack el valor ajustado se
+  oye **una** vez (ni repetido ni mudo); − / + lo dicen una vez en iOS,
+  macOS, Android y la web (lector de pantalla del navegador); Aplicar dice
+  «Duración: …» una vez.
 
 ### Recortado (ponytail)
 - Repetir al mantener pulsado − o + (de 1 a 99 son 98 toques; con el teclado,
