@@ -22,11 +22,15 @@ void main() {
     )
     body, {
     bool enabled = true,
+    int seconds = 600,
   }) {
     fakeAsync((async) {
       var offset = 0.0;
       final settings = SettingsRepository(
-        initial: AppSettings(countdownEnabled: enabled),
+        initial: AppSettings(
+          countdownEnabled: enabled,
+          countdownSeconds: seconds,
+        ),
       );
       final countdown = CountdownViewModel(
         settings: settings,
@@ -200,6 +204,104 @@ void main() {
       async.flushMicrotasks();
       expect(countdown.enabled, isFalse);
       expect(countdown.status, CountdownStatus.stopped);
+    });
+  });
+
+  group('the duration (plan 012, HU-02)', () {
+    test('born with the saved one', () {
+      run(seconds: 90, (async, countdown, _, _) {
+        expect(countdown.durationSeconds, 90);
+        expect(countdown.remainingSeconds.value, 90);
+        expect(countdown.remainingFraction.value, 1);
+      });
+    });
+
+    test('applied while stopped: stopped with it, told and saved', () {
+      run((async, countdown, settings, _) {
+        var heard = 0;
+        countdown.addListener(() => heard++);
+        unawaited(countdown.applyDuration(90));
+        async.flushMicrotasks();
+        expect(countdown.status, CountdownStatus.stopped);
+        expect(countdown.durationSeconds, 90);
+        expect(countdown.remainingSeconds.value, 90);
+        expect(countdown.remainingFraction.value, 1);
+        expect(heard, 1);
+        expect(settings.saved.value.countdownSeconds, 90);
+      });
+    });
+
+    test('applied while paused: stopped and full with the new one', () {
+      run((async, countdown, settings, _) {
+        countdown.start();
+        elapse(async, 30);
+        countdown.pause();
+        unawaited(countdown.applyDuration(120));
+        async.flushMicrotasks();
+        expect(countdown.status, CountdownStatus.stopped);
+        expect(countdown.remainingSeconds.value, 120);
+        expect(countdown.remainingFraction.value, 1);
+        expect(async.periodicTimerCount, 0);
+        expect(settings.saved.value.countdownSeconds, 120);
+      });
+    });
+
+    test('finished + the same duration: stopped again', () {
+      run(seconds: 60, (async, countdown, settings, _) {
+        countdown.start();
+        elapse(async, 60.1);
+        expect(countdown.status, CountdownStatus.finished);
+        var heard = 0;
+        countdown.addListener(() => heard++);
+        unawaited(countdown.applyDuration(60));
+        async.flushMicrotasks();
+        expect(countdown.status, CountdownStatus.stopped);
+        expect(countdown.remainingSeconds.value, 60);
+        expect(countdown.remainingFraction.value, 1);
+        expect(heard, 1);
+      });
+    });
+
+    test('running: nothing changes, nothing saved', () {
+      run((async, countdown, settings, _) {
+        countdown.start();
+        elapse(async, 10);
+        var heard = 0;
+        countdown.addListener(() => heard++);
+        unawaited(countdown.applyDuration(90));
+        async.flushMicrotasks();
+        expect(countdown.status, CountdownStatus.running);
+        expect(countdown.durationSeconds, 600);
+        expect(countdown.remainingSeconds.value, 590);
+        expect(heard, 0);
+        expect(settings.saved.value.countdownSeconds, 600);
+        countdown.reset();
+      });
+    });
+
+    test('"Reset settings": back to 10:00 and off', () {
+      run(seconds: 90, (async, countdown, settings, _) {
+        unawaited(settings.reset());
+        async.flushMicrotasks();
+        expect(countdown.enabled, isFalse);
+        expect(countdown.durationSeconds, 600);
+        expect(countdown.remainingSeconds.value, 600);
+        expect(countdown.status, CountdownStatus.stopped);
+      });
+    });
+
+    test('1:30 applied and started: finished 90 s later', () {
+      run((async, countdown, _, _) {
+        unawaited(countdown.applyDuration(90));
+        async.flushMicrotasks();
+        countdown.start();
+        elapse(async, 89.5);
+        expect(countdown.status, CountdownStatus.running);
+        expect(countdown.remainingSeconds.value, 1);
+        elapse(async, 0.6);
+        expect(countdown.status, CountdownStatus.finished);
+        expect(countdown.remainingSeconds.value, 0);
+      });
     });
   });
 

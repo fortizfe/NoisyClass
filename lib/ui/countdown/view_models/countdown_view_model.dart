@@ -8,9 +8,10 @@ import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/time/wall_clock.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 
-/// The countdown of the meter strip (plan 012, HU-01): a fixed 10:00 that
-/// the teacher starts, pauses and resets. Never saved: only the on/off
-/// switch is ([SettingsRepository.saved]).
+/// The countdown of the meter strip (plan 012, HU-01): the teacher starts,
+/// pauses and resets it, and chooses its duration (HU-02). Only the on/off
+/// switch and the duration are saved ([SettingsRepository.saved]), never
+/// the status or the time left.
 ///
 /// The time left comes from [Countdown] with the clock's instant: a
 /// [MotionTokens.countdownTick] timer runs only while counting and moves
@@ -22,17 +23,20 @@ import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 class CountdownViewModel extends ChangeNotifier {
   /// [clock] gives the instant in seconds; by default the wall clock.
   new({required SettingsRepository settings, double Function()? clock})
-    : _settings = settings.saved,
-      _clock = clock ?? wallClock {
+    : _repository = settings,
+      _settings = settings.saved,
+      _clock = clock ?? wallClock,
+      _countdown = Countdown(
+        durationSeconds: settings.saved.value.countdownSeconds,
+      ) {
     _enabled = _settings.value.countdownEnabled;
     _settings.addListener(_onSettings);
   }
 
+  final SettingsRepository _repository;
   final ValueListenable<AppSettings> _settings;
   final double Function() _clock;
-  final Countdown _countdown = Countdown(
-    durationSeconds: const AppSettings().countdownSeconds,
-  );
+  final Countdown _countdown;
   late final ValueNotifier<double> _fraction = ValueNotifier(1);
   late final ValueNotifier<int> _seconds = ValueNotifier(durationSeconds);
   late bool _enabled;
@@ -43,7 +47,7 @@ class CountdownViewModel extends ChangeNotifier {
 
   CountdownStatus get status => _countdown.status;
 
-  /// The full duration: 10:00 in HU-01.
+  /// The full duration as applied and saved (10:00 by default).
   int get durationSeconds => _countdown.durationSeconds;
 
   /// The share left, 0–1, on every tick.
@@ -78,6 +82,23 @@ class CountdownViewModel extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
+  /// Stopped, paused or finished: stopped and full with [seconds] (new or
+  /// the same) at once, then saved. Ignored while running.
+  Future<void> applyDuration(int seconds) async {
+    // The rule first, then the save: the same duration on a finished
+    // countdown changes no setting (nothing is heard from saved) and must
+    // still stop it.
+    if (!_countdown.applyDuration(seconds)) return;
+    _stopTimer();
+    _publish();
+    notifyListeners();
+    await _repository.update(
+      _repository.settings.copyWith(
+        countdownSeconds: _countdown.durationSeconds,
+      ),
+    );
+  }
+
   /// Full and stopped, without notifying.
   void _resetCountdown() {
     _countdown.reset();
@@ -106,9 +127,16 @@ class CountdownViewModel extends ChangeNotifier {
   }
 
   void _onSettings() {
-    final enabled = _settings.value.countdownEnabled;
-    if (enabled == _enabled) return;
+    final saved = _settings.value;
+    final enabled = saved.countdownEnabled;
+    // Only "Reset settings" changes the duration from outside (what was
+    // just applied is already equal).
+    final duration = saved.countdownSeconds;
+    if (enabled == _enabled && duration == _countdown.durationSeconds) return;
     _enabled = enabled;
+    _countdown
+      ..reset()
+      ..applyDuration(duration);
     _resetCountdown();
     notifyListeners();
   }
