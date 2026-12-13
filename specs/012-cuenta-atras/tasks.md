@@ -92,10 +92,10 @@ Diseño: `plan.md` (HU-02: respuestas al Handoff, P1, P2, decisiones 7–11) y
 `design.md` §9–12. Rama `hu-012-02-elegir-la-duracion-NOISY-64`; título del
 PR terminado en `(plan 012 HU-02, NOISY-64)`.
 
-> **P1 abierta** (botón principal con un cambio sin aplicar; si Aplicar
-> cierra el control): bloquea T02.7–T02.8 y la parte de P1 de T02.9.
-> **P2 abierta** (qué dice el lector en cada selector): no bloquea; se empieza
-> con «Minutos, 12» y solo cambia el ARB y la `value` del nodo.
+> P1 y P2 resueltas (usuario, 2026-12-13; `plan.md`): con un cambio sin
+> aplicar Empezar / Seguir se desactivan; Aplicar no cierra (foco a Empezar y
+> anuncio); el lector dice «12 minutos» / «1 minuto»; cifras de 24 px.
+> Nada bloqueado.
 
 - [ ] **T02.1 Tests** (`flutter-agent`, unit)
   `test/domain/models/app_settings_test.dart`: `countdownSeconds` (600 por
@@ -123,16 +123,17 @@ PR terminado en `(plan 012 HU-02, NOISY-64)`.
 - [ ] **T02.6 Impl.** (`flutter-agent`)
   `CountdownViewModel.applyDuration` y duración desde `saved` (Decisión 9);
   `CountdownRibbon` con `select` de `durationSeconds`.
-- [ ] **T02.7 Tests** (`flutter-agent`, widget) — *P1 bloquea la parte del
-  botón principal y del cierre tras aplicar*
+- [ ] **T02.7 Tests** (`flutter-agent`, widget)
   `test/ui/countdown/countdown_stepper_test.dart` (nuevo) y ampliar
   `countdown_control_test.dart` y `countdown_ribbon_test.dart`: todo lo de
   «Estrategia de tests» de HU-02 (límites desactivados, desactivado en
-  marcha, flechas, Tab salta −/+, etiquetas y anuncios ES/EN, Aplicar según
-  `design.md` §10, cerrar sin aplicar, 360 × 640 al 100 % y 200 %, fila /
+  marcha, flechas, Tab salta −/+, valor «12 minutos» / «1 minuto» y
+  etiquetas y anuncios ES/EN, Aplicar según `design.md` §10, Empezar /
+  Seguir desactivados con un cambio pendiente, Aplicar no cierra y deja el
+  foco en Empezar con el anuncio, cerrar sin aplicar, 360 × 640 al 100 % y 200 %, fila /
   apilado en el popover al 100 / 130 / 200 %, dianas ≥ 48,
   `expectAccessibilityGuidelines` claro/oscuro).
-- [ ] **T02.8 Impl.** (`flutter-agent`) — *bloqueada por P1*
+- [ ] **T02.8 Impl.** (`flutter-agent`)
   `lib/ui/countdown/widgets/countdown_stepper.dart` (nuevo);
   `CountdownControl` con estado, selectores y Aplicar (Decisión 10,
   `design.md` §9–12); ARB ES/EN de la Decisión 11.

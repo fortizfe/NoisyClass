@@ -184,7 +184,7 @@ compacto: el mismo contenido en la hoja (360 de ancho → 296 útiles)
   selectores + «:» con sus huecos ≈ 126 × 2 + 16 = 268 ≤ 288. Al 130 % (tope
   de las cifras): ≈ 284 ≤ 288. Por eso las cifras van en 24 y no en los 34 del
   lienzo: con dianas de 48 (regla del proyecto, más que los 44 del lienzo) en
-  34 no caben en 320.
+  34 no caben en 320. Aprobado por el usuario (2026-12-13).
 - **Si no caben** (otra fuente con cifras más anchas): la fila se apila en
   dos (minutos encima de segundos), **sin los dos puntos**, y nada se encoge
   (nunca `FittedBox`: rompería las dianas de 48). Se decide midiendo con
@@ -198,14 +198,16 @@ compacto: el mismo contenido en la hoja (360 de ancho → 296 útiles)
 | Estado de la cuenta atrás | Selectores | Aplicar | Botones |
 |---|---|---|---|
 | Parada, sin cambios | activos, con la duración actual | se ve, **desactivado** | Empezar · Reiniciar |
-| Parada / en pausa, con cambios | activos | activo | **P1a** (Empezar / Seguir) · Reiniciar |
+| Parada / en pausa / agotada, con cambios | activos | activo | Empezar / Seguir **desactivado** hasta aplicar o deshacer el cambio · Reiniciar |
 | En pausa, sin cambios | activos, con la **duración** (no lo que queda) | se ve, desactivado | Seguir · Reiniciar |
 | Agotada (y el latido de HU-03) | activos | **activo aunque no haya cambios** | Empezar · Reiniciar |
 | En marcha | **desactivados** (`disabledOpacity`, el lector dice «desactivado») | no está | Pausar · Reiniciar |
 
 - Al pulsar Aplicar: la cuenta atrás queda **parada** con la duración nueva
-  (10 tramos verdes, tiempo nuevo en la cinta) sin diálogo, y se guarda. Si
-  el control se queda abierto o se cierra: **P1b**.
+  (10 tramos verdes, tiempo nuevo en la cinta) sin diálogo, y se guarda. El
+  control **se queda abierto**: los selectores ya coinciden (Aplicar se
+  desactiva, Empezar se activa), el foco pasa a **Empezar** y el lector
+  anuncia «Duración: 1 minuto 30 segundos». — usuario, 2026-12-13
 - Cerrar sin aplicar (Esc, toque fuera, atrás, arrastrar la hoja): no cambia
   nada; al volver a abrir, los selectores enseñan la duración aplicada.
 - Si la cuenta atrás se agota con el control abierto, los selectores se
@@ -213,7 +215,9 @@ compacto: el mismo contenido en la hoja (360 de ancho → 296 útiles)
 
 ### 11. Teclado y lector de pantalla
 - Orden de Tab: valor de minutos → valor de segundos → Aplicar → botón
-  principal → Reiniciar. Los botones − y + **no** son paradas de Tab
+  principal → Reiniciar (un botón desactivado no es parada). Al abrir no hay
+  cambios, así que el botón principal está activo y el foco empieza en él
+  (HU-01); tras aplicar, vuelve a él. Los botones − y + **no** son paradas de Tab
   (`ExcludeFocus`): el teclado usa las flechas sobre el valor, y así el
   recorrido no pasa de 5 a 9 paradas. Siguen en el árbol de accesibilidad
   como botones con su etiqueta («Menos minutos», «Más segundos»…), así que
@@ -223,8 +227,11 @@ compacto: el mismo contenido en la hoja (360 de ancho → 296 útiles)
 - Semántica del valor: un nodo ajustable (`Semantics` con `label` = rótulo,
   `value`, `increasedValue`, `decreasedValue`, `onIncrease`, `onDecrease`,
   `enabled`). VoiceOver lo ajusta deslizando arriba/abajo y TalkBack con sus
-  gestos de ajuste. Qué dice exactamente (`value`): **P2** de `plan.md`
-  (por defecto «Minutos, 12»).
+  gestos de ajuste. Dice **solo el número con su unidad y plural** (usuario,
+  2026-12-13): «12 minutos» / «1 minuto», «30 segundos» / «1 segundo»
+  («12 minutes» / «1 minute»…), con los plurales de HU-01
+  (`countdownMinutes` / `countdownSeconds`); sin `label`: la unidad dice
+  qué selector es.
 - Anuncio al cambiar: el valor es región viva (Android) y además
   `AnnounceOnChange(announceOnAppear: false, trigger: value)` (iOS, macOS,
   Windows, Linux), el mismo reparto que el resto de la app. Al pulsar − o +
@@ -232,8 +239,7 @@ compacto: el mismo contenido en la hoja (360 de ancho → 296 útiles)
 - Al aplicar se anuncia «Duración: 1 minuto 30 segundos»
   (`countdownApplied`, `AnnounceOnChange` sobre la duración aplicada, sin
   anuncio al abrir).
-- Rótulos visibles y `ExcludeSemantics` sobre ellos: el nombre ya va en el
-  nodo del valor. Los dos puntos, decorativos.
+- Rótulos visibles con `ExcludeSemantics`: la unidad ya va en el valor. Los dos puntos, decorativos.
 
 ### 12. Movimiento
 | | Normal | Movimiento reducido |

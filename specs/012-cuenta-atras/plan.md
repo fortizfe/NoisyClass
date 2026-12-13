@@ -332,49 +332,41 @@ minutos y segundos, que se pierde al cerrar sin aplicar) y muestra dos
 ### Respuestas al Handoff de la HU
 | Pregunta | Decisión |
 |---|---|
-| Cómo se aplica la duración | **Botón «Aplicar»** en el control. «Al cerrar el control» queda descartado por la propia HU: «cuando lo cierro sin aplicar, entonces la duración y el estado no cambian». Qué hace el botón principal con un cambio sin aplicar y si «Aplicar» cierra el control: **P1, pendiente del usuario** (abajo). |
+| Cómo se aplica la duración | **Botón «Aplicar»** en el control. «Al cerrar el control» queda descartado por la propia HU: «cuando lo cierro sin aplicar, entonces la duración y el estado no cambian». Con un cambio pendiente el botón principal se desactiva, y Aplicar no cierra el control (P1, usuario, abajo). |
 | Clave `nc.*` | `nc.countdownSeconds`, campo `AppSettings.countdownSeconds`. |
 | Cómo se guarda | **Segundos totales** (`int`, 60–5999, por defecto 600). Un solo valor que siempre es coherente: con dos claves (minutos y segundos) una podría leerse bien y la otra no, y saldría una duración que nadie puso (p. ej. 0:45). La división en minutos y segundos es solo de la vista (`~/ 60`, `% 60`). |
 
-### P1 — pendiente del usuario (bloquea T02.7–T02.8)
-La HU deja dos cosas abiertas que cambian lo que pasa al tocar:
+### Decisiones del usuario (2026-12-13): P1 y P2
+- **P1a — (a).** Con un cambio sin aplicar en los selectores, el botón
+  principal (Empezar / Seguir) está **desactivado** hasta que se aplica o se
+  deshace (los selectores vuelven a la duración actual). Empezar nunca
+  arranca con un tiempo distinto del que se ve. — fuente: usuario
+  (2026-12-13)
+- **P1b — (a).** «Aplicar» **no cierra** el control: se queda abierto, el
+  foco pasa a «Empezar» y el lector anuncia la duración nueva. — fuente:
+  usuario (2026-12-13)
+- **P2 — (c).** El lector dice de cada selector **solo el número con su
+  unidad y plural**: «12 minutos» / «1 minuto», «30 segundos» / «1 segundo»
+  (EN «12 minutes» / «1 minute», «30 seconds» / «1 second»). Sin nombre
+  aparte: la unidad ya dice qué selector es. — fuente: usuario (2026-12-13)
+- **Cifras de 24 px** en los selectores (no los 34 del lienzo) para que dos
+  selectores con dianas de 48 quepan en el popover de 320. — fuente:
+  usuario (2026-12-13)
 
-**P1a. Con un cambio sin aplicar en los selectores, ¿qué hace el botón
-principal (Empezar / Seguir)?**
-- (a) **Se desactiva hasta aplicar** (o hasta volver los selectores al valor
-  actual). Sin efectos ocultos: Empezar nunca arranca con un tiempo distinto
-  del que se ve en los selectores. — *recomendada*
-- (b) Empezar aplica y arranca a la vez (un toque menos). En pausa, «Seguir»
-  no puede seguir con otra duración, así que pasaría a decir «Aplicar» o
-  «Empezar» y perdería lo que quedaba sin confirmar.
-- (c) Empezar / Seguir ignoran el borrador y actúan con la duración de
-  antes; el borrador se pierde al cerrar.
-
-**P1b. Al pulsar «Aplicar», ¿se cierra el control?**
-- (a) **Se queda abierto**, con el foco en «Empezar» (lo siguiente que hará
-  el docente) y el lector anuncia la duración nueva. — *recomendada*
-- (b) Se cierra, como hoy la acción principal y Reiniciar confirmado.
+Rechazadas por el usuario: P1a (b) Empezar aplica y arranca, (c) Empezar
+ignora el borrador; P1b (b) Aplicar cierra; P2 (a) «Minutos, 12», (b)
+«Minutos, 12 minutos».
 
 Lo demás de «Aplicar» sale de los criterios y de las decisiones ya
-confirmadas, sin preguntar:
+confirmadas:
 - **Se ve** solo con la cuenta atrás parada, en pausa o agotada (en marcha
   «solo se ofrecen Pausar y Reiniciar»).
 - **Está activo** cuando los selectores difieren de la duración actual, **o**
   con la cuenta atrás agotada aunque no difieran («nueva o la misma»). Parada
   o en pausa sin cambios, desactivado: aplicar la misma duración en pausa
   sería un reinicio sin el diálogo que Reiniciar «siempre» pide.
-
-### P2 — pendiente del usuario (no bloquea: solo cambia textos ARB)
-El criterio pide que el lector diga «su nombre y su valor en palabras con
-plural («Minutos: 12» / «Minutes: 12»)». El ejemplo no lleva plural en el
-valor y la frase sí. Opciones:
-- (a) Nombre + número: «Minutos, 12» / «Minutes, 12» (el ejemplo literal).
-- (b) Nombre + valor con plural: «Minutos, 12 minutos» / «Minutos, 1 minuto»
-  (la frase literal; repite la palabra). — *recomendada solo si el plural es
-  imprescindible; si no, (a)*.
-- (c) Solo el valor con plural: «12 minutos» / «1 minuto».
-Los implementadores empiezan con (a); cambiarla toca solo la `value` del
-nodo y el ARB.
+- Agotada y sin cambios, Empezar sigue activo (no hay cambio pendiente) y
+  Aplicar también: las dos salidas de la HU-01 y la HU-02.
 
 ### Decisión 7 — Ajuste: `AppSettings.countdownSeconds`
 - Constantes en `AppSettings` (el único sitio de rangos):
@@ -445,7 +437,7 @@ Future<void> applyDuration(int seconds);
 | Fichero | Clase | Qué cambia |
 |---|---|---|
 | `widgets/countdown_stepper.dart` (nuevo) | `CountdownStepper` | Un selector, el mismo para minutos y segundos: `label` («Minutos»), `value`, `min`, `max`, `onChanged` (`null` = desactivado), `decreaseLabel` / `increaseLabel`. Columna: rótulo arriba (`footnote`, `labelSecondary`) y fila `ControlButton(Icons.remove_rounded)` · valor de dos cifras (`AppTypography.counterExpanded`, tabular, escala ≤ 130 %, ancho fijo de «00») · `ControlButton(Icons.add_rounded)`. El botón del límite recibe `onPressed: null` (se desactiva, `AppColors.disabledOpacity`). Detalles de foco y semántica en `design.md` §9. |
-| `widgets/countdown_control.dart` | `CountdownControl` → `StatefulWidget` | Estado: el borrador (`_minutes`, `_seconds`), sacado de `durationSeconds` al abrir y otra vez cuando la duración aplicada cambia. Entre el título y los botones: los dos `CountdownStepper` (desactivados en marcha) y, si no está en marcha, «Aplicar». El borrador vive solo en el widget: cerrar sin aplicar lo pierde, que es lo que pide la HU. Qué hace el botón principal con un cambio pendiente y si Aplicar cierra: **P1**. |
+| `widgets/countdown_control.dart` | `CountdownControl` → `StatefulWidget` | Estado: el borrador (`_minutes`, `_seconds`), sacado de `durationSeconds` al abrir y otra vez cuando la duración aplicada cambia. Entre el título y los botones: los dos `CountdownStepper` (desactivados en marcha) y, si no está en marcha, «Aplicar». El borrador vive solo en el widget: cerrar sin aplicar lo pierde, que es lo que pide la HU. Con borrador ≠ duración, el botón principal (Empezar / Seguir) va con `onPressed: null` (P1a). Al aplicar no hace `pop`: mueve el foco a Empezar (un `FocusNode` del botón principal, `requestFocus` tras el frame) y anuncia `countdownApplied` (P1b). |
 | `widgets/countdown_ribbon.dart` | `CountdownRibbon` | `context.select` también de `durationSeconds` (hoy lo lee con `read` dentro del builder): la fase tiene que salir con la duración nueva aunque el entero de segundos no cambie. |
 | `widgets/countdown_popover.dart`, `show_countdown_control.dart` | — | Sin cambios: el popover ya es de 320 y la hoja ya se ajusta y se desplaza. |
 
@@ -475,8 +467,12 @@ Rechazados:
 | `countdownApplied` ({time}) | Duración: {time} | Duration: {time} |
 
 `countdownApplied` es el anuncio al aplicar; `{time}` con
-`CountdownTimePill.timeWords` («1 minuto 30 segundos»). El valor de cada
-selector para el lector depende de **P2** (por defecto, el número).
+`CountdownTimePill.timeWords` («1 minuto 30 segundos»).
+El valor de cada selector para el lector (P2, usuario) **reutiliza** los
+plurales de HU-01 `countdownMinutes(n)` / `countdownSeconds(n)` («12
+minutos», «1 minuto», «0 segundos»): no hacen falta claves nuevas para él.
+`countdownMinutesLabel` / `countdownSecondsLabel` son solo los rótulos
+visibles (fuera de la semántica).
 
 ### Estrategia de tests (test-first)
 - **Unit** `test/domain/countdown/countdown_test.dart`: `applyDuration` desde
@@ -497,15 +493,20 @@ selector para el lector depende de **P2** (por defecto, el número).
   aplicar 90 y empezar con reloj falso → agotada a los 90 s.
 - **Widget** `test/ui/countdown/countdown_stepper_test.dart`: −/+ de uno en
   uno; botón del límite desactivado (1 y 99, 0 y 59); desactivado entero con
-  `onChanged: null` (y el lector lo dice); flechas ↑/↓ con el foco en el
+  `onChanged: null` (y el lector lo dice); valor semántico «12 minutos» /
+  «1 minuto», «30 segundos» / «1 segundo» en ES y EN (P2), sin rótulo;
+  flechas ↑/↓ con el foco en el
   valor; Tab llega al valor y salta −/+; etiquetas de −/+ en ES/EN; valor y
   anuncio al cambiar; dianas ≥ 48; texto al 200 % sin cortes.
 - **Widget** `test/ui/countdown/countdown_control_test.dart` (ampliar):
   selectores con la duración actual («10» «00»); en marcha desactivados y sin
-  Aplicar; Aplicar visible/activo según P1 y las reglas de arriba; aplicar
+  Aplicar; Aplicar visible/activo según las reglas de arriba; con un cambio
+  pendiente Empezar / Seguir desactivados y activos otra vez al deshacerlo
+  (P1a); tras Aplicar el control sigue abierto, el foco en Empezar y se
+  anuncia «Duración: 1 minuto 30 segundos» (P1b); aplicar
   1:30 → parada en 01:30 y guardada; agotada + Aplicar sin cambios → parada;
   cerrar (Esc, fuera, atrás) sin aplicar → nada cambia y al reabrir los
-  selectores vuelven a la duración aplicada; P1a/P1b según la respuesta;
+  selectores vuelven a la duración aplicada;
   compacto 360 × 640 sin desplazarse al 100 % y desplazable al 200 %;
   expandido: el popover bajo la franja (no tapa la barra) y los selectores en
   una fila a 100 % y 130 %, apilados sin cortar al 200 %;

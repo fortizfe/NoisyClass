@@ -41,6 +41,12 @@ quiera, de 1:00 a 99:59, y la app los recuerda para la próxima vez.
   la misma), **entonces** vuelve a estar parada y lista para Empezar.
 - **Dado** el control abierto, **cuando** lo cierro sin aplicar, **entonces**
   la duración y el estado no cambian.
+- **Dado** un cambio sin aplicar en el selector, **cuando** miro el control,
+  **entonces** Empezar (o Seguir) está desactivado, y se vuelve a activar al
+  aplicar o al dejar el selector como estaba.
+- **Dado** una duración nueva aplicada, **cuando** miro el control,
+  **entonces** sigue abierto, el foco está en Empezar y el lector anuncia la
+  duración nueva («Duración: 1 minuto 30 segundos»).
 - **Dado** una duración larga (p. ej. 99:59), **cuando** corre, **entonces**
   la cinta sigue teniendo 10 tramos y los colores siguen los mismos
   porcentajes (HU-01).
@@ -58,8 +64,9 @@ quiera, de 1:00 a 99:59, y la app los recuerda para la próxima vez.
 
 ### Accesibilidad y layouts
 - **Dado** el lector de pantalla, **cuando** llego a un selector, **entonces**
-  lee su nombre y su valor en palabras con plural («Minutos: 12» /
-  «Minutes: 12»), y los botones − y + tienen etiqueta («Menos minutos» /
+  lee solo su valor con la unidad y su plural («12 minutos» / «1 minuto»,
+  «30 segundos» / «1 segundo»; «12 minutes» / «1 minute»), y los botones
+  − y + tienen etiqueta («Menos minutos» /
   «Fewer minutes»…). Al cambiar, se anuncia el nuevo valor.
 - **Dado** el teclado, **cuando** recorro el control, **entonces** llego a
   los selectores con Tab y las flechas arriba/abajo suben y bajan el valor.
@@ -85,6 +92,16 @@ Bloqueada por: HU-01 (la cuenta atrás y su control) · Bloquea a: —
 - Tras agotarse, se vuelve a poner un tiempo con Reiniciar o aplicando una
   duración. — fuente: usuario (2026-12-13)
 - «Restablecer ajustes» vuelve a 10:00. — fuente: usuario (2026-12-13)
+- Se aplica con un botón «Aplicar»; con un cambio sin aplicar, Empezar /
+  Seguir se desactivan hasta aplicarlo o deshacerlo. — fuente: usuario
+  (2026-12-13)
+- «Aplicar» no cierra el control: el foco pasa a Empezar y el lector anuncia
+  la duración nueva. — fuente: usuario (2026-12-13)
+- El lector dice de cada selector solo el número con su unidad y plural
+  («12 minutos» / «1 minuto»). — fuente: usuario (2026-12-13)
+- Las cifras de los selectores van en 24 px (no los 34 del lienzo) para que
+  quepan en el popover de 320 con dianas de 48. — fuente: usuario
+  (2026-12-13)
 
 ## Buenas prácticas exigidas
 - Tests: Test-First (`test-first`). Unit de la regla de la duración en
