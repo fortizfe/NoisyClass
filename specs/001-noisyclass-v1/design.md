@@ -99,6 +99,7 @@ Las bolas son decorativas (no transmiten información por sí mismas): no se les
 | `themeSwap` | 250 ms: 120 ms fundido a 0 → cambio → 130 ms a 1 | Cambio de tema |
 | `bubblePop` | 180 ms: anillo 1→1,35 + opacidad a 0 | Reventar burbuja |
 | `popoverScale` | 0,96 → 1 con `fade` (200 ms) y la curva de `press`; reducido: solo fundido | Popover del control de la cuenta atrás (plan 012) |
+| `countdownPulse` · `countdownPulseCurve` · `countdownPulseMinOpacity` | 500 ms bajando y 500 ms subiendo (1 latido/s), `Curves.easeInOut`, opacidad 1 ↔ 0,7; reducido: rojo fijo | Latido rojo de 15 s de la cuenta atrás al llegar a 00:00 (plan 012, HU-03): tramos, reloj y cápsula del tiempo; el texto «00:00» no late |
 
 ## 3. Componentes compartidos (`lib/ui/core/widgets/`)
 - `GlassSurface` — relleno `glass` + `glassEdge` + sombra; parámetro `blur` (por defecto **sin** desenfoque: el chrome está sobre fondo estático; con desenfoque σ 24 solo la cápsula del aviso y el panel de ajustes). Alto contraste → sólido.
@@ -332,6 +333,13 @@ Icono: fondo azul `#0066D6` en superelipse; tres bolas (rojo, amarillo, cian) ap
 | Cambio de tema | fundido | fundido (se mantiene; solo opacidad) |
 | Cuenta atrás: tramo en curso | se vacía de forma continua | a pasos de ¼ de tramo |
 | Cuenta atrás: aparecer la cinta / popover | `AnimatedSize` 200 ms / fundido + escala 0,96 | sin animación / solo fundido |
+| Cuenta atrás: final (00:00) | latido de opacidad 1 ↔ 0,7, 1/s, 15 s | rojo fijo 15 s |
+
+Destellos de la cuenta atrás (WCAG 2.3.1): el latido del final es 1 ciclo
+por segundo, gradual (`easeInOut`, sin saltos de luminancia) y en un área
+pequeña (una fila de tramos de 12 u 8 px de alto, el reloj y la cápsula):
+lejos de 3 destellos por segundo. Detalle: `specs/012-cuenta-atras/design.md`
+§14.
 
 ## 8. Validación del usuario (2026-11-29)
 1. **Acento: cambiado a azul del sistema** `#0066D6` (claro) / `#409CFF` (oscuro) en lugar de índigo. Contraste AA verificado (§2.1). El rojo de "por encima del umbral" (`#D70015` / `#FF6961`) se mantiene.

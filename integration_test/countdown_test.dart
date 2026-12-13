@@ -4,6 +4,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/app/app.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/countdown/countdown.dart';
 import 'package:noisyclass/domain/countdown/countdown_status.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
@@ -27,9 +28,10 @@ import '../test/fakes/fake_tilt_service.dart';
 
 /// Plan 012, HU-01 end to end, with the app's countdown clock moved by
 /// hand: turned on in the settings, started from its time, green → amber
-/// → red → finished, reset with its dialog, and turned off. HU-02: 1:30
-/// set with − and +, applied, run out, and still there after a restart
-/// (real device storage).
+/// → red → the pulse → finished, reset with its dialog, and turned off.
+/// HU-02: 1:30 set with − and +, applied, run out, and still there after a
+/// restart (real device storage). HU-03: 1:00 to 00:00, the red pulse for
+/// 15 s, spent, Reset; and Apply in the pulse stops it at once.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -131,6 +133,9 @@ void main() {
     expect(ribbonColor(), colors.over);
     await advance(120);
     expect(find.text('00:00'), findsOneWidget);
+    expect(model().status, CountdownStatus.ending);
+    expect(ribbonColor(), colors.over);
+    await advance(15);
     expect(model().status, CountdownStatus.finished);
     expect(ribbonColor(), colors.countdownSpent);
 
@@ -237,6 +242,10 @@ void main() {
     await tester.pump(MotionTokens.countdownTick);
     await tester.pump();
     expect(find.text('00:00'), findsOneWidget);
+    expect(model.status, CountdownStatus.ending);
+    clock.advance(15);
+    await tester.pump(MotionTokens.countdownTick);
+    await tester.pump();
     expect(model.status, CountdownStatus.finished);
 
     // The app closes and starts again with what the device kept.
@@ -254,5 +263,141 @@ void main() {
       CountdownStatus.stopped,
     );
     await tester.pumpWidget(const SizedBox());
+  });
+
+  group('HU-03: the end', () {
+    late FakeClock clock;
+    late AppLocalizations l10n;
+
+    /// The app with a 1:00 countdown on, started and run to 00:00.
+    Future<void> toEnd(WidgetTester tester) async {
+      clock = FakeClock();
+      await tester.pumpWidget(
+        App(
+          sounds: FakeAlertSoundPlayer(),
+          microphone: FakeMicrophoneService(),
+          tilt: FakeTiltService(),
+          countdownClock: clock.call,
+          settings: SettingsRepository(
+            initial: const AppSettings(
+              themeId: BallThemeId.colorBalls,
+              countdownEnabled: true,
+              countdownSeconds: 60,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      l10n = AppLocalizations.of(tester.element(find.byType(StartScreen)));
+      await tester.tap(find.text(l10n.startButton));
+      await tester.pumpAndSettle();
+      expect(find.text('01:00'), findsOneWidget);
+      await tester.ensureVisible(find.byType(CountdownTimePill));
+      await tester.tap(find.byType(CountdownTimePill));
+      await settle(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CountdownControl),
+          matching: find.text(l10n.countdownStart),
+        ),
+      );
+      await settle(tester);
+      clock.advance(60);
+      await tester.pump(MotionTokens.countdownTick);
+      await tester.pump();
+    }
+
+    CountdownViewModel model(WidgetTester tester) =>
+        tester.element(find.byType(MainScreen)).read<CountdownViewModel>();
+    CountdownRibbonPainter painter(WidgetTester tester) =>
+        tester
+                .widget<CustomPaint>(
+                  find.byWidgetPredicate(
+                    (w) =>
+                        w is CustomPaint && w.painter is CountdownRibbonPainter,
+                  ),
+                )
+                .painter!
+            as CountdownRibbonPainter;
+    AppColors colors(WidgetTester tester) =>
+        Theme.of(tester.element(find.byType(MainScreen)))
+            .extension<AppColors>()!;
+
+    testWidgets('1:00 to 00:00: ten red segments pulsing and a solid red '
+        '00:00; 15 s later spent; Reset → 01:00', (tester) async {
+      await toEnd(tester);
+      expect(model(tester).status, CountdownStatus.ending);
+      expect(find.text('00:00'), findsOneWidget);
+      expect(painter(tester).fillAll, isTrue);
+      expect(painter(tester).color, colors(tester).over);
+      expect(
+        tester.widget<Text>(find.text('00:00')).style?.color,
+        colors(tester).over,
+      );
+      // Half a beat in: at its dimmest; a beat in: back to full.
+      await tester.pump(const Duration(milliseconds: 500));
+      final dimmest = painter(tester).pulse!.value;
+      expect(dimmest, lessThan(0.8));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(painter(tester).pulse!.value, greaterThan(dimmest));
+
+      clock.advance(Countdown.endingSeconds.toDouble());
+      await tester.pump(MotionTokens.countdownTick);
+      await tester.pump();
+      expect(model(tester).status, CountdownStatus.finished);
+      expect(painter(tester).fillAll, isFalse);
+      expect(painter(tester).color, colors(tester).countdownSpent);
+      expect(painter(tester).pulse!.value, 1);
+
+      await tester.tap(find.byType(CountdownTimePill));
+      await settle(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CountdownControl),
+          matching: find.text(l10n.countdownReset),
+        ),
+      );
+      await settle(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is CupertinoAlertDialog || w is Dialog,
+          ),
+          matching: find.text(l10n.countdownResetConfirm),
+        ),
+      );
+      await settle(tester);
+      expect(model(tester).status, CountdownStatus.stopped);
+      expect(find.text('01:00'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('Apply in the pulse: stopped and full at once, no pulse', (
+      tester,
+    ) async {
+      await toEnd(tester);
+      expect(model(tester).status, CountdownStatus.ending);
+      await tester.tap(find.byType(CountdownTimePill));
+      await settle(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CountdownControl),
+          matching: find.text(l10n.countdownApply),
+        ),
+      );
+      await settle(tester);
+      expect(model(tester).status, CountdownStatus.stopped);
+      expect(painter(tester).fillAll, isFalse);
+      expect(painter(tester).color, colors(tester).countdownGreen);
+      expect(painter(tester).pulse!.value, 1);
+      expect(
+        find.descendant(
+          of: find.byType(CountdownTimePill),
+          matching: find.text('01:00'),
+        ),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 }
