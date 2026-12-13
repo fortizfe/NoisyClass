@@ -46,13 +46,15 @@ class CountdownStepper extends StatefulWidget {
   /// The figures' style, at most [AppTypography.numberMaxTextScale].
   static TextStyle get _style => AppTypography.counterExpanded;
 
-  static TextScaler _figureScaler(BuildContext context) =>
+  /// The text scaler of the figures in [context]: the reader's, at most
+  /// [AppTypography.numberMaxTextScale].
+  static TextScaler figureScaler(BuildContext context) =>
       MediaQuery.textScalerOf(context)
           .clamp(maxScaleFactor: AppTypography.numberMaxTextScale);
 
   /// The width of «00» as drawn: the value never changes width.
   static double valueWidth(BuildContext context) =>
-      textWidth(context, '00', _style, textScaler: _figureScaler(context));
+      textWidth(context, '00', _style, textScaler: figureScaler(context));
 
   /// The width of − · value · + in [context]: what the control measures to
   /// put two steppers in a row or stack them.

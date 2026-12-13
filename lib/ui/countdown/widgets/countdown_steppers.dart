@@ -17,13 +17,11 @@ class CountdownSteppers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final scaler = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: AppTypography.numberMaxTextScale);
     final colonWidth = textWidth(
       context,
       ':',
       AppTypography.counterExpanded,
-      textScaler: scaler,
+      textScaler: CountdownStepper.figureScaler(context),
     );
     final rowWidth =
         2 * CountdownStepper.rowWidth(context) +
