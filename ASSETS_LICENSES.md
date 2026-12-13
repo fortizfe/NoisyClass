@@ -94,20 +94,21 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-01.
 <!-- /HU-08 -->
 
-<!-- plan 011, HU-03 -->
+<!-- plan 014, HU-01 -->
 ### Little fox art, pet sheet (`assets/pets/fox/`)
 - Author: NoisyClass project (own work), drawn in code by
   [`tool/pets/fox/fox_sheet_art.dart`](tool/pets/fox/fox_sheet_art.dart)
   with the colours of `FoxSheetColors`, from the sketch the user approved
-  on 2026-12-12: a kawaii orange fox in profile with its face in
-  three-quarter view, a cream chest, snout and tail tip, dark socks and one
-  pink cheek, made of ovals, circles and curves; it trots, waves a paw,
-  turns on the spot, sits and wags its tail, and chases its tail. No image,
-  font, icon set or third-party drawing is used or traced. It replaces the
-  earlier code-drawn art of plan 001, HU-13.
+  on 2026-12-13: a kawaii orange fox in pure profile, built as a small 3D
+  rig of balls and tapered capsules turned round its axis and projected,
+  with a cream throat, lower face and tail tip, dark socks and one pink
+  cheek; it trots, waves a paw, turns on the spot through every view, sits
+  and wags its tail, and chases its tail. No image, font, icon set or
+  third-party drawing is used or traced. It replaces the earlier sheet of
+  plan 011, HU-03, which replaced the code-drawn art of plan 001, HU-13.
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
-- Created: 2026-12-12.
-<!-- /plan 011 -->
+- Created: 2026-12-13.
+<!-- /plan 014 -->
 
 <!-- plan 002, HU-03 and HU-04 -->
 ### Mountain landscape of the fox (no files: drawn at run time)
