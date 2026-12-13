@@ -151,7 +151,6 @@ void main() {
       matchesSemantics(
         value: '10 minutes',
         hasEnabledState: true,
-        isLiveRegion: true,
         // Not enabled, no actions.
       ),
     );
@@ -175,7 +174,6 @@ void main() {
           hasFocusAction: true,
           hasIncreaseAction: true,
           hasDecreaseAction: true,
-          isLiveRegion: true,
         ),
       );
       expect(find.bySemanticsLabel('Fewer minutes'), findsOneWidget);
@@ -196,7 +194,6 @@ void main() {
           hasFocusAction: true,
           hasIncreaseAction: true,
           hasDecreaseAction: true,
-          isLiveRegion: true,
         ),
       );
       await pumpStepper(tester, start: 1, minutes: false);
@@ -243,6 +240,31 @@ void main() {
       );
       handle.dispose();
     });
+
+    testWidgets(
+      'Android and web: a live region of its own says the new value after '
+      '− or +, empty until then; the value itself is not live',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        List<String> liveLabels() => find.semantics
+            .byPredicate((node) => node.flagsCollection.isLiveRegion)
+            .evaluate()
+            .map((node) => node.label)
+            .toList();
+        await pumpStepper(tester, start: 10);
+        expect(liveLabels(), ['']);
+        await tester.tap(plus());
+        await tester.pumpAndSettle();
+        expect(liveLabels(), ['11 minutes']);
+        await tester.tap(minus());
+        await tester.pumpAndSettle();
+        await tester.tap(minus());
+        await tester.pumpAndSettle();
+        expect(liveLabels(), ['9 minutes']);
+        handle.dispose();
+      },
+      variant: const TargetPlatformVariant({TargetPlatform.android}),
+    );
 
     testWidgets(
       'a change is announced with the new value (not on appear)',
