@@ -756,6 +756,29 @@ también la etiqueta del tiempo en `ending` (P5 a).
   durante el latido lo para al momento. Vídeo/GIF del latido y capturas de
   agotada (compacto y expandido, claro y oscuro) para el PR.
 
+### Notas de la implementación (HU-03)
+- `CountdownRibbonPainter.pulse` y `CountdownTimePill.pulse` son
+  **obligatorios** (`Animation<double>`, no `Animation<double>?` como decía
+  la Decisión 14): solo los crea la cinta, que siempre les pasa el de
+  `CountdownPulse` (1 fuera del latido). Sin rama muerta para `null`.
+- `Countdown.update` decide el destino con el instante del final
+  (`_endsAt + endingSeconds`) en los dos casos (`running` sin tiempo y
+  `ending`), así que el salto de segundo plano a más de 15 s va directo a
+  `finished`, y un reloj hacia atrás en el latido no cambia nada.
+- `CountdownPulse` empieza en opacidad 1 y arranca en el primer frame tras
+  entrar en `ending` (hasta 100 ms después del 00:00, el tick); al volver
+  de segundo plano dentro de los 15 s el latido no va en fase con el 00:00
+  (no se ve: 1 latido/s). Al pasar a `finished` el controlador se para y
+  queda en 1 (sin salto, P4 a).
+- Al montarse otra vez la cinta (punto de corte, apagar y encender) el
+  latido vuelve a empezar en 1: es estado de la vista, no de la regla.
+- No hay vídeo/GIF automático del latido: las capturas incluyen el
+  principio del latido y un frame a medio latido (opacidad mínima); el
+  vídeo para el PR, a mano.
+- Pruebas: `CountdownPulse` queda cubierto por las de la cinta (latido,
+  reducido de la app y del sistema, también a mitad, parada al reiniciar y
+  al quedar agotada); sin fichero de test propio.
+
 ### Notas para la implementación
 - HU-02 ya está en `main`: sin rebase cruzado.
 - Riesgo: al cruzar el punto de corte (840) la cinta se monta otra vez;
