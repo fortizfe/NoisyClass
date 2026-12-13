@@ -69,6 +69,9 @@ class CountdownRibbon extends StatelessWidget {
           Countdown.phaseOf(seconds, model.durationSeconds, status),
         );
         final gap = expanded ? AppSpacing.sm : AppSpacing.xs;
+        final segmentHeight = expanded
+            ? AppSpacing.countdownSegmentExpanded
+            : AppSpacing.countdownSegmentCompact;
         return Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: ThresholdSlider.inset,
@@ -91,17 +94,13 @@ class CountdownRibbon extends StatelessWidget {
                   child: ExcludeSemantics(
                     child: RepaintBoundary(
                       child: SizedBox(
-                        height: expanded
-                            ? AppSpacing.countdownSegmentExpanded
-                            : AppSpacing.countdownSegmentCompact,
+                        height: segmentHeight,
                         child: CustomPaint(
                           painter: CountdownRibbonPainter(
                             remainingFraction: model.remainingFraction,
                             color: color,
                             spent: colors.countdownSpent,
-                            segmentHeight: expanded
-                                ? AppSpacing.countdownSegmentExpanded
-                                : AppSpacing.countdownSegmentCompact,
+                            segmentHeight: segmentHeight,
                             gap: expanded
                                 ? AppSpacing.countdownSegmentGapExpanded
                                 : AppSpacing.countdownSegmentGapCompact,

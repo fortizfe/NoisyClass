@@ -6,6 +6,7 @@ import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
+import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/app_typography.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
@@ -106,7 +107,7 @@ void main() {
     expect(tester.getSize(find.byType(CountdownRibbon)).height, 48);
     expect(find.text('10:00'), findsOneWidget);
     expect(painter(tester).shownFraction, 1);
-    expect(painter(tester).segments, 10);
+    expect(painter(tester).segmentHeight, AppSpacing.countdownSegmentExpanded);
     expect(painter(tester).color, AppColors.light.countdownGreen);
     expect(painter(tester).spent, AppColors.light.countdownSpent);
     expect(textColor(tester, '10:00'), AppColors.light.countdownGreen);
@@ -128,6 +129,8 @@ void main() {
     expect(segments.right, lessThan(time.left));
     expect(time.right, closeTo(ribbon.right - 13.5, 0.01));
     expect(segments.left, closeTo(ribbon.left + 13.5, 0.01));
+    expect(segments.height, AppSpacing.countdownSegmentCompact);
+    expect(painter(tester).segmentHeight, AppSpacing.countdownSegmentCompact);
   });
 
   testWidgets('3 min 30 s into 10:00: 06:30, 0.65 left, still green', (

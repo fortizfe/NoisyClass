@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/countdown/countdown.dart';
 
-/// The countdown's ribbon (plan 012, HU-01): [segments] equal capsules of
-/// [segmentHeight], [gap] apart. Each is drawn whole in [spent] and, over
-/// it, the part still left in [color]: time passes from the left, so the
-/// segment in course empties from left to right.
+/// The countdown's ribbon (plan 012, HU-01): [Countdown.segments] equal
+/// capsules of [segmentHeight], [gap] apart. Each is drawn whole in [spent]
+/// and, over it, the part still left in [color]: time passes from the left,
+/// so the segment in course empties from left to right.
 ///
 /// Repaints with [remainingFraction] by itself, without rebuilding, like
 /// `StarRingPainter`. With [steps] (reduced motion) the segment in course
@@ -31,21 +31,19 @@ class CountdownRibbonPainter extends CustomPainter {
   final double gap;
   final int? steps;
 
-  /// How many segments: always the countdown's.
-  int get segments => Countdown.segments;
-
   /// The share of the ribbon in [color], 0–1.
   double get shownFraction {
     final value = remainingFraction.value.clamp(0, 1).toDouble();
     final steps = this.steps;
     if (steps == null) return value;
-    final total = steps * segments;
+    final total = steps * Countdown.segments;
     // Absorbs rounding: 0.65 × 40 is 26.000000000000004.
     return ((value * total) - 1e-9).ceil().clamp(0, total) / total;
   }
 
   @override
   void paint(Canvas canvas, Size size) {
+    const segments = Countdown.segments;
     final width = (size.width - gap * (segments - 1)) / segments;
     if (width <= 0) return;
     final top = (size.height - segmentHeight) / 2;
