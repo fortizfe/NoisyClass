@@ -7,6 +7,7 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
 import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_painter.dart';
 import '../../pet_sheet/rig/rig_point.dart';
 import '../../pet_sheet/rig/rig_view.dart';
 import 'fox_sheet_colors.dart';
@@ -128,14 +129,7 @@ class FoxSheetArt implements PetSheetArt {
       _tail(canvas, view, p),
       _head(canvas, view, p),
     ];
-    final order = [for (var i = 0; i < parts.length; i++) i]
-      ..sort((a, b) {
-        final byDepth = parts[a].$1.compareTo(parts[b].$1);
-        return byDepth != 0 ? byDepth : a.compareTo(b);
-      });
-    for (final i in order) {
-      parts[i].$2();
-    }
+    RigPainter.farToNear(parts);
   }
 
   (double, void Function()) _body(Canvas canvas, RigView view, FoxSheetPose p) {
@@ -153,10 +147,10 @@ class FoxSheetArt implements PetSheetArt {
     return (
       (view.depth(rump) + view.depth(chest)) / 2,
       () {
-        _group(canvas, view, body, FoxSheetColors.body);
+        _rig(canvas, view).group(body, FoxSheetColors.body);
         // The cream throat and chest, unless it shows its back.
         if (view.facing((1, 0, 0)) > -0.35) {
-          _fillInside(canvas, view, body, [
+          _rig(canvas, view).fillInside(body, [
             (chest + (16, 14, 0), 20, h.point((0.1, 0.75, 0)), 14),
           ], FoxSheetColors.cream);
         }
@@ -181,11 +175,11 @@ class FoxSheetArt implements PetSheetArt {
     return (
       (view.depth(leg.hip) + view.depth(leg.paw)) / 2,
       () {
-        _group(canvas, view, [
+        _rig(canvas, view).group([
           (top.$1, top.$2, knee, 9.5),
           (knee, 9.5, sock, 9),
         ], far ? FoxSheetColors.bodyShade : FoxSheetColors.body);
-        _group(canvas, view, [
+        _rig(canvas, view).group([
           (sock, 9, leg.paw, _paw),
           (leg.paw, _paw, toe, 8.5),
         ], far ? FoxSheetColors.socksShade : FoxSheetColors.socks);
@@ -240,8 +234,8 @@ class FoxSheetArt implements PetSheetArt {
     return (
       depth,
       () {
-        _group(canvas, view, segments, FoxSheetColors.body);
-        _fillInside(canvas, view, segments, tip, FoxSheetColors.cream);
+        _rig(canvas, view).group(segments, FoxSheetColors.body);
+        _rig(canvas, view).fillInside(segments, tip, FoxSheetColors.cream);
       },
     );
   }
@@ -288,9 +282,9 @@ class FoxSheetArt implements PetSheetArt {
             0.17 * r,
           ),
         ];
-        _group(canvas, view, head, FoxSheetColors.body);
+        _rig(canvas, view).group(head, FoxSheetColors.body);
         if (forward > -0.5) {
-          _fillInside(canvas, view, head, [
+          _rig(canvas, view).fillInside(head, [
             (
               h.point((0.1, 0.64, 0)),
               0.5 * r,
@@ -366,7 +360,7 @@ class FoxSheetArt implements PetSheetArt {
     double side,
   ) {
     final h = p.head;
-    _group(canvas, view, [(base, 0.34 * h.r, tip, 3)], FoxSheetColors.body);
+    _rig(canvas, view).group([(base, 0.34 * h.r, tip, 3)], FoxSheetColors.body);
     final v = view.facing(h.direction((1, 0, 0.35 * side)));
     if (v <= 0.05) return;
     final inner = base.lerpTo(tip, 0.2) + h.direction((0.07 * h.r, 0, 0));
@@ -521,34 +515,10 @@ class FoxSheetArt implements PetSheetArt {
       ..drawPath(path, _ink(2.5));
   }
 
-  /// [shapes] as one part: an outline round their union, then the fill, so
-  /// they show no seams between them.
-  static void _group(
-    Canvas canvas,
-    RigView view,
-    List<RigShape> shapes,
-    Color fill,
-  ) {
-    final path = view.path(shapes);
-    canvas
-      ..drawPath(path, _ink(2 * _line))
-      ..drawPath(path, Paint()..color = fill);
-  }
-
-  /// [shapes] filled with [fill], only inside [within].
-  static void _fillInside(
-    Canvas canvas,
-    RigView view,
-    List<RigShape> within,
-    List<RigShape> shapes,
-    Color fill,
-  ) {
-    canvas
-      ..save()
-      ..clipPath(view.path(within))
-      ..drawPath(view.path(shapes), Paint()..color = fill)
-      ..restore();
-  }
+  /// The rig's painter for this frame: every part outlined in
+  /// [FoxSheetColors.outline], [_line] wide.
+  static RigPainter _rig(Canvas canvas, RigView view) =>
+      RigPainter(canvas, view, outline: FoxSheetColors.outline, line: _line);
 
   static Paint _ink(double width) => Paint()
     ..color = FoxSheetColors.outline

@@ -7,6 +7,7 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
 import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_painter.dart';
 import '../../pet_sheet/rig/rig_point.dart';
 import '../../pet_sheet/rig/rig_view.dart';
 import 'bunny_sheet_colors.dart';
@@ -127,17 +128,10 @@ class BunnySheetArt implements PetSheetArt {
       _tail(canvas, view, p),
       _head(canvas, view, p, after: body.$1),
     ];
-    final order = [for (var i = 0; i < parts.length; i++) i]
-      ..sort((a, b) {
-        final byDepth = parts[a].$1.compareTo(parts[b].$1);
-        return byDepth != 0 ? byDepth : a.compareTo(b);
-      });
     canvas
       ..save()
       ..translate(0, -p.lift);
-    for (final i in order) {
-      parts[i].$2();
-    }
+    RigPainter.farToNear(parts);
     canvas.restore();
   }
 
@@ -160,10 +154,10 @@ class BunnySheetArt implements PetSheetArt {
     return (
       (view.depth(rump) + view.depth(chest)) / 2,
       () {
-        _group(canvas, view, body, BunnySheetColors.body);
+        _rig(canvas, view).group(body, BunnySheetColors.body);
         // The white belly and throat, unless it shows its back.
         if (view.facing((1, 0, 0)) > -0.35) {
-          _fillInside(canvas, view, body, [
+          _rig(canvas, view).fillInside(body, [
             (chest + (10, 14, 0), 19, rump + (24, 34, 0), 12),
             (chest + (14, -6, 0), 13, h.point((0.15, 0.8, 0)), 12),
           ], BunnySheetColors.belly);
@@ -179,7 +173,7 @@ class BunnySheetArt implements PetSheetArt {
     required bool far,
   }) => (
     (view.depth(leg.shoulder) + view.depth(leg.paw)) / 2,
-    () => _group(canvas, view, [
+    () => _rig(canvas, view).group([
       (leg.shoulder + (0, -6, 0), 11, leg.paw, _paw),
       (leg.paw, _paw, leg.paw + (5, 0, 0), 7.5),
     ], far ? BunnySheetColors.bodyShade : BunnySheetColors.body),
@@ -193,7 +187,7 @@ class BunnySheetArt implements PetSheetArt {
     required bool far,
   }) => (
     (view.depth(leg.thigh) + view.depth(leg.toe)) / 2,
-    () => _group(canvas, view, [
+    () => _rig(canvas, view).group([
       (leg.thigh, leg.thighR, leg.heel, 8.5),
       (leg.heel, _heel, leg.toe, 8),
     ], far ? BunnySheetColors.bodyShade : BunnySheetColors.body),
@@ -208,7 +202,7 @@ class BunnySheetArt implements PetSheetArt {
     final t = p.tail;
     return (
       view.depth(t),
-      () => _group(canvas, view, [
+      () => _rig(canvas, view).group([
         (t, 13, t, 13),
         (t + (-5, -6, 0), 10, t + (-5, -6, 0), 10),
         (t + (-6, 5, 0), 9, t + (-6, 5, 0), 9),
@@ -253,9 +247,9 @@ class BunnySheetArt implements PetSheetArt {
           (h.c, r, h.c, r),
           (h.point((0.32, 0.3, 0)), 0.42 * r, h.point((0.8, 0.28, 0)), 0.3 * r),
         ];
-        _group(canvas, view, head, BunnySheetColors.body);
+        _rig(canvas, view).group(head, BunnySheetColors.body);
         if (forward > -0.5) {
-          _fillInside(canvas, view, head, [
+          _rig(canvas, view).fillInside(head, [
             (
               h.point((0.82, 0.46, 0)),
               0.24 * r,
@@ -341,7 +335,7 @@ class BunnySheetArt implements PetSheetArt {
     double facing,
   ) {
     final r = h.r;
-    _group(canvas, view, [
+    _rig(canvas, view).group([
       (base, 0.17 * r, mid, 0.24 * r),
       (mid, 0.24 * r, tip, 0.14 * r),
     ], BunnySheetColors.body);
@@ -563,34 +557,10 @@ class BunnySheetArt implements PetSheetArt {
       ..drawPath(path, _stroke(BunnySheetColors.outline, 2.5));
   }
 
-  /// [shapes] as one part: an outline round their union, then the fill, so
-  /// they show no seams between them.
-  static void _group(
-    Canvas canvas,
-    RigView view,
-    List<RigShape> shapes,
-    Color fill,
-  ) {
-    final path = view.path(shapes);
-    canvas
-      ..drawPath(path, _stroke(BunnySheetColors.outline, 2 * _line))
-      ..drawPath(path, Paint()..color = fill);
-  }
-
-  /// [shapes] filled with [fill], only inside [within].
-  static void _fillInside(
-    Canvas canvas,
-    RigView view,
-    List<RigShape> within,
-    List<RigShape> shapes,
-    Color fill,
-  ) {
-    canvas
-      ..save()
-      ..clipPath(view.path(within))
-      ..drawPath(view.path(shapes), Paint()..color = fill)
-      ..restore();
-  }
+  /// The rig's painter for this frame: every part outlined in
+  /// [BunnySheetColors.outline], [_line] wide.
+  static RigPainter _rig(Canvas canvas, RigView view) =>
+      RigPainter(canvas, view, outline: BunnySheetColors.outline, line: _line);
 
   static Paint _stroke(Color color, double width) => Paint()
     ..color = color
