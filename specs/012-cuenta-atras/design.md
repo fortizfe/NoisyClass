@@ -151,3 +151,98 @@ desplaza como hoy (`PlayAreaScrollView`).
 - Apagada: la fila no existe; la franja y la tarjeta miden lo de hoy.
 - Fila de 48 (diana de 48) confirmada por el usuario el 2026-12-13 en lugar
   de «crece como mucho ~28 px» (P1 de `plan.md`).
+
+## HU-02 — Elegir la duración
+
+### 9. El control con los selectores
+```
+expandido: popover de 320 (relleno 16 → 288 útiles)
+╭──────────────────────────────╮
+│ Cuenta atrás                 │ titleMedium, cabecera
+│                              │ 16
+│   Minutos         Segundos   │ footnote, labelSecondary, centrados
+│ (−)  10  (+)  :  (−)  00 (+) │ ControlButton 48 · valor · ControlButton 48
+│                              │ 16
+│ ╭──────────────────────────╮ │
+│ │         Aplicar          │ │ CapsuleButton, a todo el ancho
+│ ╰──────────────────────────╯ │ (solo parada, en pausa o agotada)
+│ ╭──────────╮ ╭─────────────╮ │ 8
+│ │ Empezar  │ │ ↺ Reiniciar │ │ como en HU-01
+│ ╰──────────╯ ╰─────────────╯ │
+╰──────────────────────────────╯
+compacto: el mismo contenido en la hoja (360 de ancho → 296 útiles)
+```
+| Pieza | Valor | Token |
+|---|---|---|
+| Botones − / + | círculo de 48, icono 22 (`remove_rounded` / `add_rounded`), color `accent`; en el límite, `disabledOpacity` | `ControlButton` (`AppSpacing.minTarget`, `controlIcon`) |
+| Valor | dos cifras («01»–«99», «00»–«59»), `counterExpanded` (24/28 w700, tabular), `label`, ancho fijo = ancho de «00», escala ≤ 130 % | `AppTypography.counterExpanded`, `numberMaxTextScale` |
+| Rótulo | «Minutos» / «Segundos» sobre su selector, `footnote`, `labelSecondary`, centrado, 4 sobre la fila | `AppTypography.footnote`, `AppSpacing.xxs` |
+| Dos puntos | «:» en `counterExpanded`, `labelSecondary`, decorativo, 4 a cada lado | `AppSpacing.xxs` |
+| Huecos | título → selectores 16; selectores → Aplicar 16; Aplicar → botones 8 | `AppSpacing.md` / `xs` |
+
+- Cuentas del ancho (100 %): valor ≈ 30, selector 48 + 30 + 48 = 126; dos
+  selectores + «:» con sus huecos ≈ 126 × 2 + 16 = 268 ≤ 288. Al 130 % (tope
+  de las cifras): ≈ 284 ≤ 288. Por eso las cifras van en 24 y no en los 34 del
+  lienzo: con dianas de 48 (regla del proyecto, más que los 44 del lienzo) en
+  34 no caben en 320.
+- **Si no caben** (otra fuente con cifras más anchas): la fila se apila en
+  dos (minutos encima de segundos), **sin los dos puntos**, y nada se encoge
+  (nunca `FittedBox`: rompería las dianas de 48). Se decide midiendo con
+  `textWidth` (`lib/ui/core/widgets/text_width.dart`), como la franja y las
+  pastillas.
+- Los rótulos crecen hasta el 200 % y pueden pasar a dos líneas; la hoja se
+  desplaza por dentro y el popover crece hacia abajo (está bajo la franja:
+  nunca tapa la barra del ruido).
+
+### 10. Estados del control
+| Estado de la cuenta atrás | Selectores | Aplicar | Botones |
+|---|---|---|---|
+| Parada, sin cambios | activos, con la duración actual | se ve, **desactivado** | Empezar · Reiniciar |
+| Parada / en pausa, con cambios | activos | activo | **P1a** (Empezar / Seguir) · Reiniciar |
+| En pausa, sin cambios | activos, con la **duración** (no lo que queda) | se ve, desactivado | Seguir · Reiniciar |
+| Agotada (y el latido de HU-03) | activos | **activo aunque no haya cambios** | Empezar · Reiniciar |
+| En marcha | **desactivados** (`disabledOpacity`, el lector dice «desactivado») | no está | Pausar · Reiniciar |
+
+- Al pulsar Aplicar: la cuenta atrás queda **parada** con la duración nueva
+  (10 tramos verdes, tiempo nuevo en la cinta) sin diálogo, y se guarda. Si
+  el control se queda abierto o se cierra: **P1b**.
+- Cerrar sin aplicar (Esc, toque fuera, atrás, arrastrar la hoja): no cambia
+  nada; al volver a abrir, los selectores enseñan la duración aplicada.
+- Si la cuenta atrás se agota con el control abierto, los selectores se
+  activan en el acto (el control escucha al ViewModel).
+
+### 11. Teclado y lector de pantalla
+- Orden de Tab: valor de minutos → valor de segundos → Aplicar → botón
+  principal → Reiniciar. Los botones − y + **no** son paradas de Tab
+  (`ExcludeFocus`): el teclado usa las flechas sobre el valor, y así el
+  recorrido no pasa de 5 a 9 paradas. Siguen en el árbol de accesibilidad
+  como botones con su etiqueta («Menos minutos», «Más segundos»…), así que
+  el lector los alcanza y los activa.
+- El valor es enfocable (`Focus` con anillo `focusRing`, como el umbral):
+  ↑ sube y ↓ baja uno, sin pasar de los límites; en marcha no se enfoca.
+- Semántica del valor: un nodo ajustable (`Semantics` con `label` = rótulo,
+  `value`, `increasedValue`, `decreasedValue`, `onIncrease`, `onDecrease`,
+  `enabled`). VoiceOver lo ajusta deslizando arriba/abajo y TalkBack con sus
+  gestos de ajuste. Qué dice exactamente (`value`): **P2** de `plan.md`
+  (por defecto «Minutos, 12»).
+- Anuncio al cambiar: el valor es región viva (Android) y además
+  `AnnounceOnChange(announceOnAppear: false, trigger: value)` (iOS, macOS,
+  Windows, Linux), el mismo reparto que el resto de la app. Al pulsar − o +
+  se oye el valor nuevo aunque el foco esté en el botón.
+- Al aplicar se anuncia «Duración: 1 minuto 30 segundos»
+  (`countdownApplied`, `AnnounceOnChange` sobre la duración aplicada, sin
+  anuncio al abrir).
+- Rótulos visibles y `ExcludeSemantics` sobre ellos: el nombre ya va en el
+  nodo del valor. Los dos puntos, decorativos.
+
+### 12. Movimiento
+| | Normal | Movimiento reducido |
+|---|---|---|
+| Cambio de valor | instantáneo (sin rodar cifras: se pulsa muchas veces seguidas y debe leerse al momento) | igual |
+| − / + al pulsar | `Pressable` (escala 0,96) | atenuación |
+| Desactivar en el límite o en marcha | `AnimatedOpacity` de `ControlButton` (`fade`) | igual (es un fundido corto, sin desplazamiento) |
+| Aparecer «Aplicar» (al pausar/agotarse con el control abierto) | aparece sin animación; el popover/hoja crece a su alto | igual |
+| Cinta tras aplicar | tramos a verde y tiempo nuevo en el acto | igual |
+
+Sin destellos ni repeticiones automáticas: mantener pulsado − o + no repite
+(fuera de alcance: ver `tasks.md`).

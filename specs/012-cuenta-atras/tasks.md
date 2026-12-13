@@ -85,3 +85,73 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
 - TalkBack puede volver a leer un nodo enfocado cuyo texto cambia. Si pasa
   con el tiempo, la salida es que la etiqueta cambie por minutos mientras
   corre (pregunta al usuario: cambia lo que dice el lector).
+
+## HU-02 — Elegir la duración de la cuenta atrás (NOISY-64)
+
+Diseño: `plan.md` (HU-02: respuestas al Handoff, P1, P2, decisiones 7–11) y
+`design.md` §9–12. Rama `hu-012-02-elegir-la-duracion-NOISY-64`; título del
+PR terminado en `(plan 012 HU-02, NOISY-64)`.
+
+> **P1 abierta** (botón principal con un cambio sin aplicar; si Aplicar
+> cierra el control): bloquea T02.7–T02.8 y la parte de P1 de T02.9.
+> **P2 abierta** (qué dice el lector en cada selector): no bloquea; se empieza
+> con «Minutos, 12» y solo cambia el ARB y la `value` del nodo.
+
+- [ ] **T02.1 Tests** (`flutter-agent`, unit)
+  `test/domain/models/app_settings_test.dart`: `countdownSeconds` (600 por
+  defecto; `fromMap` con 90, 60, 5999 válidos y 59, 6000, `90.0`, `"90"`,
+  `null`, ausente → 600 sin tocar los demás; `toMap`/`fromMap`; `copyWith`;
+  `==`/`hashCode`). En el del repositorio: «Restablecer ajustes» → 600.
+  Rojo: no compila.
+- [ ] **T02.2 Impl.** (`flutter-agent`)
+  `AppSettings.countdownSeconds`, `minCountdownSeconds` (60),
+  `maxCountdownSeconds` (5999), `countdownSecondsKey =
+  'nc.countdownSeconds'` (Decisión 7).
+- [ ] **T02.3 Tests** (`flutter-agent`, unit)
+  `test/domain/countdown/countdown_test.dart`: `applyDuration` (parada,
+  pausa, agotada con la misma, en marcha ignorado), recorte 60/5999 también
+  en el constructor, porcentajes con 5999; quitar la expectativa de
+  `defaultDurationSeconds`.
+- [ ] **T02.4 Impl.** (`flutter-agent`)
+  `Countdown.applyDuration`, `durationSeconds` mutable y recortado; borrar
+  `defaultDurationSeconds` (Decisión 8).
+- [ ] **T02.5 Tests** (`flutter-agent`, unit con `fake_async`)
+  `test/ui/countdown/countdown_view_model_test.dart`: lo de Decisión 9 y
+  «Estrategia de tests» (nace con la guardada, aplica y guarda, agotada +
+  misma → parada, en marcha nada, «Restablecer ajustes» → 600 y apagada,
+  1:30 se agota a los 90 s).
+- [ ] **T02.6 Impl.** (`flutter-agent`)
+  `CountdownViewModel.applyDuration` y duración desde `saved` (Decisión 9);
+  `CountdownRibbon` con `select` de `durationSeconds`.
+- [ ] **T02.7 Tests** (`flutter-agent`, widget) — *P1 bloquea la parte del
+  botón principal y del cierre tras aplicar*
+  `test/ui/countdown/countdown_stepper_test.dart` (nuevo) y ampliar
+  `countdown_control_test.dart` y `countdown_ribbon_test.dart`: todo lo de
+  «Estrategia de tests» de HU-02 (límites desactivados, desactivado en
+  marcha, flechas, Tab salta −/+, etiquetas y anuncios ES/EN, Aplicar según
+  `design.md` §10, cerrar sin aplicar, 360 × 640 al 100 % y 200 %, fila /
+  apilado en el popover al 100 / 130 / 200 %, dianas ≥ 48,
+  `expectAccessibilityGuidelines` claro/oscuro).
+- [ ] **T02.8 Impl.** (`flutter-agent`) — *bloqueada por P1*
+  `lib/ui/countdown/widgets/countdown_stepper.dart` (nuevo);
+  `CountdownControl` con estado, selectores y Aplicar (Decisión 10,
+  `design.md` §9–12); ARB ES/EN de la Decisión 11.
+- [ ] **T02.9 Integration** (`flutter-agent`)
+  Ampliar `integration_test/countdown_test.dart`: 1:30 con −/+, Aplicar,
+  Empezar, reloj falso → agotada; reiniciar la app → parada en «01:30».
+  Capturas del control: compacto y expandido, claro y oscuro.
+- [ ] **T02.10 Docs** (`docs-agent`)
+  README (cómo poner la duración: tocar el tiempo, − y +, Aplicar; se
+  recuerda). Guía de docentes: aún no existe (HU-12 del plan 001), nada que
+  tocar. Marcar estas tareas y ajustar `plan.md` / `design.md` si algo
+  cambió al implementar.
+- [ ] **T02.11 Calidad** (`qa-agent`)
+  Test-first visible en el historial; `dart format`, `flutter analyze`,
+  cobertura ≥ 80 %; probar a mano el ajuste con VoiceOver (deslizar arriba /
+  abajo) y TalkBack, y que − / + anuncian el valor nuevo.
+
+### Recortado (ponytail)
+- Repetir al mantener pulsado − o + (de 1 a 99 son 98 toques; con el teclado,
+  flechas): si los docentes se quejan. Un `Timer` en `CountdownStepper`.
+- Saltos de 5 en 5 o Re Pág / Av Pág: si se pide.
+- Escribir los números (fuera de alcance de la HU).
