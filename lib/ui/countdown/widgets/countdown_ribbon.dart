@@ -7,12 +7,12 @@ import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/widgets/announce_on_change.dart';
-import 'package:noisyclass/ui/core/widgets/live_region_overlay.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_pulse.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_ribbon_painter.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_time_pill.dart';
+import 'package:noisyclass/ui/countdown/widgets/times_up_live_region.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_slider.dart';
 import 'package:provider/provider.dart';
 
@@ -29,7 +29,8 @@ import 'package:provider/provider.dart';
 /// capsule pulse together ([CountdownPulse]; solid red with reduced
 /// motion); then the ribbon is spent. "Time's up!" is announced once per
 /// end, like a new star: by [AnnounceOnChange] on iOS and the desktops, by
-/// a live region of its own on Android and the web.
+/// [TimesUpLiveRegion] on Android and the web; a ribbon mounted again
+/// already over (the 840 breakpoint) says nothing on any of them.
 class CountdownRibbon extends StatelessWidget {
   const new({required this.expanded, super.key});
 
@@ -159,9 +160,12 @@ class CountdownRibbon extends StatelessWidget {
       message: l10n.countdownTimesUp,
       trigger: timesUp,
       announceOnAppear: false,
-      // Android and the web: "Time's up!" from the end until a new time.
-      child: LiveRegionOverlay(
-        label: status.isOver ? l10n.countdownTimesUp : '',
+      // Android and the web: "Time's up!" from an end seen by this ribbon
+      // until a new time; empty in one mounted already over.
+      child: TimesUpLiveRegion(
+        message: l10n.countdownTimesUp,
+        timesUp: timesUp,
+        over: status.isOver,
         child: row,
       ),
     );
