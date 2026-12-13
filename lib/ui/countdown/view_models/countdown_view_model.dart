@@ -74,10 +74,15 @@ class CountdownViewModel extends ChangeNotifier {
   /// Back to the full duration, stopped (after the user confirms).
   void reset() {
     final changed = status != CountdownStatus.stopped;
+    _resetCountdown();
+    if (changed) notifyListeners();
+  }
+
+  /// Full and stopped, without notifying.
+  void _resetCountdown() {
     _countdown.reset();
     _stopTimer();
     _publish();
-    if (changed) notifyListeners();
   }
 
   void _tick() {
@@ -104,9 +109,7 @@ class CountdownViewModel extends ChangeNotifier {
     final enabled = _settings.value.countdownEnabled;
     if (enabled == _enabled) return;
     _enabled = enabled;
-    _countdown.reset();
-    _stopTimer();
-    _publish();
+    _resetCountdown();
     notifyListeners();
   }
 
