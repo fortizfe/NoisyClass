@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Size;
+import 'package:material_ui/material_ui.dart' show Offset, Size;
 import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/pet_sheet_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
@@ -95,6 +95,23 @@ void main() {
     if (pose == null) return null;
     final row = (pose.source.top / pose.source.height).round();
     return PetSheetSamples.defaultRows[row].state;
+  }
+
+  /// The pose's cell is inside its sheet's image (plan 013: not a row −1).
+  void expectInside() {
+    final pose = pet.pose;
+    expect(pose, isNotNull);
+    final image = pose!.image;
+    final bounds =
+        Offset.zero & Size(image.width.toDouble(), image.height.toDouble());
+    expect(pose.source.top, greaterThanOrEqualTo(0));
+    expect(bounds.intersect(pose.source), pose.source);
+  }
+
+  /// The state of the manifest row the pose cuts now.
+  String rowOf() {
+    final manifest = sheet.sheet!.manifest;
+    return manifest.rows[pet.pose!.source.top ~/ manifest.cellHeight].state;
   }
 
   group('before its sheet loads', () {
@@ -260,14 +277,55 @@ void main() {
         ..hide();
       expect(sheet.sheet, isNotNull, reason: 'one view is still there');
 
+      final before = pet.pose!.source;
       pet.hide();
       expect(sheet.sheet, isNull);
       expect(pet.pose, isNull);
 
       pet.show();
       await sheet.load();
-      expect(pet.pose, isNotNull);
+      // Plan 013: it cuts the same row as before, inside its sheet.
+      expectInside();
+      expect(pet.pose!.source.top, before.top);
       expect(pet.tap(pet.petRect.center), isTrue, reason: 'its tricks stay');
+      pet.advance(0.05);
+      expectInside();
+      expect(rowOf(), startsWith('trick-'));
+    });
+
+    test('hidden and shown again while its sheet loads: drawn when it '
+        'arrives (plan 013)', () async {
+      pet.show();
+      final loading = sheet.load();
+      pet
+        ..hide()
+        ..show();
+      await loading;
+      await sheet.load();
+
+      expectInside();
+    });
+
+    test('shown again with the microphone off, it sleeps with its rows; '
+        'during an alert, it is sad with its rows (plan 013)', () async {
+      pet.show();
+      await sheet.load();
+      await run(0.05);
+      pet
+        ..hide()
+        ..show();
+      await sheet.load();
+
+      await run(1.5, loud: true);
+      expect(pet.activity, PetActivity.sad);
+      expectInside();
+      expect(rowOf(), startsWith('sad'));
+
+      await listening.toggleMicrophone();
+      await run(1, micOff: true);
+      expect(pet.activity, PetActivity.sleeping);
+      expectInside();
+      expect(rowOf(), startsWith('sleep'));
     });
   });
 }
