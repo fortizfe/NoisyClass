@@ -1,17 +1,17 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'fox_sheet_point.dart';
+import 'rig_point.dart';
 
 /// A sphere swept from `a` (radius `ra`) to `b` (radius `rb`): a tapered
 /// capsule, or a ball when both ends are the same.
-typedef FoxSheetShape = (FoxPoint a, double ra, FoxPoint b, double rb);
+typedef RigShape = (RigPoint a, double ra, RigPoint b, double rb);
 
-/// The Little fox seen turned [yaw] radians round the middle of the cell
+/// A pet's rig seen turned [yaw] radians round the middle of the cell
 /// (0 facing right, π/2 facing the viewer), projected straight onto the
 /// cell: a ball is a circle and a capsule the outline round its two end
 /// circles, so every view of the rig is drawn exactly, never squashed.
-class FoxSheetView {
+class RigView {
   new(this.yaw);
 
   /// The axis it turns round: the middle of the 312 px cell.
@@ -23,18 +23,18 @@ class FoxSheetView {
   late final double _sin = math.sin(yaw);
 
   /// Where [q] falls in the cell.
-  Offset project(FoxPoint q) =>
+  Offset project(RigPoint q) =>
       Offset(middle + (q.$1 - middle) * _cos - q.$3 * _sin, q.$2);
 
   /// How near the viewer [q] is (larger is nearer).
-  double depth(FoxPoint q) => (q.$1 - middle) * _sin + q.$3 * _cos;
+  double depth(RigPoint q) => (q.$1 - middle) * _sin + q.$3 * _cos;
 
   /// How much the direction [d] points at the viewer (1 straight at them).
-  double facing(FoxPoint d) => d.$1 * _sin + d.$3 * _cos;
+  double facing(RigPoint d) => d.$1 * _sin + d.$3 * _cos;
 
   /// The union of [shapes], all wound the same way, so that it fills (and
   /// clips) as one shape.
-  Path path(Iterable<FoxSheetShape> shapes) {
+  Path path(Iterable<RigShape> shapes) {
     final path = Path();
     for (final (a, ra, b, rb) in shapes) {
       _hull(path, project(a), ra, project(b), rb);

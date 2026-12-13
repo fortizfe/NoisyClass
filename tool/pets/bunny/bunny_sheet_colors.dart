@@ -1,9 +1,10 @@
 import 'dart:ui';
 
-/// The colours of the Little bunny's sheet (plan 011, HU-04), from the
-/// sketch the user approved on 2026-12-12: the bunny's cream and pinks of
-/// plan 003, with the outline darker (it was `#735A50`), so that [outline]
-/// or [body] stands out ≥ 3:1 on every colour of its carrot meadow, by
+/// The colours of the Little bunny's sheet (plan 011, HU-04, kept when it
+/// was redrawn in profile in plan 015, HU-01), from the sketch the user
+/// approved on 2026-12-12: the bunny's cream and pinks of plan 003, with
+/// the outline darker (it was `#735A50`), so that [outline] or [body]
+/// stands out ≥ 3:1 on every colour of its carrot meadow, by
 /// day, at the sleeping night and by night.
 ///
 /// They live here and not in `lib/ui/core/theme/`: the app never draws the
@@ -15,10 +16,10 @@ abstract final class BunnySheetColors {
   /// The cream fur.
   static const Color body = Color(0xFFFFF6EA);
 
-  /// The far ear, far feet and far legs, a shade darker.
+  /// The legs on the side turned away from the viewer, a shade darker.
   static const Color bodyShade = Color(0xFFEFE3D3);
 
-  /// The white belly, tail, whisker pads and teeth.
+  /// The white belly, throat, muzzle and cotton tail.
   static const Color belly = Color(0xFFFFFFFF);
   static const Color earInner = Color(0xFFFFB6C4);
 

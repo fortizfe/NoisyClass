@@ -6,14 +6,15 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
+import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_painter.dart';
+import '../../pet_sheet/rig/rig_point.dart';
+import '../../pet_sheet/rig/rig_view.dart';
 import 'fox_sheet_colors.dart';
 import 'fox_sheet_eyes.dart';
-import 'fox_sheet_head.dart';
 import 'fox_sheet_leg.dart';
 import 'fox_sheet_mouth.dart';
-import 'fox_sheet_point.dart';
 import 'fox_sheet_pose.dart';
-import 'fox_sheet_view.dart';
 
 /// The Little fox, redrawn in pure profile with the crear-mascota skill
 /// (redo mode), from the sketch the user approved on 2026-12-13: a kawaii
@@ -80,7 +81,7 @@ class FoxSheetArt implements PetSheetArt {
   /// The ears, in the head's frame: base, tip up, tip laid back, and the
   /// side (−1 far, 1 near). The far one sits further back, so it peeks out
   /// behind the near one in profile.
-  static const List<(FoxPoint, FoxPoint, FoxPoint, double)> _ears = [
+  static const List<(RigPoint, RigPoint, RigPoint, double)> _ears = [
     ((-0.42, -0.64, -0.48), (-0.66, -1.62, -0.6), (-1.42, -0.92, -0.7), -1),
     ((0, -0.74, 0.48), (-0.16, -1.74, 0.6), (-1.12, -1.1, 0.7), 1),
   ];
@@ -117,7 +118,7 @@ class FoxSheetArt implements PetSheetArt {
   @override
   void paint(Canvas canvas, String state, int frame) {
     final p = FoxSheetPose.of(state, frame, _rows[state]!.length);
-    final view = FoxSheetView(p.yaw);
+    final view = RigView(p.yaw);
     // A leg on the side of the body turned away from the viewer is the far
     // one, a shade darker (facing left, the legs swap sides).
     // Far to near: each part with its depth; ties keep this order.
@@ -128,21 +129,10 @@ class FoxSheetArt implements PetSheetArt {
       _tail(canvas, view, p),
       _head(canvas, view, p),
     ];
-    final order = [for (var i = 0; i < parts.length; i++) i]
-      ..sort((a, b) {
-        final byDepth = parts[a].$1.compareTo(parts[b].$1);
-        return byDepth != 0 ? byDepth : a.compareTo(b);
-      });
-    for (final i in order) {
-      parts[i].$2();
-    }
+    RigPainter.farToNear(parts);
   }
 
-  (double, void Function()) _body(
-    Canvas canvas,
-    FoxSheetView view,
-    FoxSheetPose p,
-  ) {
+  (double, void Function()) _body(Canvas canvas, RigView view, FoxSheetPose p) {
     // Breathing, it grows upwards: its belly stays on the ground.
     final grow = 1 + 0.035 * p.breathe;
     final rumpR = p.rumpR * grow;
@@ -150,17 +140,17 @@ class FoxSheetArt implements PetSheetArt {
     final rump = p.rump + (0, -(rumpR - p.rumpR), 0);
     final chest = p.chest + (0, -(chestR - p.chestR), 0);
     final h = p.head;
-    final body = <FoxSheetShape>[
+    final body = <RigShape>[
       (rump, rumpR, chest, chestR),
       (chest + (6, -16, 0), 22, h.point((-0.1, 0.55, 0)), 22),
     ];
     return (
       (view.depth(rump) + view.depth(chest)) / 2,
       () {
-        _group(canvas, view, body, FoxSheetColors.body);
+        _rig(canvas, view).group(body, FoxSheetColors.body);
         // The cream throat and chest, unless it shows its back.
         if (view.facing((1, 0, 0)) > -0.35) {
-          _fillInside(canvas, view, body, [
+          _rig(canvas, view).fillInside(body, [
             (chest + (16, 14, 0), 20, h.point((0.1, 0.75, 0)), 14),
           ], FoxSheetColors.cream);
         }
@@ -170,7 +160,7 @@ class FoxSheetArt implements PetSheetArt {
 
   (double, void Function()) _leg(
     Canvas canvas,
-    FoxSheetView view,
+    RigView view,
     FoxSheetLeg leg, {
     required bool far,
   }) {
@@ -185,11 +175,11 @@ class FoxSheetArt implements PetSheetArt {
     return (
       (view.depth(leg.hip) + view.depth(leg.paw)) / 2,
       () {
-        _group(canvas, view, [
+        _rig(canvas, view).group([
           (top.$1, top.$2, knee, 9.5),
           (knee, 9.5, sock, 9),
         ], far ? FoxSheetColors.bodyShade : FoxSheetColors.body);
-        _group(canvas, view, [
+        _rig(canvas, view).group([
           (sock, 9, leg.paw, _paw),
           (leg.paw, _paw, toe, 8.5),
         ], far ? FoxSheetColors.socksShade : FoxSheetColors.socks);
@@ -199,7 +189,7 @@ class FoxSheetArt implements PetSheetArt {
 
   /// Where the knee bends, backwards, for the leg to reach its paw; the leg
   /// straight if it cannot, or if the knee would go under the paw.
-  static FoxPoint _knee(FoxSheetLeg leg) {
+  static RigPoint _knee(FoxSheetLeg leg) {
     final (hx, hy, hz) = leg.hip;
     final (px, py, pz) = leg.paw;
     final dx = px - hx;
@@ -227,11 +217,7 @@ class FoxSheetArt implements PetSheetArt {
 
   /// The bushy tail along its Bézier, thickest a third of the way, the last
   /// third cream.
-  (double, void Function()) _tail(
-    Canvas canvas,
-    FoxSheetView view,
-    FoxSheetPose p,
-  ) {
+  (double, void Function()) _tail(Canvas canvas, RigView view, FoxSheetPose p) {
     const n = 14;
     final points = [for (var i = 0; i < n; i++) _bezier(p.tail, i / (n - 1))];
     double radius(int i) =>
@@ -248,13 +234,13 @@ class FoxSheetArt implements PetSheetArt {
     return (
       depth,
       () {
-        _group(canvas, view, segments, FoxSheetColors.body);
-        _fillInside(canvas, view, segments, tip, FoxSheetColors.cream);
+        _rig(canvas, view).group(segments, FoxSheetColors.body);
+        _rig(canvas, view).fillInside(segments, tip, FoxSheetColors.cream);
       },
     );
   }
 
-  static FoxPoint _bezier(List<FoxPoint> c, double t) {
+  static RigPoint _bezier(List<RigPoint> c, double t) {
     final m = 1 - t;
     return c[0].scaled(m * m * m) +
         c[1].scaled(3 * m * m * t) +
@@ -264,11 +250,7 @@ class FoxSheetArt implements PetSheetArt {
 
   /// The head with its ears behind it, the cream lower face, and the eyes,
   /// cheeks, nose, mouth and tears that face the viewer.
-  (double, void Function()) _head(
-    Canvas canvas,
-    FoxSheetView view,
-    FoxSheetPose p,
-  ) {
+  (double, void Function()) _head(Canvas canvas, RigView view, FoxSheetPose p) {
     final h = p.head;
     final r = h.r;
     final forward = view.facing(h.direction((1, 0, 0)));
@@ -291,7 +273,7 @@ class FoxSheetArt implements PetSheetArt {
             side,
           );
         }
-        final head = <FoxSheetShape>[
+        final head = <RigShape>[
           (h.c, r, h.c, r),
           (
             h.point((0.45, 0.28, 0)),
@@ -300,9 +282,9 @@ class FoxSheetArt implements PetSheetArt {
             0.17 * r,
           ),
         ];
-        _group(canvas, view, head, FoxSheetColors.body);
+        _rig(canvas, view).group(head, FoxSheetColors.body);
         if (forward > -0.5) {
-          _fillInside(canvas, view, head, [
+          _rig(canvas, view).fillInside(head, [
             (
               h.point((0.1, 0.64, 0)),
               0.5 * r,
@@ -371,14 +353,14 @@ class FoxSheetArt implements PetSheetArt {
   /// its opening faces the viewer.
   void _ear(
     Canvas canvas,
-    FoxSheetView view,
+    RigView view,
     FoxSheetPose p,
-    FoxPoint base,
-    FoxPoint tip,
+    RigPoint base,
+    RigPoint tip,
     double side,
   ) {
     final h = p.head;
-    _group(canvas, view, [(base, 0.34 * h.r, tip, 3)], FoxSheetColors.body);
+    _rig(canvas, view).group([(base, 0.34 * h.r, tip, 3)], FoxSheetColors.body);
     final v = view.facing(h.direction((1, 0, 0.35 * side)));
     if (v <= 0.05) return;
     final inner = base.lerpTo(tip, 0.2) + h.direction((0.07 * h.r, 0, 0));
@@ -440,7 +422,7 @@ class FoxSheetArt implements PetSheetArt {
   void _mouth(
     Canvas canvas,
     FoxSheetMouth mouth,
-    Offset Function(FoxPoint) at, {
+    Offset Function(RigPoint) at, {
     required bool front,
   }) {
     if (mouth == FoxSheetMouth.none) return;
@@ -533,34 +515,10 @@ class FoxSheetArt implements PetSheetArt {
       ..drawPath(path, _ink(2.5));
   }
 
-  /// [shapes] as one part: an outline round their union, then the fill, so
-  /// they show no seams between them.
-  static void _group(
-    Canvas canvas,
-    FoxSheetView view,
-    List<FoxSheetShape> shapes,
-    Color fill,
-  ) {
-    final path = view.path(shapes);
-    canvas
-      ..drawPath(path, _ink(2 * _line))
-      ..drawPath(path, Paint()..color = fill);
-  }
-
-  /// [shapes] filled with [fill], only inside [within].
-  static void _fillInside(
-    Canvas canvas,
-    FoxSheetView view,
-    List<FoxSheetShape> within,
-    List<FoxSheetShape> shapes,
-    Color fill,
-  ) {
-    canvas
-      ..save()
-      ..clipPath(view.path(within))
-      ..drawPath(view.path(shapes), Paint()..color = fill)
-      ..restore();
-  }
+  /// The rig's painter for this frame: every part outlined in
+  /// [FoxSheetColors.outline], [_line] wide.
+  static RigPainter _rig(Canvas canvas, RigView view) =>
+      RigPainter(canvas, view, outline: FoxSheetColors.outline, line: _line);
 
   static Paint _ink(double width) => Paint()
     ..color = FoxSheetColors.outline

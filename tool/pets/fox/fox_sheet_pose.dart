@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
+import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_point.dart';
 import 'fox_sheet_eyes.dart';
-import 'fox_sheet_head.dart';
 import 'fox_sheet_leg.dart';
 import 'fox_sheet_mouth.dart';
-import 'fox_sheet_point.dart';
 
 /// The Little fox's pose in one frame of its sheet: where each part of its
-/// rig is, in its own frame (cell pixels, facing right, see [FoxPoint]),
+/// rig is, in its own frame (cell pixels, facing right, see [RigPoint]),
 /// and how much it is turned. It depends only on the state and the frame
 /// ([FoxSheetPose.of]): no clock, no random.
 class FoxSheetPose {
@@ -222,12 +222,12 @@ class FoxSheetPose {
   double yaw = 0;
 
   /// The body: a capsule from the rump to the chest.
-  FoxPoint rump = (114, 250, 0);
+  RigPoint rump = (114, 250, 0);
   double rumpR = 34;
-  FoxPoint chest = (180, 246, 0);
+  RigPoint chest = (180, 246, 0);
   double chestR = 36;
 
-  FoxSheetHead head = (c: (214, 170, 0), r: 50, yaw: 0, pitch: 0);
+  RigHead head = (c: (214, 170, 0), r: 50, yaw: 0, pitch: 0);
 
   /// 0 ears up, 1 ears laid back.
   double earDroop = 0;
@@ -243,7 +243,7 @@ class FoxSheetPose {
 
   /// The tail's spine: a cubic Bézier from its root on the rump, and how
   /// bushy it is (1 standing).
-  List<FoxPoint> tail = [
+  List<RigPoint> tail = [
     (92, 244, -6),
     (52, 240, -6),
     (34, 196, -6),
@@ -262,8 +262,8 @@ class FoxSheetPose {
   double breathe = 0;
 
   static FoxSheetLeg _leg(
-    FoxPoint hip,
-    FoxPoint paw,
+    RigPoint hip,
+    RigPoint paw,
     double l1,
     double l2, {
     required bool hind,

@@ -24,9 +24,9 @@ const String _out = String.fromEnvironment('PET_SHEET_OUT');
 
 const String _manifestPath = 'assets/pets/bunny/pet.json';
 
-/// The Little bunny (plan 011, HU-04), redrawn in code as a pet sheet with
-/// the crear-mascota skill (replace mode), from the sketch approved on
-/// 2026-12-12.
+/// The Little bunny (plan 015, HU-01), redrawn in pure profile with the
+/// crear-mascota skill (redo mode), from the sketch approved on
+/// 2026-12-13. Its first sheet was plan 011, HU-04.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -84,6 +84,79 @@ void main() {
 
     expect(a.pixels.rgba, b.pixels.rgba);
   });
+
+  test('turning, it is never squashed into a sliver: every frame is at '
+      'least 100 px wide (the side view of the crear-mascota skill)', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    for (final (r, row) in m.rows.indexed) {
+      for (var f = 0; f < row.frames; f++) {
+        var left = m.cellWidth;
+        var right = -1;
+        for (var y = 0; y < m.cellHeight; y++) {
+          for (var x = 0; x < m.cellWidth; x++) {
+            final px = f * m.cellWidth + x;
+            final py = r * m.cellHeight + y;
+            if (pixels.rgba[(py * pixels.width + px) * 4 + 3] >= 128) {
+              if (x < left) left = x;
+              if (x > right) right = x;
+            }
+          }
+        }
+        expect(
+          right - left + 1,
+          greaterThanOrEqualTo(100),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
+  });
+
+  test(
+    'the darker legs are always the far ones: facing either way, some '
+    'legs take the shade, and only legs half hidden behind the body',
+    () async {
+      final export = await PetSheetExporter.export(art);
+      final pixels = export.pixels;
+      final m = art.manifest;
+      final shade = BunnySheetColors.bodyShade.toARGB32() & 0xFFFFFF;
+      int shaded(String state, int f) {
+        final r = m.rows.indexWhere((row) => row.state == state);
+        var n = 0;
+        for (var y = 0; y < m.cellHeight; y++) {
+          for (var x = 0; x < m.cellWidth; x++) {
+            final i =
+                ((r * m.cellHeight + y) * pixels.width + f * m.cellWidth + x) *
+                4;
+            final px = pixels.rgba;
+            if (px[i + 3] == 255 &&
+                (px[i] << 16 | px[i + 1] << 8 | px[i + 2]) == shade) {
+              n++;
+            }
+          }
+        }
+        return n;
+      }
+
+      // Facing right (idle) and facing away to the left (the binky at 216°),
+      // the far legs peek out from behind the body, a shade darker.
+      expect(shaded('idle', 0), greaterThan(0), reason: 'idle, frame 0');
+      expect(shaded('trick-binky', 5), greaterThan(0), reason: 'binky, 216°');
+      // The far legs, behind the body, never show more than ~700 px of
+      // bodyShade; the near ones, drawn whole, would show over 2000 px if
+      // they took the shade when the bunny faces left.
+      for (final row in m.rows) {
+        for (var f = 0; f < row.frames; f++) {
+          expect(
+            shaded(row.state, f),
+            lessThanOrEqualTo(1000),
+            reason: '${row.state}, frame $f',
+          );
+        }
+      }
+    },
+  );
 
   test('the sheet in assets/ is up to date and checks clean', () async {
     final export = await PetSheetExporter.export(art);
