@@ -6,6 +6,7 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
+import '../../pet_sheet/rig/rig_curve.dart';
 import '../../pet_sheet/rig/rig_head.dart';
 import '../../pet_sheet/rig/rig_painter.dart';
 import '../../pet_sheet/rig/rig_point.dart';
@@ -219,7 +220,7 @@ class FoxSheetArt implements PetSheetArt {
   /// third cream.
   (double, void Function()) _tail(Canvas canvas, RigView view, FoxSheetPose p) {
     const n = 14;
-    final points = [for (var i = 0; i < n; i++) _bezier(p.tail, i / (n - 1))];
+    final points = [for (var i = 0; i < n; i++) p.tail.bezier(i / (n - 1))];
     double radius(int i) =>
         p.fluff * (8 + 16 * math.sin(math.pi * (0.1 + 0.85 * i / (n - 1))));
     final segments = [
@@ -238,14 +239,6 @@ class FoxSheetArt implements PetSheetArt {
         _rig(canvas, view).fillInside(segments, tip, FoxSheetColors.cream);
       },
     );
-  }
-
-  static RigPoint _bezier(List<RigPoint> c, double t) {
-    final m = 1 - t;
-    return c[0].scaled(m * m * m) +
-        c[1].scaled(3 * m * m * t) +
-        c[2].scaled(3 * m * t * t) +
-        c[3].scaled(t * t * t);
   }
 
   /// The head with its ears behind it, the cream lower face, and the eyes,

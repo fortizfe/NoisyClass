@@ -14,8 +14,11 @@ class RigPainter {
   final double line;
 
   /// [shapes] as one part: an outline round their union, then the fill.
-  void group(List<RigShape> shapes, Color fill) {
-    final path = view.path(shapes);
+  void group(List<RigShape> shapes, Color fill) =>
+      outlined(view.path(shapes), fill);
+
+  /// [path] (already in the cell) as one part: its outline, then the fill.
+  void outlined(Path path, Color fill) {
     canvas
       ..drawPath(
         path,

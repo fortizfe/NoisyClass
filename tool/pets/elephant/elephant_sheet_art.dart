@@ -6,18 +6,29 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
+import '../../pet_sheet/rig/rig_curve.dart';
+import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_painter.dart';
+import '../../pet_sheet/rig/rig_point.dart';
+import '../../pet_sheet/rig/rig_view.dart';
 import 'elephant_sheet_colors.dart';
 import 'elephant_sheet_eyes.dart';
+import 'elephant_sheet_leg.dart';
 import 'elephant_sheet_mouth.dart';
 import 'elephant_sheet_pose.dart';
 
-/// The Little elephant (plan 011, HU-05), redrawn in code as a pet sheet
-/// with the crear-mascota skill (replace mode), from the sketch the user
-/// approved on 2026-12-12: a kawaii blue-grey elephant in profile, its face
-/// in three-quarter view (the far eye smaller, one cheek), a big pink ear,
-/// a ringed trunk, a tuft of hair and four pillar legs with toenails. It
-/// walks in heavy swaying steps; its tricks are waving its trunk (the
-/// gentle one), flapping its ears, rearing up and a happy trumpet.
+/// The Little elephant, redrawn in pure profile with the crear-mascota
+/// skill (redo mode), from the sketch the user approved on 2026-12-13: a
+/// kawaii blue-grey elephant built, like the Little fox and the Little
+/// bunny, as a small 3D rig of balls and tapered capsules (a barrel body,
+/// a big head whose trunk is capsules along a curve, in one outline with
+/// it, flat fan ears hinged at their front edge, thick legs with three
+/// toenails, a thin tail with its tuft), turned round its axis and
+/// projected. In profile it shows one eye, the near ear is a fan behind
+/// it, the far ear peeks out behind, and the legs go by pairs, each far
+/// one beside its near one and a shade darker. It walks slowly, one foot
+/// up at a time; its tricks are waving its trunk (the gentle one),
+/// flapping its ears, rearing up and trumpeting.
 ///
 /// The sheet lives in `assets/pets/elephant/`; the elephant test checks
 /// that it is the one this code draws.
@@ -26,10 +37,9 @@ class ElephantSheetArt implements PetSheetArt {
 
   static const int _ground = 318;
 
-  /// Where the bottom of the feet's fill sits: the outline's half width
-  /// above the ground line, so the figure stands on it.
-  static const double _feet = 315;
+  /// The outline round every part: drawn outside its fill.
   static const double _line = 5;
+  static const double _foot = 14;
 
   /// The frames of each row (milliseconds each), as in the sketch.
   static final Map<String, List<int>> _rows = {
@@ -44,6 +54,39 @@ class ElephantSheetArt implements PetSheetArt {
     'trick-rear-up': List.filled(12, 130),
     'trick-trumpet': List.filled(12, 140),
   };
+
+  /// The trunk's spine in the head's frame: hanging, raised and resting on
+  /// the ground.
+  static const List<RigPoint> _trunkDown = [
+    (0.8, 0.22, 0),
+    (1.22, 0.5, 0),
+    (1.2, 1.05, 0),
+    (1.08, 1.42, 0),
+  ];
+  static const List<RigPoint> _trunkUp = [
+    (0.8, 0.22, 0),
+    (1.32, 0.1, 0),
+    (1.52, -0.4, 0),
+    (1.36, -0.88, 0),
+  ];
+  static const List<RigPoint> _trunkRest = [
+    (0.8, 0.22, 0),
+    (1.18, 0.6, 0),
+    (1.4, 0.98, 0),
+    (1.68, 0.98, 0),
+  ];
+  static const int _trunkSegments = 12;
+
+  /// The fan ear's outline in the head's side plane (u forward, v down),
+  /// its front edge at u = −0.05.
+  static const List<(double, double)> _earOutline = [
+    (-0.05, -0.55),
+    (-0.5, -0.74),
+    (-0.95, -0.36),
+    (-0.9, 0.28),
+    (-0.5, 0.86),
+    (-0.12, 0.5),
+  ];
 
   @override
   final PetSheetManifest manifest = PetSheetManifest(
@@ -77,277 +120,288 @@ class ElephantSheetArt implements PetSheetArt {
   @override
   void paint(Canvas canvas, String state, int frame) {
     final p = ElephantSheetPose.of(state, frame, _rows[state]!.length);
-    canvas.save();
-    // The back legs stay planted; rearing up, the rest turns up around
-    // the hip.
-    _leg(canvas, p, p.legs[0], far: true);
-    _leg(canvas, p, p.legs[1], far: false);
-    if (p.rear != 0) {
-      final hip = Offset(p.bodyX - 40, p.bodyY + 20);
-      canvas
-        ..translate(hip.dx, hip.dy)
-        ..rotate(-p.rear)
-        ..translate(-hip.dx, -hip.dy);
-    }
-    _tail(canvas, p);
-    _leg(canvas, p, p.legs[2], far: true);
-    _leg(canvas, p, p.legs[3], far: false);
-    _body(canvas, p);
-    _head(canvas, p);
-    canvas.restore();
+    // Always in profile, facing right: the far side is z < 0. No row
+    // turns it, so it never needs another view.
+    final view = RigView(0);
+    final body = _body(canvas, view, p);
+    // Far to near: each part with its depth; ties keep this order. The
+    // head goes after the body, so that the neck never crosses it.
+    RigPainter.farToNear([
+      body,
+      _tail(canvas, view, p),
+      for (final leg in p.legs) _leg(canvas, view, leg, far: leg.hip.$3 < 0),
+      _head(canvas, view, p, after: body.$1),
+    ]);
   }
 
-  /// A thin tail with a tuft, swinging as it walks.
-  void _tail(Canvas canvas, ElephantSheetPose p) {
-    canvas
-      ..save()
-      ..translate(p.bodyX - p.bodyRx * 0.96, p.bodyY - p.bodyRy * 0.2)
-      ..rotate(0.35 + 0.12 * math.sin(p.sway * 2 * math.pi))
-      ..drawPath(
-        Path()
-          ..moveTo(0, 0)
-          ..quadraticBezierTo(-10, 18, -6, 38),
-        _stroke(5),
-      );
-    _rotatedOval(
-      canvas,
-      const Offset(-6, 42),
-      5,
-      8,
-      0.2,
-      ElephantSheetColors.outline,
-      stroke: false,
-    );
-    canvas.restore();
-  }
-
-  /// A pillar leg from under the body down to the ground, with two
-  /// toenails; folded (lying down), a short stump.
-  void _leg(
+  (double, void Function()) _body(
     Canvas canvas,
+    RigView view,
     ElephantSheetPose p,
+  ) {
+    // Breathing, it grows upwards: its belly stays on the ground.
+    final grow = 1 + 0.03 * p.breathe;
+    final rumpR = p.rumpR * grow;
+    final chestR = p.chestR * grow;
+    final rump = p.rump + (0, -(rumpR - p.rumpR), 0);
+    final chest = p.chest + (0, -(chestR - p.chestR), 0);
+    final body = <RigShape>[
+      (rump, rumpR, chest, chestR),
+      (chest + (8, -14, 0), 30, p.head.point((-0.25, 0.45, 0)), 30),
+    ];
+    return (
+      (view.depth(rump) + view.depth(chest)) / 2,
+      () {
+        _rig(canvas, view)
+          ..group(body, ElephantSheetColors.body)
+          // The pale belly.
+          ..fillInside(body, [
+            (rump + (14, 40, 0), 22, chest + (-6, 40, 0), 22),
+          ], ElephantSheetColors.belly);
+      },
+    );
+  }
+
+  /// The thin tail, a line in the outline's colour, with a dark tuft.
+  (double, void Function()) _tail(
+    Canvas canvas,
+    RigView view,
+    ElephantSheetPose p,
+  ) {
+    const n = 10;
+    final points = [
+      for (var i = 0; i <= n; i++) view.project(p.tail.bezier(i / n)),
+    ];
+    return (
+      view.depth(p.tail.first) - 1,
+      () {
+        canvas.drawPoints(
+          PointMode.polygon,
+          points,
+          _stroke(ElephantSheetColors.outline, 4),
+        );
+        final end = points[n];
+        final angle = (end - points[n - 1]).direction;
+        canvas
+          ..save()
+          ..translate(end.dx, end.dy)
+          ..rotate(angle - math.pi / 2)
+          ..drawPath(
+            Path()
+              ..moveTo(-3, -2)
+              ..quadraticBezierTo(-7, 8, 0, 11)
+              ..quadraticBezierTo(7, 8, 3, -2)
+              ..close(),
+            Paint()..color = ElephantSheetColors.outline,
+          )
+          ..restore();
+      },
+    );
+  }
+
+  /// A thick pillar from the hip through the knee to the foot; the near
+  /// ones show three toenails.
+  (double, void Function()) _leg(
+    Canvas canvas,
+    RigView view,
     ElephantSheetLeg leg, {
     required bool far,
+  }) => (
+    (view.depth(leg.hip) + view.depth(leg.foot)) / 2,
+    () {
+      final knee = leg.hip.lerpTo(leg.foot, 0.5) + (leg.bend, 0, 0);
+      _rig(canvas, view).group([
+        (leg.hip + (0, -8, 0), 17, knee, 15.5),
+        (knee, 15.5, leg.foot, _foot),
+      ], far ? ElephantSheetColors.bodyShade : ElephantSheetColors.body);
+      if (far) return;
+      for (final dx in [-2.0, 5.0, 11.0]) {
+        final nail = Rect.fromCenter(
+          center: view.project(leg.foot + (dx, 8 - (dx - 4).abs() * 0.25, 0)),
+          width: 6.4,
+          height: 5.2,
+        );
+        canvas
+          ..drawOval(nail, Paint()..color = ElephantSheetColors.toenail)
+          ..drawOval(nail, _stroke(ElephantSheetColors.outline, 1.5));
+      }
+    },
+  );
+
+  /// The head: the far ear, the skull with its trunk, the near ear, and
+  /// the near cheek and eye, the mouth and the tear. It goes after the part
+  /// at depth [after].
+  (double, void Function()) _head(
+    Canvas canvas,
+    RigView view,
+    ElephantSheetPose p, {
+    required double after,
   }) {
-    final (x, lift, swing) = leg;
-    const width = 32.0;
-    final top = p.bodyY + p.bodyRy * 0.2;
-    final bottom = _lerp(top + 22, _feet, p.legLength) - lift;
-    final left = x + swing - width / 2;
-    final pillar = RRect.fromLTRBAndCorners(
-      left,
-      top,
-      left + width,
-      bottom,
-      topLeft: const Radius.circular(4),
-      topRight: const Radius.circular(4),
-      bottomRight: const Radius.circular(12),
-      bottomLeft: const Radius.circular(12),
+    final h = p.head;
+    final r = h.r;
+    return (
+      math.max(view.depth(h.c), after) + 1,
+      () {
+        _ear(canvas, view, p, -1);
+        final spine = _trunkSpine(p);
+        double radius(double t) => r * (0.3 + (0.14 - 0.3) * t);
+        const n = _trunkSegments;
+        final head = <RigShape>[
+          (h.c, r, h.c, r),
+          for (var i = 0; i < n; i++)
+            (
+              h.point(spine.bezier(i / n)),
+              radius(i / n),
+              h.point(spine.bezier((i + 1) / n)),
+              radius((i + 1) / n),
+            ),
+        ];
+        _rig(canvas, view).group(head, ElephantSheetColors.body);
+        Offset along(double t) => view.project(h.point(spine.bezier(t)));
+        // The trunk's rings, and the opening at its tip.
+        final ring = _stroke(ElephantSheetColors.outline, 2.2);
+        for (var i = 5; i < n; i += 2) {
+          final t = i / n;
+          final a = along(t);
+          final across = (along(t + 0.01) - a).direction + math.pi / 2;
+          final w = Offset.fromDirection(across, radius(t) * 0.75);
+          canvas.drawLine(a - w, a + w, ring);
+        }
+        final tip = along(1);
+        canvas
+          ..save()
+          ..translate(tip.dx, tip.dy)
+          ..rotate((tip - along(0.97)).direction)
+          ..drawOval(
+            Rect.fromCenter(center: Offset.zero, width: 5, height: r * 0.24),
+            Paint()..color = ElephantSheetColors.outline,
+          )
+          ..restore();
+        // Three hairs on top.
+        final hair = _stroke(ElephantSheetColors.outline, 2.5);
+        for (final du in [-0.22, -0.08, 0.06]) {
+          final a = view.project(h.point((du, -0.98, 0)));
+          final b = view.project(h.point((du - 0.04, -1.2, 0)));
+          canvas.drawPath(
+            Path()
+              ..moveTo(a.dx, a.dy)
+              ..quadraticBezierTo(b.dx + 5, b.dy, b.dx, b.dy),
+            hair,
+          );
+        }
+        _ear(canvas, view, p, 1);
+        // The near cheek and eye, a little squashed as they curve away.
+        const cheek = (0.5, 0.32, 0.8);
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: view.project(h.point(cheek.scaled(0.97))),
+            width: 18 * math.sqrt(view.facing(h.direction(cheek))),
+            height: 12,
+          ),
+          Paint()..color = ElephantSheetColors.blush,
+        );
+        const eye = (0.46, -0.14, 0.88);
+        final at = view.project(h.point(eye.scaled(0.93)));
+        final v = math.sqrt(view.facing(h.direction(eye)));
+        _eye(canvas, p.eyes, at, v, r / 46);
+        _mouth(canvas, p.mouth, (q) => view.project(h.point(q)));
+        if (p.tears > 0.05) {
+          final drop = 6 * math.sin(p.tearPhase * 2 * math.pi);
+          _tear(
+            canvas,
+            at + const Offset(0, 13),
+            math.max(0, drop).toDouble(),
+            v,
+            p.tears,
+          );
+        }
+      },
     );
-    canvas
-      ..drawRRect(
-        pillar,
-        Paint()
-          ..color = far
-              ? ElephantSheetColors.bodyShade
-              : ElephantSheetColors.body,
-      )
-      ..drawRRect(pillar, _stroke(_line));
-    if (p.legLength <= 0.5) return;
-    for (final k in [-8.0, 2.0]) {
-      canvas.drawArc(
-        Rect.fromCenter(
-          center: Offset(x + swing + k + 3, bottom - 4),
-          width: 9,
-          height: 7,
-        ),
-        math.pi,
-        math.pi,
-        true,
-        Paint()..color = ElephantSheetColors.toenail,
-      );
-    }
   }
 
-  void _body(Canvas canvas, ElephantSheetPose p) {
-    // Breathing, it grows upwards: its belly stays on the ground.
-    final grow = 1 + p.breathe * 0.03;
-    canvas
-      ..save()
-      ..translate(p.bodyX, p.bodyY)
-      ..rotate(p.bodyTilt);
-    final body = Rect.fromCenter(
-      center: Offset(0, -p.bodyRy * (grow - 1)),
-      width: 2 * p.bodyRx * grow,
-      height: 2 * p.bodyRy * grow,
-    );
-    canvas
-      ..drawOval(body, Paint()..color = ElephantSheetColors.body)
-      ..drawOval(body, _stroke(_line))
-      ..save()
-      ..clipPath(Path()..addOval(body))
-      ..drawOval(
-        Rect.fromCenter(
-          center: Offset(p.bodyRx * 0.15, p.bodyRy * 0.95),
-          width: p.bodyRx * 1.5,
-          height: p.bodyRy * 0.84,
-        ),
-        Paint()..color = ElephantSheetColors.belly,
-      )
-      ..restore()
-      ..restore();
+  /// The trunk's spine for the pose, in the head's frame.
+  static List<RigPoint> _trunkSpine(ElephantSheetPose p) {
+    final k = p.trunk;
+    final to = k >= 0 ? _trunkUp : _trunkRest;
+    final spine = [
+      for (var i = 0; i < 4; i++) _trunkDown[i].lerpTo(to[i], k.abs()),
+    ];
+    spine[2] += (0.16 * p.wave, 0, 0);
+    spine[3] += (0.3 * p.wave, -0.1 * p.wave.abs(), 0);
+    return spine;
   }
 
-  void _head(Canvas canvas, ElephantSheetPose p) {
-    final r = p.headR;
-    canvas
-      ..save()
-      ..translate(p.headX, p.headY)
-      ..rotate(p.headTilt)
-      // The far ear peeks out behind the head.
-      ..save()
-      ..translate(r * 0.35, -r * 0.55)
-      ..rotate(0.5 + p.earDroop * 0.4 - p.ear * 0.4);
-    _oval(
-      canvas,
-      Offset.zero,
-      r * 0.38,
-      r * 0.5,
-      ElephantSheetColors.bodyShade,
+  /// The fan ear on [side] (1 near, −1 far), flat against the head and
+  /// opened on its front edge; the far one sits a little further back.
+  /// The near one is skin with its pink inside, the far one a shade
+  /// darker.
+  void _ear(Canvas canvas, RigView view, ElephantSheetPose p, double side) {
+    final back = side < 0 ? 0.12 : 0.0;
+    final c = math.cos(p.ear);
+    final s = math.sin(p.ear);
+    final points = [
+      for (final (u, v) in _earOutline)
+        () {
+          final du = u + 0.05 - back;
+          return view.project(
+            p.head.point((
+              -0.05 + du * c,
+              v - back * 0.6,
+              side * (0.8 - du * s),
+            )),
+          );
+        }(),
+    ];
+    final near = side > 0;
+    _rig(canvas, view).outlined(
+      _blob(points),
+      near ? ElephantSheetColors.body : ElephantSheetColors.bodyShade,
     );
-    canvas.restore();
-    _oval(canvas, Offset.zero, r, r * 0.94, ElephantSheetColors.body);
-    _trunk(canvas, p);
-    // The near ear: a big rounded flap behind the eye; flapping opens it.
-    canvas
-      ..save()
-      ..translate(-r * 0.42, r * 0.02)
-      ..rotate(-0.15 - p.ear * 0.55 + p.earDroop * 0.35)
-      ..scale(1 + p.ear * 0.18, 1);
-    _oval(
-      canvas,
-      Offset(-r * 0.25, r * 0.1),
-      r * 0.62,
-      r * 0.8,
-      ElephantSheetColors.body,
+    if (!near) return;
+    final centre = points.reduce((a, b) => a + b) / points.length.toDouble();
+    canvas.drawPath(
+      _blob([
+        for (final q in points)
+          Offset(
+            centre.dx + (q.dx - centre.dx) * 0.62 + 2,
+            centre.dy + (q.dy - centre.dy) * 0.66,
+          ),
+      ]),
+      Paint()..color = ElephantSheetColors.earInner,
     );
-    canvas
-      ..drawOval(
-        Rect.fromCenter(
-          center: Offset(-r * 0.28, r * 0.12),
-          width: r * 0.84,
-          height: r * 1.2,
-        ),
-        Paint()..color = ElephantSheetColors.earInner,
-      )
-      ..restore();
-    // The tuft of hair on top.
-    for (final k in [-1.0, 0.0, 1.0]) {
-      canvas.drawArc(
-        Rect.fromCircle(
-          center: Offset(r * 0.05 + k * 9, -r * 0.94 - 5),
-          radius: 5,
-        ),
-        0.9 * math.pi,
-        1.2 * math.pi,
-        false,
-        _stroke(4),
-      );
-    }
-    // Only the near cheek.
-    _rotatedOval(
-      canvas,
-      Offset(r * 0.28, r * 0.42),
-      10,
-      7,
-      -0.2,
-      ElephantSheetColors.blush,
-      stroke: false,
-    );
-    // The far eye nearer the profile, smaller and narrower; the near one
-    // centred and full size.
-    final near = (Offset(r * 0.3, -r * 0.08), 1.0, 1.0);
-    final far = (Offset(r * 0.72, -r * 0.14), 0.8, 0.6);
-    _eye(canvas, p.eyes, far);
-    _eye(canvas, p.eyes, near);
-    _mouth(canvas, p.mouth, Offset(r * 0.62, r * 0.62));
-    if (p.tears > 0.05) {
-      final k = 6 * math.sin(p.tearPhase * 2 * math.pi);
-      final tear = ElephantSheetColors.tear.withValues(
-        alpha: p.tears.clamp(0, 1).toDouble(),
-      );
-      _tear(canvas, near.$1 + const Offset(0, 15), math.max(0, k), 1, tear);
-      _tear(canvas, far.$1 + const Offset(0, 12), math.max(0, -k), 0.7, tear);
-    }
-    canvas.restore();
   }
 
-  /// The trunk, from the face forward and down, or raised: a skin-coloured
-  /// tube with three rings and its tip. Lying down it rests on the grass.
-  void _trunk(Canvas canvas, ElephantSheetPose p) {
-    final r = p.headR;
-    final up = math.max(0, p.trunk).toDouble();
-    final limp = math.min(0, p.trunk).toDouble();
-    final start = Offset(r * 0.72, r * 0.32);
-    var end = Offset(
-      r * (1.12 + 0.1 * up + 0.12 * p.trunkWave) - limp * r * 0.25,
-      _lerp(r * 1.5, -r * 1.05, up) - limp * r * 0.15,
-    );
-    var control = Offset(r * (1.32 + 0.22 * up), _lerp(r * 0.62, r * 0.05, up));
-    end = Offset.lerp(end, Offset(r * 1.5, r * 0.86), p.rest)!;
-    control = Offset.lerp(control, Offset(r * 1.1, r), p.rest)!;
-    final tube = Path()
-      ..moveTo(start.dx, start.dy)
-      ..quadraticBezierTo(control.dx, control.dy, end.dx, end.dy);
-    canvas
-      ..drawPath(tube, _stroke(30 + _line))
-      ..drawPath(tube, _stroke(30)..color = ElephantSheetColors.body);
-    // Its rings.
-    final ring = _stroke(2.5)
-      ..color = ElephantSheetColors.outline.withValues(alpha: 0.45);
-    for (final k in [0.45, 0.62, 0.78]) {
-      final at =
-          start * ((1 - k) * (1 - k)) +
-          control * (2 * (1 - k) * k) +
-          end * (k * k);
-      final along =
-          (control - start) * (2 * (1 - k)) + (end - control) * (2 * k);
-      final a = math.atan2(along.dy, along.dx) + math.pi / 2;
-      final half = Offset(math.cos(a), math.sin(a)) * 9;
-      canvas.drawLine(at - half, at + half, ring);
+  /// A rounded closed outline through the midpoints of [points].
+  static Path _blob(List<Offset> points) {
+    final n = points.length;
+    Offset mid(int i) => (points[i] + points[(i + 1) % n]) / 2;
+    final start = mid(n - 1);
+    final path = Path()..moveTo(start.dx, start.dy);
+    for (var i = 0; i < n; i++) {
+      final m = mid(i);
+      path.quadraticBezierTo(points[i].dx, points[i].dy, m.dx, m.dy);
     }
-    // The tip, its end a little curled when it rests.
-    canvas
-      ..save()
-      ..translate(end.dx, end.dy)
-      ..rotate(math.atan2(end.dy - control.dy, end.dx - control.dx));
-    final tip = Rect.fromCenter(
-      center: const Offset(2, 0),
-      width: 18,
-      height: 2 * (16 - p.curl * 3),
-    );
-    canvas
-      ..drawOval(tip, Paint()..color = ElephantSheetColors.body)
-      ..drawOval(tip, _stroke(4))
-      ..drawOval(
-        Rect.fromCenter(center: const Offset(4, 0), width: 6, height: 12),
-        Paint()..color = ElephantSheetColors.outline,
-      )
-      ..restore();
+    return path..close();
   }
 
-  /// An eye at its centre, size and horizontal squash (perspective).
-  void _eye(Canvas canvas, ElephantSheetEyes eyes, (Offset, double, double) e) {
-    final (at, s, squash) = e;
+  /// An eye at its centre, its horizontal squash (it turns away) and its
+  /// size.
+  void _eye(
+    Canvas canvas,
+    ElephantSheetEyes eyes,
+    Offset at,
+    double squash,
+    double size,
+  ) {
     canvas
       ..save()
       ..translate(at.dx, at.dy)
-      ..scale(squash, 1);
-    final ink = _stroke(4.5)..color = ElephantSheetColors.ink;
+      ..scale(squash * size, size);
+    final ink = _stroke(ElephantSheetColors.ink, 4.5);
     switch (eyes) {
       case ElephantSheetEyes.closed:
         canvas.drawArc(
-          Rect.fromCircle(center: const Offset(0, 2), radius: 9 * s),
+          Rect.fromCircle(center: Offset.zero, radius: 9),
           0.15 * math.pi,
           0.7 * math.pi,
           false,
@@ -355,61 +409,79 @@ class ElephantSheetArt implements PetSheetArt {
         );
       case ElephantSheetEyes.happy:
         canvas.drawArc(
-          Rect.fromCircle(center: const Offset(0, 6), radius: 9 * s),
+          Rect.fromCircle(center: const Offset(0, 4), radius: 9),
           1.15 * math.pi,
           0.7 * math.pi,
           false,
           ink,
         );
       case ElephantSheetEyes.blink:
-        canvas.drawLine(Offset(-9 * s, 2), Offset(9 * s, 2), ink);
+        canvas.drawLine(const Offset(-9, 2), const Offset(9, 2), ink);
       case ElephantSheetEyes.open || ElephantSheetEyes.sad:
         final shine = Paint()..color = ElephantSheetColors.shine;
         canvas
           ..drawOval(
-            Rect.fromCenter(center: Offset.zero, width: 22 * s, height: 27 * s),
+            Rect.fromCenter(center: Offset.zero, width: 20, height: 25),
             Paint()..color = ElephantSheetColors.ink,
           )
-          ..drawCircle(Offset(3.5 * s, -5 * s), 4.4 * s, shine)
-          ..drawCircle(Offset(-3.5 * s, 5 * s), 2.1 * s, shine);
+          ..drawCircle(const Offset(3, -4.5), 4, shine)
+          ..drawCircle(const Offset(-3, 4.5), 2, shine);
         if (eyes == ElephantSheetEyes.sad) {
           canvas.drawLine(
-            Offset(-12 * s, -17 * s),
-            Offset(9 * s, -22 * s),
-            _stroke(4)..color = ElephantSheetColors.ink,
+            const Offset(-11, -18),
+            const Offset(9, -22),
+            _stroke(ElephantSheetColors.ink, 4),
           );
         }
     }
     canvas.restore();
   }
 
-  /// The mouth under the trunk, at [at].
-  void _mouth(Canvas canvas, ElephantSheetMouth mouth, Offset at) {
-    final ink = _stroke(3.5)..color = ElephantSheetColors.ink;
+  /// The mouth under the root of the trunk ([at] takes points of the
+  /// head's frame).
+  void _mouth(
+    Canvas canvas,
+    ElephantSheetMouth mouth,
+    Offset Function(RigPoint) at,
+  ) {
+    final ink = _stroke(ElephantSheetColors.ink, 3);
     switch (mouth) {
-      case ElephantSheetMouth.smile:
-        canvas.drawArc(
-          Rect.fromCircle(center: at + const Offset(0, -6), radius: 9),
-          0.2 * math.pi,
-          0.6 * math.pi,
-          false,
+      case ElephantSheetMouth.none:
+        return;
+      case ElephantSheetMouth.smile || ElephantSheetMouth.sad:
+        final a = at((0.5, 0.62, 0));
+        final b = at((0.8, 0.58, 0));
+        final c = at(
+          mouth == ElephantSheetMouth.smile ? (0.64, 0.74, 0) : (0.66, 0.52, 0),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(a.dx, a.dy)
+            ..quadraticBezierTo(c.dx, c.dy, b.dx, b.dy),
           ink,
         );
       case ElephantSheetMouth.open:
-        final open = Rect.fromCenter(center: at, width: 16, height: 18);
+        // A small wedge under the trunk, dark inside, the tongue at its
+        // floor.
+        final a = at((0.48, 0.6, 0));
+        final b = at((0.82, 0.56, 0));
+        final d = at((0.66, 0.84, 0));
+        final wedge = Path()
+          ..moveTo(a.dx, a.dy)
+          ..lineTo(b.dx, b.dy)
+          ..quadraticBezierTo(d.dx + 6, d.dy, d.dx, d.dy)
+          ..quadraticBezierTo(a.dx + 2, d.dy, a.dx, a.dy)
+          ..close();
         canvas
-          ..drawOval(open, Paint()..color = ElephantSheetColors.tongue)
-          ..drawOval(open, ink);
-      case ElephantSheetMouth.sad:
-        canvas.drawArc(
-          Rect.fromCircle(center: at + const Offset(0, 6), radius: 8),
-          1.2 * math.pi,
-          0.6 * math.pi,
-          false,
-          ink,
-        );
-      case ElephantSheetMouth.none:
-        return;
+          ..drawPath(wedge, Paint()..color = ElephantSheetColors.ink)
+          ..save()
+          ..clipPath(wedge)
+          ..drawOval(
+            Rect.fromCenter(center: d, width: 20, height: 12),
+            Paint()..color = ElephantSheetColors.tongue,
+          )
+          ..restore()
+          ..drawPath(wedge, ink);
     }
   }
 
@@ -419,7 +491,7 @@ class ElephantSheetArt implements PetSheetArt {
     Offset at,
     double drop,
     double width,
-    Color colour,
+    double alpha,
   ) {
     final Offset(dx: x, dy: y) = at;
     final path = Path()
@@ -428,46 +500,26 @@ class ElephantSheetArt implements PetSheetArt {
       ..quadraticBezierTo(x - 7 * width, y + 9 + drop, x, y)
       ..close();
     canvas
-      ..drawPath(path, Paint()..color = colour)
-      ..drawPath(path, _stroke(2.5));
+      ..drawPath(
+        path,
+        Paint()..color = ElephantSheetColors.tear.withValues(alpha: alpha),
+      )
+      ..drawPath(path, _stroke(ElephantSheetColors.outline, 2.5));
   }
 
-  void _oval(Canvas canvas, Offset c, double rx, double ry, Color fill) {
-    final rect = Rect.fromCenter(center: c, width: 2 * rx, height: 2 * ry);
-    canvas
-      ..drawOval(rect, Paint()..color = fill)
-      ..drawOval(rect, _stroke(_line));
-  }
+  /// The rig's painter for this frame: every part outlined in
+  /// [ElephantSheetColors.outline], [_line] wide.
+  static RigPainter _rig(Canvas canvas, RigView view) => RigPainter(
+    canvas,
+    view,
+    outline: ElephantSheetColors.outline,
+    line: _line,
+  );
 
-  void _rotatedOval(
-    Canvas canvas,
-    Offset centre,
-    double rx,
-    double ry,
-    double angle,
-    Color fill, {
-    bool stroke = true,
-  }) {
-    canvas
-      ..save()
-      ..translate(centre.dx, centre.dy)
-      ..rotate(angle);
-    final rect = Rect.fromCenter(
-      center: Offset.zero,
-      width: 2 * rx,
-      height: 2 * ry,
-    );
-    canvas.drawOval(rect, Paint()..color = fill);
-    if (stroke) canvas.drawOval(rect, _stroke(_line));
-    canvas.restore();
-  }
-
-  static Paint _stroke(double width) => Paint()
-    ..color = ElephantSheetColors.outline
+  static Paint _stroke(Color color, double width) => Paint()
+    ..color = color
     ..style = PaintingStyle.stroke
     ..strokeWidth = width
     ..strokeJoin = StrokeJoin.round
     ..strokeCap = StrokeCap.round;
-
-  static double _lerp(double a, double b, double t) => a + (b - a) * t;
 }

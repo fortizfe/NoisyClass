@@ -96,11 +96,19 @@ Y en las dos:
 - **Orejas en profundidad**: la lejana detrás y desplazada hacia atrás,
   asomando por detrás de la cercana; nunca dos orejas simétricas como de
   frente.
-- **Patas por pares, cerca y lejos**: la pata lejana de cada par algo
-  desplazada respecto a la cercana, un tono más oscura y tapada en parte
-  por el cuerpo; el par delantero bajo el pecho y el trasero bajo la grupa,
-  con muslo o codo que nazca del cuerpo. Nunca cuatro palitos iguales en
-  fila. Todas apoyadas en la línea de suelo (dentro de su tolerancia).
+- **Patas por pares, cerca y lejos**: el par delantero bajo el pecho y el
+  trasero bajo la grupa, con un **hueco claro entre los dos pares**. La
+  pata lejana va **pegada a su compañera cercana** y solo asoma un poco
+  por un lado (unos 12–16 px), un tono más oscura y tapada en parte por el
+  cuerpo; no la separes para que «se vea entera»: las cuatro acaban en
+  fila india. Muslo o codo que nazca del cuerpo. Nunca cuatro palitos
+  iguales en fila. Todas apoyadas en la línea de suelo (dentro de su
+  tolerancia).
+- **Al andar**: cada pata dobla la rodilla al levantarse y se ve en el
+  aire en al menos dos fotogramas (si no, el paso va a tirones); el orden
+  de las patas, el del animal (p. ej. el elefante: trasera cercana,
+  delantera cercana, trasera lejana, delantera lejana). En un bucle
+  siempre queda algún pie en el suelo.
 - **Orden de dibujo**: lado lejano (oreja, patas, cola si va detrás) →
   cuerpo → cabeza → lado cercano.
 - **Giros**: no aplastes la figura en horizontal (queda una raya de
@@ -199,9 +207,13 @@ aprobación no se escribe nada en `tool/`, `test/`, `assets/` ni
 
 ### 3. Dibujar en código
 Lee antes uno de los dibujos de lámina actuales
-(`tool/pets/<pet>/<pet>_sheet_art.dart`, p. ej. el zorro o el gato) para el
-estilo, y aplica `flutter-design`, `apple-design` y `animate` a
-posturas y tiempos. Ficheros de una mascota (nada en `lib/`):
+(`tool/pets/<pet>/<pet>_sheet_art.dart`, p. ej. el zorro, el conejo o el
+elefante) para el estilo, y aplica `flutter-design`, `apple-design` y
+`animate` a posturas y tiempos. Para la perspectiva lateral, reutiliza el
+muñeco 3D de `tool/pet_sheet/rig/` (`RigPoint`, `RigHead`, `RigView`,
+`RigPainter`): esferas y cápsulas giradas y proyectadas, con un contorno
+por grupo y las partes de lejos a cerca; en el boceto, la misma idea en
+JS (`build/pet_sketches/fox/rig.js` y siguientes, si existen). Ficheros de una mascota (nada en `lib/`):
 
 | Fichero | Qué |
 |---|---|
@@ -287,8 +299,9 @@ Abre `build/pet_sheets/<id>/contact-sheet.png` y míralo con esta lista:
 - Nada toca el borde de la celda.
 - Sin «z», temblor, sombras, polvo, destellos ni texto.
 - Perspectiva lateral (sección «Perspectiva lateral»): la misma vista en
-  cabeza y cuerpo, orejas y patas en profundidad, y ningún fotograma
-  aplastado en una raya.
+  cabeza y cuerpo, orejas y patas en profundidad (por pares, con hueco
+  entre el par trasero y el delantero, no en fila india), el paso en
+  `walk` sin tirones, y ningún fotograma aplastado en una raya.
 
 Si algo falla, vuelve al paso 3.
 
