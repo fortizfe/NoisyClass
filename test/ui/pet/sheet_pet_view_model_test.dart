@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Offset, Size;
+import 'package:material_ui/material_ui.dart' show Size;
 import 'package:noisyclass/data/repositories/alert_sound_repository.dart';
 import 'package:noisyclass/data/repositories/pet_sheet_repository.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
@@ -19,6 +19,7 @@ import '../../fakes/fake_alert_sound_player.dart';
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
+import '../../helpers/expect_cell_inside_sheet.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/sample_pet_sheet.dart';
 
@@ -95,17 +96,6 @@ void main() {
     if (pose == null) return null;
     final row = (pose.source.top / pose.source.height).round();
     return PetSheetSamples.defaultRows[row].state;
-  }
-
-  /// The pose's cell is inside its sheet's image (plan 013: not a row −1).
-  void expectInside() {
-    final pose = pet.pose;
-    expect(pose, isNotNull);
-    final image = pose!.image;
-    final bounds =
-        Offset.zero & Size(image.width.toDouble(), image.height.toDouble());
-    expect(pose.source.top, greaterThanOrEqualTo(0));
-    expect(bounds.intersect(pose.source), pose.source);
   }
 
   /// The state of the manifest row the pose cuts now.
@@ -285,11 +275,11 @@ void main() {
       pet.show();
       await sheet.load();
       // Plan 013: it cuts the same row as before, inside its sheet.
-      expectInside();
+      expectCellInsideSheet(pet.pose);
       expect(pet.pose!.source.top, before.top);
       expect(pet.tap(pet.petRect.center), isTrue, reason: 'its tricks stay');
       pet.advance(0.05);
-      expectInside();
+      expectCellInsideSheet(pet.pose);
       expect(rowOf(), startsWith('trick-'));
     });
 
@@ -303,7 +293,7 @@ void main() {
       await loading;
       await sheet.load();
 
-      expectInside();
+      expectCellInsideSheet(pet.pose);
     });
 
     test('shown again with the microphone off, it sleeps with its rows; '
@@ -318,13 +308,13 @@ void main() {
 
       await run(1.5, loud: true);
       expect(pet.activity, PetActivity.sad);
-      expectInside();
+      expectCellInsideSheet(pet.pose);
       expect(rowOf(), startsWith('sad'));
 
       await listening.toggleMicrophone();
       await run(1, micOff: true);
       expect(pet.activity, PetActivity.sleeping);
-      expectInside();
+      expectCellInsideSheet(pet.pose);
       expect(rowOf(), startsWith('sleep'));
     });
   });

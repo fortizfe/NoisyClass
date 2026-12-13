@@ -18,6 +18,7 @@ import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart'
 import '../../fakes/fake_clock.dart';
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
+import '../../helpers/expect_cell_inside_sheet.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/sample_pet_sheet.dart';
 
@@ -112,13 +113,7 @@ void main() {
   /// [model]'s pet is drawn: a pose cut from inside its sheet, painted by
   /// its painter on screen.
   void expectDrawn(SheetPetViewModel model) {
-    final pose = model.pose;
-    expect(pose, isNotNull, reason: 'a pose to draw');
-    final image = pose!.image;
-    final bounds =
-        Offset.zero & Size(image.width.toDouble(), image.height.toDouble());
-    expect(pose.source.top, greaterThanOrEqualTo(0));
-    expect(bounds.intersect(pose.source), pose.source);
+    expectCellInsideSheet(model.pose);
     expect(
       find.byWidgetPredicate(
         (widget) =>
