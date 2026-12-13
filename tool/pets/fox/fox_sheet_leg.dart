@@ -1,11 +1,11 @@
-import 'fox_sheet_point.dart';
+import '../../pet_sheet/rig/rig_point.dart';
 
 /// One leg of the Little fox: its hip, where its paw is, the lengths of
 /// its upper and lower part (the knee bends backwards between them), and
 /// whether it is a hind leg (it grows from a teardrop thigh).
 typedef FoxSheetLeg = ({
-  FoxPoint hip,
-  FoxPoint paw,
+  RigPoint hip,
+  RigPoint paw,
   double l1,
   double l2,
   bool hind,
@@ -13,10 +13,10 @@ typedef FoxSheetLeg = ({
 
 /// Moving and blending [FoxSheetLeg]s.
 extension FoxSheetLegMath on FoxSheetLeg {
-  FoxSheetLeg moved({FoxPoint hip = (0, 0, 0), FoxPoint paw = (0, 0, 0)}) =>
+  FoxSheetLeg moved({RigPoint hip = (0, 0, 0), RigPoint paw = (0, 0, 0)}) =>
       (hip: this.hip + hip, paw: this.paw + paw, l1: l1, l2: l2, hind: hind);
 
-  FoxSheetLeg withPaw(FoxPoint paw) =>
+  FoxSheetLeg withPaw(RigPoint paw) =>
       (hip: hip, paw: paw, l1: l1, l2: l2, hind: hind);
 
   FoxSheetLeg lerpTo(FoxSheetLeg o, double t) => (
