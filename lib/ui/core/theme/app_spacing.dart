@@ -24,6 +24,20 @@ abstract final class AppSpacing {
   static const double starRing = 3;
   static const double starIcon = 20;
 
+  /// The countdown ribbon (plan 012, design.md §1): segment height and the
+  /// gap between segments, expanded and compact (radius: half the height)…
+  static const double countdownSegmentExpanded = 12;
+  static const double countdownSegmentCompact = 8;
+  static const double countdownSegmentGapExpanded = 6;
+  static const double countdownSegmentGapCompact = 3;
+
+  /// …the time's capsule: its contour and its shortest height…
+  static const double countdownPillBorder = 2;
+  static const double countdownPillMinHeight = 32;
+
+  /// …and the width of the control's popover (expanded).
+  static const double countdownControlWidth = 320;
+
   /// Height of the primary capsule button.
   static const double capsuleButtonHeight = 56;
 

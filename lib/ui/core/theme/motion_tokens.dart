@@ -26,6 +26,11 @@ abstract final class MotionTokens {
   static const double starGlowBlur = 12;
   static const Curve fadeCurve = Curves.easeOut;
 
+  /// A popover (the countdown's control, plan 012) grows from this scale
+  /// to 1 while fading in ([fade], [pressCurve]); only fades with reduced
+  /// motion.
+  static const double popoverScale = 0.96;
+
   /// Meter bar between level samples.
   static const Duration meterFollow = Duration(milliseconds: 120);
   static const Curve meterFollowCurve = Curves.easeOut;
