@@ -117,6 +117,13 @@ void main() {
       expect(settings.settings.cooldownSeconds, 30);
     });
 
+    test('the countdown on and off (plan 012, HU-01)', () async {
+      await viewModel.setCountdownEnabled(true);
+      expect(settings.saved.value.countdownEnabled, isTrue);
+      await viewModel.setCountdownEnabled(false);
+      expect(settings.saved.value.countdownEnabled, isFalse);
+    });
+
     test(
       'stars on and off; a star every 1–30 minutes (plan 005, HU-02)',
       () async {

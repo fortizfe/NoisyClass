@@ -192,6 +192,14 @@
       }
     }
   },
+  "settingsSectionCountdown": "Countdown",
+  "@settingsSectionCountdown": {
+    "description": "Plan 012 HU-01 header of the settings section with the countdown switch, after Stars."
+  },
+  "settingsCountdownEnabled": "Countdown",
+  "@settingsCountdownEnabled": {
+    "description": "Plan 012 HU-01 switch that shows the countdown ribbon under the noise bar. Off by default."
+  },
   "settingsSectionAnimation": "Animation",
   "settingsTheme": "Theme",
   "settingsThemePets": "Pets",

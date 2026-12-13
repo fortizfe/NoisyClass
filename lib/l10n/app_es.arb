@@ -54,6 +54,8 @@
   "settingsStarInterval": "Una estrella cada",
   "settingsMinutesShort": "{value} min",
   "settingsMinutes": "{value, plural, =1{1 minuto} other{{value} minutos}}",
+  "settingsSectionCountdown": "Cuenta atrás",
+  "settingsCountdownEnabled": "Cuenta atrás",
   "settingsSectionAnimation": "Animación",
   "settingsTheme": "Tema",
   "settingsThemePets": "Mascotas",
