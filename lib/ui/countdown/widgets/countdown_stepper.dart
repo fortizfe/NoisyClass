@@ -69,22 +69,33 @@ class CountdownStepper extends StatefulWidget {
 class _CountdownStepperState extends State<CountdownStepper> {
   bool _focused = false;
 
-  /// The live region's text stays empty until the value first changes.
-  bool _changed = false;
+  /// Changes from − / + and the arrows: each announces the new value. The
+  /// reader's own adjust actions (VoiceOver swipe, TalkBack adjust) do not:
+  /// the reader speaks the adjustable's new value itself, and announcing it
+  /// too would say it twice.
+  int _announced = 0;
 
-  @override
-  void didUpdateWidget(CountdownStepper oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.value != widget.value) _changed = true;
-  }
+  /// Whether the last change announces: otherwise (none yet, or an adjust
+  /// action) the live region is empty and says nothing.
+  bool _announcing = false;
 
   bool get _canDecrease =>
       widget.onChanged != null && widget.value > widget.min;
   bool get _canIncrease =>
       widget.onChanged != null && widget.value < widget.max;
 
-  void _decrease() => widget.onChanged!(widget.value - 1);
-  void _increase() => widget.onChanged!(widget.value + 1);
+  void _step(int delta, {required bool announce}) {
+    setState(() {
+      _announcing = announce;
+      if (announce) _announced++;
+    });
+    widget.onChanged!(widget.value + delta);
+  }
+
+  void _decrease() => _step(-1, announce: true);
+  void _increase() => _step(1, announce: true);
+  void _adjustDown() => _step(-1, announce: false);
+  void _adjustUp() => _step(1, announce: false);
 
   KeyEventResult _onKey(FocusNode _, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
@@ -138,11 +149,11 @@ class _CountdownStepperState extends State<CountdownStepper> {
       value: valueText,
       increasedValue: _canIncrease ? widget.valueLabel(widget.value + 1) : null,
       decreasedValue: _canDecrease ? widget.valueLabel(widget.value - 1) : null,
-      onIncrease: _canIncrease ? _increase : null,
-      onDecrease: _canDecrease ? _decrease : null,
+      onIncrease: _canIncrease ? _adjustUp : null,
+      onDecrease: _canDecrease ? _adjustDown : null,
       child: AnnounceOnChange(
         message: valueText,
-        trigger: widget.value,
+        trigger: _announced,
         announceOnAppear: false,
         child: Focus(
           canRequestFocus: enabled,
@@ -182,10 +193,10 @@ class _CountdownStepperState extends State<CountdownStepper> {
     );
 
     // Android and the web speak only a live region's label, and the value
-    // has none (it says only «12 minutes»): the new value goes to a live
-    // region of its own.
+    // has none (it says only «12 minutes»): the new value after − / + or
+    // the arrows goes to a live region of its own.
     return LiveRegionOverlay(
-      label: _changed ? valueText : '',
+      label: _announcing ? valueText : '',
       child: SizedBox(
         width: rowWidth,
         child: Column(
