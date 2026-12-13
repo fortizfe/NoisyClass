@@ -1,0 +1,314 @@
+# Plan 012 — Cuenta atrás: diseño técnico
+
+HUs: `.hu/012-cuenta-atras/` · Jira: épica NOISY-62.
+Comportamiento visible, tokens, estados y accesibilidad: `design.md`.
+Tareas: `tasks.md`. Propuesta aprobada: «C · Cinta por tramos» del lienzo
+<https://claude.ai/artifact/Xp4NwVSBhxoosAbtJfgriX> (`PropuestaC.dc.html`).
+Amplía `specs/001-noisyclass-v1/design.md` (§2.1, §2.4, §2.5, §4.2, §4.3,
+§4.5 y §7, ya actualizados) y la tabla de ajustes de
+`specs/001-noisyclass-v1/plan.md`.
+
+## HU-01 — Activar la cuenta atrás y verla correr (NOISY-63)
+
+### Resumen
+Una regla en Dart puro (`Countdown`) guarda el estado y calcula el tiempo
+que queda con el instante que se le pasa. Un ViewModel (`CountdownViewModel`)
+lee el interruptor guardado, mueve la regla con un temporizador de 10 Hz solo
+mientras corre y expone dos `ValueListenable`: la fracción que queda (la
+cinta repinta con ella) y los segundos enteros (el tiempo `mm:ss` se
+reconstruye una vez por segundo). La vista es una fila (`CountdownRibbon`)
+que se mete bajo `MeterTrack` en los dos layouts y no ocupa nada apagada. Al
+tocar el tiempo se abre el mismo contenido (`CountdownControl`) en un
+popover (expandido) o en una hoja (compacto).
+
+### Respuestas al Handoff de la HU
+| Pregunta | Decisión |
+|---|---|
+| Qué aloja el control al tocar el tiempo | **Un solo contenido, dos anfitriones**, como Ajustes: `CountdownControl` dentro de un **popover** de vidrio anclado bajo la franja y alineado con el borde derecho del tiempo (expandido), y de una **hoja inferior** que se ajusta a su contenido (compacto). Razón: en la pizarra el docente está junto a la franja y HU-02 pide el control «junto al tiempo, sin tapar la barra del ruido»; en el móvil la hoja queda en la zona del pulgar y HU-02 pide que quepa en 360 px. Los dos se cierran con Esc, toque fuera o atrás, y devuelven el foco al tiempo. |
+| Tokens de la cinta | Expandido: tramos de 12 de alto, 6 entre tramos. Compacto: 8 de alto, 3 entre tramos. Radio = alto / 2. Fila de 48 (diana) en los dos. Colores de fase en `AppColors` (`countdownGreen`, `countdownAmber`, `over` para el rojo, `countdownSpent` para lo pasado), con la tabla de contraste en `design.md` §2. |
+| Clave `nc.*` | `nc.countdownEnabled` (bool, por defecto `false`), campo `AppSettings.countdownEnabled`. Mismo patrón que `nc.alertEnabled` y `nc.starsEnabled`. |
+| Sección en Ajustes | «Cuenta atrás», **justo después de «Estrellas»** y antes de «Animación»: aviso, estrellas y cuenta atrás son las herramientas de clase de la franja, y van en el mismo orden en que se ven en ella. |
+
+### Pendiente de confirmar por el usuario (P1)
+**La HU pide dos cosas que no caben juntas en expandido**: que la franja crezca
+como mucho ~28 px y que el tiempo tenga una diana de al menos 44/48 px
+(`design.md` §2.4 del plan 001: «mínimo 48×48 en todas las plataformas»).
+Una diana de 48 de alto necesita una fila de 48: no se puede tocar fuera de
+la caja de su widget, y encima (la barra del umbral) no queda sitio libre
+sin solapar la diana de la pastilla del umbral. La propia propuesta C dibuja
+el tiempo con 44 de alto (crece ~54 px).
+
+- **(a) Por defecto en este diseño:** fila de 48. La franja crece **48 px** en
+  los dos layouts (expandido 116 → 164 a 1376 × 768). Cumple la regla de
+  dianas sin excepciones. Es un solo token (`AppSpacing.minTarget` en
+  `CountdownRibbon`).
+- (b) Fila de 32, y **toda la fila** (reloj, cinta y tiempo) es la diana: la
+  franja crece 32 px; diana de más de 250 × 32 en compacto y de más de
+  1000 × 32 en la pizarra. Cumple WCAG 2.5.8 (24 px), no la regla de 48 del
+  proyecto.
+- (c) La cinta sola bajo la barra (crece ~20 px) y el tiempo como una
+  píldora más en la fila de arriba, junto a los contadores. Se aparta de la
+  propuesta C aprobada.
+
+Si el usuario elige (b) o (c), solo cambian `design.md` §1/§8 y T01.8–T01.9;
+la regla, el ViewModel, los ajustes y el control no cambian.
+
+### Decisión 1 — La regla: `Countdown`, Dart puro, con el instante como parámetro
+`lib/domain/countdown/` (sin Flutter), como `StarProgress`: sin
+temporizadores, cada llamada recibe `now` en segundos de un reloj cualquiera,
+así los tests no esperan.
+
+```dart
+// countdown_status.dart
+enum CountdownStatus { stopped, running, paused, finished }
+
+// countdown_phase.dart
+/// Color of what is left: green (> 50 %), amber (≤ 50 %), red (≤ 20 %),
+/// grey once finished.
+enum CountdownPhase { plenty, half, last, spent }
+
+// countdown.dart
+class Countdown {
+  new({required this.durationSeconds});
+
+  static const int segments = 10;
+  /// 10:00, fixed in HU-01; HU-02 moves the default to AppSettings.
+  static const int defaultDurationSeconds = 600;
+
+  final int durationSeconds;            // HU-02 makes it settable
+  CountdownStatus get status;
+
+  /// stopped / finished → running from the full duration;
+  /// paused → running from what was left. Ignored while running.
+  void start(double now);
+  /// running → paused, keeping what is left. Ignored otherwise.
+  void pause(double now);
+  /// Any state → stopped, full duration.
+  void reset();
+  /// running whose time is up → finished. True when the status changed.
+  bool update(double now);
+
+  /// Seconds left, 0–duration (never more, also if the clock goes back).
+  double remainingSeconds(double now);
+  /// remainingSeconds / duration, 0–1.
+  double remainingFraction(double now);
+
+  /// What the clock shows: whole seconds rounded **up** (10:00 at the
+  /// start, 00:00 only when finished).
+  static int wholeSeconds(double remaining);
+  /// "mm:ss", two digits each: 605 → "10:05", 59 → "00:59".
+  static String clockText(int wholeSeconds);
+  /// From the whole seconds shown, in integers (no float edge):
+  /// finished → spent; 2·s > d → plenty; 5·s > d → half; else last.
+  static CountdownPhase phaseOf(int wholeSeconds, int duration, CountdownStatus status);
+  /// Coloured share (0–1) of segment [index] (0 = left), from the right
+  /// end: clamp((index + 1) − (1 − fraction) · segments, 0, 1).
+  static double segmentFill(int index, double remainingFraction);
+}
+```
+
+- En marcha guarda el **instante en que acaba** (`_endsAt = now + lo que
+  queda`), no el de inicio: `remaining = _endsAt − now`. Así el tiempo se
+  calcula con el reloj y no contando ticks (app en segundo plano, ventana
+  minimizada, temporizadores retrasados en una pestaña oculta), y HU-03
+  tiene ya el instante exacto del final (`_endsAt`) para sus 15 s.
+- En pausa guarda `_remainingAtPause`. Parada o agotada no guarda instantes.
+- El caso de la HU: 600 s, a los 210 s → `remaining` 390 → «06:30»,
+  fracción 0,65 → tramos 0–2 a 0, tramo 3 a 0,5, tramos 4–9 a 1; fase
+  `plenty` (2 × 390 > 600).
+- Límites de fase con la duración de 10:00: 05:01 verde, 05:00 ámbar,
+  02:01 ámbar, 02:00 rojo, 00:01 rojo, 00:00 agotada (`spent`).
+
+Rechazados: un `Timer` dentro de la regla (no se prueba sin esperar y mete
+Flutter/`dart:async` en el dominio); guardar el instante de inicio (hay que
+sumar pausas; con `_endsAt` no).
+
+### Decisión 2 — El reloj es el de pared, no un cronómetro
+`CountdownViewModel` usa por defecto `DateTime.now()` en segundos
+(`microsecondsSinceEpoch / 1e6`), inyectable como el de las estrellas. Un
+`Stopwatch` usa el reloj monotónico, que en iOS y Android **se para mientras
+el dispositivo duerme**: con la pantalla bloqueada la cuenta atrás se
+quedaría atrás, y la HU pide que al volver el tiempo sea el correcto. Un
+cambio de hora del sistema hacia atrás no da más tiempo del que había:
+`remainingSeconds` nunca pasa de lo que quedaba (clamp).
+`ponytail:` un ajuste de hora del sistema en marcha adelanta o atrasa la
+cuenta atrás lo mismo que el ajuste. Techo aceptable en un aula; si molesta,
+usar el monotónico y corregir con el de pared al volver de
+`AppLifecycleState.resumed`.
+
+### Decisión 3 — `CountdownViewModel`
+`lib/ui/countdown/view_models/countdown_view_model.dart`.
+
+```dart
+class CountdownViewModel extends ChangeNotifier {
+  new({required SettingsRepository settings, double Function()? clock});
+
+  /// How often the ribbon moves while running.
+  static const Duration tickInterval = Duration(milliseconds: 100);
+
+  bool get enabled;                // saved.countdownEnabled
+  CountdownStatus get status;
+  int get durationSeconds;         // 600 in HU-01
+  ValueListenable<double> get remainingFraction; // 0–1, each tick
+  ValueListenable<int> get remainingSeconds;     // whole, rounded up; once a second
+  void start();                    // Empezar / Seguir
+  void pause();
+  void reset();                    // after the dialog (the view confirms)
+}
+```
+
+- Escucha `SettingsRepository.saved` (como `StarsViewModel`): solo lo
+  guardado cuenta. Al apagar: `reset()` y para el temporizador; al encender:
+  parada, completa. Notifica al cambiar `enabled` o `status`.
+- Un `Timer.periodic(tickInterval)` **solo en marcha**: en cada tick
+  `update(now)`, `remainingFraction` y `remainingSeconds` (este último solo
+  cambia cuando cambia el entero, así que el tiempo se reconstruye 1 vez/s).
+  Si `update` devuelve true (agotada): cancela el temporizador, pone 0 y
+  notifica. Pausa, reinicio, apagar y `dispose` cancelan el temporizador.
+- Independiente del micrófono: no escucha a `ListeningViewModel` ni a
+  `AlertViewModel`.
+- Nada se guarda: ni el estado ni el tiempo (privacidad; CI ya prohíbe
+  `File(` y `path_provider`).
+- Se crea en `AppDependencies` tras `StarsViewModel`, con
+  `clock: countdownClock`; `App` y `AppDependencies` reciben
+  `double Function()? countdownClock` (como `starsClock`); `pumpApp` admite
+  `countdown:`.
+
+`ponytail:` 10 Hz es continuo a 10:00 (el tramo en curso avanza 0,2 px por
+tick en una pizarra de 1376 px) pero a la duración mínima de HU-02 (1:00)
+avanza ~2 px por tick. Techo: si se nota a saltos, mover la cinta con un
+`Ticker` por frame en el widget (leyendo `remainingFraction(now)`) en lugar
+del temporizador. No hace falta hoy.
+
+Rechazados: escuchar las muestras del nivel como las estrellas (no llegan con
+el micro apagado, y la cuenta atrás va por libre); un `Ticker` por frame
+ahora (60 repintados/s para mover 0,2 px cada 100 ms).
+
+### Decisión 4 — Ajustes
+- `AppSettings.countdownEnabled` (bool, `false`), clave
+  `nc.countdownEnabled`, en el constructor, `fromMap` (`_bool(...) ??
+  defaults`), `copyWith`, `toMap`, `==`, `hashCode`. Lectura tolerante: un
+  valor que no es bool o falta → `false`, sin tocar los demás.
+- «Restablecer ajustes»: `SettingsRepository.reset()` ya vuelve a
+  `AppSettings()`, así que la apaga sin código nuevo (se prueba).
+- `SettingsViewModel.setCountdownEnabled(bool)` (como `setStarsEnabled`).
+- `CountdownSettingsSection` (`lib/ui/settings/widgets/`): `SettingsSection`
+  «Cuenta atrás» con un `SettingsSwitchRow` «Cuenta atrás». En
+  `SettingsPanel`, entre `StarSettingsSection` y `AnimationSettingsSection`.
+  HU-02 no añade nada aquí (la duración se elige en el control).
+
+### Decisión 5 — La vista
+Carpeta nueva `lib/ui/countdown/` (como `lib/ui/stars/`): es una función con
+su ViewModel, no una pieza del medidor.
+
+| Fichero | Clase | Qué hace |
+|---|---|---|
+| `widgets/countdown_ribbon.dart` | `CountdownRibbon({required bool expanded})` | `context.select` de `enabled`; apagada, `SizedBox.shrink()`. Encendida: fila de 48 con [reloj (solo expandido)] + cinta (`Expanded`, `RepaintBoundary` + `CustomPaint`) + `CountdownTimePill`. Un `ValueListenableBuilder<int>` sobre `remainingSeconds` reconstruye **solo esta fila** una vez por segundo (color de fase y texto). Envuelta en `AnimatedSize` (`MotionTokens.fade`, `fadeCurve`; `Duration.zero` con movimiento reducido). `static Color colorOf(AppColors, CountdownPhase)`. |
+| `widgets/countdown_ribbon_painter.dart` | `CountdownRibbonPainter` | Como `StarRingPainter`: `super(repaint: remainingFraction)`. Pinta 10 cápsulas iguales; cada una entera en `spent` y, encima, recortada a su parte derecha `segmentFill(i, f)`, en el color de fase. Con `steps` (movimiento reducido, `reducedMotionSteps = 4` por tramo) la fracción se redondea **hacia arriba** al paso. `shouldRepaint` por cada parámetro. Decorativa (`ExcludeSemantics`): el tiempo habla por ella. |
+| `widgets/countdown_time_pill.dart` | `CountdownTimePill` | `Pressable` (foco, anillo, pulsación) con la cápsula: borde 2 px y relleno al 8 % del color de fase, icono de pausa en pausa, texto `mm:ss` (`counterCompact` / `counterExpanded`, cifras tabulares, escala ≤ 130 %). `Semantics(button: true, label: …, onTapHint: …)`, sin `liveRegion`. Al pulsar: `showCountdownControl`. `static String semanticsLabel(AppLocalizations, CountdownStatus, int seconds)`. |
+| `widgets/countdown_control.dart` | `CountdownControl` | El contenido del control, igual en los dos anfitriones: título «Cuenta atrás» (cabecera) y un `Wrap` con la acción principal (`CapsuleButton`: Empezar / Pausar / Seguir) y Reiniciar (`LabeledControlButton`, `Icons.restart_alt_rounded`). La principal actúa y cierra. Reiniciar abre `ConfirmDialog`; al confirmar reinicia y cierra; al cancelar el control sigue abierto. HU-02 mete aquí sus selectores, entre el título y los botones. |
+| `widgets/countdown_popover.dart` | `CountdownPopover` | Expandido: `GlassSurface(floating: true)` de `countdownControlWidth` (320), arriba en `SettingsAnchor.bottomOf + xs` (bajo la franja: nunca tapa la barra), con su borde derecho en el del tiempo. Entra con fundido + escala 0,96 → 1 desde la esquina de arriba a la derecha (`MotionTokens.fade`, `pressCurve`); con movimiento reducido, solo fundido. |
+| `widgets/show_countdown_control.dart` | función `showCountdownControl(BuildContext)` | Como `showSettings`: compacto → `showModalBottomSheet` (fondo transparente, `scrim`, `isScrollControlled`, `useSafeArea`, animación `sheet` o ninguna) con `GlassSurface` + `CountdownControl` a su alto, desplazable si no cabe (texto al 200 %); expandido → `showGeneralDialog` (barrera transparente, se cierra fuera) con `CountdownPopover`. |
+
+Dónde se mete:
+- `MeterStrip` (expandido): `const CountdownRibbon(expanded: true)` tras
+  `MeterTrack`, en su `Column`.
+- `MainCompactLayout`: `const CountdownRibbon(expanded: false)` tras
+  `MeterTrack`, dentro de la tarjeta de vidrio.
+Los dos ya crecen con su contenido y `PlayAreaScrollView` da el resto a las
+bolas: no hay que tocar el cálculo del alto. `StripFit` no cambia (la cinta
+es otra fila).
+
+Rechazados:
+- La misma hoja en los dos layouts: en la pizarra aparece abajo, lejos del
+  tiempo; HU-02 la pide junto al tiempo.
+- `MenuAnchor` / `PopupMenuButton` para el popover: listas de opciones, no
+  un panel con botones y (HU-02) selectores; además su foco y su aspecto son
+  de Material.
+- Un `Slider`/`LinearProgressIndicator` por tramo: 10 widgets que se
+  reconstruirían 10 veces por segundo; un painter repinta solo.
+- Un `CustomPainter` que elige el color de fase él mismo: necesita la
+  duración y los segundos enteros; la fila ya se reconstruye 1 vez/s y le
+  pasa el color, como a `StarRingPainter`.
+
+### Decisión 6 — Textos (ARB ES / EN)
+| Clave | ES | EN |
+|---|---|---|
+| `settingsSectionCountdown` | Cuenta atrás | Countdown |
+| `settingsCountdownEnabled` | Cuenta atrás | Countdown |
+| `countdownTitle` | Cuenta atrás | Countdown |
+| `countdownStart` | Empezar | Start |
+| `countdownPause` | Pausar | Pause |
+| `countdownResume` | Seguir | Resume |
+| `countdownReset` | Reiniciar | Reset |
+| `countdownResetTitle` | ¿Reiniciar la cuenta atrás? | Reset the countdown? |
+| `countdownResetCancel` | Cancelar | Cancel |
+| `countdownResetConfirm` | Reiniciar | Reset |
+| `countdownMinutes` (plural) | 1 minuto / {n} minutos | 1 minute / {n} minutes |
+| `countdownSeconds` (plural) | 1 segundo / {n} segundos | 1 second / {n} seconds |
+| `countdownStopped` ({time}) | Cuenta atrás parada: {time} | Countdown stopped: {time} |
+| `countdownRunning` (plural en {lead}, {time}) | Cuenta atrás en marcha: queda / quedan {time} | Countdown running: {time} left |
+| `countdownPaused` (plural en {lead}, {time}) | Cuenta atrás en pausa: queda / quedan {time} | Countdown paused: {time} left |
+| `countdownFinished` | Cuenta atrás terminada | Countdown finished |
+| `countdownOpenHint` | abrir los controles | open the controls |
+
+`{time}` = «6 minutos 30 segundos»: minutos y segundos con su plural, sin la
+parte que vale 0 («10 minutos», «45 segundos»). `{lead}` = el primer número
+que se dice (los minutos, o los segundos si no hay), para «queda 1 minuto
+30 segundos» / «quedan 6 minutos». Lo compone `CountdownTimePill.semanticsLabel`.
+
+### Estrategia de tests (test-first)
+- **Unit** `test/domain/countdown/countdown_test.dart`: estados y
+  transiciones (start desde parada, en pausa y agotada; pause/start ignorados
+  donde toca; reset desde todos); `remainingSeconds` con reloj falso (el
+  caso 3:30 → 390; pausa congela; seguir continúa; reloj hacia atrás no da
+  más tiempo; `update` pasa a `finished` exactamente en 0 y no antes);
+  `wholeSeconds` redondea hacia arriba; `clockText` («10:00», «09:05»,
+  «00:59», «00:00»); `phaseOf` en 301/300/121/120/1/0 de 600 y `finished`;
+  `segmentFill` en 1,0, 0,65, 0,05 y 0, y que la suma de los 10 es
+  `fraction × 10`.
+- **Unit** `test/domain/models/app_settings_test.dart`: `countdownEnabled`
+  por defecto `false`; `fromMap` con `true`, `"true"`, `1`, ausente; `toMap`
+  ida y vuelta; `copyWith`, `==`.
+- **Unit** `test/ui/countdown/countdown_view_model_test.dart` (`fake_async`,
+  reloj falso): empezar, pausar, seguir, reiniciar; agotar a los 600 s
+  (estado, fracción 0, «00:00», temporizador cancelado); `remainingSeconds`
+  notifica una vez por segundo y `remainingFraction` cada tick; apagar en
+  marcha y en pausa → parada y completa al volver a encender; no notifica con
+  `preview`; ignora el micrófono (no recibe ninguno); `dispose` sin
+  temporizadores pendientes. Repositorio: «Restablecer ajustes» la apaga.
+- **Widget** `test/ui/countdown/countdown_ribbon_test.dart`: apagada no ocupa
+  nada (alto del layout igual que sin la función); 10 tramos y colores de
+  fase leyendo el painter (`shownFraction`, color); icono de pausa; anchura
+  del tiempo igual en «09:59» y «10:00»; semántica en ES/EN y plurales
+  («queda 1 minuto», «quedan 6 minutos 30 segundos»), sin `liveRegion`;
+  movimiento reducido (pasos de 1/4 de tramo, sin `AnimatedSize`); texto al
+  200 % (no se corta, cifras ≤ 130 %); diana ≥ 48;
+  `expectAccessibilityGuidelines` en claro/oscuro; contraste de los colores
+  con `test/helpers/contrast.dart` (texto ≥ 4,5 sobre vidrio y sobre el
+  relleno al 8 %, tramos ≥ 3 sobre vidrio, también con alto contraste).
+- **Widget** `test/ui/countdown/countdown_control_test.dart`: Empezar /
+  Pausar / Seguir según el estado y que cierran; Reiniciar confirma y
+  cancela; teclado (Intro/Espacio en el tiempo abre, Tab recorre, Esc
+  cierra y el foco vuelve al tiempo); popover bajo la franja y alineado a la
+  derecha (expandido) y hoja (compacto, 360 × 640 sin desplazarse al 100 %,
+  desplazable al 200 %).
+- **Widget** de los layouts (`main_screen` / `meter_strip`): la cinta bajo
+  la barra en compacto y expandido, crecimiento de la franja = 48 (o el
+  valor de P1), sin hueco apagada.
+- **Widget** `test/ui/settings/countdown_settings_section_test.dart`:
+  sección tras «Estrellas», interruptor guarda.
+- **Integration** `integration_test/countdown_test.dart`: activa en Ajustes,
+  toca el tiempo, Empezar, mueve el reloj falso (`countdownClock`) y ve
+  verde → ámbar → rojo → «00:00» agotada; Reiniciar con diálogo; apaga y la
+  cinta desaparece.
+
+### Preparado para HU-02 y HU-03 (sin implementarlo ahora)
+- HU-02: `Countdown.durationSeconds` pasa a venir de un ajuste guardado (su
+  clave la decide HU-02) y el ViewModel reinicia al cambiar; los selectores
+  van dentro de `CountdownControl`, entre el título y los botones; el
+  popover ya tiene ancho fijo (320) y la hoja ya se ajusta al contenido.
+- HU-03: `_endsAt` ya da el instante exacto del final; el estado de los 15 s
+  se añade a `CountdownStatus` y a `Countdown.update`; el latido es una
+  animación de la fila (`CountdownRibbon`) con el alto fijo; el anuncio usa
+  `AnnounceOnChange` como las estrellas.

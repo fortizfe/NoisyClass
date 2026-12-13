@@ -407,6 +407,7 @@ Ubicación: ver `design.md` (barra de controles en compacto, franja superior en 
 | themeMode | AppThemeMode | system (plan 002, HU-05) | system/light/dark | `nc.themeMode` |
 | starsEnabled | bool | true (plan 005, HU-02) | — | `nc.starsEnabled` |
 | starIntervalMinutes | int | 5 (plan 005, HU-02) | 1–30 (paso 1) | `nc.starIntervalMinutes` |
+| countdownEnabled | bool | false (plan 012, HU-01) | — | `nc.countdownEnabled` |
 
 - `AppSettings.fromMap` es tolerante campo a campo: tipo incorrecto, fuera de rango o enum
   desconocido → defecto de ese campo (no del objeto entero). Test por cada campo.
