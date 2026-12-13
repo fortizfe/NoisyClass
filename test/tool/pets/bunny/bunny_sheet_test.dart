@@ -113,6 +113,35 @@ void main() {
     }
   });
 
+  test('the darker legs are always the far ones: facing either way, the '
+      'shade only paints legs half hidden behind the body', () async {
+    // The far legs, behind the body, never show more than ~700 px of
+    // bodyShade; the near ones, drawn whole, would show over 2000 px if
+    // they took the shade when the bunny faces left.
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    final shade = BunnySheetColors.bodyShade.toARGB32() & 0xFFFFFF;
+    for (final (r, row) in m.rows.indexed) {
+      for (var f = 0; f < row.frames; f++) {
+        var n = 0;
+        for (var y = 0; y < m.cellHeight; y++) {
+          for (var x = 0; x < m.cellWidth; x++) {
+            final i =
+                ((r * m.cellHeight + y) * pixels.width + f * m.cellWidth + x) *
+                4;
+            final px = pixels.rgba;
+            if (px[i + 3] == 255 &&
+                (px[i] << 16 | px[i + 1] << 8 | px[i + 2]) == shade) {
+              n++;
+            }
+          }
+        }
+        expect(n, lessThanOrEqualTo(1000), reason: '${row.state}, frame $f');
+      }
+    }
+  });
+
   test('the sheet in assets/ is up to date and checks clean', () async {
     final export = await PetSheetExporter.export(art);
 

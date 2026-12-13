@@ -124,20 +124,24 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-09.
 <!-- /plan 002 -->
 
-<!-- plan 011, HU-04 -->
+<!-- plan 015, HU-01 -->
 ### Little bunny art, pet sheet (`assets/pets/bunny/`)
 - Author: NoisyClass project (own work), drawn in code by
   [`tool/pets/bunny/bunny_sheet_art.dart`](tool/pets/bunny/bunny_sheet_art.dart)
   with the colours of `BunnySheetColors`, from the sketch the user approved
-  on 2026-12-12: a kawaii cream bunny in profile with its face in
-  three-quarter view, long pink ears, a white belly, whisker pads and
-  cotton tail, and one pink cheek, made of ovals, curves and lines; it hops,
-  waves a paw, does a binky with a turn, washes its face, and wiggles its
-  ears and nose. No image, font, icon set or third-party drawing is used or
-  traced. It replaces the earlier code-drawn art of plan 003, HU-01.
+  on 2026-12-13: a kawaii cream bunny in pure profile, built as a small 3D
+  rig of balls and tapered capsules (the shared rig of
+  [`tool/pet_sheet/rig/`](tool/pet_sheet/rig/)) turned round its axis and
+  projected: a big rump, a round muzzle growing out of the head, long pink
+  ears in depth, short front legs, a teardrop thigh with a long foot, the
+  far legs a shade darker, a white belly and cotton tail; it hops, waves a
+  paw, does a binky turning through three-quarter, front and back views,
+  washes its face, and wiggles its ears and nose. No image, font, icon set
+  or third-party drawing is used or traced. It replaces the earlier sheet
+  of plan 011, HU-04, which replaced the code-drawn art of plan 003, HU-01.
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
-- Created: 2026-12-12.
-<!-- /plan 011 -->
+- Created: 2026-12-13.
+<!-- /plan 015 -->
 
 <!-- plan 003, HU-02 -->
 ### Carrot meadow of the bunny (no files: drawn at run time)

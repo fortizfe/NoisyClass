@@ -6,18 +6,27 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
+import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_point.dart';
+import '../../pet_sheet/rig/rig_view.dart';
 import 'bunny_sheet_colors.dart';
 import 'bunny_sheet_eyes.dart';
+import 'bunny_sheet_front_leg.dart';
+import 'bunny_sheet_hind_leg.dart';
 import 'bunny_sheet_mouth.dart';
 import 'bunny_sheet_pose.dart';
 
-/// The Little bunny (plan 011, HU-04), redrawn in code as a pet sheet with
-/// the crear-mascota skill (replace mode), from the sketch the user
-/// approved on 2026-12-12: a kawaii cream bunny in profile, its face in
-/// three-quarter view (a soft muzzle forward and low, the far eye smaller,
-/// one cheek), long pink ears, a white belly and cotton tail. It hops in
-/// short quick hops; its tricks are waving (the gentle one), a binky with
-/// a turn, washing its face, and wiggling its ears and nose.
+/// The Little bunny, redrawn in pure profile with the crear-mascota skill
+/// (redo mode), from the sketch the user approved on 2026-12-13: a kawaii
+/// cream bunny built, like the Little fox, as a small 3D rig of balls and
+/// tapered capsules (a big rump, neck, head with a round muzzle, long
+/// ears, short front legs, a teardrop thigh with a long foot, a cotton
+/// tail), turned round its axis and projected. In profile it shows one
+/// eye, the muzzle grows out of the head, the far ear stands behind and
+/// back from the near one and the far legs sit apart and a shade darker;
+/// leaping round in its binky, it goes through three-quarter, front and
+/// back views. It hops; its tricks are waving (the gentle one), a binky,
+/// washing its face, and wiggling its ears and nose.
 ///
 /// The sheet lives in `assets/pets/bunny/`; the bunny test checks that it
 /// is the one this code draws.
@@ -26,27 +35,10 @@ class BunnySheetArt implements PetSheetArt {
 
   static const int _ground = 318;
 
-  /// Where the bottom of the feet's fill sits: the outline's half width
-  /// and a pixel above the ground line, so the figure stands on it.
-  static const double _feet = 314;
-
-  /// The centre of a front paw standing.
-  static const double _pawY = 303;
+  /// The outline round every part: drawn outside its fill.
   static const double _line = 5;
-
-  /// The middle of the cell, the axis it turns round.
-  static const double _middle = 156;
-
-  /// A front leg's length, from the shoulder to the paw standing: waving
-  /// or washing, it turns at this length and never stretches.
-  static final double _frontLength = () {
-    final p = BunnySheetPose.standing();
-    final shoulderY =
-        p.bodyY +
-        p.bodyRx * 0.62 * math.sin(p.bodyTilt) -
-        p.bodyRy * 0.05 * math.cos(p.bodyTilt);
-    return _pawY - shoulderY;
-  }();
+  static const double _paw = 8;
+  static const double _heel = 9;
 
   /// The frames of each row (milliseconds each), as in the sketch.
   static final Map<String, List<int>> _rows = {
@@ -61,6 +53,30 @@ class BunnySheetArt implements PetSheetArt {
     'trick-face-wash': List.filled(12, 150),
     'trick-ears-nose': List.filled(12, 130),
   };
+
+  /// The ears, in the head's frame: base, middle and tip standing up,
+  /// middle and tip laid on its back, and the side (−1 far, 1 near). The
+  /// far one stands further back, so it peeks out behind the near one in
+  /// profile.
+  static const List<(RigPoint, RigPoint, RigPoint, RigPoint, RigPoint, double)>
+  _ears = [
+    (
+      (-0.4, -0.72, -0.36),
+      (-0.64, -1.6, -0.42),
+      (-0.86, -2.36, -0.44),
+      (-1.05, -0.9, -0.5),
+      (-1.85, -0.42, -0.52),
+      -1,
+    ),
+    (
+      (-0.1, -0.84, 0.36),
+      (-0.2, -1.75, 0.42),
+      (-0.3, -2.56, 0.44),
+      (-0.95, -1.05, 0.5),
+      (-1.72, -0.62, 0.52),
+      1,
+    ),
+  ];
 
   @override
   final PetSheetManifest manifest = PetSheetManifest(
@@ -94,286 +110,316 @@ class BunnySheetArt implements PetSheetArt {
   @override
   void paint(Canvas canvas, String state, int frame) {
     final p = BunnySheetPose.of(state, frame, _rows[state]!.length);
+    final view = RigView(p.yaw);
+    final body = _body(canvas, view, p);
+    // A leg on the side of the body turned away from the viewer is a shade
+    // darker (facing left, the legs swap sides).
+    bool far(RigPoint q) => view.facing((0, 0, q.$3)) < 0;
+    // Far to near: each part with its depth; ties keep this order. The
+    // head goes after the body even seen from behind, so that the neck
+    // never crosses it.
+    final parts = <(double, void Function())>[
+      body,
+      for (final leg in p.front)
+        _frontLeg(canvas, view, leg, far: far(leg.shoulder)),
+      for (final leg in p.hind)
+        _hindLeg(canvas, view, leg, far: far(leg.thigh)),
+      _tail(canvas, view, p),
+      _head(canvas, view, p, after: body.$1),
+    ];
+    final order = [for (var i = 0; i < parts.length; i++) i]
+      ..sort((a, b) {
+        final byDepth = parts[a].$1.compareTo(parts[b].$1);
+        return byDepth != 0 ? byDepth : a.compareTo(b);
+      });
     canvas
       ..save()
-      ..translate(_middle, 0)
-      ..scale(p.turn, 1)
-      ..translate(-_middle, 0)
       ..translate(0, -p.lift);
-
-    final frontDown = p.hideFront <= 0 && p.wash < 0.01;
-    // The cotton tail, behind the body.
-    _oval(
-      canvas,
-      _local(p, -p.bodyRx * 0.9, -p.bodyRy * 0.25),
-      18,
-      17,
-      BunnySheetColors.belly,
-    );
-    _hindFoot(canvas, p.hind[0], far: true);
-    if (frontDown) _standingLeg(canvas, p, far: true);
-    _body(canvas, p);
-    _hindFoot(canvas, p.hind[1], far: false);
-    if (frontDown && p.paw <= 0.01) _standingLeg(canvas, p, far: false);
-    _head(canvas, p);
-    // Waving or washing, the paws go in front of the face.
-    if (p.paw > 0.01) {
-      _turnedLeg(
-        canvas,
-        p,
-        _lerp(math.pi / 2, -1.2, p.paw) + p.pawAngle,
-        far: false,
-      );
+    for (final i in order) {
+      parts[i].$2();
     }
-    if (p.wash > 0.01) {
-      for (final far in [true, false]) {
-        final base = _lerp(math.pi / 2, far ? -0.55 : -0.35, p.wash);
-        final rub = math.sin(p.washAngle + (far ? math.pi : 0));
-        _turnedLeg(canvas, p, base + p.wash * 0.28 * rub, far: far);
+    canvas.restore();
+  }
+
+  (double, void Function()) _body(
+    Canvas canvas,
+    RigView view,
+    BunnySheetPose p,
+  ) {
+    // Breathing, it grows upwards: its belly stays on the ground.
+    final grow = 1 + 0.035 * p.breathe;
+    final rumpR = p.rumpR * grow;
+    final chestR = p.chestR * grow;
+    final rump = p.rump + (0, -(rumpR - p.rumpR), 0);
+    final chest = p.chest + (0, -(chestR - p.chestR), 0);
+    final h = p.head;
+    final body = <RigShape>[
+      (rump, rumpR, chest, chestR),
+      (chest + (4, -18, 0), 22, h.point((-0.15, 0.6, 0)), 22),
+    ];
+    return (
+      (view.depth(rump) + view.depth(chest)) / 2,
+      () {
+        _group(canvas, view, body, BunnySheetColors.body);
+        // The white belly and throat, unless it shows its back.
+        if (view.facing((1, 0, 0)) > -0.35) {
+          _fillInside(canvas, view, body, [
+            (chest + (10, 14, 0), 19, rump + (24, 34, 0), 12),
+            (chest + (14, -6, 0), 13, h.point((0.15, 0.8, 0)), 12),
+          ], BunnySheetColors.belly);
+        }
+      },
+    );
+  }
+
+  (double, void Function()) _frontLeg(
+    Canvas canvas,
+    RigView view,
+    BunnySheetFrontLeg leg, {
+    required bool far,
+  }) => (
+    (view.depth(leg.shoulder) + view.depth(leg.paw)) / 2,
+    () => _group(canvas, view, [
+      (leg.shoulder + (0, -6, 0), 11, leg.paw, _paw),
+      (leg.paw, _paw, leg.paw + (5, 0, 0), 7.5),
+    ], far ? BunnySheetColors.bodyShade : BunnySheetColors.body),
+  );
+
+  /// The teardrop thigh down to the heel, and the long foot on to the toe.
+  (double, void Function()) _hindLeg(
+    Canvas canvas,
+    RigView view,
+    BunnySheetHindLeg leg, {
+    required bool far,
+  }) => (
+    (view.depth(leg.thigh) + view.depth(leg.toe)) / 2,
+    () => _group(canvas, view, [
+      (leg.thigh, leg.thighR, leg.heel, 8.5),
+      (leg.heel, _heel, leg.toe, 8),
+    ], far ? BunnySheetColors.bodyShade : BunnySheetColors.body),
+  );
+
+  /// The cotton tail: three white puffs.
+  (double, void Function()) _tail(
+    Canvas canvas,
+    RigView view,
+    BunnySheetPose p,
+  ) {
+    final t = p.tail;
+    return (
+      view.depth(t),
+      () => _group(canvas, view, [
+        (t, 13, t, 13),
+        (t + (-5, -6, 0), 10, t + (-5, -6, 0), 10),
+        (t + (-6, 5, 0), 9, t + (-6, 5, 0), 9),
+      ], BunnySheetColors.belly),
+    );
+  }
+
+  /// The head with its ears behind it, the white muzzle, and the eyes,
+  /// cheeks, whiskers, nose, mouth and tears that face the viewer. It goes
+  /// after the part at depth [after].
+  (double, void Function()) _head(
+    Canvas canvas,
+    RigView view,
+    BunnySheetPose p, {
+    required double after,
+  }) {
+    final h = p.head;
+    final r = h.r;
+    final forward = view.facing(h.direction((1, 0, 0)));
+    return (
+      math.max(view.depth(h.c), after) + 1,
+      () {
+        final ears = [..._ears]
+          ..sort(
+            (a, b) => view
+                .facing(h.direction(a.$1))
+                .compareTo(view.facing(h.direction(b.$1))),
+          );
+        for (final (base, mid, tip, midBack, tipBack, side) in ears) {
+          final turn = side > 0 ? p.earNear : p.earFar;
+          _ear(
+            canvas,
+            view,
+            h,
+            h.point(base),
+            h.point(_turn(base, mid.lerpTo(midBack, p.droop), turn)),
+            h.point(_turn(base, tip.lerpTo(tipBack, p.droop), turn)),
+            view.facing(h.direction((0.3, 0, side))),
+          );
+        }
+        final head = <RigShape>[
+          (h.c, r, h.c, r),
+          (h.point((0.32, 0.3, 0)), 0.42 * r, h.point((0.8, 0.28, 0)), 0.3 * r),
+        ];
+        _group(canvas, view, head, BunnySheetColors.body);
+        if (forward > -0.5) {
+          _fillInside(canvas, view, head, [
+            (
+              h.point((0.82, 0.46, 0)),
+              0.24 * r,
+              h.point((0.5, 0.62, 0)),
+              0.2 * r,
+            ),
+          ], BunnySheetColors.belly);
+        }
+        // Each cheek, eye and set of whiskers only where it faces the
+        // viewer.
+        for (final side in [1.0, -1.0]) {
+          final n = (0.28, 0.4, 0.86 * side);
+          final v = view.facing(h.direction(n));
+          if (v > 0.15) {
+            canvas.drawOval(
+              Rect.fromCenter(
+                center: view.project(h.point(n.scaled(0.95))),
+                width: 18 * math.sqrt(v),
+                height: 12,
+              ),
+              Paint()..color = BunnySheetColors.blush,
+            );
+          }
+        }
+        final eyes = [
+          for (final side in [1.0, -1.0])
+            if (view.facing(h.direction((0.38, -0.08, 0.9 * side))) case final v
+                when v > 0.12)
+              (
+                view.project(h.point((0.38, -0.08, 0.9 * side).scaled(0.92))),
+                v,
+              ),
+        ];
+        for (final (at, v) in eyes) {
+          _eye(canvas, p.eyes, at, math.max(0.35, math.sqrt(v)), r / 48);
+        }
+        if (forward > -0.3) {
+          _whiskers(canvas, view, p);
+          _nose(canvas, view.project(h.point((1, 0.13, 0))), p.nose, forward);
+          _mouth(
+            canvas,
+            p.mouth,
+            (q) => view.project(h.point(q)),
+            front: forward.abs() > 0.6,
+          );
+        }
+        if (p.tears > 0.05) {
+          final k = 6 * math.sin(p.tearPhase * 2 * math.pi);
+          for (final (i, (at, v)) in eyes.indexed) {
+            _tear(
+              canvas,
+              at + const Offset(0, 13),
+              math.max(0, i == 0 ? k : -k).toDouble(),
+              math.sqrt(v),
+              p.tears,
+            );
+          }
+        }
+      },
+    );
+  }
+
+  /// [q] of an ear turned [angle] radians round its [base] (negative:
+  /// back), in the head's side plane.
+  static RigPoint _turn(RigPoint base, RigPoint q, double angle) {
+    final dx = q.$1 - base.$1;
+    final dy = q.$2 - base.$2;
+    final c = math.cos(angle);
+    final s = math.sin(angle);
+    return (base.$1 + dx * c + dy * s, base.$2 - dx * s + dy * c, q.$3);
+  }
+
+  /// A long ear from [base] through [mid] to [tip], widest in the middle,
+  /// with its pink inside showing as much as its opening faces the viewer
+  /// ([facing]).
+  void _ear(
+    Canvas canvas,
+    RigView view,
+    RigHead h,
+    RigPoint base,
+    RigPoint mid,
+    RigPoint tip,
+    double facing,
+  ) {
+    final r = h.r;
+    _group(canvas, view, [
+      (base, 0.17 * r, mid, 0.24 * r),
+      (mid, 0.24 * r, tip, 0.14 * r),
+    ], BunnySheetColors.body);
+    if (facing <= 0.05) return;
+    final w = math.min(1, facing * 1.4 + 0.2) * r;
+    canvas.drawPath(
+      view.path([
+        (base.lerpTo(mid, 0.35), 0.08 * w, mid, 0.14 * w),
+        (mid, 0.14 * w, mid.lerpTo(tip, 0.8), 0.06 * w),
+      ]),
+      Paint()..color = BunnySheetColors.earInner,
+    );
+  }
+
+  /// Three whiskers on each side of the muzzle that faces the viewer,
+  /// turned by the pose's twitch.
+  void _whiskers(Canvas canvas, RigView view, BunnySheetPose p) {
+    final h = p.head;
+    final paint = Paint()
+      ..color = BunnySheetColors.whisker
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (final side in [1.0, -1.0]) {
+      if (view.facing(h.direction((0.4, 0, side))) <= 0.05) continue;
+      final root = h.point((0.86, 0.3, 0.22 * side));
+      for (final dy in [-0.14, 0.04, 0.22]) {
+        final a = dy + p.whiskers;
+        final d = h.direction((
+          0.72 * math.cos(a),
+          0.72 * math.sin(a),
+          0.7 * side,
+        ));
+        canvas.drawLine(
+          view.project(root),
+          view.project(root + d.scaled(30)),
+          paint,
+        );
       }
     }
-    canvas.restore();
   }
 
-  /// A point of the body's own frame (its centre, turned with it).
-  static Offset _local(BunnySheetPose p, double x, double y) {
-    final c = math.cos(p.bodyTilt);
-    final s = math.sin(p.bodyTilt);
-    return Offset(p.bodyX + x * c - y * s, p.bodyY + x * s + y * c);
-  }
-
-  /// A long flat hind foot, heel to toe.
-  void _hindFoot(Canvas canvas, BunnySheetFoot foot, {required bool far}) {
-    final (x, lift, swing) = foot;
-    _oval(
-      canvas,
-      Offset(x + swing + 4, _feet - 9.5 - lift),
-      32,
-      9.5,
-      far ? BunnySheetColors.bodyShade : BunnySheetColors.body,
-    );
-  }
-
-  Offset _shoulder(BunnySheetPose p, {required bool far}) =>
-      _local(p, p.bodyRx * 0.62, -p.bodyRy * 0.05) - Offset(far ? 10 : 0, 0);
-
-  /// A front leg standing: from the shoulder down to its paw.
-  void _standingLeg(Canvas canvas, BunnySheetPose p, {required bool far}) {
-    final shoulder = _shoulder(p, far: far);
-    final lift = far ? p.frontLift.$1 : p.frontLift.$2;
-    final paw = Offset(
-      shoulder.dx + p.frontSwing + (far ? 0 : 2),
-      _pawY - lift,
-    );
-    _leg(canvas, shoulder, paw, far: far);
-  }
-
-  /// A front leg turned from the shoulder at its own length.
-  void _turnedLeg(
-    Canvas canvas,
-    BunnySheetPose p,
-    double angle, {
-    required bool far,
-  }) {
-    final shoulder = _shoulder(p, far: far);
-    _leg(
-      canvas,
-      shoulder,
-      shoulder + Offset(math.cos(angle), math.sin(angle)) * _frontLength,
-      far: far,
-    );
-  }
-
-  void _leg(Canvas canvas, Offset from, Offset to, {required bool far}) {
-    final fur = far ? BunnySheetColors.bodyShade : BunnySheetColors.body;
-    canvas
-      ..drawLine(from, to, _stroke(20 + _line))
-      ..drawLine(
-        from,
-        to,
-        Paint()
-          ..color = fur
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 20
-          ..strokeCap = StrokeCap.round,
-      );
-    _oval(canvas, to + const Offset(3, 1), 12, 9, fur);
-  }
-
-  void _body(Canvas canvas, BunnySheetPose p) {
-    // Breathing, it grows upwards: its belly stays on the ground.
-    final grow = 1 + p.breathe * 0.035;
-    canvas
-      ..save()
-      ..translate(p.bodyX, p.bodyY)
-      ..rotate(p.bodyTilt);
-    final body = Rect.fromCenter(
-      center: Offset(0, -p.bodyRy * (grow - 1)),
-      width: 2 * p.bodyRx * grow,
-      height: 2 * p.bodyRy * grow,
-    );
-    canvas
-      ..drawOval(body, Paint()..color = BunnySheetColors.body)
-      ..drawOval(body, _stroke(_line))
-      ..save()
-      ..clipPath(Path()..addOval(body))
-      ..drawOval(
-        Rect.fromCenter(
-          center: Offset(p.bodyRx * 0.5, p.bodyRy * 0.35),
-          width: p.bodyRx * 0.8,
-          height: p.bodyRy * 1.1,
-        ),
-        Paint()..color = BunnySheetColors.belly,
-      )
-      ..restore();
-    // The near haunch.
-    _rotatedOval(
-      canvas,
-      Offset(-p.bodyRx * 0.3, p.bodyRy * 0.12),
-      p.bodyRx * 0.5,
-      p.bodyRy * 0.58,
-      -0.3,
-      BunnySheetColors.body,
-    );
-    canvas.restore();
-  }
-
-  void _head(Canvas canvas, BunnySheetPose p) {
-    final r = p.headR;
-    canvas
-      ..save()
-      ..translate(p.headX, p.headY)
-      ..rotate(p.headTilt);
-    _ear(
-      canvas,
-      Offset(-r * 0.3, -r * 0.72),
-      -0.42 + p.earFar - p.earDroop * 1.05,
-      far: true,
-    );
-    _ear(
-      canvas,
-      Offset(r * 0.05, -r * 0.82),
-      -0.14 + p.earNear - p.earDroop * 1.15,
-      far: false,
-    );
-    // The head and its muzzle (forward and low, three-quarter view) share
-    // one outline.
-    final head = Path()
-      ..addOval(
-        Rect.fromCenter(center: Offset.zero, width: 2 * r, height: r * 1.84),
-      )
-      ..addOval(
-        Rect.fromCenter(
-          center: Offset(r * 0.82, r * 0.3),
-          width: r * 0.56,
-          height: r * 0.48,
-        ),
-      );
-    final fur = Paint()..color = BunnySheetColors.body;
-    canvas
-      ..drawPath(head, fur)
-      ..drawPath(head, _stroke(_line))
-      ..drawPath(head, fur);
-    // The white whisker pads, the nose at the tip.
-    final pads = Paint()..color = BunnySheetColors.belly;
-    canvas
-      ..drawOval(
-        Rect.fromCenter(
-          center: Offset(r * 0.8, r * 0.36),
-          width: r * 0.3,
-          height: r * 0.26,
-        ),
-        pads,
-      )
-      ..drawCircle(Offset(r * 0.96, r * 0.34), r * 0.12, pads)
-      ..save()
-      ..translate(r * 1.04, r * 0.2)
-      ..scale(p.nose, p.nose);
+  /// The pink nose at the front of the muzzle, [size] 1 at rest, narrower
+  /// as the head turns away.
+  void _nose(Canvas canvas, Offset at, double size, double forward) {
     final nose = Path()
       ..moveTo(-6, -3)
-      ..quadraticBezierTo(0, -7, 6, -3)
-      ..quadraticBezierTo(2, 5, 0, 5)
-      ..quadraticBezierTo(-2, 5, -6, -3)
+      ..quadraticBezierTo(0, -6, 6, -3)
+      ..quadraticBezierTo(4, 3, 0, 4)
+      ..quadraticBezierTo(-4, 3, -6, -3)
       ..close();
     canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..scale(size * math.sqrt(math.max(0.55, forward.abs())), size)
       ..drawPath(nose, Paint()..color = BunnySheetColors.nose)
-      ..drawPath(nose, _stroke(2.5))
-      ..restore()
-      // The whiskers, from the muzzle forward.
-      ..save()
-      ..translate(r * 1.06, r * 0.34)
-      ..rotate(p.whiskers);
-    final whisker = _stroke(2.5)..color = BunnySheetColors.whisker;
-    canvas
-      ..drawLine(const Offset(0, -2), Offset(r * 0.34, -r * 0.12), whisker)
-      ..drawLine(const Offset(0, 3), Offset(r * 0.36, r * 0.06), whisker)
-      ..restore();
-    // Only the near cheek.
-    _rotatedOval(
-      canvas,
-      Offset(r * 0.18, r * 0.36),
-      9,
-      6.5,
-      -0.2,
-      BunnySheetColors.blush,
-      stroke: false,
-    );
-    // The far eye nearer the profile, smaller and narrower; the near one
-    // centred and full size.
-    final near = (Offset(r * 0.2, -r * 0.04), 1.0, 1.0);
-    final far = (Offset(r * 0.66, -r * 0.1), 0.8, 0.6);
-    _eye(canvas, p.eyes, far);
-    _eye(canvas, p.eyes, near);
-    _mouth(canvas, p.mouth, Offset(r * 1.02, r * 0.3));
-    if (p.tears > 0.05) {
-      final k = 6 * math.sin(p.tearPhase * 2 * math.pi);
-      final tear = BunnySheetColors.tear.withValues(
-        alpha: p.tears.clamp(0, 1).toDouble(),
-      );
-      _tear(canvas, near.$1 + const Offset(0, 15), math.max(0, k), 1, tear);
-      _tear(canvas, far.$1 + const Offset(0, 12), math.max(0, -k), 0.7, tear);
-    }
-    canvas.restore();
-  }
-
-  void _ear(Canvas canvas, Offset at, double angle, {required bool far}) {
-    canvas
-      ..save()
-      ..translate(at.dx, at.dy)
-      ..rotate(angle);
-    final outer = Path()
-      ..moveTo(-12, 6)
-      ..cubicTo(-21, -40, -14, -92, 0, -96)
-      ..cubicTo(14, -92, 21, -40, 12, 6)
-      ..close();
-    final inner = Path()
-      ..moveTo(-6, -2)
-      ..cubicTo(-11, -36, -8, -76, 0, -82)
-      ..cubicTo(8, -76, 11, -36, 6, -2)
-      ..close();
-    canvas
-      ..drawPath(
-        outer,
-        Paint()
-          ..color = far ? BunnySheetColors.bodyShade : BunnySheetColors.body,
-      )
-      ..drawPath(outer, _stroke(_line))
-      ..drawPath(inner, Paint()..color = BunnySheetColors.earInner)
+      ..drawPath(nose, _stroke(BunnySheetColors.outline, 2))
       ..restore();
   }
 
-  /// An eye at its centre, size and horizontal squash (perspective).
-  void _eye(Canvas canvas, BunnySheetEyes eyes, (Offset, double, double) e) {
-    final (at, s, squash) = e;
+  /// An eye at its centre, its horizontal squash (it turns away) and its
+  /// size.
+  void _eye(
+    Canvas canvas,
+    BunnySheetEyes eyes,
+    Offset at,
+    double squash,
+    double size,
+  ) {
     canvas
       ..save()
       ..translate(at.dx, at.dy)
-      ..scale(squash, 1);
-    final ink = _stroke(4.5)..color = BunnySheetColors.ink;
+      ..scale(squash * size, size);
+    final ink = _stroke(BunnySheetColors.ink, 4.5);
     switch (eyes) {
       case BunnySheetEyes.closed:
         canvas.drawArc(
-          Rect.fromCircle(center: const Offset(0, 2), radius: 9 * s),
+          Rect.fromCircle(center: Offset.zero, radius: 9),
           0.15 * math.pi,
           0.7 * math.pi,
           false,
@@ -381,87 +427,118 @@ class BunnySheetArt implements PetSheetArt {
         );
       case BunnySheetEyes.happy:
         canvas.drawArc(
-          Rect.fromCircle(center: const Offset(0, 6), radius: 9 * s),
+          Rect.fromCircle(center: const Offset(0, 4), radius: 9),
           1.15 * math.pi,
           0.7 * math.pi,
           false,
           ink,
         );
       case BunnySheetEyes.blink:
-        canvas.drawLine(Offset(-9 * s, 2), Offset(9 * s, 2), ink);
+        canvas.drawLine(const Offset(-9, 2), const Offset(9, 2), ink);
       case BunnySheetEyes.open || BunnySheetEyes.sad:
+        final shine = Paint()..color = BunnySheetColors.shine;
         canvas
           ..drawOval(
-            Rect.fromCenter(center: Offset.zero, width: 23 * s, height: 28 * s),
+            Rect.fromCenter(center: Offset.zero, width: 20, height: 25),
             Paint()..color = BunnySheetColors.ink,
           )
-          ..drawCircle(
-            Offset(3.5 * s, -5 * s),
-            4.6 * s,
-            Paint()..color = BunnySheetColors.shine,
-          )
-          ..drawCircle(
-            Offset(-3.5 * s, 5 * s),
-            2.2 * s,
-            Paint()..color = BunnySheetColors.shine,
-          );
+          ..drawCircle(const Offset(3, -4.5), 4, shine)
+          ..drawCircle(const Offset(-3, 4.5), 2, shine);
         if (eyes == BunnySheetEyes.sad) {
           canvas.drawLine(
-            Offset(-12 * s, -18 * s),
-            Offset(9 * s, -23 * s),
-            _stroke(4)..color = BunnySheetColors.ink,
+            const Offset(-11, -18),
+            const Offset(9, -22),
+            _stroke(BunnySheetColors.ink, 4),
           );
         }
     }
     canvas.restore();
   }
 
-  /// The mouth under the nose, at [at]: a little «ω», with two buck teeth
-  /// when it smiles.
-  void _mouth(Canvas canvas, BunnySheetMouth mouth, Offset at) {
-    final Offset(dx: x, dy: y) = at;
-    final ink = _stroke(3)..color = BunnySheetColors.ink;
-    switch (mouth) {
-      case BunnySheetMouth.smile:
-        final teeth = RRect.fromRectAndRadius(
-          Rect.fromLTWH(x - 8, y + 6, 12, 9),
-          const Radius.circular(2),
-        );
-        canvas
-          ..drawRRect(teeth, Paint()..color = BunnySheetColors.belly)
-          ..drawRRect(teeth, _stroke(2.5))
-          ..drawLine(Offset(x - 2, y + 6), Offset(x - 2, y + 15), _stroke(2.5));
-      case BunnySheetMouth.open:
-        final open = Rect.fromCenter(
-          center: Offset(x - 3, y + 12),
-          width: 13,
-          height: 15,
-        );
-        canvas
-          ..drawOval(open, Paint()..color = BunnySheetColors.tongue)
-          ..drawOval(open, ink);
-      case BunnySheetMouth.sad:
-        canvas
-          ..drawLine(Offset(x, y - 2), Offset(x, y + 4), ink)
-          ..drawPath(
-            Path()
-              ..moveTo(x - 9, y + 12)
-              ..quadraticBezierTo(x, y + 2, x + 9, y + 12),
+  /// The mouth under the nose: in profile it runs down the front of the
+  /// muzzle and back ([at] takes points of the head's frame); facing the
+  /// viewer, a small «ω» under the nose.
+  void _mouth(
+    Canvas canvas,
+    BunnySheetMouth mouth,
+    Offset Function(RigPoint) at, {
+    required bool front,
+  }) {
+    if (mouth == BunnySheetMouth.none) return;
+    final ink = _stroke(BunnySheetColors.ink, 3);
+    if (front) {
+      final c = at((1, 0.3, 0));
+      switch (mouth) {
+        case BunnySheetMouth.smile:
+          for (final dx in [-4.0, 4.0]) {
+            canvas.drawArc(
+              Rect.fromCircle(center: c + Offset(dx, 0), radius: 4),
+              0.1 * math.pi,
+              0.8 * math.pi,
+              false,
+              ink,
+            );
+          }
+        case BunnySheetMouth.sad:
+          canvas.drawArc(
+            Rect.fromCircle(center: c + const Offset(0, 5), radius: 5),
+            1.15 * math.pi,
+            0.7 * math.pi,
+            false,
             ink,
           );
-        return;
-      case BunnySheetMouth.none:
-        return;
+        case BunnySheetMouth.open:
+          final rect = Rect.fromCenter(
+            center: c + const Offset(0, 3),
+            width: 9,
+            height: 11,
+          );
+          canvas
+            ..drawOval(rect, Paint()..color = BunnySheetColors.tongue)
+            ..drawOval(rect, ink);
+        case BunnySheetMouth.none:
+      }
+      return;
     }
-    canvas
-      ..drawLine(Offset(x, y - 2), Offset(x, y + 3), ink)
-      ..drawPath(
-        Path()
-          ..moveTo(x - 9, y + 4)
-          ..quadraticBezierTo(x - 5, y + 9, x, y + 3)
-          ..quadraticBezierTo(x + 5, y + 9, x + 9, y + 4),
-        ink,
-      );
+    final n = at((0.99, 0.19, 0));
+    final m = at((0.97, 0.3, 0));
+    switch (mouth) {
+      case BunnySheetMouth.smile || BunnySheetMouth.sad:
+        final e = at((0.8, 0.36, 0));
+        final c = at(
+          mouth == BunnySheetMouth.smile ? (0.9, 0.42, 0) : (0.88, 0.28, 0),
+        );
+        canvas.drawPath(
+          Path()
+            ..moveTo(n.dx, n.dy)
+            ..lineTo(m.dx, m.dy)
+            ..quadraticBezierTo(c.dx, c.dy, e.dx, e.dy),
+          ink,
+        );
+      case BunnySheetMouth.open:
+        // A small wedge under the nose, dark inside, the tongue at its
+        // floor.
+        final a = at((0.98, 0.3, 0));
+        final b = at((0.76, 0.36, 0));
+        final d = at((0.88, 0.5, 0));
+        final wedge = Path()
+          ..moveTo(n.dx, n.dy)
+          ..lineTo(a.dx, a.dy)
+          ..quadraticBezierTo(d.dx + 4, d.dy, d.dx, d.dy)
+          ..quadraticBezierTo(b.dx + 2, b.dy + 4, b.dx, b.dy)
+          ..close();
+        canvas
+          ..drawPath(wedge, Paint()..color = BunnySheetColors.ink)
+          ..save()
+          ..clipPath(wedge)
+          ..drawOval(
+            Rect.fromCenter(center: d, width: 16, height: 10),
+            Paint()..color = BunnySheetColors.tongue,
+          )
+          ..restore()
+          ..drawPath(wedge, ink);
+      case BunnySheetMouth.none:
+    }
   }
 
   /// A tear stuck under an eye, bobbing down by [drop].
@@ -470,7 +547,7 @@ class BunnySheetArt implements PetSheetArt {
     Offset at,
     double drop,
     double width,
-    Color colour,
+    double alpha,
   ) {
     final Offset(dx: x, dy: y) = at;
     final path = Path()
@@ -479,46 +556,46 @@ class BunnySheetArt implements PetSheetArt {
       ..quadraticBezierTo(x - 7 * width, y + 9 + drop, x, y)
       ..close();
     canvas
-      ..drawPath(path, Paint()..color = colour)
-      ..drawPath(path, _stroke(2.5));
+      ..drawPath(
+        path,
+        Paint()..color = BunnySheetColors.tear.withValues(alpha: alpha),
+      )
+      ..drawPath(path, _stroke(BunnySheetColors.outline, 2.5));
   }
 
-  void _oval(Canvas canvas, Offset c, double rx, double ry, Color fill) {
-    final rect = Rect.fromCenter(center: c, width: 2 * rx, height: 2 * ry);
-    canvas
-      ..drawOval(rect, Paint()..color = fill)
-      ..drawOval(rect, _stroke(_line));
-  }
-
-  void _rotatedOval(
+  /// [shapes] as one part: an outline round their union, then the fill, so
+  /// they show no seams between them.
+  static void _group(
     Canvas canvas,
-    Offset centre,
-    double rx,
-    double ry,
-    double angle,
-    Color fill, {
-    bool stroke = true,
-  }) {
+    RigView view,
+    List<RigShape> shapes,
+    Color fill,
+  ) {
+    final path = view.path(shapes);
+    canvas
+      ..drawPath(path, _stroke(BunnySheetColors.outline, 2 * _line))
+      ..drawPath(path, Paint()..color = fill);
+  }
+
+  /// [shapes] filled with [fill], only inside [within].
+  static void _fillInside(
+    Canvas canvas,
+    RigView view,
+    List<RigShape> within,
+    List<RigShape> shapes,
+    Color fill,
+  ) {
     canvas
       ..save()
-      ..translate(centre.dx, centre.dy)
-      ..rotate(angle);
-    final rect = Rect.fromCenter(
-      center: Offset.zero,
-      width: 2 * rx,
-      height: 2 * ry,
-    );
-    canvas.drawOval(rect, Paint()..color = fill);
-    if (stroke) canvas.drawOval(rect, _stroke(_line));
-    canvas.restore();
+      ..clipPath(view.path(within))
+      ..drawPath(view.path(shapes), Paint()..color = fill)
+      ..restore();
   }
 
-  static Paint _stroke(double width) => Paint()
-    ..color = BunnySheetColors.outline
+  static Paint _stroke(Color color, double width) => Paint()
+    ..color = color
     ..style = PaintingStyle.stroke
     ..strokeWidth = width
     ..strokeJoin = StrokeJoin.round
     ..strokeCap = StrokeCap.round;
-
-  static double _lerp(double a, double b, double t) => a + (b - a) * t;
 }
