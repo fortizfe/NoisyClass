@@ -31,6 +31,10 @@ abstract final class MotionTokens {
   /// motion.
   static const double popoverScale = 0.96;
 
+  /// How often the countdown's ribbon moves while running (plan 012): a
+  /// tick rate, not a transition (`CountdownViewModel`'s timer).
+  static const Duration countdownTick = Duration(milliseconds: 100);
+
   /// Meter bar between level samples.
   static const Duration meterFollow = Duration(milliseconds: 120);
   static const Curve meterFollowCurve = Curves.easeOut;

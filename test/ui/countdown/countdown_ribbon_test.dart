@@ -7,6 +7,7 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_typography.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_ribbon.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_ribbon_painter.dart';
@@ -73,7 +74,7 @@ void main() {
   /// [seconds] on the countdown's clock, then one tick.
   Future<void> advance(WidgetTester tester, double seconds) async {
     clock.advance(seconds);
-    await tester.pump(CountdownViewModel.tickInterval);
+    await tester.pump(MotionTokens.countdownTick);
   }
 
   CountdownRibbonPainter painter(WidgetTester tester) =>

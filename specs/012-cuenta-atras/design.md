@@ -128,10 +128,10 @@ compacto: hoja inferior con el mismo contenido, a su alto, en la zona del pulgar
 ### 6. Movimiento
 | | Normal | Movimiento reducido |
 |---|---|---|
-| Tramo en curso | se vacía de forma continua (10 veces por segundo) | a pasos de ¼ de tramo (cada 15 s a 10:00) |
+| Tramo en curso | se vacía de forma continua (10 veces por segundo: `MotionTokens.countdownTick`, 100 ms) | a pasos de ¼ de tramo (cada 15 s a 10:00) |
 | Cambio de fase | instantáneo, en el cambio de segundo | igual |
 | Aparecer / desaparecer la cinta (interruptor) | `AnimatedSize` 200 ms ease-out (`fade`) | sin animación |
-| Abrir el popover | fundido + escala 0,96 → 1 desde arriba a la derecha, 200 ms, `pressCurve` | solo fundido |
+| Abrir el popover | fundido + escala 0,96 → 1 desde arriba a la derecha, 200 ms, `pressCurve` (un solo fundido: la ruta no añade el suyo) | solo fundido |
 | Abrir la hoja | `sheet` (como Ajustes) | sin animación |
 | Tiempo al pulsar | `Pressable` (escala 0,96) | atenuación |
 

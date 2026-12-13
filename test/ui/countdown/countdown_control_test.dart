@@ -119,7 +119,7 @@ void main() {
     expect(countdown.status, CountdownStatus.running);
 
     clock.advance(600);
-    await tester.pump(CountdownViewModel.tickInterval);
+    await tester.pump(MotionTokens.countdownTick);
     expect(countdown.status, CountdownStatus.finished);
     await open(tester);
     expect(button('Start'), findsOneWidget);
@@ -130,7 +130,7 @@ void main() {
     await pumpMain(tester);
     countdown.start();
     clock.advance(42);
-    await tester.pump(CountdownViewModel.tickInterval);
+    await tester.pump(MotionTokens.countdownTick);
     await open(tester);
 
     await tester.tap(button('Reset'));

@@ -131,9 +131,6 @@ usar el monotónico y corregir con el de pared al volver de
 class CountdownViewModel extends ChangeNotifier {
   new({required SettingsRepository settings, double Function()? clock});
 
-  /// How often the ribbon moves while running.
-  static const Duration tickInterval = Duration(milliseconds: 100);
-
   bool get enabled;                // saved.countdownEnabled
   CountdownStatus get status;
   int get durationSeconds;         // 600 in HU-01
@@ -148,7 +145,9 @@ class CountdownViewModel extends ChangeNotifier {
 - Escucha `SettingsRepository.saved` (como `StarsViewModel`): solo lo
   guardado cuenta. Al apagar: `reset()` y para el temporizador; al encender:
   parada, completa. Notifica al cambiar `enabled` o `status`.
-- Un `Timer.periodic(tickInterval)` **solo en marcha**: en cada tick
+- Un `Timer.periodic(MotionTokens.countdownTick)` (100 ms; vive en
+  `lib/ui/core/theme/motion_tokens.dart` por la regla de tokens: ningún
+  `Duration` fuera de `ui/core/theme/`) **solo en marcha**: en cada tick
   `update(now)`, `remainingFraction` y `remainingSeconds` (este último solo
   cambia cuando cambia el entero, así que el tiempo se reconstruye 1 vez/s).
   Si `update` devuelve true (agotada): cancela el temporizador, pone 0 y
@@ -303,8 +302,10 @@ que se dice (los minutos, o los segundos si no hay), para «queda 1 minuto
   número (`{lead}`); `semanticsLabel` lo usa.
 - `fake_async` (ya fijado por `flutter_test`) pasa a `dev_dependencies`
   para los tests del ViewModel.
-- La transición del popover usa la de `showGeneralDialog` por defecto
-  (200 ms = `MotionTokens.fade`).
+- La transición del popover dura lo de `showGeneralDialog` por defecto
+  (200 ms = `MotionTokens.fade`), pero con `transitionBuilder` que devuelve
+  el hijo tal cual: el único fundido es el del popover, en `pressCurve`
+  (sin un segundo fundido lineal encima).
 
 ### Preparado para HU-02 y HU-03 (sin implementarlo ahora)
 - HU-02: `Countdown.durationSeconds` pasa a venir de un ajuste guardado (su

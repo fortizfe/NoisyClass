@@ -6,13 +6,14 @@ import 'package:noisyclass/domain/countdown/countdown.dart';
 import 'package:noisyclass/domain/countdown/countdown_status.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/time/wall_clock.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 
 /// The countdown of the meter strip (plan 012, HU-01): a fixed 10:00 that
 /// the teacher starts, pauses and resets. Never saved: only the on/off
 /// switch is ([SettingsRepository.saved]).
 ///
 /// The time left comes from [Countdown] with the clock's instant: a
-/// [tickInterval] timer runs only while counting and moves
+/// [MotionTokens.countdownTick] timer runs only while counting and moves
 /// [remainingFraction] (the ribbon repaints with it) and
 /// [remainingSeconds] (the time, once a second). It does not listen to the
 /// microphone: it counts with it off, paused or lost.
@@ -26,9 +27,6 @@ class CountdownViewModel extends ChangeNotifier {
     _enabled = _settings.value.countdownEnabled;
     _settings.addListener(_onSettings);
   }
-
-  /// How often the ribbon moves while running.
-  static const Duration tickInterval = Duration(milliseconds: 100);
 
   final ValueListenable<AppSettings> _settings;
   final double Function() _clock;
@@ -59,7 +57,7 @@ class CountdownViewModel extends ChangeNotifier {
   void start() {
     if (!_enabled || status == CountdownStatus.running) return;
     _countdown.start(_clock());
-    _timer = Timer.periodic(tickInterval, (_) => _tick());
+    _timer = Timer.periodic(MotionTokens.countdownTick, (_) => _tick());
     _publish();
     notifyListeners();
   }
