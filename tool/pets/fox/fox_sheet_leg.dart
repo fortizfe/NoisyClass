@@ -24,6 +24,6 @@ extension FoxSheetLegMath on FoxSheetLeg {
     paw: paw.lerpTo(o.paw, t),
     l1: l1 + (o.l1 - l1) * t,
     l2: l2 + (o.l2 - l2) * t,
-    hind: t < 0.5 ? hind : o.hind,
+    hind: hind,
   );
 }

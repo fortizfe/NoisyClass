@@ -118,11 +118,13 @@ class FoxSheetArt implements PetSheetArt {
   void paint(Canvas canvas, String state, int frame) {
     final p = FoxSheetPose.of(state, frame, _rows[state]!.length);
     final view = FoxSheetView(p.yaw);
+    // A leg on the side of the body turned away from the viewer is the far
+    // one, a shade darker (facing left, the legs swap sides).
     // Far to near: each part with its depth; ties keep this order.
     final parts = <(double, void Function())>[
       _body(canvas, view, p),
-      for (final (i, leg) in p.legs.indexed)
-        _leg(canvas, view, leg, far: i < 2),
+      for (final leg in p.legs)
+        _leg(canvas, view, leg, far: view.facing((0, 0, leg.hip.$3)) < 0),
       _tail(canvas, view, p),
       _head(canvas, view, p),
     ];
@@ -346,7 +348,7 @@ class FoxSheetArt implements PetSheetArt {
             canvas,
             p.mouth,
             (q) => view.project(h.point(q)),
-            front: forward.abs() > 0.6,
+            front: forward > 0.6,
           );
         }
         if (p.tears > 0.05) {
