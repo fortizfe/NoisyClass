@@ -336,10 +336,10 @@ void main() {
       );
       // Half a beat in: at its dimmest; a beat in: back to full.
       await tester.pump(const Duration(milliseconds: 500));
-      final dimmest = painter(tester).pulse!.value;
+      final dimmest = painter(tester).pulse.value;
       expect(dimmest, lessThan(0.8));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(painter(tester).pulse!.value, greaterThan(dimmest));
+      expect(painter(tester).pulse.value, greaterThan(dimmest));
 
       clock.advance(Countdown.endingSeconds.toDouble());
       await tester.pump(MotionTokens.countdownTick);
@@ -347,7 +347,7 @@ void main() {
       expect(model(tester).status, CountdownStatus.finished);
       expect(painter(tester).fillAll, isFalse);
       expect(painter(tester).color, colors(tester).countdownSpent);
-      expect(painter(tester).pulse!.value, 1);
+      expect(painter(tester).pulse.value, 1);
 
       await tester.tap(find.byType(CountdownTimePill));
       await settle(tester);
@@ -389,7 +389,7 @@ void main() {
       expect(model(tester).status, CountdownStatus.stopped);
       expect(painter(tester).fillAll, isFalse);
       expect(painter(tester).color, colors(tester).countdownGreen);
-      expect(painter(tester).pulse!.value, 1);
+      expect(painter(tester).pulse.value, 1);
       expect(
         find.descendant(
           of: find.byType(CountdownTimePill),

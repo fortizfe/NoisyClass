@@ -401,7 +401,7 @@ void main() {
                 .decoration
             as BoxDecoration;
 
-    double pulse(WidgetTester tester) => painter(tester).pulse?.value ?? 1;
+    double pulse(WidgetTester tester) => painter(tester).pulse.value;
 
     /// The clock's opacity (expanded).
     double clockOpacity(WidgetTester tester) => tester

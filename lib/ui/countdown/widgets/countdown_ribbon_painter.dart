@@ -21,14 +21,10 @@ class CountdownRibbonPainter extends CustomPainter {
     required this.spent,
     required this.segmentHeight,
     required this.gap,
+    required this.pulse,
     this.steps,
     this.fillAll = false,
-    this.pulse,
-  }) : super(
-         repaint: pulse == null
-             ? remainingFraction
-             : Listenable.merge([remainingFraction, pulse]),
-       );
+  }) : super(repaint: Listenable.merge([remainingFraction, pulse]));
 
   /// Reduced motion: each segment empties in 4 steps (every 15 s at
   /// 10:00).
@@ -44,8 +40,8 @@ class CountdownRibbonPainter extends CustomPainter {
   /// Every segment whole in [color], none in [spent] (the pulse).
   final bool fillAll;
 
-  /// Scales [color]'s opacity, 0–1 (the pulse); none: 1.
-  final Animation<double>? pulse;
+  /// Scales [color]'s opacity, 0–1: 1 but in the pulse.
+  final Animation<double> pulse;
 
   /// The share of the ribbon in [color], 0–1.
   double get shownFraction {
@@ -65,7 +61,7 @@ class CountdownRibbonPainter extends CustomPainter {
     final top = (size.height - segmentHeight) / 2;
     final radius = Radius.circular(segmentHeight / 2);
     final fraction = shownFraction;
-    final opacity = pulse?.value ?? 1;
+    final opacity = pulse.value;
     final shown = opacity == 1
         ? color
         : color.withValues(alpha: color.a * opacity);

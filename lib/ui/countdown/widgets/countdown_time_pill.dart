@@ -26,7 +26,7 @@ class CountdownTimePill extends StatelessWidget {
     required this.status,
     required this.color,
     required this.expanded,
-    this.pulse,
+    required this.pulse,
     super.key,
   });
 
@@ -40,8 +40,8 @@ class CountdownTimePill extends StatelessWidget {
   /// Expanded meter strip: the bigger figures.
   final bool expanded;
 
-  /// Scales the capsule's opacity, 0–1 (the pulse); none: 1.
-  final Animation<double>? pulse;
+  /// Scales the capsule's opacity, 0–1: 1 but in the pulse.
+  final Animation<double> pulse;
 
   /// The time in words without the part that is 0 ("6 minutes 30
   /// seconds", "10 minutes", "45 seconds"), and its first number: the one
@@ -136,8 +136,6 @@ class CountdownTimePill extends StatelessWidget {
               ),
             ),
           );
-          final pulse = this.pulse;
-          if (pulse == null) return _decorated(1, content);
           return AnimatedBuilder(
             animation: pulse,
             builder: (context, child) => _decorated(pulse.value, child!),
