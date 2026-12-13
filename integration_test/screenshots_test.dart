@@ -14,18 +14,23 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
+import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_time_pill.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/settings/widgets/star_settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/theme_picker.dart';
+import 'package:provider/provider.dart';
 
 import '../test/fakes/fake_alert_sound_player.dart';
+import '../test/fakes/fake_clock.dart';
 import '../test/fakes/fake_microphone_service.dart';
 import '../test/fakes/fake_tilt_service.dart';
 import '../test/fakes/pcm.dart';
 
 /// Screenshots of the main screen with the balls (light/dark ×
 /// compact/expanded, resting, bouncing and with the alert of HU-03, also
-/// with reduced motion) for the art review of the PR.
+/// with reduced motion), and the countdown of plan 012 in each phase, for
+/// the art review of the PR.
 /// Off unless asked for:
 ///
 /// ```sh
@@ -347,6 +352,78 @@ void main() {
         await dialog('reset_dialog_material');
         debugDefaultTargetPlatformOverride = null;
         await tester.binding.reassembleApplication();
+        await tester.pumpWidget(const SizedBox());
+      }, skip: !_enabled);
+    }
+  }
+
+  // Plan 012, HU-01: the countdown ribbon in green, amber, red and
+  // finished, and its control open (popover or sheet), on a fake clock.
+  for (final MapEntry(key: layout, value: size) in _sizes.entries) {
+    for (final brightness in Brightness.values) {
+      testWidgets('countdown, $layout, ${brightness.name}', (tester) async {
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(() {
+          tester.platformDispatcher.clearPlatformBrightnessTestValue();
+          tester.view.resetPhysicalSize();
+        });
+        final clock = FakeClock();
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: App(
+              sounds: FakeAlertSoundPlayer(),
+              microphone: FakeMicrophoneService(),
+              tilt: FakeTiltService(),
+              countdownClock: clock.call,
+              settings: SettingsRepository(
+                initial: AppSettings(
+                  themeId: BallThemeId.values.byName(_themeName),
+                  countdownEnabled: true,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byType(CapsuleButton));
+        for (var i = 0; i < 300; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        final countdown = tester
+            .element(find.byType(CountdownTimePill))
+            .read<CountdownViewModel>();
+
+        Future<void> shot(double seconds, String name) async {
+          clock.advance(seconds);
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          await capture(
+            tester,
+            key,
+            'countdown_${layout}_${brightness.name}_$name',
+          );
+        }
+
+        countdown.start();
+        // 06:30, 03:30, 01:30 and 00:00.
+        await shot(210, 'green');
+        await shot(180, 'amber');
+        await shot(120, 'red');
+        await shot(90, 'finished');
+
+        await tester.tap(find.byType(CountdownTimePill));
+        for (var i = 0; i < 40; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capture(
+          tester,
+          key,
+          'countdown_${layout}_${brightness.name}_control',
+        );
         await tester.pumpWidget(const SizedBox());
       }, skip: !_enabled);
     }
