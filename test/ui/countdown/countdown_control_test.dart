@@ -7,6 +7,7 @@ import 'package:noisyclass/domain/countdown/countdown_status.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
@@ -205,6 +206,23 @@ void main() {
       expect(popover.top, closeTo(strip.bottom + AppSpacing.xs, 0.01));
       expect(popover.right, closeTo(time.right, 0.01));
       expect(popover.width, AppSpacing.countdownControlWidth);
+    });
+
+    testWidgets('fades in once, on the designed curve (no second linear '
+        'fade from the route)', (tester) async {
+      await pumpMain(tester, size: boardSize);
+      await tester.ensureVisible(pill());
+      await tester.pumpAndSettle();
+      await tester.tap(pill());
+      await tester.pump();
+      await tester.pump(MotionTokens.fade ~/ 2);
+      final surface = find.byKey(CountdownPopover.surfaceKey);
+      final opacity = tester
+          .widgetList<FadeTransition>(
+            find.ancestor(of: surface, matching: find.byType(FadeTransition)),
+          )
+          .fold<double>(1, (total, fade) => total * fade.opacity.value);
+      expect(opacity, closeTo(MotionTokens.pressCurve.transform(0.5), 0.01));
     });
 
     testWidgets('keyboard: Enter on the time opens it on the main action, '

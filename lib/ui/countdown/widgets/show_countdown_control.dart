@@ -58,7 +58,9 @@ Future<void> showCountdownControl(BuildContext context) {
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
-    // The default transition is 200 ms: MotionTokens.fade.
+    // The default transition is 200 ms: MotionTokens.fade. The popover
+    // fades itself on its curve: no second, linear fade from the route.
+    transitionBuilder: (_, _, _, child) => child,
     pageBuilder: (_, animation, _) => CountdownPopover(
       animation: animation,
       time: () => _rectOf(context),
