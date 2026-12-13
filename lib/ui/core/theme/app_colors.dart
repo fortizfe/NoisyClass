@@ -26,6 +26,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.groupFill,
     required this.scrim,
     required this.star,
+    required this.countdownGreen,
+    required this.countdownAmber,
+    required this.countdownSpent,
   });
 
   static const AppColors light = AppColors(
@@ -50,6 +53,9 @@ class AppColors extends ThemeExtension<AppColors> {
     groupFill: Color(0x1F767680),
     scrim: Color(0x33000000),
     star: Color(0xFF9A5F00),
+    countdownGreen: Color(0xFF1E7B34),
+    countdownAmber: Color(0xFFA84B00),
+    countdownSpent: Color(0xFF8E8E93),
   );
 
   static const AppColors dark = AppColors(
@@ -74,6 +80,9 @@ class AppColors extends ThemeExtension<AppColors> {
     groupFill: Color(0x3D767680),
     scrim: Color(0x33000000),
     star: Color(0xFFFFD60A),
+    countdownGreen: Color(0xFF30D158),
+    countdownAmber: Color(0xFFFF9F0A),
+    countdownSpent: Color(0xFF6C6C70),
   );
 
   /// A disabled control (busy while asking for the permission).
@@ -82,6 +91,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// The threshold pill's fill with the alert off (D7, plan 007 HU-01);
   /// its text, mark and contour stay opaque (≥ 4.5:1).
   static const double thresholdDimmedOpacity = 0.6;
+
+  /// The countdown's time (plan 012): its capsule is filled with the
+  /// phase colour at this opacity, under a 2 px contour of it.
+  static const double countdownPillFillOpacity = 0.08;
 
   /// Ball tones of design.md §2.2 (decorative; same in both modes).
   static const List<Color> ballPalette = [
@@ -171,6 +184,16 @@ class AppColors extends ThemeExtension<AppColors> {
   /// glass.
   final Color star;
 
+  /// The countdown (plan 012, design.md §2): what is left while more than
+  /// half is left, and from half on (the last fifth is [over]); text 4.5:1
+  /// over its capsule, segments 3:1 over the glass.
+  final Color countdownGreen;
+  final Color countdownAmber;
+
+  /// The time already gone, and the whole ribbon once finished: 3:1 over
+  /// the glass.
+  final Color countdownSpent;
+
   Color get focusRing => accent;
 
   @override
@@ -208,6 +231,9 @@ class AppColors extends ThemeExtension<AppColors> {
       groupFill: mix(groupFill, other.groupFill),
       scrim: mix(scrim, other.scrim),
       star: mix(star, other.star),
+      countdownGreen: mix(countdownGreen, other.countdownGreen),
+      countdownAmber: mix(countdownAmber, other.countdownAmber),
+      countdownSpent: mix(countdownSpent, other.countdownSpent),
     );
   }
 }

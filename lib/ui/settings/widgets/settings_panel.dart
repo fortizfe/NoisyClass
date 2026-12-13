@@ -9,6 +9,7 @@ import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
 import 'package:noisyclass/ui/settings/widgets/alert_settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/animation_settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/appearance_picker.dart';
+import 'package:noisyclass/ui/settings/widgets/countdown_settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/language_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/microphone_picker.dart';
 import 'package:noisyclass/ui/settings/widgets/reset_settings_button.dart';
@@ -87,6 +88,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
         children: [
           AlertSettingsSection(viewModel: viewModel),
           StarSettingsSection(viewModel: viewModel),
+          CountdownSettingsSection(viewModel: viewModel),
           AnimationSettingsSection(viewModel: viewModel),
           MicrophonePicker(viewModel: viewModel),
           AppearancePicker(viewModel: viewModel),

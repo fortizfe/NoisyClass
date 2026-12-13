@@ -216,6 +216,8 @@ void main() {
         // Plan 005, HU-02: right after the alert.
         'Stars': find.widgetWithText(SwitchListTile, 'Stars'),
         'Star interval': sliderOf('One star every'),
+        // Plan 012, HU-01: right after the stars.
+        'Countdown': find.widgetWithText(SwitchListTile, 'Countdown'),
         // One stop per theme, in picker order (HU-08), the pets first (plan
         // 004, HU-01): the fox (HU-13), the bunny (plan 003), the elephant
         // (plan 004, HU-02), the panda (plan 008, HU-01), the kitten

@@ -1,0 +1,199 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noisyclass/domain/countdown/countdown.dart';
+import 'package:noisyclass/domain/countdown/countdown_phase.dart';
+import 'package:noisyclass/domain/countdown/countdown_status.dart';
+
+/// The countdown's rule (plan 012, HU-01): instants passed by hand, in
+/// seconds of any clock, so nothing waits.
+void main() {
+  Countdown tenMinutes() => Countdown(durationSeconds: 600);
+
+  test('10 segments; 10:00 by default', () {
+    expect(Countdown.segments, 10);
+    expect(Countdown.defaultDurationSeconds, 600);
+  });
+
+  group('states', () {
+    test('a new countdown is stopped with the full duration', () {
+      final countdown = tenMinutes();
+      expect(countdown.status, CountdownStatus.stopped);
+      expect(countdown.remainingSeconds(1000), 600);
+      expect(countdown.remainingFraction(1000), 1);
+    });
+
+    test('start runs from the full duration', () {
+      final countdown = tenMinutes()..start(100);
+      expect(countdown.status, CountdownStatus.running);
+      expect(countdown.remainingSeconds(100), 600);
+      expect(countdown.remainingSeconds(310), 390);
+    });
+
+    test('start while running is ignored', () {
+      final countdown = tenMinutes()
+        ..start(0)
+        ..start(100);
+      expect(countdown.remainingSeconds(100), 500);
+    });
+
+    test('pause keeps what is left; start resumes from there', () {
+      final countdown = tenMinutes()
+        ..start(0)
+        ..pause(210);
+      expect(countdown.status, CountdownStatus.paused);
+      expect(countdown.remainingSeconds(210), 390);
+      expect(countdown.remainingSeconds(5000), 390, reason: 'frozen');
+      countdown.start(5000);
+      expect(countdown.status, CountdownStatus.running);
+      expect(countdown.remainingSeconds(5090), 300);
+    });
+
+    test('pause is ignored unless running', () {
+      final stopped = tenMinutes()..pause(10);
+      expect(stopped.status, CountdownStatus.stopped);
+      final paused = tenMinutes()
+        ..start(0)
+        ..pause(10)
+        ..pause(50);
+      expect(paused.remainingSeconds(50), 590);
+    });
+
+    test('reset from any state: stopped, full duration', () {
+      for (final setUp in <void Function(Countdown)>[
+        (c) {},
+        (c) => c.start(0),
+        (c) => c
+          ..start(0)
+          ..pause(30),
+        (c) => c
+          ..start(0)
+          ..update(600),
+      ]) {
+        final countdown = tenMinutes();
+        setUp(countdown);
+        countdown.reset();
+        expect(countdown.status, CountdownStatus.stopped);
+        expect(countdown.remainingSeconds(9999), 600);
+      }
+    });
+
+    test('update finishes exactly at 0, not before', () {
+      final countdown = tenMinutes()..start(0);
+      expect(countdown.update(599.9), isFalse);
+      expect(countdown.status, CountdownStatus.running);
+      expect(countdown.update(600), isTrue);
+      expect(countdown.status, CountdownStatus.finished);
+      expect(countdown.remainingSeconds(700), 0);
+      expect(countdown.update(800), isFalse, reason: 'already finished');
+    });
+
+    test('update does nothing unless running', () {
+      final countdown = tenMinutes()
+        ..start(0)
+        ..pause(10);
+      expect(countdown.update(10000), isFalse);
+      expect(countdown.status, CountdownStatus.paused);
+    });
+
+    test('start after finishing runs from the full duration', () {
+      final countdown = tenMinutes()
+        ..start(0)
+        ..update(600)
+        ..start(1000);
+      expect(countdown.status, CountdownStatus.running);
+      expect(countdown.remainingSeconds(1000), 600);
+    });
+
+    test('a clock that goes back never gives more time than there was', () {
+      final countdown = tenMinutes()..start(100);
+      expect(countdown.remainingSeconds(50), 600);
+      expect(countdown.remainingFraction(50), 1);
+    });
+
+    test('remaining time never goes below 0', () {
+      final countdown = tenMinutes()..start(0);
+      expect(countdown.remainingSeconds(900), 0);
+      expect(countdown.remainingFraction(900), 0);
+    });
+  });
+
+  test('the HU case: 3 min 30 s into 10:00', () {
+    final countdown = tenMinutes()..start(0);
+    final remaining = countdown.remainingSeconds(210);
+    expect(remaining, 390);
+    expect(Countdown.clockText(Countdown.wholeSeconds(remaining)), '06:30');
+    final fraction = countdown.remainingFraction(210);
+    expect(fraction, closeTo(0.65, 1e-9));
+    final fills = [
+      for (var i = 0; i < Countdown.segments; i++)
+        Countdown.segmentFill(i, fraction),
+    ];
+    expect(fills.sublist(0, 3), [0, 0, 0]);
+    expect(fills[3], closeTo(0.5, 1e-9));
+    expect(fills.sublist(4), List.filled(6, 1));
+    expect(
+      Countdown.phaseOf(390, 600, CountdownStatus.running),
+      CountdownPhase.plenty,
+    );
+  });
+
+  test('wholeSeconds rounds up', () {
+    expect(Countdown.wholeSeconds(600), 600);
+    expect(Countdown.wholeSeconds(599.01), 600);
+    expect(Countdown.wholeSeconds(0.2), 1);
+    expect(Countdown.wholeSeconds(0), 0);
+    expect(Countdown.wholeSeconds(-1), 0);
+  });
+
+  test('clockText is mm:ss with two digits each', () {
+    expect(Countdown.clockText(600), '10:00');
+    expect(Countdown.clockText(545), '09:05');
+    expect(Countdown.clockText(59), '00:59');
+    expect(Countdown.clockText(0), '00:00');
+    expect(Countdown.clockText(605), '10:05');
+  });
+
+  test('phaseOf at the 50 % and 20 % edges of 10:00', () {
+    CountdownPhase at(int seconds) =>
+        Countdown.phaseOf(seconds, 600, CountdownStatus.running);
+    expect(at(600), CountdownPhase.plenty);
+    expect(at(301), CountdownPhase.plenty);
+    expect(at(300), CountdownPhase.half);
+    expect(at(121), CountdownPhase.half);
+    expect(at(120), CountdownPhase.last);
+    expect(at(1), CountdownPhase.last);
+    expect(
+      Countdown.phaseOf(0, 600, CountdownStatus.finished),
+      CountdownPhase.spent,
+    );
+    expect(
+      Countdown.phaseOf(600, 600, CountdownStatus.stopped),
+      CountdownPhase.plenty,
+    );
+  });
+
+  group('segmentFill', () {
+    test('full: every segment coloured; empty: none', () {
+      for (var i = 0; i < Countdown.segments; i++) {
+        expect(Countdown.segmentFill(i, 1), 1);
+        expect(Countdown.segmentFill(i, 0), 0);
+      }
+    });
+
+    test('0.05: only the right half of the last segment', () {
+      for (var i = 0; i < 9; i++) {
+        expect(Countdown.segmentFill(i, 0.05), 0);
+      }
+      expect(Countdown.segmentFill(9, 0.05), closeTo(0.5, 1e-9));
+    });
+
+    test('the 10 fills add up to fraction × 10', () {
+      for (final fraction in [1.0, 0.65, 0.33, 0.05, 0.0]) {
+        var sum = 0.0;
+        for (var i = 0; i < Countdown.segments; i++) {
+          sum += Countdown.segmentFill(i, fraction);
+        }
+        expect(sum, closeTo(fraction * 10, 1e-9), reason: '$fraction');
+      }
+    });
+  });
+}

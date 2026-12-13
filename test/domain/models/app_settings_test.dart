@@ -23,6 +23,7 @@ void main() {
     themeMode: AppThemeMode.dark,
     starsEnabled: false,
     starIntervalMinutes: 12,
+    countdownEnabled: true,
   );
 
   test('defaults of the plan', () {
@@ -44,6 +45,8 @@ void main() {
     // Plan 005, HU-02.
     expect(settings.starsEnabled, isTrue);
     expect(settings.starIntervalMinutes, 5);
+    // Plan 012, HU-01: off on a new install or an update.
+    expect(settings.countdownEnabled, isFalse);
   });
 
   test('every enum of the plan', () {
@@ -141,6 +144,7 @@ void main() {
       'nc.themeMode': 'dark',
       'nc.starsEnabled': false,
       'nc.starIntervalMinutes': 12,
+      'nc.countdownEnabled': true,
     });
   });
 
@@ -167,6 +171,7 @@ void main() {
       'nc.themeMode': ['night', 1, true, null],
       'nc.starsEnabled': ['true', 1, null],
       'nc.starIntervalMinutes': ['5', 0, 31, 5.5, true, null],
+      'nc.countdownEnabled': ['true', 1, null, 'on'],
     };
     final defaults = const AppSettings().toMap();
 
@@ -276,6 +281,11 @@ void main() {
       expect(custom.copyWith(petSize: 0.6).petSize, 0.6);
       expect(custom.copyWith(starsEnabled: true).starsEnabled, isTrue);
       expect(custom.copyWith(starIntervalMinutes: 3).starIntervalMinutes, 3);
+      expect(
+        custom.copyWith(countdownEnabled: false).countdownEnabled,
+        isFalse,
+      );
+      expect(changed.countdownEnabled, isTrue);
       expect(changed.starIntervalMinutes, 12);
       expect(changed.threshold, 40);
       expect(changed.themeId, BallThemeId.faces);
@@ -306,5 +316,17 @@ void main() {
     expect(copy, custom);
     expect(copy.hashCode, custom.hashCode);
     expect(custom == const AppSettings(), isFalse);
+    expect(
+      const AppSettings(countdownEnabled: true) == const AppSettings(),
+      isFalse,
+    );
+  });
+
+  test('a saved countdown switch is read back; a missing one is off', () {
+    expect(
+      AppSettings.fromMap(const {'nc.countdownEnabled': true}).countdownEnabled,
+      isTrue,
+    );
+    expect(AppSettings.fromMap(const {}).countdownEnabled, isFalse);
   });
 }

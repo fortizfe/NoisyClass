@@ -7,10 +7,18 @@ import 'package:noisyclass/ui/core/widgets/pressable.dart';
 /// Primary action: filled accent capsule, 56 high, that grows with the text.
 /// A null [onPressed] shows it disabled (dimmed).
 class CapsuleButton extends StatelessWidget {
-  const new({required this.label, required this.onPressed, super.key});
+  const new({
+    required this.label,
+    required this.onPressed,
+    this.autofocus = false,
+    super.key,
+  });
 
   final String label;
   final VoidCallback? onPressed;
+
+  /// Takes the focus when first shown.
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +28,7 @@ class CapsuleButton extends StatelessWidget {
     return Pressable(
       onPressed: onPressed,
       borderRadius: radius,
+      autofocus: autofocus,
       child: AnimatedOpacity(
         opacity: onPressed == null ? AppColors.disabledOpacity : 1,
         duration: MotionTokens.fade,

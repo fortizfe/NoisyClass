@@ -18,6 +18,7 @@ class Pressable extends StatefulWidget {
     required this.child,
     required this.onPressed,
     required this.borderRadius,
+    this.autofocus = false,
     super.key,
   });
 
@@ -26,6 +27,9 @@ class Pressable extends StatefulWidget {
 
   /// Shape of [child], used for the focus ring.
   final BorderRadius borderRadius;
+
+  /// Takes the focus when first shown (the first action of a popover).
+  final bool autofocus;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -72,6 +76,7 @@ class _PressableState extends State<Pressable> {
         enabled: enabled,
         child: FocusableActionDetector(
           enabled: enabled,
+          autofocus: widget.autofocus,
           mouseCursor: enabled
               ? SystemMouseCursors.click
               : SystemMouseCursors.basic,

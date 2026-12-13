@@ -26,6 +26,7 @@ class AppSettings {
     this.themeMode = AppThemeMode.system,
     this.starsEnabled = true,
     this.starIntervalMinutes = 5,
+    this.countdownEnabled = false,
   });
 
   /// Reads stored settings. Tolerant field by field: a value of the wrong
@@ -82,6 +83,8 @@ class AppSettings {
             maxStarIntervalMinutes,
           ) ??
           defaults.starIntervalMinutes,
+      countdownEnabled:
+          _bool(map[countdownEnabledKey]) ?? defaults.countdownEnabled,
     );
   }
 
@@ -121,6 +124,7 @@ class AppSettings {
   static const String themeModeKey = 'nc.themeMode';
   static const String starsEnabledKey = 'nc.starsEnabled';
   static const String starIntervalMinutesKey = 'nc.starIntervalMinutes';
+  static const String countdownEnabledKey = 'nc.countdownEnabled';
 
   /// Alert threshold, 0–100.
   final int threshold;
@@ -165,6 +169,9 @@ class AppSettings {
   /// Minutes of calm per star, 1–30 (plan 005, HU-02).
   final int starIntervalMinutes;
 
+  /// The countdown ribbon is shown (plan 012, HU-01). Off by default.
+  final bool countdownEnabled;
+
   /// The settings with the given fields changed. [ballCount] and
   /// [inputDeviceId] are functions so they can be set back to null
   /// (automatic, default microphone): `copyWith(ballCount: () => null)`.
@@ -185,6 +192,7 @@ class AppSettings {
     AppThemeMode? themeMode,
     bool? starsEnabled,
     int? starIntervalMinutes,
+    bool? countdownEnabled,
   }) => AppSettings(
     threshold: threshold ?? this.threshold,
     sensitivity: sensitivity ?? this.sensitivity,
@@ -202,6 +210,7 @@ class AppSettings {
     themeMode: themeMode ?? this.themeMode,
     starsEnabled: starsEnabled ?? this.starsEnabled,
     starIntervalMinutes: starIntervalMinutes ?? this.starIntervalMinutes,
+    countdownEnabled: countdownEnabled ?? this.countdownEnabled,
   );
 
   Map<String, Object?> toMap() => {
@@ -221,6 +230,7 @@ class AppSettings {
     themeModeKey: themeMode.name,
     starsEnabledKey: starsEnabled,
     starIntervalMinutesKey: starIntervalMinutes,
+    countdownEnabledKey: countdownEnabled,
   };
 
   @override
@@ -241,7 +251,8 @@ class AppSettings {
       other.animatedBackground == animatedBackground &&
       other.themeMode == themeMode &&
       other.starsEnabled == starsEnabled &&
-      other.starIntervalMinutes == starIntervalMinutes;
+      other.starIntervalMinutes == starIntervalMinutes &&
+      other.countdownEnabled == countdownEnabled;
 
   @override
   int get hashCode => Object.hash(
@@ -261,6 +272,7 @@ class AppSettings {
     themeMode,
     starsEnabled,
     starIntervalMinutes,
+    countdownEnabled,
   );
 
   @override

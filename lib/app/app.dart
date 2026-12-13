@@ -26,6 +26,7 @@ class App extends StatelessWidget {
     this.screenAwake,
     this.fullscreen,
     this.starsClock,
+    this.countdownClock,
     super.key,
   });
 
@@ -42,6 +43,10 @@ class App extends StatelessWidget {
   /// (integration tests earn stars without waiting minutes).
   final double Function()? starsClock;
 
+  /// The countdown's clock in seconds (plan 012). Null: the wall clock
+  /// (integration tests run 10 minutes without waiting).
+  final double Function()? countdownClock;
+
   @override
   Widget build(BuildContext context) {
     return AppDependencies(
@@ -52,6 +57,7 @@ class App extends StatelessWidget {
       fullscreen: fullscreen,
       sounds: sounds,
       starsClock: starsClock,
+      countdownClock: countdownClock,
       child: Selector<SettingsRepository, (AppLanguage, bool, AppThemeMode)>(
         selector: (_, settings) => (
           settings.settings.language,

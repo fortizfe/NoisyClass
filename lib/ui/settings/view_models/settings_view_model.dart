@@ -127,6 +127,10 @@ class SettingsViewModel extends ChangeNotifier {
         save: save,
       );
 
+  /// The countdown ribbon shown, or hidden and reset (plan 012, HU-01).
+  Future<void> setCountdownEnabled(bool value) =>
+      _update(settings.copyWith(countdownEnabled: value));
+
   Future<void> setTheme(BallThemeId value) =>
       _update(settings.copyWith(themeId: value));
 

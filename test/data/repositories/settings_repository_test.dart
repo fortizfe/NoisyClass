@@ -53,6 +53,15 @@ void main() {
       expect(repository.settings, const AppSettings());
       expect(notified, 1);
     });
+
+    test('reset turns the countdown off (plan 012, HU-01)', () async {
+      final repository = SettingsRepository(
+        initial: const AppSettings(countdownEnabled: true),
+      );
+      await repository.reset();
+      expect(repository.settings.countdownEnabled, isFalse);
+      expect(repository.saved.value.countdownEnabled, isFalse);
+    });
   });
 
   group('on the device', () {
@@ -106,6 +115,7 @@ void main() {
         themeId: BallThemeId.eyes,
         reduceMotion: true,
         language: AppLanguage.es,
+        countdownEnabled: true,
       );
       useStore({
         for (final MapEntry(:key, :value) in saved.toMap().entries) key: ?value,
@@ -115,6 +125,24 @@ void main() {
 
       expect(repository.settings, saved);
     });
+
+    test(
+      'the countdown switch is kept across restarts (plan 012, HU-01)',
+      () async {
+        useStore({});
+        final first = await SettingsRepository.load();
+        await first.update(first.settings.copyWith(countdownEnabled: true));
+        expect(
+          (await SettingsRepository.load()).settings.countdownEnabled,
+          isTrue,
+        );
+        await first.update(first.settings.copyWith(countdownEnabled: false));
+        expect(
+          (await SettingsRepository.load()).settings.countdownEnabled,
+          isFalse,
+        );
+      },
+    );
 
     test('a corrupt or out-of-range value gives that field its default '
         'and keeps the others', () async {
