@@ -598,40 +598,30 @@ el texto «00:00» no late (contraste). Sin sonido, sin nada guardado.
 | Pregunta | Decisión |
 |---|---|
 | El estado nuevo de la regla para los 15 s | `CountdownStatus.ending`, otro valor del enum (como preveía HU-02: `applyDuration` lo acepta sin cambios). `update(now)` lleva `running → ending` en 0 y `ending → finished` en `_endsAt + 15`; o `running → finished` directo si al llamarla ya pasaron los 15 s (segundo plano). Detalle: Decisión 12. |
-| Cómo late (opacidad o escala, curva) dentro del alto fijo | **Pendiente de P3 y P4** (abajo). Propuesta: opacidad de tramos, reloj y borde/relleno de la cápsula entre 1 y 0,7, 1 latido/s, `easeInOut`; el texto fijo. Con opacidad el alto no cambia por construcción. |
+| Cómo late (opacidad o escala, curva) dentro del alto fijo | Opacidad de tramos, reloj y borde/relleno de la cápsula entre 1 y 0,7, 1 latido/s, `easeInOut`; el texto fijo (P3 a y P4 a, usuario, 2026-12-13). Con opacidad el alto no cambia por construcción. |
 
-### Preguntas abiertas (bloquean lo marcado en `tasks.md`)
-- **P3 — Qué late.** El rojo `over` como texto sobre su cápsula da 4,55:1 en
-  claro (`design.md` §2): cualquier atenuación del texto «00:00» baja de
-  4,5:1, así que el texto no puede latir con opacidad.
-  - (a) **Recomendada.** Late la **opacidad** de los 10 tramos, del reloj
-    (expandido) y del borde y el relleno de la cápsula, de 1 a **0,7**; el
-    texto «00:00» queda rojo fijo. En el punto más tenue los tramos dan ≥ 3,58:1
-    (claro 3,79 / 3,84, oscuro 3,72 / 3,58 sobre vidrio / vidrio sólido);
-    el texto, 4,55 / 5,78 como siempre.
-  - (b) Lo mismo y además el texto late: exige un rojo de texto más oscuro
-    que `over` en claro (la HU pide `over`).
-  - (c) Late la **escala** vertical de los tramos (12 → 16 expandido,
-    8 → 11 compacto) dentro de la fila de 48, sin cambio de luminancia: no
-    toca el contraste, pero se ve menos desde el fondo del aula y mueve un
-    elemento, que la HU desaconseja («no mueve…»).
-- **P4 — Ritmo.** La HU fija el máximo (1 latido/s), no el ritmo.
-  - (a) **Recomendada.** **1 latido por segundo**: 500 ms bajando y 500 ms
-    subiendo, `Curves.easeInOut`, 15 latidos que acaban en opacidad 1 (no
-    hay salto al pasar a gris).
-  - (b) 1 latido cada 2 s (1 s y 1 s): más calmado, 7,5 latidos; el último
-    acaba a media subida.
-- **P5 — Qué dice el lector del tiempo durante el latido.** La HU fija lo de
-  agotada («Cuenta atrás terminada») y el anuncio, no la etiqueta de los 15 s.
-  - (a) **Recomendada.** «Cuenta atrás terminada» / «Countdown finished»,
-    igual que agotada (el anuncio ya dijo «¡Tiempo!»).
-  - (b) «¡Tiempo!» / «Time's up!» durante el latido y «Cuenta atrás
-    terminada» después.
-- **P6 — Volver de segundo plano con los 15 s ya pasados.** La cinta va
-  directa a agotada (criterio de la HU); falta si se anuncia.
-  - (a) **Recomendada.** Sí: «¡Tiempo!» una vez al volver. Quien usa lector
-    no lo oyó, y es la misma regla «se anuncia una vez al llegar a 00:00».
-  - (b) No: solo el anuncio si el latido se llega a ver.
+### Decisiones del usuario (2026-12-13): P3–P6
+Las cuatro preguntas abiertas del diseño se resolvieron con la opción
+recomendada. — fuente: usuario (2026-12-13)
+- **P3 (a) — Qué late.** Late la **opacidad** de los 10 tramos, del reloj
+  (expandido) y del borde y el relleno de la cápsula, de 1 a **0,7**; el
+  texto «00:00» queda rojo fijo (`over`), porque el rojo como texto sobre su
+  cápsula da 4,55:1 en claro y cualquier atenuación bajaría de 4,5:1. En el
+  punto más tenue los tramos dan ≥ 3,58:1 (claro 3,79 / 3,84, oscuro
+  3,72 / 3,58 sobre vidrio / vidrio sólido); el texto, 4,55 / 5,78 como
+  siempre. Descartadas: (b) que también lata el texto (exigía otro rojo) y
+  (c) latir con escala (mueve un elemento).
+- **P4 (a) — Ritmo.** **1 latido por segundo**: 500 ms bajando y 500 ms
+  subiendo, `Curves.easeInOut`, 15 latidos que acaban en opacidad 1 (no hay
+  salto al pasar a gris). Descartado: (b) 1 latido cada 2 s.
+- **P5 (a) — Lo que dice el lector del tiempo durante el latido.** «Cuenta
+  atrás terminada» / «Countdown finished», igual que agotada (el anuncio ya
+  dijo «¡Tiempo!»). Descartado: (b) «¡Tiempo!» como etiqueta en el latido.
+- **P6 (a) — Volver de segundo plano con los 15 s ya pasados.** Se anuncia
+  «¡Tiempo!» **una vez** al volver, aunque la cinta vaya directa a agotada:
+  quien usa lector no lo oyó. `timesUp` sube al salir de `running`, a
+  `ending` o directa a `finished`. Descartado: (b) anunciar solo si el latido
+  se llega a ver.
 
 ### Decisión 12 — La regla: `CountdownStatus.ending`
 ```dart
@@ -682,8 +672,8 @@ enteró del final (el latido se alargaría tras segundo plano, contra la HU).
 - `int get timesUp`: cuántas veces la cuenta atrás ha llegado a su final
   (sube cuando `update` la saca de `running`, a `ending` o directa a
   `finished`). Es el disparador del anuncio, como `starSerial`. No sube con
-  reiniciar, aplicar ni encender/apagar. (Si P6 = b: solo sube al entrar en
-  `ending`.)
+  reiniciar, aplicar ni encender/apagar. Sube también en el salto directo a
+  `finished` tras segundo plano (P6 a, usuario, 2026-12-13).
 - Notifica en cada cambio de estado (`ending`, `finished`), como hoy.
 - Apagar en el latido: `_onSettings` ya reinicia y para el temporizador; la
   cinta desaparece (criterio de la HU).
@@ -696,15 +686,15 @@ enteró del final (el latido se alargaría tras segundo plano, contra la HU).
 | `widgets/countdown_pulse.dart` (nuevo) | `CountdownPulse({required bool active, required Widget Function(BuildContext, Animation<double> opacity) builder})` | `StatefulWidget` con `SingleTickerProviderStateMixin`. Con `active` y sin movimiento reducido: `AnimationController(duration: MotionTokens.countdownPulse)..repeat(reverse: true)` a través de `Tween(1, MotionTokens.countdownPulseMinOpacity)` y `CurvedAnimation(MotionTokens.countdownPulseCurve)`, empezando en 1. Si no: `AlwaysStoppedAnimation(1)` y el controlador parado. Reacciona a `active` y al movimiento reducido en `didUpdateWidget` / `didChangeDependencies` (pasar a reducido a mitad: queda rojo fijo). Una sola animación para la fila: tramos, reloj y cápsula laten juntos. |
 | `widgets/countdown_ribbon.dart` | `CountdownRibbon` | La fila va dentro de `CountdownPulse(active: status == ending)`. En `ending`: color de fase = `over` (sale de `phaseOf`) y el painter con `fillAll: true`; reloj en `FadeTransition(opacity: pulse)`. Anuncio (solo encendida, dentro de `_row`): `AnnounceOnChange(message: l10n.countdownTimesUp, trigger: model.timesUp, announceOnAppear: false)` + `LiveRegionOverlay(label: status.isOver ? l10n.countdownTimesUp : '')` (Android y web), el reparto de `StarCounter`. |
 | `widgets/countdown_ribbon_painter.dart` | `CountdownRibbonPainter` | Parámetros nuevos `fillAll` (bool, por defecto `false`: los 10 tramos enteros en `color`, sin la capa `spent`) y `pulse` (`Animation<double>?`): la capa en `color` se pinta con su alfa × `pulse.value`; `repaint: Listenable.merge([remainingFraction, pulse])`. Ambos en `shouldRepaint`. |
-| `widgets/countdown_time_pill.dart` | `CountdownTimePill` | Parámetro `pulse` (`Animation<double>?`): borde y relleno con su alfa × `pulse.value` (`AnimatedBuilder` solo sobre la decoración); el texto, rojo fijo. `semanticsLabel`: `ending` → según P5. El texto va en `labelSecondary` solo en `finished` (como hoy); en `ending`, en el color de fase (rojo). |
+| `widgets/countdown_time_pill.dart` | `CountdownTimePill` | Parámetro `pulse` (`Animation<double>?`): borde y relleno con su alfa × `pulse.value` (`AnimatedBuilder` solo sobre la decoración); el texto, rojo fijo. `semanticsLabel`: `ending` → `countdownFinished`, como agotada (P5 a). El texto va en `labelSecondary` solo en `finished` (como hoy); en `ending`, en el color de fase (rojo). |
 | `widgets/countdown_control.dart` | `CountdownControl` | El `switch` del botón principal: `ending` con `stopped`/`finished` (Empezar: corre desde la duración completa y acaba el latido, regla de HU-01). Aplicar activo sin cambios con `status.isOver` (seam de HU-02). |
 
-- Tokens (`MotionTokens`, pendientes de P3/P4): `countdownPulse` (500 ms,
+- Tokens (`MotionTokens`, P3 a y P4 a): `countdownPulse` (500 ms,
   medio latido), `countdownPulseCurve` (`Curves.easeInOut`),
   `countdownPulseMinOpacity` (0,7). `Countdown.endingSeconds` (15) en la
   regla, como pide la HU.
 - Al pasar de `ending` a `finished`: cambio de color al instante, como todo
-  cambio de fase (`design.md` §6); con P4 = a, el latido acaba en opacidad 1,
+  cambio de fase (`design.md` §6); el latido (P4 a) acaba en opacidad 1,
   sin salto.
 - El alto no cambia: la opacidad no maqueta. Se prueba igualmente.
 
@@ -723,8 +713,8 @@ Rechazados:
 |---|---|---|
 | `countdownTimesUp` | ¡Tiempo! | Time's up! |
 
-`countdownFinished` («Cuenta atrás terminada») ya existe (HU-01). Si P5 = b,
-la etiqueta del tiempo en `ending` es `countdownTimesUp`; no hay clave nueva.
+`countdownFinished` («Cuenta atrás terminada») ya existe (HU-01) y es
+también la etiqueta del tiempo en `ending` (P5 a).
 
 ### Estrategia de tests (test-first)
 - **Unit** `test/domain/countdown/countdown_test.dart` (reloj a mano, 600 s
@@ -741,11 +731,11 @@ la etiqueta del tiempo en `ending` es `countdownTimesUp`; no hay clave nueva.
   sube con reiniciar ni aplicar); reiniciar / aplicar / apagar en el latido →
   `stopped`, sin temporizadores; `start` en el latido → `running` desde 600
   con **un solo** temporizador; reloj saltando de 599 a 620 en un tick →
-  `finished` directo y `timesUp` 1 (P6).
+  `finished` directo y `timesUp` 1 (P6 a).
 - **Widget** `countdown_ribbon_test.dart`: en `ending`, painter con
   `fillAll` y color `over`, alto de la fila igual (48) en compacto y
   expandido; la opacidad leída del painter/cápsula baja a 0,7 a los 500 ms y
-  vuelve a 1 a los 1000 ms (P3/P4); nunca más de 1 ciclo por segundo; el
+  vuelve a 1 a los 1000 ms (P3 a, P4 a); nunca más de 1 ciclo por segundo; el
   texto con el color `over` a toda opacidad; movimiento reducido (sistema y
   app) → opacidad 1 fija, sin animaciones en curso, también al activarlo a
   mitad; a los 15 s gris (`countdownSpent`, texto `labelSecondary`);
@@ -754,7 +744,7 @@ la etiqueta del tiempo en `ending` es `countdownTimesUp`; no hay clave nueva.
   en iOS y macOS `SemanticsService` recibe «¡Tiempo!» una vez (ES/EN), y no
   al montar la cinta ya agotada ni al reiniciar; región viva vacía hasta el
   final y con «¡Tiempo!» en `ending`/`finished`; etiqueta del tiempo en
-  `ending` (P5) y en `finished` («Cuenta atrás terminada»);
+  `ending` (P5 a: «Cuenta atrás terminada») y en `finished` («Cuenta atrás terminada»);
   `expectAccessibilityGuidelines` claro/oscuro en `ending`.
 - **Widget** `countdown_control_test.dart`: en `ending`, selectores
   activos, Aplicar activo sin cambios (→ `stopped`, deja de latir), botón

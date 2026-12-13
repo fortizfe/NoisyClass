@@ -168,10 +168,11 @@ Diseño: `plan.md` (HU-03: Handoff, P3–P6, decisiones 12–15) y `design.md`
 §13–16. Rama `hu-012-03-final-visible-NOISY-65`; título del PR terminado en
 `(plan 012 HU-03, NOISY-65)`.
 
-> **Abiertas P3–P6** (`plan.md`): qué late, ritmo, etiqueta del lector en el
-> latido, anuncio al volver de segundo plano. T03.1–T03.4 no dependen de
-> ellas; T03.5–T03.8 esperan respuesta (salvo lo marcado). Si el usuario
-> acepta las recomendadas (a, a, a, a), nada cambia en estas tareas.
+> P3–P6 resueltas (usuario, 2026-12-13; `plan.md`), todas con la opción
+> recomendada: late la opacidad (1 → 0,7) de tramos, reloj y cápsula, no el
+> texto; 1 latido/s (500 ms + 500 ms, `easeInOut`); el lector dice «Cuenta
+> atrás terminada» en el latido; «¡Tiempo!» también al volver de segundo
+> plano tras los 15 s. Nada bloqueado.
 
 - [ ] **T03.1 Tests** (`flutter-agent`, unit)
   `test/domain/countdown/countdown_test.dart`: lo de «Estrategia de tests»
@@ -182,16 +183,16 @@ Diseño: `plan.md` (HU-03: Handoff, P3–P6, decisiones 12–15) y `design.md`
   `CountdownStatus.ending` + `isOver`; `Countdown.endingSeconds` (15),
   `update`, `start`, `remainingSeconds`, `phaseOf` (Decisión 12). Arreglar
   los `switch` exhaustivos que dejen de compilar del modo que dice la
-  Decisión 14 (pill: P5 provisional = a; control: `ending` con Empezar).
+  Decisión 14 (pill: P5 a; control: `ending` con Empezar).
 - [ ] **T03.3 Tests** (`flutter-agent`, unit con `fake_async`)
   `test/ui/countdown/countdown_view_model_test.dart`: Decisión 13 (latido y
   agotada, `timesUp`, reiniciar/aplicar/apagar/empezar en el latido con un
-  solo temporizador, salto de reloj → `finished` directo). El caso de
-  `timesUp` en el salto espera P6.
+  solo temporizador, salto de reloj → `finished` directo con `timesUp` 1,
+  P6 a).
 - [ ] **T03.4 Impl.** (`flutter-agent`)
   `CountdownViewModel`: tick hasta `finished`, `_stopTimer()` al empezar,
   `timesUp` (Decisión 13).
-- [ ] **T03.5 Tests** (`flutter-agent`, widget) — **espera P3, P4, P5**
+- [ ] **T03.5 Tests** (`flutter-agent`, widget)
   `countdown_ribbon_test.dart` y `countdown_control_test.dart` (y una prueba
   de `CountdownPulse` si no queda cubierto por la cinta): todo lo de
   «Estrategia de tests» de HU-03 (rojo y `fillAll`, opacidad 0,7 a 500 ms y 1
@@ -199,7 +200,7 @@ Diseño: `plan.md` (HU-03: Handoff, P3–P6, decisiones 12–15) y `design.md`
   gris a los 15 s, alto 48 en los dos layouts, contraste en el punto más
   tenue, anuncio una vez ES/EN y región viva, etiquetas, control en el
   latido, `expectAccessibilityGuidelines` claro/oscuro).
-- [ ] **T03.6 Impl.** (`flutter-agent`) — **espera P3, P4, P5**
+- [ ] **T03.6 Impl.** (`flutter-agent`)
   Tokens `MotionTokens.countdownPulse` (500 ms), `countdownPulseCurve`
   (`easeInOut`), `countdownPulseMinOpacity` (0,7);
   `lib/ui/countdown/widgets/countdown_pulse.dart` (nuevo);

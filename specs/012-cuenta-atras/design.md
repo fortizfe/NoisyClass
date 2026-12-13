@@ -259,13 +259,16 @@ Sin destellos ni repeticiones automáticas: mantener pulsado − o + no repite
 
 ## HU-03 — El final se ve
 
-Pendiente de las preguntas P3–P6 de `plan.md` (HU-03). Lo de abajo es la
-**propuesta recomendada**; lo que depende de una pregunta lo dice.
+Las preguntas P3–P6 de `plan.md` (HU-03) se resolvieron con la opción
+recomendada (usuario, 2026-12-13): late la opacidad y no el texto (P3 a), un
+latido por segundo (P4 a), el lector dice «Cuenta atrás terminada» en el
+latido (P5 a) y «¡Tiempo!» se anuncia también al volver de segundo plano
+tras los 15 s (P6 a).
 
 ### 13. Estados del final
 | Estado | Cinta | Reloj (expandido) | Tiempo | Lector de pantalla |
 |---|---|---|---|---|
-| Latido (`ending`, 15 s desde 00:00) | los 10 tramos en `over`, laten | `over`, late | «00:00» en `over` fijo; borde y relleno de la cápsula en `over`, laten | «Cuenta atrás terminada» (P5 a) · al entrar, se anuncia una vez «¡Tiempo!» |
+| Latido (`ending`, 15 s desde 00:00) | los 10 tramos en `over`, laten | `over`, late | «00:00» en `over` fijo; borde y relleno de la cápsula en `over`, laten | «Cuenta atrás terminada» (P5 a, usuario) · al entrar, se anuncia una vez «¡Tiempo!» |
 | Latido con movimiento reducido | los 10 tramos en `over`, fijos | `over`, fijo | «00:00» en `over`, cápsula `over`, fija | igual |
 | Agotada (`finished`) | 10 tramos `countdownSpent` | `countdownSpent` | «00:00» en `labelSecondary`, cápsula gris (HU-01 §3) | «Cuenta atrás terminada» |
 
@@ -278,9 +281,10 @@ Pendiente de las preguntas P3–P6 de `plan.md` (HU-03). Lo de abajo es la
 - Apagar la cuenta atrás en el latido: la fila se va como siempre (§6), sin
   esperar al latido.
 - Segundo plano: al volver, latido solo si no han pasado 15 s desde el
-  00:00; si no, agotada. Anuncio al volver: P6.
+  00:00; si no, agotada. En los dos casos se anuncia «¡Tiempo!» una vez
+  (P6 a, usuario, 2026-12-13).
 
-### 14. El latido (P3 a, P4 a)
+### 14. El latido (P3 a, P4 a; usuario, 2026-12-13)
 | | Valor | Token |
 |---|---|---|
 | Qué late | opacidad de la capa roja de los tramos, del reloj y del borde y relleno de la cápsula; **no** el texto | — |
