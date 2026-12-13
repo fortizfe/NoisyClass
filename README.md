@@ -353,18 +353,18 @@ frame of every state and a `pet.json` manifest. The format, **NoisyClass Pet
 Sheet v1**, is specified in [`docs/pet-sheet-v1.md`](docs/pet-sheet-v1.md)
 (inspired by Codex pets, with the app's own states: walk, idle, sad, asleep
 and 2–4 tricks). Its rules live in `lib/domain/pet_sheet/`
-(`PetSheetManifest.parse`, `PetSheetValidator`); the app does not play
-sheets yet (plan 010, HU-03).
+(`PetSheetManifest.parse`, `PetSheetValidator`); the app plays them with
+`SheetPetViewModel` (plan 010, HU-03), and every pet is one since plan 011.
 
 The tools need Flutter's engine, so they run under `flutter test`:
 
 - **Export** a pet drawn in code (a `PetSheetArt`, `tool/pet_sheet/`) with
   `PetSheetExporter.exportTo(art, folder)`: it writes `pet.json`,
-  `sheet.png` and `contact-sheet.png` and returns what is wrong. The
-  Kitten is the reference sheet, made in the tests and never shipped:
+  `sheet.png` and `contact-sheet.png` and returns what is wrong. Each pet's
+  sheet test does it, for example the kitten's:
 
   ```bash
-  flutter test test/ui/kitten/kitten_sheet_test.dart \
+  flutter test test/tool/pets/kitten/kitten_sheet_test.dart \
     --dart-define=PET_SHEET_OUT=build/pet_sheets/kitten
   ```
 - **Validate** any sheet folder (PNG, or lossless WebP made with

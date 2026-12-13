@@ -274,13 +274,6 @@ abstract class PetViewModel<T extends Object> {
     null => 0,
   };
 
-  /// 0 to 1, eased in and out (smoothstep); clamped outside 0–1.
-  @protected
-  double smooth(double t) {
-    final x = t.clamp(0.0, 1.0);
-    return x * x * (3 - 2 * x);
-  }
-
   /// Where the "z" of the sleeping pet is; null awake. Still with reduced
   /// motion.
   @protected
