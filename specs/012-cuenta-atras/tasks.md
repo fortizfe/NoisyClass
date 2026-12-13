@@ -227,7 +227,10 @@ Diseño: `plan.md` (HU-03: Handoff, P3–P6, decisiones 12–15) y `design.md`
   Test-first visible en el historial; `dart format`, `flutter analyze`,
   cobertura ≥ 80 %. A mano: «¡Tiempo!» se oye **una** vez con VoiceOver
   (iOS, macOS), TalkBack y el lector del navegador; al cruzar el punto de
-  corte (840) en agotada no se vuelve a oír (riesgo de `plan.md`); la app
+  corte (840) en el latido o agotada no se vuelve a oír (riesgo de
+  `plan.md`, resuelto en la revisión del PR #51 con `TimesUpLiveRegion`;
+  cubierto por tests de widget, a confirmar a mano con TalkBack y el lector
+  del navegador); la app
   minimizada durante el final (antes y después de 15 s) en Android, iOS y
   la web (pestaña oculta).
 - [ ] **T03.10 Cierre del plan** (quien cierre la HU)

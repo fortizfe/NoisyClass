@@ -684,7 +684,8 @@ enteró del final (el latido se alargaría tras segundo plano, contra la HU).
 | Fichero | Clase | Qué cambia |
 |---|---|---|
 | `widgets/countdown_pulse.dart` (nuevo) | `CountdownPulse({required bool active, required Widget Function(BuildContext, Animation<double> opacity) builder})` | `StatefulWidget` con `SingleTickerProviderStateMixin`. Con `active` y sin movimiento reducido: `AnimationController(duration: MotionTokens.countdownPulse)..repeat(reverse: true)` a través de `Tween(1, MotionTokens.countdownPulseMinOpacity)` y `CurvedAnimation(MotionTokens.countdownPulseCurve)`, empezando en 1. Si no: `AlwaysStoppedAnimation(1)` y el controlador parado. Reacciona a `active` y al movimiento reducido en `didUpdateWidget` / `didChangeDependencies` (pasar a reducido a mitad: queda rojo fijo). Una sola animación para la fila: tramos, reloj y cápsula laten juntos. |
-| `widgets/countdown_ribbon.dart` | `CountdownRibbon` | La fila va dentro de `CountdownPulse(active: status == ending)`. En `ending`: color de fase = `over` (sale de `phaseOf`) y el painter con `fillAll: true`; reloj en `FadeTransition(opacity: pulse)`. Anuncio (solo encendida, dentro de `_row`): `AnnounceOnChange(message: l10n.countdownTimesUp, trigger: model.timesUp, announceOnAppear: false)` + `LiveRegionOverlay(label: status.isOver ? l10n.countdownTimesUp : '')` (Android y web), el reparto de `StarCounter`. |
+| `widgets/countdown_ribbon.dart` | `CountdownRibbon` | La fila va dentro de `CountdownPulse(active: status == ending)`. En `ending`: color de fase = `over` (sale de `phaseOf`) y el painter con `fillAll: true`; reloj en `FadeTransition(opacity: pulse)`. Anuncio (solo encendida, dentro de `_row`): `AnnounceOnChange(message: l10n.countdownTimesUp, trigger: model.timesUp, announceOnAppear: false)` + `TimesUpLiveRegion(message: l10n.countdownTimesUp, timesUp: model.timesUp, over: status.isOver)` (Android y web: un `LiveRegionOverlay` con «¡Tiempo!» solo si `timesUp` cambió después de montar; ver la nota de riesgo). |
+| `widgets/times_up_live_region.dart` (nuevo, revisión del PR #51) | `TimesUpLiveRegion` | `StatefulWidget`: guarda `timesUp` en `initState`; etiqueta `over && timesUp != alMontar ? message : ''`. Una cinta montada otra vez ya terminada lleva la región vacía. |
 | `widgets/countdown_ribbon_painter.dart` | `CountdownRibbonPainter` | Parámetros nuevos `fillAll` (bool, por defecto `false`: los 10 tramos enteros en `color`, sin la capa `spent`) y `pulse` (`Animation<double>?`): la capa en `color` se pinta con su alfa × `pulse.value`; `repaint: Listenable.merge([remainingFraction, pulse])`. Ambos en `shouldRepaint`. |
 | `widgets/countdown_time_pill.dart` | `CountdownTimePill` | Parámetro `pulse` (`Animation<double>?`): borde y relleno con su alfa × `pulse.value` (`AnimatedBuilder` solo sobre la decoración); el texto, rojo fijo. `semanticsLabel`: `ending` → `countdownFinished`, como agotada (P5 a). El texto va en `labelSecondary` solo en `finished` (como hoy); en `ending`, en el color de fase (rojo). |
 | `widgets/countdown_control.dart` | `CountdownControl` | El `switch` del botón principal: `ending` con `stopped`/`finished` (Empezar: corre desde la duración completa y acaba el latido, regla de HU-01). Aplicar activo sin cambios con `status.isOver` (seam de HU-02). |
@@ -781,8 +782,18 @@ también la etiqueta del tiempo en `ending` (P5 a).
 
 ### Notas para la implementación
 - HU-02 ya está en `main`: sin rebase cruzado.
-- Riesgo: al cruzar el punto de corte (840) la cinta se monta otra vez;
-  `AnnounceOnChange(announceOnAppear: false)` no repite, pero TalkBack o el
-  lector de la web podrían leer una región viva nueva con texto. Igual que
-  las estrellas hoy; se comprueba en T03.9 y, si pasa, se acepta o se
-  vacía la región al montar (pregunta al usuario).
+- Riesgo (resuelto en la revisión del PR #51): al cruzar el punto de corte
+  (840), o al apagar y encender la cuenta atrás, la cinta se monta otra
+  vez. `AnnounceOnChange(announceOnAppear: false)` no repite, pero la web
+  (`LiveRegion.update` anuncia si la etiqueta difiere de la última dicha,
+  y un nodo nuevo no ha dicho ninguna) y previsiblemente TalkBack leían la
+  región viva nueva con «¡Tiempo!». Ahora `TimesUpLiveRegion` la deja vacía
+  hasta que `timesUp` cambia después de montar: una cinta montada ya
+  terminada no dice nada en ninguna plataforma; un 00:00 real, también al
+  volver del segundo plano (P6 a), se dice una vez. Tests de widget en
+  todas las plataformas (remontar en `ending` y `finished`) y en Android
+  (un final nuevo tras remontar, la vuelta del segundo plano).
+- Pendiente conocido (fuera de esta HU): `StarCounter` tiene el mismo
+  patrón (`LiveRegionOverlay` con la etiqueta puesta al montar), así que
+  la web y quizá TalkBack pueden repetir la estrella al cruzar 840. Se
+  arregla igual, en su propia HU o tarea.
