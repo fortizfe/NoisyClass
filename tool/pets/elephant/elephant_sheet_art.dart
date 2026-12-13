@@ -120,16 +120,16 @@ class ElephantSheetArt implements PetSheetArt {
   @override
   void paint(Canvas canvas, String state, int frame) {
     final p = ElephantSheetPose.of(state, frame, _rows[state]!.length);
+    // Always in profile, facing right: the far side is z < 0. No row
+    // turns it, so it never needs another view.
     final view = RigView(0);
     final body = _body(canvas, view, p);
-    // A leg on the side turned away from the viewer is a shade darker.
-    bool far(RigPoint q) => view.facing((0, 0, q.$3)) < 0;
     // Far to near: each part with its depth; ties keep this order. The
     // head goes after the body, so that the neck never crosses it.
     RigPainter.farToNear([
       body,
       _tail(canvas, view, p),
-      for (final leg in p.legs) _leg(canvas, view, leg, far: far(leg.hip)),
+      for (final leg in p.legs) _leg(canvas, view, leg, far: leg.hip.$3 < 0),
       _head(canvas, view, p, after: body.$1),
     ]);
   }
@@ -152,13 +152,12 @@ class ElephantSheetArt implements PetSheetArt {
     return (
       (view.depth(rump) + view.depth(chest)) / 2,
       () {
-        _rig(canvas, view).group(body, ElephantSheetColors.body);
-        // The pale belly, unless it shows its back.
-        if (view.facing((1, 0, 0)) > -0.35) {
-          _rig(canvas, view).fillInside(body, [
+        _rig(canvas, view)
+          ..group(body, ElephantSheetColors.body)
+          // The pale belly.
+          ..fillInside(body, [
             (rump + (14, 40, 0), 22, chest + (-6, 40, 0), 22),
           ], ElephantSheetColors.belly);
-        }
       },
     );
   }
@@ -230,8 +229,8 @@ class ElephantSheetArt implements PetSheetArt {
   );
 
   /// The head: the far ear, the skull with its trunk, the near ear, and
-  /// the cheeks, eyes, mouth and tears that face the viewer. It goes after
-  /// the part at depth [after].
+  /// the near cheek and eye, the mouth and the tear. It goes after the part
+  /// at depth [after].
   (double, void Function()) _head(
     Canvas canvas,
     RigView view,
@@ -240,15 +239,10 @@ class ElephantSheetArt implements PetSheetArt {
   }) {
     final h = p.head;
     final r = h.r;
-    final forward = view.facing(h.direction((1, 0, 0)));
     return (
       math.max(view.depth(h.c), after) + 1,
       () {
-        final sides = [1.0, -1.0]
-          ..sort(
-            (a, b) => view.facing((0, 0, a)).compareTo(view.facing((0, 0, b))),
-          );
-        _ear(canvas, view, p, sides.first);
+        _ear(canvas, view, p, -1);
         final spine = _trunkSpine(p);
         double radius(double t) => r * (0.3 + (0.14 - 0.3) * t);
         const n = _trunkSegments;
@@ -295,48 +289,31 @@ class ElephantSheetArt implements PetSheetArt {
             hair,
           );
         }
-        _ear(canvas, view, p, sides.last);
-        // Each cheek and eye only where it faces the viewer.
-        for (final side in [1.0, -1.0]) {
-          final cheek = (0.5, 0.32, 0.8 * side);
-          final v = view.facing(h.direction(cheek));
-          if (v > 0.15) {
-            canvas.drawOval(
-              Rect.fromCenter(
-                center: view.project(h.point(cheek.scaled(0.97))),
-                width: 18 * math.sqrt(v),
-                height: 12,
-              ),
-              Paint()..color = ElephantSheetColors.blush,
-            );
-          }
-        }
-        final eyes = [
-          for (final side in [1.0, -1.0])
-            if (view.facing(h.direction((0.46, -0.14, 0.88 * side)))
-                case final v when v > 0.12)
-              (
-                view.project(h.point((0.46, -0.14, 0.88 * side).scaled(0.93))),
-                v,
-              ),
-        ];
-        for (final (at, v) in eyes) {
-          _eye(canvas, p.eyes, at, math.max(0.35, math.sqrt(v)), r / 46);
-        }
-        if (forward > -0.3) {
-          _mouth(canvas, p.mouth, (q) => view.project(h.point(q)));
-        }
+        _ear(canvas, view, p, 1);
+        // The near cheek and eye, a little squashed as they curve away.
+        const cheek = (0.5, 0.32, 0.8);
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: view.project(h.point(cheek.scaled(0.97))),
+            width: 18 * math.sqrt(view.facing(h.direction(cheek))),
+            height: 12,
+          ),
+          Paint()..color = ElephantSheetColors.blush,
+        );
+        const eye = (0.46, -0.14, 0.88);
+        final at = view.project(h.point(eye.scaled(0.93)));
+        final v = math.sqrt(view.facing(h.direction(eye)));
+        _eye(canvas, p.eyes, at, v, r / 46);
+        _mouth(canvas, p.mouth, (q) => view.project(h.point(q)));
         if (p.tears > 0.05) {
-          final k = 6 * math.sin(p.tearPhase * 2 * math.pi);
-          for (final (i, (at, v)) in eyes.indexed) {
-            _tear(
-              canvas,
-              at + const Offset(0, 13),
-              math.max(0, i == 0 ? k : -k).toDouble(),
-              math.sqrt(v),
-              p.tears,
-            );
-          }
+          final drop = 6 * math.sin(p.tearPhase * 2 * math.pi);
+          _tear(
+            canvas,
+            at + const Offset(0, 13),
+            math.max(0, drop).toDouble(),
+            v,
+            p.tears,
+          );
         }
       },
     );
@@ -375,7 +352,7 @@ class ElephantSheetArt implements PetSheetArt {
           );
         }(),
     ];
-    final near = view.facing((0, 0, side)) >= 0;
+    final near = side > 0;
     _rig(canvas, view).outlined(
       _blob(points),
       near ? ElephantSheetColors.body : ElephantSheetColors.bodyShade,
