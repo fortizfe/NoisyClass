@@ -11,7 +11,6 @@ import 'package:noisyclass/ui/core/theme/elephant_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/kitten_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/panda_landscape_colors.dart';
-import 'package:noisyclass/ui/kitten/widgets/kitten_preview_painter.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/pet/widgets/sheet_pet_preview_painter.dart';
@@ -522,7 +521,7 @@ void main() {
               ),
             )
             .map((paint) => paint.painter)
-            .whereType<KittenPreviewPainter>()
+            .whereType<SheetPetPreviewPainter>()
             .single;
         expect(preview.palette, palette);
       });

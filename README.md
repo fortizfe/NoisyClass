@@ -282,6 +282,14 @@ Sad, its ears go flat and its tail lies on the floor. It walks along the
 top of a wall in front of its city rooftops (HU-02), and shares **Pet size**
 and **Animated background** with the other pets.
 
+Since plan 011 (HU-07) the kitten is drawn from its pet sheet
+(`assets/pets/kitten/`, made with the `crear-mascota` skill), in profile
+like the other pets: it still trots with its tail up and keeps its four
+tricks (washing its face, the only one with reduced motion, sitting;
+batting its ball of yarn; stretching with a yawn; turning round after its
+tail). A teacher who had it chosen keeps it. With it, every pet is drawn
+from its sheet: none is drawn in code any more.
+
 ### The city rooftops of the kitten (plan 009, HU-02)
 The kitten walks along the top of a wall that crosses the whole scene. Behind
 it is a city in three layers: a pale far city with little windows, a row of
@@ -322,23 +330,18 @@ day and night.
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main
 screen, the "Pets" group of the theme picker, the pet rows of the settings,
 the dependencies and the shared pet tests (`test/ui/pet/pets_test.dart`) all
-read it. A new pet needs:
+read it. Since plan 011 every pet is drawn from its sheet (plan 010) and
+needs no code of its own in `lib/`. A new pet, made with the
+`crear-mascota` skill, needs:
 
-1. Its own files: its rules (`lib/domain/<pet>/`), its view model (a
-   `PetViewModel`), its drawing, painter, preview and view
-   (`lib/ui/<pet>/`), its colours (`lib/ui/core/theme/`) and its two texts
-   (theme name and screen-reader label) in the ARB files. A pet whose steps
-   keep their own time (the kitten) uses `PetStride`
-   (`lib/domain/pet/pet_stride.dart`) instead of a clock of its own.
+1. Its sheet in `assets/pets/<id>/` (declared in `pubspec.yaml`), drawn by
+   its art in `tool/pets/<id>/`.
 2. A `BallThemeId` value with `isPet: true`, after the last pet (values are
    saved by name: never rename one).
-3. Its `PetEntry` in `Pets.all`, in the same order.
-
-A pet drawn as a sheet (plan 010) needs no code of its own: its sheet in
-`assets/pets/<id>/` (declared in `pubspec.yaml`), its `BallThemeId`, a
-`PetEntry` that makes a `SheetPetViewModel` over a `PetSheetRepository`
-with a `SheetPetView` and a `SheetPetPreviewPainter` (see the penguin's),
-and its two ARB texts, the same as its manifest's.
+3. Its `_sheetPet(...)` entry in `Pets.all`, in the same order, over a
+   `PetSheetRepository` and its landscape.
+4. Its two ARB texts (theme name and screen-reader label), the same as its
+   manifest's.
 
 The shared tests then cover it: in the picker, chosen and saved, sad, asleep,
 tricks, inside the area, accessible. `NOISYCLASS_PET=<id>` runs the pet

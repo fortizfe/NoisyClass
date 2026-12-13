@@ -6,9 +6,7 @@ import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/bunny/widgets/meadow_scenery.dart';
 import 'package:noisyclass/ui/elephant/widgets/savanna_scenery.dart';
 import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
-import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
-import 'package:noisyclass/ui/kitten/widgets/kitten_preview_painter.dart';
-import 'package:noisyclass/ui/kitten/widgets/kitten_view.dart';
+import 'package:noisyclass/ui/kitten/widgets/rooftops_scenery.dart';
 import 'package:noisyclass/ui/panda/widgets/bamboo_scenery.dart';
 import 'package:noisyclass/ui/penguin/widgets/ice_floe_scenery.dart';
 import 'package:noisyclass/ui/pet/pet_entry.dart';
@@ -59,13 +57,14 @@ abstract final class Pets {
       sheet: _pandaSheet,
       landscape: BambooScenery.landscape,
     ),
-    // Plan 009, HU-01
-    PetEntry<KittenViewModel>(
+    // Plan 009, HU-01; drawn from its pet sheet since plan 011, HU-07,
+    // still on its city rooftops.
+    _sheetPet(
       id: BallThemeId.kitten,
       label: (l10n) => l10n.themeKitten,
-      create: KittenViewModel.new,
-      view: KittenView.new,
-      preview: KittenPreviewPainter.new,
+      semantics: (l10n) => l10n.kittenSemantics,
+      sheet: _kittenSheet,
+      landscape: RooftopsScenery.landscape,
     ),
     // Plan 010, HU-03: drawn from its pet sheet; on its polar ice floe
     // (HU-04).
@@ -141,6 +140,9 @@ abstract final class Pets {
   );
   static final PetSheetRepository _pandaSheet = PetSheetRepository(
     folder: 'assets/pets/panda/',
+  );
+  static final PetSheetRepository _kittenSheet = PetSheetRepository(
+    folder: 'assets/pets/kitten/',
   );
   static final PetSheetRepository _penguinSheet = PetSheetRepository(
     folder: 'assets/pets/penguin/',

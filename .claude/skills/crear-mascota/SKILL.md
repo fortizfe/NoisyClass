@@ -23,7 +23,9 @@ gato): kawaii, accesible y sin sorpresas para quien revisa.
 
 Si la mascota que piden sustituir ya sale de su lámina (como el pingüino),
 no la sustituyas: explica que este modo solo cubre las mascotas dibujadas
-en código.
+en código. Desde el plan 011 (HU-07) todas salen de su lámina, así que hoy
+este modo no tiene ninguna que sustituir; queda para una mascota que alguien
+vuelva a dibujar en código.
 
 Cada paso indica lo que cambia en modo sustituir. Lo que no se indica es
 igual en los dos.
@@ -143,8 +145,9 @@ aprobación no se escribe nada en `tool/`, `test/`, `assets/` ni
 `ASSETS_LICENSES.md`.
 
 ### 3. Dibujar en código
-Lee antes uno de los dibujos actuales (`lib/ui/<pet>/widgets/*_drawing.dart`)
-para el estilo, y aplica `flutter-design`, `apple-design` y `animate` a
+Lee antes uno de los dibujos de lámina actuales
+(`tool/pets/<pet>/<pet>_sheet_art.dart`, p. ej. el zorro o el gato) para el
+estilo, y aplica `flutter-design`, `apple-design` y `animate` a
 posturas y tiempos. Ficheros de una mascota (nada en `lib/`):
 
 | Fichero | Qué |
@@ -179,7 +182,7 @@ posturas y tiempos. Ficheros de una mascota (nada en `lib/`):
 - Ejemplo de `PetSheetArt`: el de `test/tool/pet_sheet/pet_sheet_exporter_test.dart`
   y `tool/pets/penguin/`, el pingüino (plan 010, HU-03).
 
-El test (patrón de `test/ui/kitten/kitten_sheet_test.dart`, con
+El test (patrón de `test/tool/pets/kitten/kitten_sheet_test.dart`, con
 `const String _out = String.fromEnvironment('PET_SHEET_OUT');`) comprueba:
 1. **Forma**: los estados obligatorios y las gracias pedidas, en ese orden;
    una sola suave, la pedida; los nombres ES/EN pedidos.
