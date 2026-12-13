@@ -12,6 +12,7 @@ import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
 import 'package:noisyclass/ui/core/theme/app_theme.dart';
+import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/pet/pet_entry.dart';
 import 'package:noisyclass/ui/pet/pet_models.dart';
@@ -124,6 +125,7 @@ ClassroomModeViewModel classroomViewModel(
 /// (default: one over [settings] with a single fake microphone) are
 /// provided too, and [classroom] (default: a classroom mode over fake
 /// services), [stars] (plan 005; default: over [listening] and the alert)
+/// [countdown] (plan 012; default: over [settings], on the wall clock)
 /// and the pets' view models (plan 004, HU-02): those in [pets],
 /// by theme, and any other made over [listening] and the alert when its
 /// theme is shown.
@@ -137,6 +139,7 @@ Future<void> pumpApp(
   SettingsViewModel? settingsModel,
   ClassroomModeViewModel? classroom,
   StarsViewModel? stars,
+  CountdownViewModel? countdown,
   Map<BallThemeId, PetViewModel<Object>> pets = const {},
   Size size = compactSize,
   double devicePixelRatio = 1,
@@ -170,6 +173,8 @@ Future<void> pumpApp(
       stars ??
       StarsViewModel(listening: listening, alert: alerts, settings: repository);
   if (stars == null) addTearDown(starsModel.dispose);
+  final countdownModel = countdown ?? CountdownViewModel(settings: repository);
+  if (countdown == null) addTearDown(countdownModel.dispose);
   // The pets made here are disposed here; the given ones, by their tests.
   // One tear-down for all, registered now: it runs after the tree is
   // unmounted below, even for a pet first shown late in the test.
@@ -198,6 +203,7 @@ Future<void> pumpApp(
         ChangeNotifierProvider<SettingsViewModel>.value(value: panel),
         ChangeNotifierProvider<ClassroomModeViewModel>.value(value: screen),
         ChangeNotifierProvider<StarsViewModel>.value(value: starsModel),
+        ChangeNotifierProvider<CountdownViewModel>.value(value: countdownModel),
         Provider<PetModels>.value(value: petModels),
       ],
       child: MaterialApp(

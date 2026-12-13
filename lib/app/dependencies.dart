@@ -18,6 +18,7 @@ import 'package:noisyclass/data/services/screen_awake_service.dart';
 import 'package:noisyclass/data/services/tilt_service.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/classroom/view_models/classroom_mode_view_model.dart';
+import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/pet/pet_models.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
@@ -38,6 +39,7 @@ class AppDependencies extends StatelessWidget {
     this.screenAwake,
     this.fullscreen,
     this.starsClock,
+    this.countdownClock,
     super.key,
   });
 
@@ -59,6 +61,9 @@ class AppDependencies extends StatelessWidget {
 
   /// The stars' clock in seconds (plan 005). Null: a real stopwatch.
   final double Function()? starsClock;
+
+  /// The countdown's clock in seconds (plan 012). Null: the wall clock.
+  final double Function()? countdownClock;
   final Widget child;
 
   @override
@@ -119,6 +124,13 @@ class AppDependencies extends StatelessWidget {
             alert: context.read<AlertViewModel>(),
             settings: context.read<SettingsRepository>(),
             clock: starsClock,
+          ),
+        ),
+        // Plan 012: the countdown, on its own (not tied to the microphone).
+        ChangeNotifierProvider<CountdownViewModel>(
+          create: (context) => CountdownViewModel(
+            settings: context.read<SettingsRepository>(),
+            clock: countdownClock,
           ),
         ),
         // The pets of the pet themes (HU-13, plans 003 and 004), from the
