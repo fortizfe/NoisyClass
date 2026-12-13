@@ -280,6 +280,57 @@ void main() {
         TargetPlatform.macOS,
       }),
     );
+    // The reader speaks an adjustable's new value itself when it adjusts
+    // it (VoiceOver swipe, TalkBack adjust): announcing it too would say
+    // it twice. − and + still announce it (plan.md, HU-02 notes).
+    testWidgets(
+      'the adjust actions add no announcement; − and + still do',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpStepper(tester);
+        tester.semantics.increase(find.semantics.byValue('10 minutes'));
+        await tester.pumpAndSettle();
+        expect(value, 11);
+        expect(tester.takeAnnouncements(), isEmpty);
+        await tester.tap(plus());
+        await tester.pumpAndSettle();
+        expect(tester.takeAnnouncements().map((a) => a.message), [
+          '12 minutes',
+        ]);
+        handle.dispose();
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }),
+    );
+
+    testWidgets(
+      'Android and web: the adjust actions leave the live region empty; '
+      '− and + fill it',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        List<String> liveLabels() => find.semantics
+            .byPredicate((node) => node.flagsCollection.isLiveRegion)
+            .evaluate()
+            .map((node) => node.label)
+            .toList();
+        await pumpStepper(tester);
+        await tester.tap(plus());
+        await tester.pumpAndSettle();
+        expect(liveLabels(), ['11 minutes']);
+        tester.semantics.decrease(find.semantics.byValue('11 minutes'));
+        await tester.pumpAndSettle();
+        expect(value, 10);
+        expect(liveLabels(), ['']);
+        // Back to 11 with +: spoken again.
+        await tester.tap(plus());
+        await tester.pumpAndSettle();
+        expect(liveLabels(), ['11 minutes']);
+        handle.dispose();
+      },
+      variant: const TargetPlatformVariant({TargetPlatform.android}),
+    );
   });
 
   group('keyboard', () {
