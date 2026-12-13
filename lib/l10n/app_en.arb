@@ -561,5 +561,42 @@
   "countdownOpenHint": "open the controls",
   "@countdownOpenHint": {
     "description": "Plan 012 HU-01 screen reader hint of the countdown time: what a tap does."
+  },
+  "countdownMinutesLabel": "Minutes",
+  "@countdownMinutesLabel": {
+    "description": "Plan 012 HU-02 visible label over the countdown's minutes stepper (not read: the value says its unit)."
+  },
+  "countdownSecondsLabel": "Seconds",
+  "@countdownSecondsLabel": {
+    "description": "Plan 012 HU-02 visible label over the countdown's seconds stepper (not read: the value says its unit)."
+  },
+  "countdownMinutesDecrease": "Fewer minutes",
+  "@countdownMinutesDecrease": {
+    "description": "Plan 012 HU-02 screen reader label and tooltip of the \u2212 button of the minutes stepper."
+  },
+  "countdownMinutesIncrease": "More minutes",
+  "@countdownMinutesIncrease": {
+    "description": "Plan 012 HU-02 screen reader label and tooltip of the + button of the minutes stepper."
+  },
+  "countdownSecondsDecrease": "Fewer seconds",
+  "@countdownSecondsDecrease": {
+    "description": "Plan 012 HU-02 screen reader label and tooltip of the \u2212 button of the seconds stepper."
+  },
+  "countdownSecondsIncrease": "More seconds",
+  "@countdownSecondsIncrease": {
+    "description": "Plan 012 HU-02 screen reader label and tooltip of the + button of the seconds stepper."
+  },
+  "countdownApply": "Apply",
+  "@countdownApply": {
+    "description": "Plan 012 HU-02 button that applies the chosen duration to the countdown (stopped, full)."
+  },
+  "countdownApplied": "Duration: {time}",
+  "@countdownApplied": {
+    "description": "Plan 012 HU-02 screen reader announcement after applying a duration. {time} is e.g. \"1 minute 30 seconds\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

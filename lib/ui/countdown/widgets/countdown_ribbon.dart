@@ -56,6 +56,11 @@ class CountdownRibbon extends StatelessWidget {
     final status = context.select<CountdownViewModel, CountdownStatus>(
       (c) => c.status,
     );
+    // The phase needs the duration applied (HU-02), even if neither the
+    // status nor the whole seconds change with it.
+    final duration = context.select<CountdownViewModel, int>(
+      (c) => c.durationSeconds,
+    );
     final colors = context.appColors;
     final steps = isReducedMotion(context)
         ? CountdownRibbonPainter.reducedMotionSteps
@@ -66,7 +71,7 @@ class CountdownRibbon extends StatelessWidget {
       builder: (context, seconds, _) {
         final color = colorOf(
           colors,
-          Countdown.phaseOf(seconds, model.durationSeconds, status),
+          Countdown.phaseOf(seconds, duration, status),
         );
         final gap = expanded ? AppSpacing.sm : AppSpacing.xs;
         final segmentHeight = expanded

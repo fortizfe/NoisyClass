@@ -153,5 +153,13 @@
   "countdownRunning": "{lead, plural, =1{Cuenta atrás en marcha: queda {time}} other{Cuenta atrás en marcha: quedan {time}}}",
   "countdownPaused": "{lead, plural, =1{Cuenta atrás en pausa: queda {time}} other{Cuenta atrás en pausa: quedan {time}}}",
   "countdownFinished": "Cuenta atrás terminada",
-  "countdownOpenHint": "abrir los controles"
+  "countdownOpenHint": "abrir los controles",
+  "countdownMinutesLabel": "Minutos",
+  "countdownSecondsLabel": "Segundos",
+  "countdownMinutesDecrease": "Menos minutos",
+  "countdownMinutesIncrease": "Más minutos",
+  "countdownSecondsDecrease": "Menos segundos",
+  "countdownSecondsIncrease": "Más segundos",
+  "countdownApply": "Aplicar",
+  "countdownApplied": "Duración: {time}"
 }
