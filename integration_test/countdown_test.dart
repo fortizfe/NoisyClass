@@ -13,6 +13,7 @@ import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_control.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_ribbon_painter.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_stepper.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_time_pill.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
@@ -26,7 +27,9 @@ import '../test/fakes/fake_tilt_service.dart';
 
 /// Plan 012, HU-01 end to end, with the app's countdown clock moved by
 /// hand: turned on in the settings, started from its time, green → amber
-/// → red → finished, reset with its dialog, and turned off.
+/// → red → finished, reset with its dialog, and turned off. HU-02: 1:30
+/// set with − and +, applied, run out, and still there after a restart
+/// (real device storage).
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -158,6 +161,98 @@ void main() {
     // Off: the ribbon goes.
     await toggleInSettings();
     expect(find.byType(CountdownTimePill), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('HU-02: 1:30 with − and +, Apply, Start, finished on a fake '
+      'clock; after a restart it is there, stopped at 01:30', (tester) async {
+    // A clean device, and clean again at the end even if the test fails
+    // (it shares the installed app's storage).
+    await (await SettingsRepository.load()).reset();
+    addTearDown(() async => await (await SettingsRepository.load()).reset());
+    final first = await SettingsRepository.load();
+    await first.update(
+      first.settings.copyWith(
+        themeId: BallThemeId.colorBalls,
+        countdownEnabled: true,
+      ),
+    );
+    final clock = FakeClock();
+    Widget app(SettingsRepository settings) => App(
+      sounds: FakeAlertSoundPlayer(),
+      microphone: FakeMicrophoneService(),
+      tilt: FakeTiltService(),
+      countdownClock: clock.call,
+      settings: settings,
+    );
+    await tester.pumpWidget(app(first));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(StartScreen)));
+    await tester.tap(find.text(l10n.startButton));
+    await tester.pumpAndSettle();
+    expect(find.text('10:00'), findsOneWidget);
+
+    Finder inControl(Finder finder) =>
+        find.descendant(of: find.byType(CountdownControl), matching: finder);
+    Finder step(String label, IconData icon) => find.descendant(
+      of: find.byWidgetPredicate(
+        (w) => w is CountdownStepper && w.label == label,
+      ),
+      matching: find.byIcon(icon),
+    );
+    Future<void> tapTimes(Finder finder, int times) async {
+      for (var i = 0; i < times; i++) {
+        await tester.tap(finder);
+        await tester.pump();
+      }
+    }
+
+    await tester.ensureVisible(find.byType(CountdownTimePill));
+    await tester.tap(find.byType(CountdownTimePill));
+    await settle(tester);
+    await tapTimes(step(l10n.countdownMinutesLabel, Icons.remove_rounded), 9);
+    await tapTimes(step(l10n.countdownSecondsLabel, Icons.add_rounded), 30);
+    await tester.tap(inControl(find.text(l10n.countdownApply)));
+    await settle(tester);
+    expect(find.byType(CountdownControl), findsOneWidget, reason: 'open');
+    expect(
+      find.descendant(
+        of: find.byType(CountdownTimePill),
+        matching: find.text('01:30'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(inControl(find.text(l10n.countdownStart)));
+    await settle(tester);
+    final model = tester
+        .element(find.byType(MainScreen))
+        .read<CountdownViewModel>();
+    expect(model.status, CountdownStatus.running);
+
+    clock.advance(89);
+    await tester.pump(MotionTokens.countdownTick);
+    await tester.pump();
+    expect(find.text('00:01'), findsOneWidget);
+    clock.advance(1);
+    await tester.pump(MotionTokens.countdownTick);
+    await tester.pump();
+    expect(find.text('00:00'), findsOneWidget);
+    expect(model.status, CountdownStatus.finished);
+
+    // The app closes and starts again with what the device kept.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    final reloaded = await SettingsRepository.load();
+    expect(reloaded.settings.countdownSeconds, 90);
+    await tester.pumpWidget(app(reloaded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.startButton));
+    await tester.pumpAndSettle();
+    expect(find.text('01:30'), findsOneWidget);
+    expect(
+      tester.element(find.byType(MainScreen)).read<CountdownViewModel>().status,
+      CountdownStatus.stopped,
+    );
     await tester.pumpWidget(const SizedBox());
   });
 }

@@ -15,6 +15,8 @@ import 'package:noisyclass/domain/models/input_device_option.dart';
 import 'package:noisyclass/ui/alert/widgets/alert_counter.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_control.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_stepper.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_time_pill.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/settings/widgets/star_settings_section.dart';
@@ -359,6 +361,8 @@ void main() {
 
   // Plan 012, HU-01: the countdown ribbon in green, amber, red and
   // finished, and its control open (popover or sheet), on a fake clock.
+  // HU-02: the control's steppers finished (control), with 1:30 pending
+  // (Start off), applied (stopped at 01:30) and running (steppers off).
   for (final MapEntry(key: layout, value: size) in _sizes.entries) {
     for (final brightness in Brightness.values) {
       testWidgets('countdown, $layout, ${brightness.name}', (tester) async {
@@ -424,6 +428,49 @@ void main() {
           key,
           'countdown_${layout}_${brightness.name}_control',
         );
+
+        Future<void> frames() async {
+          for (var i = 0; i < 20; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+        }
+
+        Future<void> controlShot(String name) async {
+          await frames();
+          await capture(
+            tester,
+            key,
+            'countdown_${layout}_${brightness.name}_control_$name',
+          );
+        }
+
+        Finder step(int index, IconData icon) => find.descendant(
+          of: find.byType(CountdownStepper).at(index),
+          matching: find.byIcon(icon),
+        );
+        // 10:00 → 1:30 pending.
+        for (var i = 0; i < 9; i++) {
+          await tester.tap(step(0, Icons.remove_rounded));
+          await tester.pump();
+        }
+        for (var i = 0; i < 30; i++) {
+          await tester.tap(step(1, Icons.add_rounded));
+          await tester.pump();
+        }
+        await controlShot('pending');
+        final apply = find.descendant(
+          of: find.byType(CountdownControl),
+          matching: find.byType(CapsuleButton),
+        );
+        await tester.tap(apply.first);
+        await controlShot('applied');
+        // Start (closes), then opened again while running.
+        await tester.tap(apply.at(1));
+        await frames();
+        clock.advance(20);
+        await frames();
+        await tester.tap(find.byType(CountdownTimePill));
+        await controlShot('running');
         await tester.pumpWidget(const SizedBox());
       }, skip: !_enabled);
     }
