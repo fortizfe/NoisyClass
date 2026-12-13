@@ -77,8 +77,9 @@ queda. Esta HU entrega la cuenta atrás completa con una duración fija de
 ### Layouts
 - **Dado** el layout expandido, **cuando** la cinta está visible, **entonces**
   va dentro de la franja, bajo la barra del ruido y a todo su ancho, con un
-  icono de reloj a la izquierda y el tiempo a la derecha. La franja crece
-  como mucho ~28 px.
+  icono de reloj a la izquierda y el tiempo a la derecha, en una fila de
+  48 px (la diana del tiempo). La franja crece 48 px (116 → 164 a
+  1376 × 768).
 - **Dado** el layout compacto, **cuando** la cinta está visible, **entonces**
   va dentro de la tarjeta del medidor, bajo la barra del ruido, con el tiempo
   a la derecha. La zona de las bolas encoge solo esa fila.
@@ -124,6 +125,10 @@ Bloqueada por: — · Bloquea a: HU-02 (la duración que se configura), HU-03
   usuario (2026-12-13)
 - Interruptor en Ajustes, apagado por defecto, guardado; apagada, la cinta
   se oculta. — fuente: usuario (2026-12-13)
+- Fila de la cinta de 48 px en los dos layouts: la franja expandida crece
+  48 px (116 → 164 a 1376 × 768), se mantienen la diana de 48 y la
+  propuesta C; sustituye a «crece como mucho ~28 px». — fuente: usuario
+  (2026-12-13)
 - Ajustes guardados como el resto (`AppSettings`, claves `nc.*`, lectura
   tolerante). — fuente: `lib/domain/models/app_settings.dart`, confirmado por
   el usuario (2026-12-13, «todo igual»)

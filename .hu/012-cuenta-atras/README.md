@@ -23,8 +23,9 @@ Fuentes:
 - **Éxito:** con la cuenta atrás activada, el docente pone 10:00, pulsa
   Empezar y el grupo ve la cinta vaciarse tramo a tramo, de verde a ámbar y a
   rojo. En 00:00 la cinta late en rojo 15 s y se queda agotada. La franja
-  crece como mucho una fila fina (~28 px en expandido).
-  — fuente: usuario (2026-12-13, aceptó el diseño y el desglose)
+  crece una fila de 48 px (116 → 164 en expandido a 1376 × 768).
+  — fuente: usuario (2026-12-13, aceptó el diseño y el desglose; los 48 px
+  sustituyen a «~28 px», 2026-12-13)
 
 ## Contexto del proyecto
 - Franja expandida: `MeterStrip` (`lib/ui/main/widgets/meter_strip.dart`),
@@ -115,6 +116,9 @@ Fuentes:
 - Propuesta C del lienzo, «Cinta por tramos». — fuente: usuario (2026-12-13)
 - Siempre 10 tramos iguales, sea cual sea la duración. — fuente: usuario
   (2026-12-13)
+- Fila de la cinta de 48 px (diana del tiempo de 48): la franja expandida
+  crece 48 px, 116 → 164 a 1376 × 768; sustituye a «~28 px». — fuente:
+  usuario (2026-12-13)
 - Colores de lo que queda: verde con más de la mitad, ámbar por debajo del
   50 % y rojo en el último 20 %. Lo pasado, en gris. — fuente: usuario
   (2026-12-13)

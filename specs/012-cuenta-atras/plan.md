@@ -29,29 +29,17 @@ popover (expandido) o en una hoja (compacto).
 | Clave `nc.*` | `nc.countdownEnabled` (bool, por defecto `false`), campo `AppSettings.countdownEnabled`. Mismo patrón que `nc.alertEnabled` y `nc.starsEnabled`. |
 | Sección en Ajustes | «Cuenta atrás», **justo después de «Estrellas»** y antes de «Animación»: aviso, estrellas y cuenta atrás son las herramientas de clase de la franja, y van en el mismo orden en que se ven en ella. |
 
-### Pendiente de confirmar por el usuario (P1)
-**La HU pide dos cosas que no caben juntas en expandido**: que la franja crezca
-como mucho ~28 px y que el tiempo tenga una diana de al menos 44/48 px
-(`design.md` §2.4 del plan 001: «mínimo 48×48 en todas las plataformas»).
-Una diana de 48 de alto necesita una fila de 48: no se puede tocar fuera de
-la caja de su widget, y encima (la barra del umbral) no queda sitio libre
-sin solapar la diana de la pastilla del umbral. La propia propuesta C dibuja
-el tiempo con 44 de alto (crece ~54 px).
+### Decisión del usuario (P1, 2026-12-13): fila de 48
+La HU pedía que la franja creciera como mucho ~28 px y que el tiempo tuviera
+una diana de 44/48 px (`design.md` §2.4 del plan 001: «mínimo 48×48 en todas
+las plataformas»); las dos no caben (una diana de 48 necesita una fila de 48).
+El usuario eligió la **fila de 48** en los dos layouts: la franja expandida
+crece **48 px** (116 → 164 a 1376 × 768), se mantienen la regla de dianas y la
+propuesta C. — fuente: usuario (2026-12-13)
 
-- **(a) Por defecto en este diseño:** fila de 48. La franja crece **48 px** en
-  los dos layouts (expandido 116 → 164 a 1376 × 768). Cumple la regla de
-  dianas sin excepciones. Es un solo token (`AppSpacing.minTarget` en
-  `CountdownRibbon`).
-- (b) Fila de 32, y **toda la fila** (reloj, cinta y tiempo) es la diana: la
-  franja crece 32 px; diana de más de 250 × 32 en compacto y de más de
-  1000 × 32 en la pizarra. Cumple WCAG 2.5.8 (24 px), no la regla de 48 del
-  proyecto.
-- (c) La cinta sola bajo la barra (crece ~20 px) y el tiempo como una
-  píldora más en la fila de arriba, junto a los contadores. Se aparta de la
-  propuesta C aprobada.
-
-Si el usuario elige (b) o (c), solo cambian `design.md` §1/§8 y T01.8–T01.9;
-la regla, el ViewModel, los ajustes y el control no cambian.
+Rechazadas por el usuario: fila de 32 con toda la fila como diana (crece
+32 px, incumple la regla de 48); la cinta sola bajo la barra y el tiempo en la
+fila de arriba (se aparta de la propuesta C).
 
 ### Decisión 1 — La regla: `Countdown`, Dart puro, con el instante como parámetro
 `lib/domain/countdown/` (sin Flutter), como `StarProgress`: sin
@@ -294,8 +282,8 @@ que se dice (los minutos, o los segundos si no hay), para «queda 1 minuto
   derecha (expandido) y hoja (compacto, 360 × 640 sin desplazarse al 100 %,
   desplazable al 200 %).
 - **Widget** de los layouts (`main_screen` / `meter_strip`): la cinta bajo
-  la barra en compacto y expandido, crecimiento de la franja = 48 (o el
-  valor de P1), sin hueco apagada.
+  la barra en compacto y expandido, crecimiento de la franja = 48, sin
+  hueco apagada.
 - **Widget** `test/ui/settings/countdown_settings_section_test.dart`:
   sección tras «Estrellas», interruptor guarda.
 - **Integration** `integration_test/countdown_test.dart`: activa en Ajustes,

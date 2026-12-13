@@ -212,8 +212,8 @@ Plan 007 HU-02 (propuesta B, «Medidor en el borde»). Detalle:
   franja, con la pastilla del umbral de §4.2 (plan 007, HU-01).
 - **Cuenta atrás** (plan 012): encendida, una fila de 48 bajo la barra con
   el reloj, 10 tramos de 12 de alto (6 entre ellos) y el tiempo `mm:ss` a
-  la derecha; la franja crece 48 px (pendiente de confirmar, P1 de
-  `specs/012-cuenta-atras/plan.md`). Tocar el tiempo abre un popover de
+  la derecha; la franja crece 48 px, 116 → 164 a 1376 × 768
+  (decisión del usuario, 2026-12-13). Tocar el tiempo abre un popover de
   320 bajo la franja, alineado con el tiempo.
 - **Poco ancho o texto grande**, en este orden:
   1. se desvanecen las etiquetas de los contadores;

@@ -8,8 +8,8 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
 
 ## HU-01 — Activar la cuenta atrás y verla correr (NOISY-63)
 
-> Antes de T01.8: confirmar con el usuario la pregunta P1 de `plan.md`
-> (alto de la fila: 48 por defecto). T01.1–T01.7 no dependen de ella.
+> P1 resuelta (usuario, 2026-12-13): fila de 48, la franja crece 48 px.
+> T01.8–T01.9 desbloqueadas.
 
 - [ ] **T01.1 Tests** (`flutter-agent`, unit)
   `test/domain/countdown/countdown_test.dart`: lo de «Estrategia de tests»

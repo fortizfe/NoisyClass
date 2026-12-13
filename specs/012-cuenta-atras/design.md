@@ -149,5 +149,5 @@ desplaza como hoy (`PlayAreaScrollView`).
 - Compacto: dentro de la tarjeta de cristal, bajo `MeterTrack`. Las bolas
   pierden esos 48 px y nada más.
 - Apagada: la fila no existe; la franja y la tarjeta miden lo de hoy.
-- **Pendiente de confirmar (P1 de `plan.md`)**: la HU pide crecer ~28 px y
-  una diana de 44/48; las dos no caben. Este diseño usa la diana de 48.
+- Fila de 48 (diana de 48) confirmada por el usuario el 2026-12-13 en lugar
+  de «crece como mucho ~28 px» (P1 de `plan.md`).
