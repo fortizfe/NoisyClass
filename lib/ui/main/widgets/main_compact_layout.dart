@@ -5,6 +5,7 @@ import 'package:noisyclass/ui/core/theme/app_radii.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/app_typography.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_ribbon.dart';
 import 'package:noisyclass/ui/main/widgets/main_controls.dart';
 import 'package:noisyclass/ui/main/widgets/main_counters.dart';
 import 'package:noisyclass/ui/main/widgets/meter_caption.dart';
@@ -106,6 +107,8 @@ class MainCompactLayout extends StatelessWidget {
                       alertEnabled: alertEnabled,
                       onThresholdChanged: onThresholdChanged,
                     ),
+                    // Plan 012: the countdown's row, when on.
+                    const CountdownRibbon(expanded: false),
                   ],
                 ),
               ),

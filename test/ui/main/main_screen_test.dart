@@ -7,13 +7,18 @@ import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
+import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_ribbon.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_time_pill.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_compact_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_expanded_layout.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
+import 'package:noisyclass/ui/main/widgets/meter_track.dart';
 import 'package:noisyclass/ui/main/widgets/meter_value_text.dart';
 import 'package:noisyclass/ui/playground/widgets/playground_view.dart';
+import 'package:provider/provider.dart';
 
 import '../../fakes/fake_microphone_service.dart';
 import '../../fakes/pcm.dart';
@@ -411,5 +416,68 @@ void main() {
         expect(find.text('Try again'), findsOneWidget);
       });
     }
+  });
+
+  // Plan 012, HU-01 (design.md §8): the countdown's row under the bar, in
+  // the compact card and the expanded strip; off, no gap.
+  group('countdown ribbon', () {
+    Future<void> turnOn(WidgetTester tester) async {
+      final settings = tester
+          .element(find.byType(MainScreen))
+          .read<SettingsRepository>();
+      await settings.update(settings.settings.copyWith(countdownEnabled: true));
+      await tester.pump();
+      await tester.pump(MotionTokens.fade * 2);
+    }
+
+    Finder card() => find
+        .ancestor(
+          of: find.byType(MeterTrack),
+          matching: find.byType(GlassSurface),
+        )
+        .first;
+
+    testWidgets('compact: inside the meter card under the bar; the balls '
+        'lose that row only', (tester) async {
+      await pumpMain(tester);
+      expect(find.byType(CountdownTimePill), findsNothing);
+      final cardOff = tester.getSize(card()).height;
+      final ballsOff = tester.getSize(find.byType(PlaygroundView)).height;
+
+      await turnOn(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(of: card(), matching: find.byType(CountdownRibbon)),
+        findsOneWidget,
+      );
+      expect(
+        tester.getRect(find.byType(CountdownRibbon)).top,
+        greaterThanOrEqualTo(tester.getRect(find.byType(MeterTrack)).bottom),
+      );
+      expect(tester.getSize(card()).height, closeTo(cardOff + 48, 0.01));
+      expect(
+        tester.getSize(find.byType(PlaygroundView)).height,
+        closeTo(ballsOff - 48, 0.01),
+      );
+      for (final scrollable in tester.stateList<ScrollableState>(
+        find.byType(Scrollable),
+      )) {
+        expect(scrollable.position.maxScrollExtent, 0);
+      }
+    });
+
+    testWidgets('expanded: in the strip under the bar, the strip 48 taller', (
+      tester,
+    ) async {
+      await pumpMain(tester, size: expandedSize);
+      final stripOff = tester.getSize(card()).height;
+      await turnOn(tester);
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(of: card(), matching: find.byType(CountdownRibbon)),
+        findsOneWidget,
+      );
+      expect(tester.getSize(card()).height, closeTo(stripOff + 48, 0.01));
+    });
   });
 }

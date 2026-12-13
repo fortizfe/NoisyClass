@@ -15,6 +15,8 @@ import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
 import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_ribbon.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_time_pill.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
@@ -686,4 +688,32 @@ void main() {
       });
     }
   }
+
+  // Plan 012, HU-01 (design.md §1, §8): the countdown's 48 row under the
+  // bar, across the strip; the strip grows by that row and nothing else.
+  group('countdown ribbon', () {
+    testWidgets('1376 × 768: off 116 high, on 164; the row under the bar, '
+        "the clock and the time inside the bar's edges", (tester) async {
+      await pumpMain(tester);
+      expect(find.byType(CountdownTimePill), findsNothing);
+      final off = tester.getSize(glass()).height;
+      expect(off, closeTo(116, 0.5));
+
+      await settings.update(settings.settings.copyWith(countdownEnabled: true));
+      await tester.pump();
+      await tester.pump(MotionTokens.fade * 2);
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(glass()).height, closeTo(off + 48, 0.01));
+
+      final bar = rect(tester, find.byType(MeterBar));
+      final ribbon = rect(tester, find.byType(CountdownRibbon));
+      final clock = rect(tester, find.byIcon(Icons.timer_outlined));
+      final time = rect(tester, find.byType(CountdownTimePill));
+      expect(ribbon.height, 48);
+      expect(ribbon.top, greaterThanOrEqualTo(bar.bottom));
+      expect(clock.left, closeTo(bar.left, 0.01));
+      expect(time.right, closeTo(bar.right, 0.01));
+      expectNoOverlaps(tester);
+    });
+  });
 }

@@ -14,6 +14,7 @@ import 'package:noisyclass/ui/core/theme/app_typography.dart';
 import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
 import 'package:noisyclass/ui/core/widgets/session_counter.dart';
 import 'package:noisyclass/ui/core/widgets/text_width.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_ribbon.dart';
 import 'package:noisyclass/ui/main/widgets/meter_caption.dart';
 import 'package:noisyclass/ui/main/widgets/meter_status_line.dart';
 import 'package:noisyclass/ui/main/widgets/meter_track.dart';
@@ -37,7 +38,8 @@ import 'package:provider/provider.dart';
 /// in two ([StripFit]). The cut depends on the window, the language and
 /// the text size, never on the state: widths are measured with the widest
 /// text each part can show. Only the meter's number and caption and the
-/// bar listen to the level.
+/// bar listen to the level. Under the bar, the countdown's row when it is
+/// on (plan 012).
 class MeterStrip extends StatelessWidget {
   const new({
     required this.status,
@@ -209,6 +211,8 @@ class MeterStrip extends StatelessWidget {
               alertEnabled: alertEnabled,
               onThresholdChanged: onThresholdChanged,
             ),
+            // Plan 012: the countdown's row, when on.
+            const CountdownRibbon(expanded: true),
           ],
         );
       },
