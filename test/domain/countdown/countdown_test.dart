@@ -8,9 +8,75 @@ import 'package:noisyclass/domain/countdown/countdown_status.dart';
 void main() {
   Countdown tenMinutes() => Countdown(durationSeconds: 600);
 
-  test('10 segments; 10:00 by default', () {
+  test('10 segments', () {
     expect(Countdown.segments, 10);
-    expect(Countdown.defaultDurationSeconds, 600);
+  });
+
+  group('applyDuration (plan 012, HU-02)', () {
+    test('stopped: a new duration, still stopped and full', () {
+      final countdown = tenMinutes();
+      expect(countdown.applyDuration(90), isTrue);
+      expect(countdown.status, CountdownStatus.stopped);
+      expect(countdown.durationSeconds, 90);
+      expect(countdown.remainingSeconds(0), 90);
+      expect(countdown.remainingFraction(0), 1);
+    });
+
+    test('paused: stopped with the new duration, full', () {
+      final countdown = tenMinutes()
+        ..start(0)
+        ..pause(30);
+      expect(countdown.applyDuration(90), isTrue);
+      expect(countdown.status, CountdownStatus.stopped);
+      expect(countdown.remainingSeconds(30), 90);
+      countdown.start(100);
+      expect(countdown.remainingSeconds(100), 90, reason: 'not the paused');
+    });
+
+    test('finished: the same duration stops it again, full', () {
+      final countdown = tenMinutes()
+        ..start(0)
+        ..update(600);
+      expect(countdown.applyDuration(600), isTrue);
+      expect(countdown.status, CountdownStatus.stopped);
+      expect(countdown.remainingSeconds(700), 600);
+    });
+
+    test('running: ignored, keeps running with the old duration', () {
+      final countdown = tenMinutes()..start(0);
+      expect(countdown.applyDuration(90), isFalse);
+      expect(countdown.status, CountdownStatus.running);
+      expect(countdown.durationSeconds, 600);
+      expect(countdown.remainingSeconds(100), 500);
+    });
+
+    test('clamped to 1:00–99:59', () {
+      final countdown = tenMinutes()..applyDuration(10);
+      expect(countdown.durationSeconds, 60);
+      countdown.applyDuration(6000);
+      expect(countdown.durationSeconds, 5999);
+    });
+  });
+
+  test('the constructor clamps to 1:00–99:59 too', () {
+    expect(Countdown(durationSeconds: 0).durationSeconds, 60);
+    expect(Countdown(durationSeconds: 10000).durationSeconds, 5999);
+  });
+
+  test('99:59 keeps the same percentages (plan 012, HU-02)', () {
+    final countdown = Countdown(durationSeconds: 5999)..start(0);
+    expect(countdown.remainingFraction(0), 1);
+    expect([
+      for (var i = 0; i < Countdown.segments; i++)
+        Countdown.segmentFill(i, countdown.remainingFraction(0)),
+    ], List.filled(10, 1));
+    expect(countdown.remainingFraction(5999 - 2999.5), closeTo(0.5, 1e-3));
+    CountdownPhase at(int seconds) =>
+        Countdown.phaseOf(seconds, 5999, CountdownStatus.running);
+    expect(at(3000), CountdownPhase.plenty);
+    expect(at(2999), CountdownPhase.half);
+    expect(at(1200), CountdownPhase.half);
+    expect(at(1199), CountdownPhase.last);
   });
 
   group('states', () {

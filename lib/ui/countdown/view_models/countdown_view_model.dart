@@ -31,7 +31,7 @@ class CountdownViewModel extends ChangeNotifier {
   final ValueListenable<AppSettings> _settings;
   final double Function() _clock;
   final Countdown _countdown = Countdown(
-    durationSeconds: Countdown.defaultDurationSeconds,
+    durationSeconds: const AppSettings().countdownSeconds,
   );
   late final ValueNotifier<double> _fraction = ValueNotifier(1);
   late final ValueNotifier<int> _seconds = ValueNotifier(durationSeconds);
