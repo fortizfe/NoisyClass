@@ -16,6 +16,8 @@ typedef PetSheet = ({PetSheetManifest manifest, ui.Image image});
 /// A whole sheet decoded is about 50 MB (plan 011, HU-04), so:
 /// - [load] keeps the whole [sheet] for the pet on screen, and [release]
 ///   frees it when the pet leaves the screen; it loads again when asked.
+///   [release] frees the image only: the manifest is read once and kept,
+///   so a sheet loaded again has the same manifest (plan 013).
 /// - [loadPreview] keeps only [preview], the first cell of `idle`, for the
 ///   theme picker: cut from the sheet if it is loaded, else from a whole
 ///   sheet decoded for it and freed at once.
@@ -171,14 +173,21 @@ class PetSheetRepository extends ChangeNotifier {
     return done.future;
   }
 
-  Future<PetSheet> _decodeNow() async {
+  /// Its manifest, read and checked once in its life, by whichever comes
+  /// first, [load] or [loadPreview]: a sheet loaded again after [release]
+  /// brings a new image and the same manifest, so whoever keeps its rows
+  /// (the pet's player) still finds them (plan 013).
+  late final Future<PetSheetManifest> _manifest = _readManifest();
+
+  Future<PetSheetManifest> _readManifest() async {
     final parsed = PetSheetManifest.parse(
       await _bundle.loadString('${folder}pet.json', cache: false),
     );
-    final manifest = parsed.manifest;
-    if (manifest == null) {
-      throw FormatException(parsed.issues.join('; '));
-    }
+    return parsed.manifest ?? (throw FormatException(parsed.issues.join('; ')));
+  }
+
+  Future<PetSheet> _decodeNow() async {
+    final manifest = await _manifest;
     final data = await _bundle.load('$folder${manifest.image}');
     final buffer = await ui.ImmutableBuffer.fromUint8List(
       data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),

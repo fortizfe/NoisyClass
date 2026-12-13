@@ -109,6 +109,47 @@ void main() {
     expect(PetSheetRepository.liveSheets, 1);
   });
 
+  test('released and loaded again: a new image, the same manifest '
+      '(plan 013)', () async {
+    final repository = await fresh();
+    await repository.load();
+    final before = repository.sheet!;
+
+    repository.release();
+    await repository.load();
+
+    final after = repository.sheet!;
+    expect(identical(after.manifest, before.manifest), isTrue);
+    expect(identical(after.image, before.image), isFalse);
+    expect(PetSheetRepository.liveSheets, 1);
+  });
+
+  test('the manifest read for the preview is the one the sheet keeps '
+      '(plan 013)', () async {
+    final repository = await fresh();
+
+    await repository.loadPreview();
+    await repository.load();
+
+    expect(
+      identical(repository.sheet!.manifest, repository.preview!.manifest),
+      isTrue,
+    );
+  });
+
+  test('asked for its sheet and its preview at once: one manifest '
+      '(plan 013)', () async {
+    final repository = await fresh();
+
+    await Future.wait([repository.load(), repository.loadPreview()]);
+
+    expect(
+      identical(repository.sheet!.manifest, repository.preview!.manifest),
+      isTrue,
+    );
+    expect(PetSheetRepository.mostLiveSheets, lessThanOrEqualTo(2));
+  });
+
   test('released while it loads, the sheet is not kept', () async {
     final repository = await fresh();
 
