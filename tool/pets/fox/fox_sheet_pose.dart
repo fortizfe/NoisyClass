@@ -1,67 +1,62 @@
 import 'dart:math' as math;
 
 import 'fox_sheet_eyes.dart';
+import 'fox_sheet_head.dart';
+import 'fox_sheet_leg.dart';
 import 'fox_sheet_mouth.dart';
+import 'fox_sheet_point.dart';
 
-/// One leg: its hip's x, how high its foot is lifted, how far the foot
-/// swings forward of the hip, and its length (1 is the whole leg; less is
-/// tucked in towards the body).
-typedef FoxSheetLeg = (double hip, double lift, double swing, double length);
-
-/// The Little fox's pose in one frame of its sheet. It depends only on the
-/// state and the frame ([FoxSheetPose.of]): no clock, no random.
-///
-/// Lengths are in cell pixels (the cell is 312 × 338, the fox faces right),
-/// angles in radians.
+/// The Little fox's pose in one frame of its sheet: where each part of its
+/// rig is, in its own frame (cell pixels, facing right, see [FoxPoint]),
+/// and how much it is turned. It depends only on the state and the frame
+/// ([FoxSheetPose.of]): no clock, no random.
 class FoxSheetPose {
-  /// Standing still, as in `idle`: the pose the once rows start from.
+  /// Standing still in profile, as in `idle`: the pose the once rows start
+  /// from.
   new standing();
 
-  /// Sitting, as in the `trick-sit-wag`.
+  /// Sitting up, as in `trick-sit-wag`.
   factory sitting() => FoxSheetPose.standing()
-    ..bodyX = 142
-    ..bodyY = 262
-    ..bodyTilt = -0.55
-    ..headX = 196
-    ..headY = 178
-    ..tailAngle = -0.35
-    ..tailBend = 0.75
-    ..tailLength = 0.72
+    ..rump = (120, 276, 0)
+    ..chest = (166, 224, 0)
+    ..chestR = 31
+    ..head = (c: (198, 150, 0), r: 50, yaw: 0, pitch: 0)
     ..legs = [
-      (118, 0, 6, 0.45),
-      (128, 0, 10, 0.45),
-      (176, 0, -4, 1.05),
-      (188, 0, -4, 1.05),
+      _leg((166, 236, -13), (170, feet, -13), 34, 35, hind: false),
+      _leg((134, 282, -15), (162, feet, -15), 14, 18, hind: true),
+      _leg((176, 236, 13), (182, feet, 13), 34, 35, hind: false),
+      _leg((124, 282, 15), (154, feet, 15), 14, 18, hind: true),
     ]
-    ..sit = 1;
+    ..tail = [(94, 284, -6), (58, 288, -6), (38, 280, -6), (48, 238, -6)];
 
-  /// Sitting and crying, as on the first frame of `sad`.
+  /// Sitting and crying, the head low and the ears back, as on the first
+  /// frame of `sad`.
   factory sad() => FoxSheetPose.sitting()
-    ..headY = 190
-    ..headX = 192
-    ..headTilt = 0.12
+    ..head = (c: (194, 164, 0), r: 50, yaw: 0, pitch: 0.18)
     ..earDroop = 1
     ..eyes = FoxSheetEyes.sad
     ..mouth = FoxSheetMouth.sad
     ..tears = 1;
 
-  /// Curled up asleep, the tail in front, as on the first frame of `sleep`.
+  /// Lying curled up asleep, the chin down and the tail round its front,
+  /// as on the first frame of `sleep`.
   factory curled() => FoxSheetPose.standing()
-    ..bodyY = 284
-    ..bodyRx = 70
-    ..bodyRy = 30
-    ..headX = 208
-    ..headY = 268
-    ..headR = 50
-    ..headTilt = 0.22
-    ..earDroop = 0.6
-    ..legs = [(112, 0, 0, 0), (124, 0, 0, 0), (172, 0, 0, 0), (186, 0, 0, 0)]
-    ..tailAngle = -3.25
-    ..tailBend = -0.25
-    ..tailLength = 1.1
+    ..rump = (130, 282, 0)
+    ..rumpR = 29
+    ..chest = (172, 284, 0)
+    ..chestR = 27
+    ..head = (c: (222, 264, 10), r: 46, yaw: 0, pitch: 0.2)
+    ..earDroop = 0.5
+    ..legs = [
+      _leg((180, 292, -13), (204, feet, -13), 14, 14, hind: false),
+      _leg((136, 294, -13), (160, feet, -13), 14, 14, hind: true),
+      _leg((186, 292, 13), (210, feet, 13), 14, 14, hind: false),
+      _leg((128, 294, 13), (154, feet, 13), 14, 14, hind: true),
+    ]
+    ..tail = [(100, 276, -6), (44, 292, 16), (110, 290, 50), (196, 286, 42)]
+    ..fluff = 0.74
     ..eyes = FoxSheetEyes.closed
-    ..mouth = FoxSheetMouth.none
-    ..curl = 1;
+    ..mouth = FoxSheetMouth.none;
 
   /// Frame [frame] of the [frames] of [state].
   ///
@@ -86,12 +81,17 @@ class FoxSheetPose {
           _ease(u),
         );
       case 'sad':
-        // Crying, with a soft sob (±2 px): the feet stay down.
+        // Crying, with a soft sob (±2 px): the feet and the rump stay down.
         final sob = 2 * math.sin(2 * _tau * t);
-        return FoxSheetPose.sad()
-          ..bodyY += sob
-          ..headY += sob
-          ..tearPhase = t;
+        final p = FoxSheetPose.sad()..tearPhase = t;
+        return p
+          ..chest += (0, sob, 0)
+          ..head = (
+            c: p.head.c + (0, sob, 0),
+            r: p.head.r,
+            yaw: p.head.yaw,
+            pitch: p.head.pitch,
+          );
       case 'sleep-enter':
         return FoxSheetPose._blend(
           FoxSheetPose.standing(),
@@ -101,18 +101,28 @@ class FoxSheetPose {
       case 'sleep':
         return FoxSheetPose.curled()..breathe = math.sin(_tau * t);
       case 'trick-wave':
-        // The gentle trick: the near front paw turns up from the shoulder,
-        // in front of the face, and waves three times; no hop, no turn.
+        // The gentle trick: the near front paw comes up and forward from
+        // the shoulder and waves three times; no hop, no turn.
+        final p = FoxSheetPose.standing();
+        if (ends) return p;
         final up = math.sin(math.pi * u);
-        return FoxSheetPose.standing()
-          ..paw = ends ? 0 : math.min(1, up * 1.6)
-          ..pawAngle = 0.35 * math.sin(3 * _tau * u)
+        final k = math.min(1, up * 1.6).toDouble();
+        final angle = math.pi / 2 + (-0.95 - math.pi / 2) * k;
+        final wave = angle + 0.3 * k * math.sin(3 * _tau * u);
+        final leg = p.legs[2];
+        final (hx, hy, hz) = leg.hip;
+        p.legs[2] = leg.withPaw((
+          hx + 44 * math.cos(wave),
+          hy + 44 * math.sin(wave),
+          hz + 4 * k,
+        ));
+        return p
           ..mouth = FoxSheetMouth.open
-          ..headTilt = -0.06 * up;
+          ..head = (c: p.head.c, r: p.head.r, yaw: 0, pitch: -0.08 * up);
       case 'trick-spin':
-        // A whole turn on the spot, trotting.
+        // A whole turn on the spot, trotting, through every view.
         if (ends) return FoxSheetPose.standing();
-        return FoxSheetPose._trot(2 * u)..turn = _turn(math.cos(_tau * u));
+        return FoxSheetPose._trot(2 * u)..yaw = _tau * u;
       case 'trick-sit-wag':
         // Sits, wags its tail four times, stands up.
         final s = u < 0.2
@@ -122,116 +132,124 @@ class FoxSheetPose {
             : 1.0;
         final happy = FoxSheetPose.sitting()..mouth = FoxSheetMouth.open;
         final p = FoxSheetPose._blend(FoxSheetPose.standing(), happy, s);
-        return p..tailAngle += s * 0.45 * math.sin(4 * _tau * u);
+        final w = s * math.sin(4 * _tau * u);
+        p.tail[3] += (16 * w, -8 * w, 0);
+        p.tail[2] += (7 * w, 0, 0);
+        return p;
       case 'trick-chase-tail':
-        // Head down, two turns after its own tail.
+        // Turns its head back to its tail, which swings forward on its near
+        // side, and goes round twice after it.
         if (ends) return FoxSheetPose.standing();
         final k = math.sin(math.pi * u);
-        final standing = FoxSheetPose.standing();
-        return FoxSheetPose._trot(3 * u)
-          ..turn = _turn(math.cos(2 * _tau * u))
-          ..headX -= 10 * k
-          ..headY += 18 * k
-          ..headTilt = 0.35 * k
-          ..tailAngle = standing.tailAngle + 0.5 * k
-          ..tailBend = standing.tailBend - 1.6 * k
-          // Shorter as it straightens, so it stays inside the cell.
-          ..tailLength = standing.tailLength - 0.22 * k;
+        final p = FoxSheetPose._trot(3 * u)..yaw = 2 * _tau * u;
+        p
+          ..head = (
+            c: p.head.c.lerpTo((178, 196, 44), k),
+            r: p.head.r,
+            yaw: 2.3 * k,
+            pitch: 0.25 * k,
+          )
+          ..tail[1] = p.tail[1].lerpTo((70, 236, 30), k)
+          ..tail[2] = p.tail[2].lerpTo((86, 214, 60), k)
+          ..tail[3] = p.tail[3].lerpTo((124, 214, 74), k);
+        return p;
     }
     throw ArgumentError.value(state, 'state', 'not a state of the fox');
   }
 
   /// The trot at phase [t] (one stride is 1): the legs move in diagonal
-  /// pairs, a lifted foot swinging forward, the other pair on the ground.
+  /// pairs, a lifted paw swinging forward, the other pair on the ground.
   factory _trot(double t) {
     final ph = _tau * t;
     final a = math.max(0, math.sin(ph)).toDouble();
     final b = math.max(0, -math.sin(ph)).toDouble();
+    final swing = 10 * math.cos(ph);
     final bob = 4 * math.sin(ph).abs();
     final p = FoxSheetPose.standing();
-    return p
-      ..legs = [
-        (112, 11 * a, -10 * math.cos(ph), 1),
-        (124, 11 * b, 10 * math.cos(ph), 1),
-        (172, 11 * b, 10 * math.cos(ph), 1),
-        (186, 11 * a, -10 * math.cos(ph), 1),
-      ]
-      ..bodyY -= bob
-      ..headY -= bob
-      ..headTilt = 0.03 * math.sin(ph)
-      ..tailAngle += 0.18 * math.sin(ph)
+    FoxSheetLeg step(FoxSheetLeg leg, double lift, double dx) =>
+        leg.moved(hip: (0, -bob, 0), paw: (dx, -12 * lift, 0));
+    // Front near and hind far together, then front far and hind near.
+    p.legs = [
+      step(p.legs[0], b, swing),
+      step(p.legs[1], a, -swing),
+      step(p.legs[2], a, -swing),
+      step(p.legs[3], b, swing),
+    ];
+    p
+      ..rump += (0, -bob, 0)
+      ..chest += (0, -bob, 0)
+      ..head = (
+        c: p.head.c + (0, -bob, 0),
+        r: p.head.r,
+        yaw: 0,
+        pitch: 0.03 * math.sin(ph),
+      )
       ..mouth = FoxSheetMouth.open;
+    p.tail[3] += (0, 6 * math.sin(ph), 0);
+    p.tail[2] += (0, 3 * math.sin(ph), 0);
+    return p;
   }
 
   /// Linear blend from [a] to [b]; eyes and mouth switch halfway.
   factory _blend(FoxSheetPose a, FoxSheetPose b, double t) {
     double l(double x, double y) => x + (y - x) * t;
     return FoxSheetPose.standing()
-      ..bodyX = l(a.bodyX, b.bodyX)
-      ..bodyY = l(a.bodyY, b.bodyY)
-      ..bodyRx = l(a.bodyRx, b.bodyRx)
-      ..bodyRy = l(a.bodyRy, b.bodyRy)
-      ..bodyTilt = l(a.bodyTilt, b.bodyTilt)
-      ..headX = l(a.headX, b.headX)
-      ..headY = l(a.headY, b.headY)
-      ..headR = l(a.headR, b.headR)
-      ..headTilt = l(a.headTilt, b.headTilt)
+      ..yaw = l(a.yaw, b.yaw)
+      ..rump = a.rump.lerpTo(b.rump, t)
+      ..rumpR = l(a.rumpR, b.rumpR)
+      ..chest = a.chest.lerpTo(b.chest, t)
+      ..chestR = l(a.chestR, b.chestR)
+      ..head = a.head.lerpTo(b.head, t)
       ..earDroop = l(a.earDroop, b.earDroop)
-      ..legs = [
-        for (var i = 0; i < 4; i++)
-          (
-            l(a.legs[i].$1, b.legs[i].$1),
-            l(a.legs[i].$2, b.legs[i].$2),
-            l(a.legs[i].$3, b.legs[i].$3),
-            l(a.legs[i].$4, b.legs[i].$4),
-          ),
-      ]
-      ..tailAngle = l(a.tailAngle, b.tailAngle)
-      ..tailBend = l(a.tailBend, b.tailBend)
-      ..tailLength = l(a.tailLength, b.tailLength)
+      ..legs = [for (var i = 0; i < 4; i++) a.legs[i].lerpTo(b.legs[i], t)]
+      ..tail = [for (var i = 0; i < 4; i++) a.tail[i].lerpTo(b.tail[i], t)]
+      ..fluff = l(a.fluff, b.fluff)
       ..eyes = t < 0.5 ? a.eyes : b.eyes
       ..mouth = t < 0.5 ? a.mouth : b.mouth
       ..tears = l(a.tears, b.tears)
       ..tearPhase = l(a.tearPhase, b.tearPhase)
-      ..paw = l(a.paw, b.paw)
-      ..pawAngle = l(a.pawAngle, b.pawAngle)
-      ..turn = l(a.turn, b.turn)
-      ..curl = l(a.curl, b.curl)
-      ..sit = l(a.sit, b.sit)
       ..breathe = l(a.breathe, b.breathe);
   }
 
+  /// The centre of a paw on the ground: its 9 px and its 5 px outline end
+  /// one pixel above the ground line (318).
+  static const double feet = 303;
+
   static const double _tau = 2 * math.pi;
 
-  /// The body: its centre, radii and tilt.
-  double bodyX = 150;
-  double bodyY = 250;
-  double bodyRx = 62;
-  double bodyRy = 38;
-  double bodyTilt = 0;
+  /// Turned round the middle of the cell: 0 facing right, π/2 facing the
+  /// viewer.
+  double yaw = 0;
 
-  /// The head: its centre, radius and tilt.
-  double headX = 204;
-  double headY = 168;
-  double headR = 64;
-  double headTilt = 0;
+  /// The body: a capsule from the rump to the chest.
+  FoxPoint rump = (114, 250, 0);
+  double rumpR = 34;
+  FoxPoint chest = (180, 246, 0);
+  double chestR = 36;
 
-  /// 0 ears up, 1 ears down.
+  FoxSheetHead head = (c: (214, 170, 0), r: 50, yaw: 0, pitch: 0);
+
+  /// 0 ears up, 1 ears laid back.
   double earDroop = 0;
 
-  /// Back far, back near, front far, front near.
+  /// Front far, hind far, front near, hind near. The far legs sit a little
+  /// apart from the near ones, so both show in profile.
   List<FoxSheetLeg> legs = [
-    (112, 0, 0, 1),
-    (124, 0, 0, 1),
-    (172, 0, 0, 1),
-    (186, 0, 0, 1),
+    _leg((172, 262, -13), (175, feet, -13), 24, 24, hind: false),
+    _leg((128, 262, -13), (127, feet, -13), 22, 24, hind: true),
+    _leg((186, 262, 13), (189, feet, 13), 24, 24, hind: false),
+    _leg((114, 262, 13), (112, feet, 13), 22, 24, hind: true),
   ];
 
-  /// The tail: its angle up from pointing back, how much it curls up, and
-  /// its length (1 is 105 px).
-  double tailAngle = -0.95;
-  double tailBend = 0.55;
-  double tailLength = 0.9;
+  /// The tail's spine: a cubic Bézier from its root on the rump, and how
+  /// bushy it is (1 standing).
+  List<FoxPoint> tail = [
+    (92, 244, -6),
+    (52, 240, -6),
+    (34, 196, -6),
+    (48, 142, -6),
+  ];
+  double fluff = 1;
 
   FoxSheetEyes eyes = FoxSheetEyes.open;
   FoxSheetMouth mouth = FoxSheetMouth.smile;
@@ -240,25 +258,16 @@ class FoxSheetPose {
   double tears = 0;
   double tearPhase = 0;
 
-  /// 0 the near front paw on the ground, 1 raised to wave; its wave.
-  double paw = 0;
-  double pawAngle = 0;
-
-  /// Turning round: the horizontal scale, 1 facing right, −1 facing left.
-  double turn = 1;
-
-  /// 0 standing, 1 curled up asleep (the tail goes in front).
-  double curl = 0;
-
-  /// 0 standing, 1 sitting (the back legs fold).
-  double sit = 0;
-
   /// The breath of the sleeping fox, −1 to 1.
   double breathe = 0;
 
-  /// Never quite edge-on while turning, so the figure never vanishes.
-  static double _turn(double scale) =>
-      scale.abs() < 0.18 ? (scale < 0 ? -0.18 : 0.18) : scale;
+  static FoxSheetLeg _leg(
+    FoxPoint hip,
+    FoxPoint paw,
+    double l1,
+    double l2, {
+    required bool hind,
+  }) => (hip: hip, paw: paw, l1: l1, l2: l2, hind: hind);
 
   static double _ease(double t) =>
       t < 0.5 ? 2 * t * t : 1 - math.pow(-2 * t + 2, 2) / 2;
