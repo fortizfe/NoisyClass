@@ -658,6 +658,63 @@ void main() {
       expect(tester.takeAnnouncements(), isEmpty);
     }, variant: const TargetPlatformVariant({TargetPlatform.android}));
 
+    // Android and the web speak a live region whose label differs from the
+    // last one it spoke, and a new node has spoken none: a ribbon mounted
+    // again (the 840 breakpoint, the countdown turned off and on) must not
+    // carry "Time's up!" in it. Every platform: on the web it is the
+    // browser's OS.
+    for (final status in [CountdownStatus.ending, CountdownStatus.finished]) {
+      testWidgets('a ribbon mounted again while ${status.name}: an empty live '
+          'region, still empty on reset', (tester) async {
+        final mounts = ValueNotifier(0);
+        addTearDown(mounts.dispose);
+        await pumpRibbon(tester, mounts: mounts);
+        countdown.start();
+        await advance(tester, status == CountdownStatus.ending ? 600 : 640);
+        expect(countdown.status, status);
+        expect(liveRegion(tester), "Time's up!");
+        mounts.value++;
+        await tester.pump();
+        expect(liveRegion(tester), '');
+        await advance(tester, 15);
+        expect(liveRegion(tester), '');
+        countdown.reset();
+        await tester.pump();
+        expect(liveRegion(tester), '');
+      }, variant: TargetPlatformVariant.all());
+    }
+
+    testWidgets('a ribbon mounted again, then a new end: "Time\'s up!" in '
+        'its live region from that 00:00', (tester) async {
+      final mounts = ValueNotifier(0);
+      addTearDown(mounts.dispose);
+      await pumpRibbon(tester, mounts: mounts);
+      countdown.start();
+      await advance(tester, 640);
+      mounts.value++;
+      await tester.pump();
+      countdown.reset();
+      await tester.pump();
+      countdown.start();
+      await advance(tester, 599);
+      expect(liveRegion(tester), '');
+      await advance(tester, 1);
+      expect(countdown.status, CountdownStatus.ending);
+      expect(liveRegion(tester), "Time's up!");
+      // Gone back to the background past the 15 s: spent, the label kept.
+      await advance(tester, 15);
+      expect(liveRegion(tester), "Time's up!");
+    }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
+    testWidgets('back from the background after the 15 s on Android: '
+        '"Time\'s up!" in the live region (P6 a)', (tester) async {
+      await pumpRibbon(tester);
+      countdown.start();
+      await advance(tester, 640);
+      expect(countdown.status, CountdownStatus.finished);
+      expect(liveRegion(tester), "Time's up!");
+    }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
     for (final expanded in [true, false]) {
       for (final brightness in Brightness.values) {
         final layout = expanded ? 'expanded' : 'compact';
