@@ -6,6 +6,7 @@ import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/app_typography.dart';
 import 'package:noisyclass/ui/core/widgets/announce_on_change.dart';
 import 'package:noisyclass/ui/core/widgets/control_button.dart';
+import 'package:noisyclass/ui/core/widgets/live_region_overlay.dart';
 import 'package:noisyclass/ui/core/widgets/text_width.dart';
 
 /// One stepper of the countdown's duration (plan 012, HU-02, design.md §9,
@@ -68,6 +69,15 @@ class CountdownStepper extends StatefulWidget {
 class _CountdownStepperState extends State<CountdownStepper> {
   bool _focused = false;
 
+  /// The live region's text stays empty until the value first changes.
+  bool _changed = false;
+
+  @override
+  void didUpdateWidget(CountdownStepper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value) _changed = true;
+  }
+
   bool get _canDecrease =>
       widget.onChanged != null && widget.value > widget.min;
   bool get _canIncrease =>
@@ -125,7 +135,6 @@ class _CountdownStepperState extends State<CountdownStepper> {
     final value = Semantics(
       container: true,
       enabled: enabled,
-      liveRegion: true,
       value: valueText,
       increasedValue: _canIncrease ? widget.valueLabel(widget.value + 1) : null,
       decreasedValue: _canDecrease ? widget.valueLabel(widget.value - 1) : null,
@@ -172,44 +181,50 @@ class _CountdownStepperState extends State<CountdownStepper> {
       ),
     );
 
-    return SizedBox(
-      width: rowWidth,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Large text: the label goes on two lines, never wider.
-          ExcludeSemantics(
-            child: Text(
-              widget.label,
-              textAlign: TextAlign.center,
-              style: AppTypography.footnote.copyWith(
-                color: colors.labelSecondary,
+    // Android and the web speak only a live region's label, and the value
+    // has none (it says only «12 minutes»): the new value goes to a live
+    // region of its own.
+    return LiveRegionOverlay(
+      label: _changed ? valueText : '',
+      child: SizedBox(
+        width: rowWidth,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Large text: the label goes on two lines, never wider.
+            ExcludeSemantics(
+              child: Text(
+                widget.label,
+                textAlign: TextAlign.center,
+                style: AppTypography.footnote.copyWith(
+                  color: colors.labelSecondary,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Not Tab stops: the keyboard uses the arrows on the value.
-              ExcludeFocus(
-                child: ControlButton(
-                  icon: Icons.remove_rounded,
-                  label: widget.decreaseLabel,
-                  onPressed: _canDecrease ? _decrease : null,
+            const SizedBox(height: AppSpacing.xxs),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Not Tab stops: the keyboard uses the arrows on the value.
+                ExcludeFocus(
+                  child: ControlButton(
+                    icon: Icons.remove_rounded,
+                    label: widget.decreaseLabel,
+                    onPressed: _canDecrease ? _decrease : null,
+                  ),
                 ),
-              ),
-              value,
-              ExcludeFocus(
-                child: ControlButton(
-                  icon: Icons.add_rounded,
-                  label: widget.increaseLabel,
-                  onPressed: _canIncrease ? _increase : null,
+                value,
+                ExcludeFocus(
+                  child: ControlButton(
+                    icon: Icons.add_rounded,
+                    label: widget.increaseLabel,
+                    onPressed: _canIncrease ? _increase : null,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

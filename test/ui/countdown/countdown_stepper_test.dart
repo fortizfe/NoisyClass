@@ -251,7 +251,7 @@ void main() {
             .evaluate()
             .map((node) => node.label)
             .toList();
-        await pumpStepper(tester, start: 10);
+        await pumpStepper(tester);
         expect(liveLabels(), ['']);
         await tester.tap(plus());
         await tester.pumpAndSettle();
