@@ -11,38 +11,38 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
 > P1 resuelta (usuario, 2026-12-13): fila de 48, la franja crece 48 px.
 > T01.8–T01.9 desbloqueadas.
 
-- [ ] **T01.1 Tests** (`flutter-agent`, unit)
+- [x] **T01.1 Tests** (`flutter-agent`, unit)
   `test/domain/countdown/countdown_test.dart`: lo de «Estrategia de tests»
   de `plan.md` (estados, `remainingSeconds` con instantes a mano, caso
   3:30 → 390 / «06:30», pausa y seguir, reloj hacia atrás, `update` en 0,
   `wholeSeconds`, `clockText`, `phaseOf` en 301/300/121/120/1/0 de 600 y
   agotada, `segmentFill`). Rojo: no compila.
-- [ ] **T01.2 Impl.** (`flutter-agent`)
+- [x] **T01.2 Impl.** (`flutter-agent`)
   `lib/domain/countdown/countdown_status.dart`,
   `countdown_phase.dart`, `countdown.dart` (Decisión 1), sin Flutter.
-- [ ] **T01.3 Tests** (`flutter-agent`, unit)
+- [x] **T01.3 Tests** (`flutter-agent`, unit)
   `test/domain/models/app_settings_test.dart`: `countdownEnabled`
   (`false` por defecto, lectura tolerante, `toMap`/`fromMap`, `copyWith`,
   `==`/`hashCode`); en el test del repositorio, «Restablecer ajustes» la
   deja en `false`.
-- [ ] **T01.4 Impl.** (`flutter-agent`)
+- [x] **T01.4 Impl.** (`flutter-agent`)
   `AppSettings.countdownEnabled` con `countdownEnabledKey =
   'nc.countdownEnabled'` (Decisión 4).
-- [ ] **T01.5 Tests** (`flutter-agent`, unit con `fake_async`)
+- [x] **T01.5 Tests** (`flutter-agent`, unit con `fake_async`)
   `test/ui/countdown/countdown_view_model_test.dart` (Decisión 3 y
   «Estrategia de tests»).
-- [ ] **T01.6 Impl.** (`flutter-agent`)
+- [x] **T01.6 Impl.** (`flutter-agent`)
   `CountdownViewModel` (reloj de pared por defecto, `Timer.periodic` de
   100 ms solo en marcha); `App` / `AppDependencies` con `countdownClock`;
   `pumpApp(countdown:)`.
-- [ ] **T01.7 Tests + Impl.** (`flutter-agent`)
+- [x] **T01.7 Tests + Impl.** (`flutter-agent`)
   `SettingsViewModel.setCountdownEnabled`; `CountdownSettingsSection`
   (`lib/ui/settings/widgets/countdown_settings_section.dart`) entre
   «Estrellas» y «Animación» en `SettingsPanel`; ARB ES/EN
   `settingsSectionCountdown`, `settingsCountdownEnabled`. Test:
   `test/ui/settings/countdown_settings_section_test.dart` (orden, guarda,
   semántica del interruptor).
-- [ ] **T01.8 Tests** (`flutter-agent`, widget)
+- [x] **T01.8 Tests** (`flutter-agent`, widget)
   `test/ui/countdown/countdown_ribbon_test.dart` y
   `countdown_control_test.dart`, y los de los layouts (`main_screen` /
   `meter_strip`): todo lo de «Estrategia de tests» de `plan.md` (tramos y
@@ -52,7 +52,7 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
   reducido, texto al 200 %, dianas ≥ 48, contrastes de `design.md` §2 con
   `test/helpers/contrast.dart`, `expectAccessibilityGuidelines` en claro y
   oscuro, crecimiento de la franja = alto de la fila y 0 apagada).
-- [ ] **T01.9 Impl.** (`flutter-agent`)
+- [x] **T01.9 Impl.** (`flutter-agent`)
   - Tokens: `AppColors.countdownGreen` / `countdownAmber` /
     `countdownSpent` (+ `lerp`), `countdownPillFillOpacity` (0,08);
     `AppSpacing.countdownSegmentExpanded` (12), `countdownSegmentCompact`
@@ -65,12 +65,12 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
     `show_countdown_control.dart` (Decisión 5).
   - `MeterStrip` y `MainCompactLayout`: `CountdownRibbon` tras `MeterTrack`.
   - ARB ES/EN del resto de la Decisión 6.
-- [ ] **T01.10 Integration** (`flutter-agent`)
+- [x] **T01.10 Integration** (`flutter-agent`)
   `integration_test/countdown_test.dart` (activar, empezar, reloj falso:
   verde → ámbar → rojo → agotada; Reiniciar con diálogo; apagar). Capturas
   para el PR: compacto y expandido, claro y oscuro, en verde, ámbar, rojo y
   agotada (`integration_test/screenshots_test.dart` si cabe ahí).
-- [ ] **T01.11 Docs** (`docs-agent`)
+- [x] **T01.11 Docs** (`docs-agent`)
   README (funcionalidades: la cuenta atrás, cómo se activa y se usa). La
   guía de docentes aún no existe (HU-12 del plan 001): nada que tocar.
   Marcar estas tareas y, si cambió algo al implementar, `plan.md` /

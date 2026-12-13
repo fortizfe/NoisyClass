@@ -291,6 +291,21 @@ que se dice (los minutos, o los segundos si no hay), para «queda 1 minuto
   verde → ámbar → rojo → «00:00» agotada; Reiniciar con diálogo; apaga y la
   cinta desaparece.
 
+### Notas de la implementación (HU-01)
+- El reloj de pared es `wallClock()` en `lib/domain/time/wall_clock.dart`
+  (Dart puro, junto a `stopwatchClock`).
+- Con movimiento reducido la cinta no lleva `AnimatedSize` (uno de
+  duración cero se vuelve a maquetar a sí mismo y falla); sin él aparece y
+  desaparece al instante, como pide el diseño.
+- `Pressable` y `CapsuleButton` admiten `autofocus` (falso por defecto):
+  el control abre con el foco en la acción principal (`design.md` §5).
+- `CountdownTimePill.timeWords` devuelve el tiempo en palabras y su primer
+  número (`{lead}`); `semanticsLabel` lo usa.
+- `fake_async` (ya fijado por `flutter_test`) pasa a `dev_dependencies`
+  para los tests del ViewModel.
+- La transición del popover usa la de `showGeneralDialog` por defecto
+  (200 ms = `MotionTokens.fade`).
+
 ### Preparado para HU-02 y HU-03 (sin implementarlo ahora)
 - HU-02: `Countdown.durationSeconds` pasa a venir de un ajuste guardado (su
   clave la decide HU-02) y el ViewModel reinicia al cambiar; los selectores
