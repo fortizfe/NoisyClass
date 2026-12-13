@@ -85,3 +85,79 @@ Un PR por HU, con revisión de `reviewer-agent`. Cada «Tests» va antes de su
 - TalkBack puede volver a leer un nodo enfocado cuyo texto cambia. Si pasa
   con el tiempo, la salida es que la etiqueta cambie por minutos mientras
   corre (pregunta al usuario: cambia lo que dice el lector).
+
+## HU-02 — Elegir la duración de la cuenta atrás (NOISY-64)
+
+Diseño: `plan.md` (HU-02: respuestas al Handoff, P1, P2, decisiones 7–11) y
+`design.md` §9–12. Rama `hu-012-02-elegir-la-duracion-NOISY-64`; título del
+PR terminado en `(plan 012 HU-02, NOISY-64)`.
+
+> P1 y P2 resueltas (usuario, 2026-12-13; `plan.md`): con un cambio sin
+> aplicar Empezar / Seguir se desactivan; Aplicar no cierra (foco a Empezar y
+> anuncio); el lector dice «12 minutos» / «1 minuto»; cifras de 24 px.
+> Nada bloqueado.
+
+- [x] **T02.1 Tests** (`flutter-agent`, unit)
+  `test/domain/models/app_settings_test.dart`: `countdownSeconds` (600 por
+  defecto; `fromMap` con 90, 60, 5999 válidos y 59, 6000, `90.0`, `"90"`,
+  `null`, ausente → 600 sin tocar los demás; `toMap`/`fromMap`; `copyWith`;
+  `==`/`hashCode`). En el del repositorio: «Restablecer ajustes» → 600.
+  Rojo: no compila.
+- [x] **T02.2 Impl.** (`flutter-agent`)
+  `AppSettings.countdownSeconds`, `minCountdownSeconds` (60),
+  `maxCountdownSeconds` (5999), `countdownSecondsKey =
+  'nc.countdownSeconds'` (Decisión 7).
+- [x] **T02.3 Tests** (`flutter-agent`, unit)
+  `test/domain/countdown/countdown_test.dart`: `applyDuration` (parada,
+  pausa, agotada con la misma, en marcha ignorado), recorte 60/5999 también
+  en el constructor, porcentajes con 5999; quitar la expectativa de
+  `defaultDurationSeconds`.
+- [x] **T02.4 Impl.** (`flutter-agent`)
+  `Countdown.applyDuration`, `durationSeconds` mutable y recortado; borrar
+  `defaultDurationSeconds` (Decisión 8).
+- [x] **T02.5 Tests** (`flutter-agent`, unit con `fake_async`)
+  `test/ui/countdown/countdown_view_model_test.dart`: lo de Decisión 9 y
+  «Estrategia de tests» (nace con la guardada, aplica y guarda, agotada +
+  misma → parada, en marcha nada, «Restablecer ajustes» → 600 y apagada,
+  1:30 se agota a los 90 s).
+- [x] **T02.6 Impl.** (`flutter-agent`)
+  `CountdownViewModel.applyDuration` y duración desde `saved` (Decisión 9);
+  `CountdownRibbon` con `select` de `durationSeconds`.
+- [x] **T02.7 Tests** (`flutter-agent`, widget)
+  `test/ui/countdown/countdown_stepper_test.dart` (nuevo) y ampliar
+  `countdown_control_test.dart` y `countdown_ribbon_test.dart`: todo lo de
+  «Estrategia de tests» de HU-02 (límites desactivados, desactivado en
+  marcha, flechas, Tab salta −/+, valor «12 minutos» / «1 minuto» y
+  etiquetas y anuncios ES/EN, Aplicar según `design.md` §10, Empezar /
+  Seguir desactivados con un cambio pendiente, Aplicar no cierra y deja el
+  foco en Empezar con el anuncio, cerrar sin aplicar, 360 × 640 al 100 % y 200 %, fila /
+  apilado en el popover al 100 / 130 / 200 %, dianas ≥ 48,
+  `expectAccessibilityGuidelines` claro/oscuro).
+- [x] **T02.8 Impl.** (`flutter-agent`)
+  `lib/ui/countdown/widgets/countdown_stepper.dart` (nuevo);
+  `CountdownControl` con estado, selectores y Aplicar (Decisión 10,
+  `design.md` §9–12); ARB ES/EN de la Decisión 11.
+- [x] **T02.9 Integration** (`flutter-agent`)
+  Ampliar `integration_test/countdown_test.dart`: 1:30 con −/+, Aplicar,
+  Empezar, reloj falso → agotada; reiniciar la app → parada en «01:30».
+  Capturas del control: compacto y expandido, claro y oscuro.
+- [x] **T02.10 Docs** (`docs-agent`)
+  README (cómo poner la duración: tocar el tiempo, − y +, Aplicar; se
+  recuerda). Guía de docentes: aún no existe (HU-12 del plan 001), nada que
+  tocar. Marcar estas tareas y ajustar `plan.md` / `design.md` si algo
+  cambió al implementar.
+  Hecho por `flutter-agent` (solo el README; la guía no existe).
+- [ ] **T02.11 Calidad** (`qa-agent`)
+  Test-first visible en el historial; `dart format`, `flutter analyze`,
+  cobertura ≥ 80 %; probar a mano el ajuste con VoiceOver (deslizar arriba /
+  abajo) y TalkBack, y que − / + anuncian el valor nuevo. Tras la revisión
+  del PR #50: con VoiceOver (iOS y macOS) y TalkBack el valor ajustado se
+  oye **una** vez (ni repetido ni mudo); − / + lo dicen una vez en iOS,
+  macOS, Android y la web (lector de pantalla del navegador); Aplicar dice
+  «Duración: …» una vez.
+
+### Recortado (ponytail)
+- Repetir al mantener pulsado − o + (de 1 a 99 son 98 toques; con el teclado,
+  flechas): si los docentes se quejan. Un `Timer` en `CountdownStepper`.
+- Saltos de 5 en 5 o Re Pág / Av Pág: si se pide.
+- Escribir los números (fuera de alcance de la HU).

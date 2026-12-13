@@ -62,6 +62,15 @@ void main() {
       expect(repository.settings.countdownEnabled, isFalse);
       expect(repository.saved.value.countdownEnabled, isFalse);
     });
+
+    test('reset sets the countdown back to 10:00 (plan 012, HU-02)', () async {
+      final repository = SettingsRepository(
+        initial: const AppSettings(countdownSeconds: 90),
+      );
+      await repository.reset();
+      expect(repository.settings.countdownSeconds, 600);
+      expect(repository.saved.value.countdownSeconds, 600);
+    });
   });
 
   group('on the device', () {
@@ -116,6 +125,7 @@ void main() {
         reduceMotion: true,
         language: AppLanguage.es,
         countdownEnabled: true,
+        countdownSeconds: 90,
       );
       useStore({
         for (final MapEntry(:key, :value) in saved.toMap().entries) key: ?value,

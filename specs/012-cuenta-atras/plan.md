@@ -316,3 +316,267 @@ que se dice (los minutos, o los segundos si no hay), para «queda 1 minuto
   se añade a `CountdownStatus` y a `Countdown.update`; el latido es una
   animación de la fila (`CountdownRibbon`) con el alto fijo; el anuncio usa
   `AnnounceOnChange` como las estrellas.
+
+## HU-02 — Elegir la duración de la cuenta atrás (NOISY-64)
+
+### Resumen
+La duración pasa a ser un ajuste guardado (`AppSettings.countdownSeconds`,
+segundos totales). La regla (`Countdown`) gana `applyDuration`: parada, en
+pausa o agotada, deja la cuenta atrás parada con la duración nueva; en marcha
+no hace nada. El ViewModel la aplica, la guarda y escucha «Restablecer
+ajustes». En la vista, `CountdownControl` pasa a tener estado (el borrador de
+minutos y segundos, que se pierde al cerrar sin aplicar) y muestra dos
+`CountdownStepper` (un único widget para minutos y segundos) y un botón
+**Aplicar**. Nada nuevo en Ajustes.
+
+### Respuestas al Handoff de la HU
+| Pregunta | Decisión |
+|---|---|
+| Cómo se aplica la duración | **Botón «Aplicar»** en el control. «Al cerrar el control» queda descartado por la propia HU: «cuando lo cierro sin aplicar, entonces la duración y el estado no cambian». Con un cambio pendiente el botón principal se desactiva, y Aplicar no cierra el control (P1, usuario, abajo). |
+| Clave `nc.*` | `nc.countdownSeconds`, campo `AppSettings.countdownSeconds`. |
+| Cómo se guarda | **Segundos totales** (`int`, 60–5999, por defecto 600). Un solo valor que siempre es coherente: con dos claves (minutos y segundos) una podría leerse bien y la otra no, y saldría una duración que nadie puso (p. ej. 0:45). La división en minutos y segundos es solo de la vista (`~/ 60`, `% 60`). |
+
+### Decisiones del usuario (2026-12-13): P1 y P2
+- **P1a — (a).** Con un cambio sin aplicar en los selectores, el botón
+  principal (Empezar / Seguir) está **desactivado** hasta que se aplica o se
+  deshace (los selectores vuelven a la duración actual). Empezar nunca
+  arranca con un tiempo distinto del que se ve. — fuente: usuario
+  (2026-12-13)
+- **P1b — (a).** «Aplicar» **no cierra** el control: se queda abierto, el
+  foco pasa a «Empezar» y el lector anuncia la duración nueva. — fuente:
+  usuario (2026-12-13)
+- **P2 — (c).** El lector dice de cada selector **solo el número con su
+  unidad y plural**: «12 minutos» / «1 minuto», «30 segundos» / «1 segundo»
+  (EN «12 minutes» / «1 minute», «30 seconds» / «1 second»). Sin nombre
+  aparte: la unidad ya dice qué selector es. — fuente: usuario (2026-12-13)
+- **Cifras de 24 px** en los selectores (no los 34 del lienzo) para que dos
+  selectores con dianas de 48 quepan en el popover de 320. — fuente:
+  usuario (2026-12-13)
+
+Rechazadas por el usuario: P1a (b) Empezar aplica y arranca, (c) Empezar
+ignora el borrador; P1b (b) Aplicar cierra; P2 (a) «Minutos, 12», (b)
+«Minutos, 12 minutos».
+
+Lo demás de «Aplicar» sale de los criterios y de las decisiones ya
+confirmadas:
+- **Se ve** solo con la cuenta atrás parada, en pausa o agotada (en marcha
+  «solo se ofrecen Pausar y Reiniciar»).
+- **Está activo** cuando los selectores difieren de la duración actual, **o**
+  con la cuenta atrás agotada aunque no difieran («nueva o la misma»). Parada
+  o en pausa sin cambios, desactivado: aplicar la misma duración en pausa
+  sería un reinicio sin el diálogo que Reiniciar «siempre» pide.
+- Agotada y sin cambios, Empezar sigue activo (no hay cambio pendiente) y
+  Aplicar también: las dos salidas de la HU-01 y la HU-02.
+
+### Decisión 7 — Ajuste: `AppSettings.countdownSeconds`
+- Constantes en `AppSettings` (el único sitio de rangos):
+  `minCountdownSeconds = 60`, `maxCountdownSeconds = 5999` (99:59),
+  `countdownSecondsKey = 'nc.countdownSeconds'`. Campo `countdownSeconds`
+  (`int`, por defecto 600) en el constructor, `fromMap`
+  (`_int(map[key], min, max) ?? defaults.countdownSeconds`: fuera de rango,
+  `double`, `String` o ausente → 600 sin tocar los demás), `copyWith`,
+  `toMap`, `==`, `hashCode`. `SettingsRepository._keys` lo recoge solo (sale
+  de `toMap`).
+- «Restablecer ajustes»: `SettingsRepository.reset()` ya vuelve a
+  `AppSettings()`, así que vuelve a 600 sin código nuevo (se prueba).
+- Fila nueva en la tabla de ajustes de `specs/001-noisyclass-v1/plan.md`.
+- `Countdown.defaultDurationSeconds` se borra: el defecto es el de
+  `AppSettings` (lo anunciaba su comentario). Su test se cambia por el de
+  `AppSettings`.
+
+### Decisión 8 — La regla: `Countdown.applyDuration`
+```dart
+class Countdown {
+  new({required int durationSeconds});   // clamped to the range
+
+  int get durationSeconds;               // no longer final
+
+  /// Stopped, paused or finished: stopped with [seconds] clamped to
+  /// AppSettings.minCountdownSeconds–maxCountdownSeconds (same or new).
+  /// Running: ignored. True when applied.
+  bool applyDuration(int seconds);
+}
+```
+- Dart puro en `lib/domain/countdown/countdown.dart`; importa
+  `lib/domain/models/app_settings.dart` (dominio → dominio) para el rango.
+- Los selectores no necesitan regla de dominio propia: minutos 1–99 y
+  segundos 0–59 ya hacen imposible bajar de 1:00 o pasar de 99:59
+  (`minCountdownSeconds ~/ 60 = 1`, `maxCountdownSeconds ~/ 60 = 99`). Los
+  límites de cada selector se derivan de esas constantes en la vista, no se
+  escriben otra vez.
+- Una duración larga no cambia nada más: `segments`, `phaseOf` y
+  `segmentFill` ya trabajan con fracciones (se prueba con 5999).
+
+Rechazado: crear un `Countdown` nuevo al aplicar (el ViewModel tendría que
+reemplazar su campo y la regla «no en marcha» quedaría fuera del dominio,
+donde la HU pide probarla).
+
+### Decisión 9 — `CountdownViewModel`
+```dart
+int get durationSeconds;                 // the applied (and saved) one
+/// Not while running. Stopped with [seconds] at once, then saved.
+Future<void> applyDuration(int seconds);
+```
+- Guarda el `SettingsRepository` (hoy solo su `saved`). El `Countdown` nace
+  con `saved.value.countdownSeconds`.
+- `applyDuration`: si está en marcha, nada. Si no:
+  `_countdown.applyDuration(s)`, para el temporizador, `_publish()`,
+  `notifyListeners()` y después
+  `settings.update(settings.settings.copyWith(countdownSeconds: s))`. Primero
+  la regla y luego el guardado: así, al aplicar la misma duración agotada
+  (el ajuste no cambia y `saved` no avisa), la cuenta atrás vuelve a estar
+  parada igualmente.
+- `_onSettings` (escucha `saved`): además del interruptor, si
+  `saved.countdownSeconds != _countdown.durationSeconds` →
+  `_countdown.reset()` + `applyDuration(saved)`, `_publish()`, notifica.
+  Solo pasa con «Restablecer ajustes» (que también la apaga), o con lo que se
+  acaba de aplicar (ya igual: no hace nada).
+- Sigue sin guardar el estado ni el tiempo en curso (privacidad).
+
+### Decisión 10 — La vista
+| Fichero | Clase | Qué cambia |
+|---|---|---|
+| `widgets/countdown_stepper.dart` (nuevo) | `CountdownStepper` | Un selector, el mismo para minutos y segundos: `label` («Minutos»), `value`, `min`, `max`, `onChanged` (`null` = desactivado), `decreaseLabel` / `increaseLabel`. Columna: rótulo arriba (`footnote`, `labelSecondary`) y fila `ControlButton(Icons.remove_rounded)` · valor de dos cifras (`AppTypography.counterExpanded`, tabular, escala ≤ 130 %, ancho fijo de «00») · `ControlButton(Icons.add_rounded)`. El botón del límite recibe `onPressed: null` (se desactiva, `AppColors.disabledOpacity`). Detalles de foco y semántica en `design.md` §9. |
+| `widgets/countdown_control.dart` | `CountdownControl` → `StatefulWidget` | Estado: el borrador (`_minutes`, `_seconds`), sacado de `durationSeconds` al abrir y otra vez cuando la duración aplicada cambia. Entre el título y los botones: los dos `CountdownStepper` (desactivados en marcha) y, si no está en marcha, «Aplicar». El borrador vive solo en el widget: cerrar sin aplicar lo pierde, que es lo que pide la HU. Con borrador ≠ duración, el botón principal (Empezar / Seguir) va con `onPressed: null` (P1a). Al aplicar no hace `pop`: mueve el foco a Empezar (un `FocusNode` del botón principal, `requestFocus` tras el frame) y anuncia `countdownApplied` (P1b). |
+| `widgets/countdown_ribbon.dart` | `CountdownRibbon` | `context.select` también de `durationSeconds` (hoy lo lee con `read` dentro del builder): la fase tiene que salir con la duración nueva aunque el entero de segundos no cambie. |
+| `widgets/countdown_popover.dart`, `show_countdown_control.dart` | — | Sin cambios: el popover ya es de 320 y la hoja ya se ajusta y se desplaza. |
+
+- «Aplicar»: `CapsuleButton` (el mismo primitivo que la acción principal),
+  bajo los selectores y a todo el ancho del control (`design.md` §9).
+- Nada en `lib/ui/settings/`: la duración se elige solo en el control
+  (decisión confirmada de la HU).
+
+Rechazados:
+- Un `Slider` o un `CupertinoPicker` de rueda: la HU y el lienzo piden − y +
+  (y la rueda no cumple dianas ni teclado igual en las 6 plataformas).
+- Un ViewModel para el borrador: es estado efímero de un formulario que se
+  tira al cerrar; vive en el `State` del control (`flutter-architecture`).
+- Guardar el borrador en `SettingsRepository.preview`: cerrar sin aplicar
+  tendría que deshacerlo, y otras vistas lo verían.
+
+### Decisión 11 — Textos (ARB ES / EN)
+| Clave | ES | EN |
+|---|---|---|
+| `countdownMinutesLabel` | Minutos | Minutes |
+| `countdownSecondsLabel` | Segundos | Seconds |
+| `countdownMinutesDecrease` | Menos minutos | Fewer minutes |
+| `countdownMinutesIncrease` | Más minutos | More minutes |
+| `countdownSecondsDecrease` | Menos segundos | Fewer seconds |
+| `countdownSecondsIncrease` | Más segundos | More seconds |
+| `countdownApply` | Aplicar | Apply |
+| `countdownApplied` ({time}) | Duración: {time} | Duration: {time} |
+
+`countdownApplied` es el anuncio al aplicar; `{time}` con
+`CountdownTimePill.timeWords` («1 minuto 30 segundos»).
+El valor de cada selector para el lector (P2, usuario) **reutiliza** los
+plurales de HU-01 `countdownMinutes(n)` / `countdownSeconds(n)` («12
+minutos», «1 minuto», «0 segundos»): no hacen falta claves nuevas para él.
+`countdownMinutesLabel` / `countdownSecondsLabel` son solo los rótulos
+visibles (fuera de la semántica).
+
+### Estrategia de tests (test-first)
+- **Unit** `test/domain/countdown/countdown_test.dart`: `applyDuration` desde
+  parada (nueva), en pausa (nueva → parada, completa), agotada (la misma →
+  parada), en marcha (ignorado, devuelve false, sigue corriendo con la de
+  antes); recorte a 60 y a 5999 (también en el constructor); con 5999:
+  `remainingFraction`, `segmentFill` y `phaseOf` en los mismos porcentajes
+  (3000/2999 y 1200/1199 de 5999).
+- **Unit** `test/domain/models/app_settings_test.dart`: `countdownSeconds`
+  600 por defecto; `fromMap` con 90, 60, 5999, 59, 6000, `90.0`, `"90"`,
+  `null`, ausente (inválidos → 600 y los demás campos intactos); `toMap` ida y
+  vuelta; `copyWith`, `==`/`hashCode`. Repositorio: «Restablecer ajustes» la
+  deja en 600; `load` lee la clave.
+- **Unit** `test/ui/countdown/countdown_view_model_test.dart`: nace con la
+  guardada; `applyDuration` en parada / pausa / agotada (estado, fracción 1,
+  segundos = nueva, notifica, `saved.countdownSeconds` guardado); agotada +
+  misma → parada; en marcha → nada; «Restablecer ajustes» → 600 y apagada;
+  aplicar 90 y empezar con reloj falso → agotada a los 90 s.
+- **Widget** `test/ui/countdown/countdown_stepper_test.dart`: −/+ de uno en
+  uno; botón del límite desactivado (1 y 99, 0 y 59); desactivado entero con
+  `onChanged: null` (y el lector lo dice); valor semántico «12 minutos» /
+  «1 minuto», «30 segundos» / «1 segundo» en ES y EN (P2), sin rótulo;
+  flechas ↑/↓ con el foco en el
+  valor; Tab llega al valor y salta −/+; etiquetas de −/+ en ES/EN; valor y
+  anuncio al cambiar; dianas ≥ 48; texto al 200 % sin cortes.
+- **Widget** `test/ui/countdown/countdown_control_test.dart` (ampliar):
+  selectores con la duración actual («10» «00»); en marcha desactivados y sin
+  Aplicar; Aplicar visible/activo según las reglas de arriba; con un cambio
+  pendiente Empezar / Seguir desactivados y activos otra vez al deshacerlo
+  (P1a); tras Aplicar el control sigue abierto, el foco en Empezar y se
+  anuncia «Duración: 1 minuto 30 segundos» (P1b); aplicar
+  1:30 → parada en 01:30 y guardada; agotada + Aplicar sin cambios → parada;
+  cerrar (Esc, fuera, atrás) sin aplicar → nada cambia y al reabrir los
+  selectores vuelven a la duración aplicada;
+  compacto 360 × 640 sin desplazarse al 100 % y desplazable al 200 %;
+  expandido: el popover bajo la franja (no tapa la barra) y los selectores en
+  una fila a 100 % y 130 %, apilados sin cortar al 200 %;
+  `expectAccessibilityGuidelines` en claro y oscuro.
+- **Widget** `countdown_ribbon_test.dart`: tras aplicar, fase y tramos con la
+  duración nueva (99:59: 10 tramos, verde > 50 %).
+- **Integration** `integration_test/countdown_test.dart` (ampliar): activa,
+  toca el tiempo, pone 1:30 con −/+, Aplicar, Empezar, reloj falso 90 s →
+  «00:00» agotada; reinicia la app (como
+  `integration_test/settings_persistence_test.dart`) y la ve parada en
+  «01:30». Capturas del control (compacto y expandido, claro y oscuro).
+
+### Notas de la implementación (HU-02)
+- **Desviación (tests, no diseño):** la «Estrategia de tests» pedía los
+  selectores «apilados sin cortar al 200 %» en el popover, pero según
+  `design.md` §9 las cifras crecen como mucho al 130 % y la regla de apilar
+  mide solo cifras, «:» y dianas; al 200 % miden lo mismo que al 130 % y
+  caben en una fila (≈ 279 ≤ 288 con Roboto). Se sigue §9: los tests
+  comprueban la fila al 100, 130 y 200 % midiendo con Roboto (como
+  `meter_strip_test`), y el apilado con la fuente de los tests, que dibuja
+  las cifras a un em y no caben («otra fuente con cifras más anchas»). Los
+  rótulos crecen al 200 % y pasan a dos líneas dentro del ancho del
+  selector.
+- La fila de los dos selectores es su propio widget,
+  `widgets/countdown_steppers.dart` (`CountdownSteppers`: fila centrada o
+  apilada), por la regla de una clase por fichero.
+- `CountdownStepper` recibe además `valueLabel` (`int → String`, los
+  plurales `countdownMinutes` / `countdownSeconds`), para el valor que dice
+  el lector y sus `increasedValue` / `decreasedValue`; y
+  `CountdownStepper.rowWidth(context)` para la medida, como
+  `LabeledControlButton.widthFor`.
+- `Pressable` y `CapsuleButton` admiten `focusNode`: Aplicar lleva el foco
+  a Empezar con él tras el frame.
+- El anuncio de Aplicar: `AnnounceOnChange` con un contador de aplicaciones
+  como disparador (también al aplicar la misma duración agotada) y, para
+  Android y la web, un punto de 1 × 1 con región viva como el de las
+  estrellas.
+- **Revisión del PR #50 — el anuncio de los selectores (desviación de
+  `design.md` §11, corregida allí).** El valor no es región viva: sin
+  `label` (P2: dice solo «12 minutos») Android y la web no hablan una región
+  viva, así que el valor nuevo va a un punto de 1 × 1 con región viva
+  propio (`LiveRegionOverlay`, en `ui/core/widgets/`, el mismo que usan las
+  estrellas y Aplicar), vacío hasta el primer cambio.
+- **Qué anuncia y qué no (sin dispositivo, a comprobar en T02.11).** Solo
+  − / + y las flechas anuncian el valor nuevo (`AnnounceOnChange` en iOS,
+  macOS, Windows y Linux; la región viva en Android y la web). Las acciones
+  de ajuste del lector (deslizar arriba / abajo en VoiceOver, ajuste de
+  TalkBack) no anuncian y vacían la región viva: el lector ya dice el valor
+  nuevo de un nodo ajustable, y anunciarlo además lo diría dos veces. Si en
+  algún lector el ajuste queda mudo, se vuelve a anunciar en ese camino
+  (`_step(…, announce: true)` en `CountdownStepper`).
+- ↑ / ↓ aceptan también la repetición de tecla del sistema (mantener la
+  flecha); − y + no repiten, como pide §12.
+- `CountdownRibbon` selecciona `durationSeconds`, como decía la Decisión 10;
+  en la práctica aplicar siempre cambia el estado o los segundos enteros,
+  así que el test de la cinta con 99:59 pasa con o sin ese `select`.
+- `Countdown.remainingFraction` ya no protege la división por 0: la
+  duración nunca baja de 60.
+
+### Preparado para HU-03 (NOISY-65), sin implementarlo ahora
+- HU-03 añade el estado del latido de 15 s a `CountdownStatus`. Para HU-02
+  ese estado cuenta como **agotada**: selectores activos y Aplicar activo
+  aunque no haya cambios («Tras agotarse, se vuelve a poner un tiempo con
+  Reiniciar o aplicando una duración»). `Countdown.applyDuration` debe
+  aceptarlo (hoy: «todo menos `running`»; si HU-03 lo modela como otro valor
+  del enum, entra solo).
+- `applyDuration` deja el estado en `stopped`: el latido termina igual que con
+  Reiniciar. HU-03 solo tiene que parar su animación cuando el estado deja de
+  ser el suyo.
+- Si HU-02 y HU-03 se cruzan en `countdown.dart`,
+  `countdown_view_model.dart` o `countdown_control.dart`, el segundo PR en
+  entrar rebasa sobre el primero: los cambios son independientes (HU-02 toca
+  la duración; HU-03 el final).

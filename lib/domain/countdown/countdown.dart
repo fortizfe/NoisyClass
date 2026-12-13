@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:noisyclass/domain/countdown/countdown_phase.dart';
 import 'package:noisyclass/domain/countdown/countdown_status.dart';
+import 'package:noisyclass/domain/models/app_settings.dart';
 
 /// The countdown (plan 012, HU-01): stopped, running, paused or finished,
 /// and the time left.
@@ -12,17 +13,20 @@ import 'package:noisyclass/domain/countdown/countdown_status.dart';
 /// started at: the time left comes from the clock, never from counting
 /// ticks (app in the background, delayed timers), and the exact end is
 /// known for HU-03.
+///
+/// The duration is always within [AppSettings.minCountdownSeconds]–
+/// [AppSettings.maxCountdownSeconds] (1:00–99:59; plan 012, HU-02).
 class Countdown {
-  new({required this.durationSeconds});
+  new({required int durationSeconds})
+    : _durationSeconds = _clamped(durationSeconds);
 
   /// The ribbon is always this many equal segments.
   static const int segments = 10;
 
-  /// 10:00, fixed in HU-01 (HU-02 makes it a setting).
-  static const int defaultDurationSeconds = 600;
+  int _durationSeconds;
 
   /// The full duration, in seconds.
-  final int durationSeconds;
+  int get durationSeconds => _durationSeconds;
 
   CountdownStatus _status = CountdownStatus.stopped;
   double _endsAt = 0;
@@ -54,6 +58,21 @@ class Countdown {
   /// Any state: stopped, with the full duration.
   void reset() => _status = CountdownStatus.stopped;
 
+  /// Stopped, paused or finished: stopped and full with [seconds] (new or
+  /// the same), clamped to 1:00–99:59. Ignored while running. True when
+  /// applied.
+  bool applyDuration(int seconds) {
+    if (_status == CountdownStatus.running) return false;
+    _durationSeconds = _clamped(seconds);
+    reset();
+    return true;
+  }
+
+  static int _clamped(int seconds) => seconds.clamp(
+    AppSettings.minCountdownSeconds,
+    AppSettings.maxCountdownSeconds,
+  );
+
   /// Running and out of time: finished. True when the status changed.
   bool update(double now) {
     if (_status != CountdownStatus.running || remainingSeconds(now) > 0) {
@@ -75,7 +94,7 @@ class Countdown {
 
   /// The share of the duration left at [now], 0–1.
   double remainingFraction(double now) =>
-      durationSeconds == 0 ? 0 : remainingSeconds(now) / durationSeconds;
+      remainingSeconds(now) / durationSeconds;
 
   /// What the clock shows: whole seconds rounded up (10:00 at the start,
   /// 00:00 only at the end).

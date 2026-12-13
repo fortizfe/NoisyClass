@@ -423,7 +423,7 @@ screen readers hear "New star! N stars".
   are saved on the device; **Reset settings** brings back on and 5 minutes.
 
 ## Countdown (plan 012)
-A 10-minute countdown that children read without knowing the time: a
+A countdown (10 minutes by default) that children read without knowing the time: a
 ribbon of 10 equal segments under the noise bar, with the time left
 (`mm:ss`) on its right.
 - **Settings → Countdown** turns it on (off by default; the switch is saved
@@ -433,13 +433,22 @@ ribbon of 10 equal segments under the noise bar, with the time left
   control: **Start**, **Pause** / **Resume**, and **Reset** (after a
   confirmation). Board or desktop: a popover under the meter strip; phone:
   a sheet at the bottom.
+- **Choosing the duration** (stopped, paused or finished): in the same
+  control, − and + set the minutes (1–99) and the seconds (00–59), from
+  1:00 to 99:59; with the keyboard, Tab to a value and ↑ / ↓. **Apply**
+  stops the countdown with the new duration (no confirmation) and keeps
+  the control open on Start; while a change is not applied, Start /
+  Resume are off. Closing without applying changes nothing. While running
+  the steppers are off. The duration is saved on the device
+  (`nc.countdownSeconds`, total seconds; an invalid saved value gives
+  10:00) and **Reset settings** brings back 10:00.
 - Past segments turn grey and the current one empties from left to right.
   What is left is green while more than half is left, amber from half and
   red in the last fifth; at 00:00 the countdown stops and the ribbon is
   grey. Paused, the time shows a pause icon.
 - It counts on its own: with the microphone off or lost, and while the app
   is in the background (the time left comes from the clock). Only the
-  switch is saved, never the time.
+  switch and the duration are saved, never the time left.
 - Screen readers hear the state and the time left in words ("Countdown
   running: 6 minutes 30 seconds left"), when they reach it, not every
   second. With reduced motion the current segment moves in quarter steps.

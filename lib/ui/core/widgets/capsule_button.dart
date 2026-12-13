@@ -11,6 +11,7 @@ class CapsuleButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.autofocus = false,
+    this.focusNode,
     super.key,
   });
 
@@ -19,6 +20,9 @@ class CapsuleButton extends StatelessWidget {
 
   /// Takes the focus when first shown.
   final bool autofocus;
+
+  /// To move the focus here from outside.
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +33,7 @@ class CapsuleButton extends StatelessWidget {
       onPressed: onPressed,
       borderRadius: radius,
       autofocus: autofocus,
+      focusNode: focusNode,
       child: AnimatedOpacity(
         opacity: onPressed == null ? AppColors.disabledOpacity : 1,
         duration: MotionTokens.fade,

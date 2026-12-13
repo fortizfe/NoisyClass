@@ -168,6 +168,28 @@ void main() {
     expect(textColor(tester, '00:00'), colors.labelSecondary);
   });
 
+  testWidgets('99:59 applied (plan 012, HU-02): 10 green segments, the '
+      'same percentages', (tester) async {
+    await pumpRibbon(tester);
+    await countdown.applyDuration(5999);
+    await tester.pump();
+    expect(find.text('99:59'), findsOneWidget);
+    expect(painter(tester).shownFraction, 1);
+    expect(painter(tester).color, AppColors.light.countdownGreen);
+    countdown.start();
+    await advance(tester, 2999);
+    expect(find.text('50:00'), findsOneWidget);
+    expect(painter(tester).color, AppColors.light.countdownGreen);
+    await advance(tester, 1);
+    expect(painter(tester).color, AppColors.light.countdownAmber);
+    await advance(tester, 1799);
+    expect(find.text('20:00'), findsOneWidget);
+    expect(painter(tester).color, AppColors.light.countdownAmber);
+    await advance(tester, 1);
+    expect(painter(tester).color, AppColors.light.over);
+    countdown.reset();
+  });
+
   testWidgets('paused: a pause icon before the time', (tester) async {
     await pumpRibbon(tester);
     countdown.start();
