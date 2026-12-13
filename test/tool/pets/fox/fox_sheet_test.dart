@@ -13,6 +13,8 @@ import '../../../../tool/pet_sheet/pet_sheet_exporter.dart';
 import '../../../../tool/pets/fox/fox_sheet_art.dart';
 import '../../../../tool/pets/fox/fox_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
+import '../../../helpers/sheet_cell_width.dart';
+import '../../../helpers/sheet_colour_count.dart';
 import '../../../helpers/sheet_drift.dart';
 
 /// Where to write the fox's sheet and contact sheet, for a look or for a
@@ -90,20 +92,8 @@ void main() {
     final m = art.manifest;
     for (final (r, row) in m.rows.indexed) {
       for (var f = 0; f < row.frames; f++) {
-        var left = m.cellWidth;
-        var right = -1;
-        for (var y = 0; y < m.cellHeight; y++) {
-          for (var x = 0; x < m.cellWidth; x++) {
-            final px = f * m.cellWidth + x;
-            final py = r * m.cellHeight + y;
-            if (pixels.rgba[(py * pixels.width + px) * 4 + 3] >= 128) {
-              if (x < left) left = x;
-              if (x > right) right = x;
-            }
-          }
-        }
         expect(
-          right - left + 1,
+          sheetCellWidth(m, pixels, r, f),
           greaterThanOrEqualTo(100),
           reason: '${row.state}, frame $f',
         );
@@ -116,22 +106,7 @@ void main() {
     final export = await PetSheetExporter.export(art);
     final pixels = export.pixels;
     final m = art.manifest;
-    int count(Color c, int r, int f) {
-      final rgb = c.toARGB32() & 0xFFFFFF;
-      var n = 0;
-      for (var y = 0; y < m.cellHeight; y++) {
-        for (var x = 0; x < m.cellWidth; x++) {
-          final i =
-              ((r * m.cellHeight + y) * pixels.width + f * m.cellWidth + x) * 4;
-          final px = pixels.rgba;
-          if (px[i + 3] == 255 &&
-              (px[i] << 16 | px[i + 1] << 8 | px[i + 2]) == rgb) {
-            n++;
-          }
-        }
-      }
-      return n;
-    }
+    int count(Color c, int r, int f) => sheetColourCount(m, pixels, r, f, c);
 
     for (final (r, row) in m.rows.indexed) {
       for (var f = 0; f < row.frames; f++) {
