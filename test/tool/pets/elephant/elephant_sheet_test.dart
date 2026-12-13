@@ -24,9 +24,9 @@ const String _out = String.fromEnvironment('PET_SHEET_OUT');
 
 const String _manifestPath = 'assets/pets/elephant/pet.json';
 
-/// The Little elephant (plan 011, HU-05), redrawn in code as a pet sheet with
-/// the crear-mascota skill (replace mode), from the sketch approved on
-/// 2026-12-12.
+/// The Little elephant (plan 016, HU-01), redrawn in pure profile with the
+/// crear-mascota skill (redo mode), from the sketch approved on
+/// 2026-12-13. Its first sheet was plan 011, HU-05.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -83,6 +83,82 @@ void main() {
     final b = await PetSheetExporter.export(art);
 
     expect(a.pixels.rgba, b.pixels.rgba);
+  });
+
+  test('standing in pure profile, it shows one eye (the side view of the '
+      'crear-mascota skill)', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    final r = m.rows.indexWhere((row) => row.state == 'idle');
+    final ink = ElephantSheetColors.ink.toARGB32() & 0xFFFFFF;
+    bool isInk(int x, int y) {
+      final i = ((r * m.cellHeight + y) * pixels.width + x) * 4;
+      final px = pixels.rgba;
+      return px[i + 3] == 255 &&
+          (px[i] << 16 | px[i + 1] << 8 | px[i + 2]) == ink;
+    }
+
+    // The eyes are the blobs of ink (even a far eye drawn smaller, ~100 px);
+    // the mouth's thin line is far smaller.
+    final seen = <int>{};
+    var eyes = 0;
+    for (var y = 0; y < m.cellHeight; y++) {
+      for (var x = 0; x < m.cellWidth; x++) {
+        if (!isInk(x, y) || !seen.add(y * m.cellWidth + x)) continue;
+        var size = 0;
+        final todo = [(x, y)];
+        while (todo.isNotEmpty) {
+          final (cx, cy) = todo.removeLast();
+          size++;
+          for (final (nx, ny) in [
+            (cx + 1, cy),
+            (cx - 1, cy),
+            (cx, cy + 1),
+            (cx, cy - 1),
+          ]) {
+            if (nx >= 0 &&
+                ny >= 0 &&
+                nx < m.cellWidth &&
+                ny < m.cellHeight &&
+                isInk(nx, ny) &&
+                seen.add(ny * m.cellWidth + nx)) {
+              todo.add((nx, ny));
+            }
+          }
+        }
+        if (size >= 80) eyes++;
+      }
+    }
+    expect(eyes, 1);
+  });
+
+  test('turning, it is never squashed into a sliver: every frame is at '
+      'least 100 px wide (the side view of the crear-mascota skill)', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    for (final (r, row) in m.rows.indexed) {
+      for (var f = 0; f < row.frames; f++) {
+        var left = m.cellWidth;
+        var right = -1;
+        for (var y = 0; y < m.cellHeight; y++) {
+          for (var x = 0; x < m.cellWidth; x++) {
+            final px = f * m.cellWidth + x;
+            final py = r * m.cellHeight + y;
+            if (pixels.rgba[(py * pixels.width + px) * 4 + 3] >= 128) {
+              if (x < left) left = x;
+              if (x > right) right = x;
+            }
+          }
+        }
+        expect(
+          right - left + 1,
+          greaterThanOrEqualTo(100),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
   });
 
   test('the sheet in assets/ is up to date and checks clean', () async {
