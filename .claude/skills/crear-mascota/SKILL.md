@@ -1,6 +1,6 @@
 ---
 name: crear-mascota
-description: Crea una mascota nueva de NoisyClass como lámina «NoisyClass Pet Sheet v1», dibujada en código y exportada — recoge cómo es, prepara un boceto animado (cada estado, de día y de noche, sobre su paisaje) y espera su aprobación, escribe su dibujo en tool/pets/, exporta y valida la lámina, revisa la hoja de contacto, añade su licencia y deja todo listo para un PR. Úsala cuando se pida crear, diseñar o añadir una mascota o un animal nuevo («crea una mascota pingüino», «quiero una mascota nueva», «create a pet»), y también para rehacer en lámina una mascota que hoy se dibuja en código, en modo sustituir («rehaz el Zorrito con la skill», «sustituye el conejo», «pasa el panda a lámina»). No genera mascotas con IA, no las dibuja a mano, no importa láminas ajenas ni copia mascotas de otros productos, y no registra la mascota en la app.
+description: Crea una mascota nueva de NoisyClass como lámina «NoisyClass Pet Sheet v1», dibujada en código y exportada — recoge cómo es, prepara un boceto animado (cada estado, de día y de noche, sobre su paisaje) y espera su aprobación, escribe su dibujo en tool/pets/, exporta y valida la lámina, revisa la hoja de contacto, añade su licencia y deja todo listo para un PR. Úsala cuando se pida crear, diseñar o añadir una mascota o un animal nuevo («crea una mascota pingüino», «quiero una mascota nueva», «create a pet»), y también para rehacer en lámina una mascota que hoy se dibuja en código, en modo sustituir («sustituye el conejo», «pasa el panda a lámina»), o para rediseñar una mascota que ya sale de su lámina, en modo rehacer («rehaz el Zorrito», «diseña un zorrito nuevo», «mejora la perspectiva del gato»). Cuida la perspectiva lateral (perfil coherente). No genera mascotas con IA, no las dibuja a mano, no importa láminas ajenas ni copia mascotas de otros productos, y no registra la mascota en la app.
 argument-hint: "[animal o descripción de la mascota]"
 ---
 
@@ -21,14 +21,21 @@ gato): kawaii, accesible y sin sorpresas para quien revisa.
   te piden rehacer, sustituir o pasar a lámina una mascota que ya existe, y
   lo dices al empezar: «Modo sustituir: <Nombre>».
 
-Si la mascota que piden sustituir ya sale de su lámina (como el pingüino),
-no la sustituyas: explica que este modo solo cubre las mascotas dibujadas
-en código. Desde el plan 011 (HU-07) todas salen de su lámina, así que hoy
-este modo no tiene ninguna que sustituir; queda para una mascota que alguien
-vuelva a dibujar en código.
+- **Rehacer una lámina**: rediseñar una mascota que ya sale de su lámina
+  (su entrada de `Pets` usa `SheetPetViewModel` y su dibujo está en
+  `tool/pets/<id>/`). Se conserva lo mismo que al sustituir (animal, `id`,
+  nombres ES/EN y paisaje) y se rediseña todo lo demás, reescribiendo su
+  dibujo en `tool/pets/<id>/` y su lámina en `assets/pets/<id>/`. Entras en
+  este modo cuando te piden rehacer, rediseñar o mejorar una mascota que ya
+  sale de su lámina, y lo dices al empezar: «Modo rehacer: <Nombre>», con lo
+  que no convence de la actual (p. ej. la perspectiva lateral).
 
-Cada paso indica lo que cambia en modo sustituir. Lo que no se indica es
-igual en los dos.
+Desde el plan 011 (HU-07) todas las mascotas salen de su lámina, así que lo
+normal es rehacer; sustituir queda para una mascota que alguien vuelva a
+dibujar en código.
+
+Cada paso indica lo que cambia en modo sustituir y en modo rehacer. Lo que
+no se indica es igual en todos.
 
 ## Antes de empezar
 
@@ -69,6 +76,39 @@ ofrece el camino que sí cubre: una mascota propia dibujada en código.
   noche al dormir.
 - Boceto aprobado por el usuario **antes** de escribir código de dibujo.
 - Test-First (`test-first`): el test de la mascota primero, en rojo.
+- Perspectiva lateral coherente (sección siguiente).
+
+## Perspectiva lateral
+La mascota se ve **de perfil mirando a la derecha** en casi todas las
+filas, y es donde más se nota un dibujo flojo. Antes del boceto, elige una
+vista y mantenla en todo el cuerpo:
+- **Perfil puro**: un ojo visible, el hocico o pico sale del contorno de la
+  cabeza como una sola forma, una mejilla.
+- **Tres cuartos**: el ojo lejano asoma más pequeño **detrás** del puente
+  del hocico (tapado en parte, no flotando al lado), y el cuerpo también se
+  gira: se ve algo del pecho. Una cara de frente sobre un cuerpo de perfil
+  no vale.
+
+Y en las dos:
+- **Cabeza unida al cuerpo**: un cuello o la cabeza solapando el pecho; no
+  un círculo apoyado sobre un óvalo. El hocico es parte del contorno de la
+  cabeza (un solo trazado), no un óvalo pegado.
+- **Orejas en profundidad**: la lejana detrás y desplazada hacia atrás,
+  asomando por detrás de la cercana; nunca dos orejas simétricas como de
+  frente.
+- **Patas por pares, cerca y lejos**: la pata lejana de cada par algo
+  desplazada respecto a la cercana, un tono más oscura y tapada en parte
+  por el cuerpo; el par delantero bajo el pecho y el trasero bajo la grupa,
+  con muslo o codo que nazca del cuerpo. Nunca cuatro palitos iguales en
+  fila. Todas apoyadas en la línea de suelo (dentro de su tolerancia).
+- **Orden de dibujo**: lado lejano (oreja, patas, cola si va detrás) →
+  cuerpo → cabeza → lado cercano.
+- **Giros**: no aplastes la figura en horizontal (queda una raya de
+  cartón). Si una gracia gira, pasa por posturas dibujadas (perfil, tres
+  cuartos, de frente o de espaldas, el otro perfil), o elige una gracia que
+  no gire.
+- **Silueta**: rellena de un solo color, la postura de pie se reconoce como
+  el animal de perfil (cabeza, hocico, orejas, lomo, cola, cuatro patas).
 
 ## Pasos
 
@@ -108,6 +148,13 @@ etiqueta en el ARB), pero el usuario puede cambiarlo todo. La comprobación
 de duplicados no cuenta la propia mascota que se sustituye, pero sí todas
 las demás.
 
+**En modo rehacer**, igual que al sustituir, pero el paisaje es el de su
+entrada en `Pets` y el punto de partida sale de su lámina: los colores de
+`tool/pets/<id>/<id>_sheet_colors.dart`, las filas y gracias de
+`assets/pets/<id>/pet.json` y su texto del lector. Pregunta también qué
+no convence de la actual y propón la vista (perfil puro o tres cuartos,
+sección «Perspectiva lateral»).
+
 ### 2. Boceto, y esperar la aprobación
 Escribe un HTML autocontenido en `build/pet_sketches/<id>/sketch.html`
 (SVG o `<canvas>`, CSS y JS en línea, nada externo). Lo escribes tú, a mano
@@ -136,6 +183,12 @@ o con un script de usar y tirar fuera del repo. Debe mostrar:
   `build/pet_sketches/<id>/current.png`. Ejecútalo con
   `flutter test build/pet_sketches/<id>/current_test.dart` e incrusta el PNG
   en el HTML como `data:` en base64 (nada externo).
+- **En modo rehacer**, también «Ahora» al lado, pero sale de su lámina:
+  exporta la actual con su test y `--dart-define=PET_SHEET_OUT=build/pet_sheets/<id>-current`
+  e incrusta esa `contact-sheet.png` (o las celdas de `idle` y `walk`
+  recortadas) en base64.
+- La postura de pie en grande, junto a su silueta rellena de un color, y
+  las vistas que use un giro si lo hay, para revisar la perspectiva lateral.
 
 Enséñalo donde el usuario pueda verlo: en el lienzo de bocetos del
 proyecto si la sesión puede publicar un artefacto; si no, da la ruta del
@@ -181,6 +234,10 @@ posturas y tiempos. Ficheros de una mascota (nada en `lib/`):
   solo lee su lámina.
 - Ejemplo de `PetSheetArt`: el de `test/tool/pet_sheet/pet_sheet_exporter_test.dart`
   y `tool/pets/penguin/`, el pingüino (plan 010, HU-03).
+- **En modo rehacer**, los ficheros ya existen: reescribe los de
+  `tool/pets/<id>/` (borra los que el nuevo dibujo no use) y cambia primero
+  el test para lo que pide el nuevo diseño (nuevas gracias, suave, textos),
+  en rojo. La lámina de `assets/pets/<id>/` se sobrescribe en el paso 4.
 
 El test (patrón de `test/tool/pets/kitten/kitten_sheet_test.dart`, con
 `const String _out = String.fromEnvironment('PET_SHEET_OUT');`) comprueba:
@@ -229,6 +286,9 @@ Abre `build/pet_sheets/<id>/contact-sheet.png` y míralo con esta lista:
 - Las gracias se distinguen entre sí.
 - Nada toca el borde de la celda.
 - Sin «z», temblor, sombras, polvo, destellos ni texto.
+- Perspectiva lateral (sección «Perspectiva lateral»): la misma vista en
+  cabeza y cuerpo, orejas y patas en profundidad, y ningún fotograma
+  aplastado en una raya.
 
 Si algo falla, vuelve al paso 3.
 
@@ -241,6 +301,12 @@ la HU de su comentario `<!-- … -->` (el zorro solo tiene `HU-13`: es el plan
 001). Ese comentario se cambia por `<!-- plan NNN, HU-NN -->` de la HU que
 sustituye a la mascota, y su cierre, por `<!-- /plan NNN -->` si lo tiene.
 La entrada de su paisaje no se toca.
+
+**En modo rehacer**, su entrada «… art, pet sheet» ya existe: reescríbela
+en su sitio con la plantilla de abajo (fecha y descripción nuevas) y
+termina `Author:` con «It replaces the earlier sheet of plan NNN, HU-NN.»,
+con el plan y la HU de su comentario, que pasa a ser el de la HU que la
+rehace. Una sola entrada por mascota.
 
 Añade su entrada en `ASSETS_LICENSES.md`, sección «Images», entre
 comentarios `<!-- plan NNN, HU-NN -->` como las demás:
@@ -278,3 +344,7 @@ Termina con un resumen:
   texto del lector de pantalla ha cambiado, la HU también actualiza
   `<id>Semantics` en `app_es.arb` y `app_en.arb`, porque la app lo lee de
   ahí y no del `pet.json` (como `l10n.penguinSemantics`).
+- **En modo rehacer**: la app ya lee `assets/pets/<id>/`, así que muestra
+  la mascota nueva en cuanto se fusiona el PR, sin tocar `lib/`. Solo si ha
+  cambiado el texto del lector de pantalla hay que actualizar
+  `<id>Semantics` en los ARB.
