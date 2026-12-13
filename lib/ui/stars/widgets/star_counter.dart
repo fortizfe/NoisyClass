@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/widgets/announce_on_change.dart';
+import 'package:noisyclass/ui/core/widgets/live_region_overlay.dart';
 import 'package:noisyclass/ui/core/widgets/session_counter.dart';
 import 'package:noisyclass/ui/core/widgets/session_counter_texts.dart';
 import 'package:noisyclass/ui/stars/view_models/stars_view_model.dart';
@@ -58,24 +59,7 @@ class StarCounter extends StatelessWidget {
         ),
       ),
     );
-    return Stack(
-      children: [
-        counter,
-        // Android and the web speak a live region when its text changes:
-        // "New star! N stars", or nothing at 0. A point in the corner, so
-        // touch exploration never lands on it instead of the counter.
-        Positioned(
-          left: 0,
-          top: 0,
-          width: 1,
-          height: 1,
-          child: Semantics(
-            liveRegion: true,
-            label: stars > 0 ? earned : '',
-            child: const SizedBox.expand(),
-          ),
-        ),
-      ],
-    );
+    // Android and the web: "New star! N stars", or nothing at 0.
+    return LiveRegionOverlay(label: stars > 0 ? earned : '', child: counter);
   }
 }

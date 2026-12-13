@@ -9,6 +9,7 @@ import 'package:noisyclass/ui/core/widgets/announce_on_change.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
 import 'package:noisyclass/ui/core/widgets/confirm_dialog.dart';
 import 'package:noisyclass/ui/core/widgets/labeled_control_button.dart';
+import 'package:noisyclass/ui/core/widgets/live_region_overlay.dart';
 import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_stepper.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_steppers.dart';
@@ -174,24 +175,10 @@ class _CountdownControlState extends State<CountdownControl> {
         message: applied,
         trigger: _applies,
         announceOnAppear: false,
-        child: Stack(
-          children: [
-            content,
-            // Android and the web speak a live region when its text
-            // changes: the duration after Apply. A point in the corner, so
-            // touch exploration never lands on it.
-            Positioned(
-              left: 0,
-              top: 0,
-              width: 1,
-              height: 1,
-              child: Semantics(
-                liveRegion: true,
-                label: _applies > 0 ? applied : '',
-                child: const SizedBox.expand(),
-              ),
-            ),
-          ],
+        // Android and the web: the duration after Apply.
+        child: LiveRegionOverlay(
+          label: _applies > 0 ? applied : '',
+          child: content,
         ),
       ),
     );
