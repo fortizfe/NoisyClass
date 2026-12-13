@@ -35,6 +35,16 @@ abstract final class MotionTokens {
   /// tick rate, not a transition (`CountdownViewModel`'s timer).
   static const Duration countdownTick = Duration(milliseconds: 100);
 
+  /// The countdown's red pulse after 00:00 (plan 012, HU-03): half a beat,
+  /// from opacity 1 to [countdownPulseMinOpacity] and back in as long, so
+  /// one beat a second (WCAG 2.3.1: far from 3 flashes a second). Gentle at
+  /// both ends: it breathes, it does not blink. None with reduced motion.
+  static const Duration countdownPulse = Duration(milliseconds: 500);
+  static const Curve countdownPulseCurve = Curves.easeInOut;
+
+  /// The pulse's dimmest point: red segments stay ≥ 3:1 over the glass.
+  static const double countdownPulseMinOpacity = 0.7;
+
   /// Meter bar between level samples.
   static const Duration meterFollow = Duration(milliseconds: 120);
   static const Curve meterFollowCurve = Curves.easeOut;

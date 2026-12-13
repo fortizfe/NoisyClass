@@ -444,14 +444,23 @@ ribbon of 10 equal segments under the noise bar, with the time left
   10:00) and **Reset settings** brings back 10:00.
 - Past segments turn grey and the current one empties from left to right.
   What is left is green while more than half is left, amber from half and
-  red in the last fifth; at 00:00 the countdown stops and the ribbon is
-  grey. Paused, the time shows a pause icon.
+  red in the last fifth. Paused, the time shows a pause icon.
+- **At 00:00** it is only visual, nothing sounds: the 10 segments and
+  «00:00» turn red and the segments, the clock and the time's capsule
+  pulse gently (once a second) for 15 seconds; then the ribbon stays grey
+  until the teacher sets a time again with **Reset** or **Apply** (or
+  **Start** runs it again from the full duration), which also ends the
+  pulse at once. With reduced motion the red stays still for the same
+  15 seconds. Back from the background, the pulse shows only if those
+  15 seconds have not passed yet.
 - It counts on its own: with the microphone off or lost, and while the app
   is in the background (the time left comes from the clock). Only the
   switch and the duration are saved, never the time left.
 - Screen readers hear the state and the time left in words ("Countdown
   running: 6 minutes 30 seconds left"), when they reach it, not every
-  second. With reduced motion the current segment moves in quarter steps.
+  second; at 00:00 they hear "Time's up!" once (also when coming back to
+  the app after the end) and the time reads "Countdown finished". With
+  reduced motion the current segment moves in quarter steps.
 
 ## Tests and quality gates
 

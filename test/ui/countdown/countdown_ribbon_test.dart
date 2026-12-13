@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
 import 'package:noisyclass/domain/countdown/countdown_phase.dart';
+import 'package:noisyclass/domain/countdown/countdown_status.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
@@ -35,6 +38,7 @@ void main() {
     Brightness brightness = Brightness.light,
     bool disableAnimations = false,
     double textScale = 1,
+    ValueListenable<int>? mounts,
   }) async {
     clock = FakeClock();
     settings = SettingsRepository(
@@ -55,7 +59,12 @@ void main() {
       Scaffold(
         body: Column(
           children: [
-            CountdownRibbon(expanded: expanded),
+            // A new value of [mounts] mounts the ribbon anew.
+            ValueListenableBuilder<int>(
+              valueListenable: mounts ?? ValueNotifier(0),
+              builder: (context, mount, _) =>
+                  CountdownRibbon(key: ValueKey(mount), expanded: expanded),
+            ),
             const Expanded(child: SizedBox.expand()),
           ],
         ),
@@ -145,9 +154,8 @@ void main() {
     countdown.reset();
   });
 
-  testWidgets('the phases: amber at 05:00, red at 02:00, grey at 00:00', (
-    tester,
-  ) async {
+  testWidgets('the phases: amber at 05:00, red at 02:00, red at 00:00 and '
+      'grey 15 s later', (tester) async {
     await pumpRibbon(tester, brightness: Brightness.dark);
     const colors = AppColors.dark;
     countdown.start();
@@ -164,6 +172,8 @@ void main() {
     await advance(tester, 120);
     expect(find.text('00:00'), findsOneWidget);
     expect(painter(tester).shownFraction, 0);
+    expect(painter(tester).color, colors.over, reason: 'the pulse (HU-03)');
+    await advance(tester, 15);
     expect(painter(tester).color, colors.countdownSpent);
     expect(textColor(tester, '00:00'), colors.labelSecondary);
   });
@@ -370,6 +380,356 @@ void main() {
     }
   }
 
+  group('the end (plan 012, HU-03, design.md §13–16)', () {
+    /// Started and run to 00:00: the pulse, one frame in.
+    Future<void> toEnd(WidgetTester tester) async {
+      countdown.start();
+      await advance(tester, 600);
+      expect(countdown.status, CountdownStatus.ending);
+      // The pulse's first frame: its clock starts here.
+      await tester.pump();
+    }
+
+    BoxDecoration capsule(WidgetTester tester) =>
+        tester
+                .widget<DecoratedBox>(
+                  find.descendant(
+                    of: pill(),
+                    matching: find.byType(DecoratedBox),
+                  ),
+                )
+                .decoration
+            as BoxDecoration;
+
+    double pulse(WidgetTester tester) => painter(tester).pulse.value;
+
+    /// The clock's opacity (expanded).
+    double clockOpacity(WidgetTester tester) => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(
+                of: find.byIcon(Icons.timer_outlined),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+
+    /// The live region for Android and the web.
+    String liveRegion(WidgetTester tester) => tester
+        .widget<Semantics>(
+          find.descendant(
+            of: find.byType(CountdownRibbon),
+            matching: find.byWidgetPredicate(
+              (w) => w is Semantics && (w.properties.liveRegion ?? false),
+            ),
+          ),
+        )
+        .properties
+        .label!;
+
+    for (final expanded in [true, false]) {
+      final layout = expanded ? 'expanded' : 'compact';
+      testWidgets('$layout: 10 red segments and a red 00:00; the row keeps '
+          'its 48', (tester) async {
+        await pumpRibbon(tester, expanded: expanded);
+        const colors = AppColors.light;
+        await toEnd(tester);
+        expect(painter(tester).fillAll, isTrue);
+        expect(painter(tester).color, colors.over);
+        expect(textColor(tester, '00:00'), colors.over);
+        expect(capsule(tester).border!.top.color, colors.over);
+        expect(tester.getSize(find.byType(CountdownRibbon)).height, 48);
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.getSize(find.byType(CountdownRibbon)).height, 48);
+        countdown.reset();
+      });
+    }
+
+    testWidgets('it pulses: 1 → 0.7 at 500 ms → 1 at 1000 ms, segments, '
+        'clock and capsule together; the text stays solid', (tester) async {
+      await pumpRibbon(tester);
+      const colors = AppColors.light;
+      await toEnd(tester);
+      expect(pulse(tester), 1);
+      await tester.pump(const Duration(milliseconds: 250));
+      final quarter = pulse(tester);
+      expect(quarter, lessThan(1));
+      expect(quarter, greaterThan(MotionTokens.countdownPulseMinOpacity));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(pulse(tester), closeTo(0.7, 1e-9));
+      expect(MotionTokens.countdownPulseMinOpacity, 0.7);
+      expect(clockOpacity(tester), closeTo(0.7, 1e-9));
+      final border = capsule(tester).border!.top.color;
+      expect(border.a, closeTo(0.7, 1e-3));
+      expect(
+        capsule(tester).color!.a,
+        closeTo(AppColors.countdownPillFillOpacity * 0.7, 1e-3),
+      );
+      expect(textColor(tester, '00:00'), colors.over, reason: 'solid');
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(pulse(tester), closeTo(1, 1e-9));
+      expect(clockOpacity(tester), closeTo(1, 1e-9));
+      countdown.reset();
+    });
+
+    testWidgets('painted: 10 whole red capsules at the pulse opacity, no '
+        'grey under them', (tester) async {
+      await pumpRibbon(tester);
+      const colors = AppColors.light;
+      await toEnd(tester);
+      await tester.pump(const Duration(milliseconds: 500));
+      final dimmed = colors.over.withValues(alpha: pulse(tester));
+      var drawn = paints;
+      for (var i = 0; i < 10; i++) {
+        drawn = drawn..rrect(color: dimmed);
+      }
+      final ribbon = find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is CountdownRibbonPainter,
+      );
+      expect(tester.renderObject(ribbon), drawn);
+      expect(
+        tester.renderObject(ribbon),
+        isNot(paints..rrect(color: colors.countdownSpent)),
+      );
+      countdown.reset();
+    });
+
+    testWidgets('one beat a second at most: down for 500 ms, up for 500 ms', (
+      tester,
+    ) async {
+      await pumpRibbon(tester);
+      await toEnd(tester);
+      expect(MotionTokens.countdownPulse, const Duration(milliseconds: 500));
+      expect(MotionTokens.countdownPulseCurve, Curves.easeInOut);
+      final values = <double>[];
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        values.add(pulse(tester));
+      }
+      // Down to the 10th sample (500 ms), up after it: one minimum a second.
+      for (var i = 1; i < 10; i++) {
+        expect(values[i], lessThan(values[i - 1]), reason: 'down at $i');
+      }
+      for (var i = 10; i < 20; i++) {
+        expect(values[i], greaterThan(values[i - 1]), reason: 'up at $i');
+      }
+      countdown.reset();
+    });
+
+    testWidgets('15 s later: grey and still, 00:00 secondary', (tester) async {
+      await pumpRibbon(tester, brightness: Brightness.dark);
+      const colors = AppColors.dark;
+      await toEnd(tester);
+      await advance(tester, 15);
+      expect(countdown.status, CountdownStatus.finished);
+      await tester.pump();
+      expect(painter(tester).fillAll, isFalse);
+      expect(painter(tester).color, colors.countdownSpent);
+      expect(pulse(tester), 1);
+      expect(textColor(tester, '00:00'), colors.labelSecondary);
+      expect(capsule(tester).border!.top.color, colors.countdownSpent);
+      // Nothing left pulsing: it settles.
+      await tester.pumpAndSettle();
+      expect(pulse(tester), 1);
+    });
+
+    testWidgets('reset in the pulse: it stops at once, 10:00 green', (
+      tester,
+    ) async {
+      await pumpRibbon(tester);
+      await toEnd(tester);
+      await tester.pump(const Duration(milliseconds: 250));
+      countdown.reset();
+      await tester.pump();
+      expect(pulse(tester), 1);
+      expect(painter(tester).fillAll, isFalse);
+      expect(painter(tester).color, AppColors.light.countdownGreen);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('reduced motion of the app: solid red, no pulse, for the '
+        'same 15 s', (tester) async {
+      await pumpRibbon(tester, disableAnimations: true);
+      await toEnd(tester);
+      expect(painter(tester).color, AppColors.light.over);
+      expect(painter(tester).fillAll, isTrue);
+      expect(tester.hasRunningAnimations, isFalse);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(pulse(tester), 1);
+      expect(capsule(tester).border!.top.color.a, 1);
+      await advance(tester, 14.8);
+      expect(countdown.status, CountdownStatus.ending);
+      expect(painter(tester).color, AppColors.light.over);
+      await advance(tester, 0.2);
+      expect(painter(tester).color, AppColors.light.countdownSpent);
+    });
+
+    testWidgets('reduced motion of the system, also turned on mid-pulse: '
+        'solid red at once', (tester) async {
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpRibbon(tester);
+      await toEnd(tester);
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(pulse(tester), lessThan(1));
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(reduceMotion: true);
+      await tester.pump();
+      expect(pulse(tester), 1);
+      expect(painter(tester).color, AppColors.light.over);
+      expect(tester.hasRunningAnimations, isFalse);
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(pulse(tester), 1);
+      countdown.reset();
+    });
+
+    for (final (locale, timesUp, finished) in [
+      (const Locale('en'), "Time's up!", 'Countdown finished'),
+      (const Locale('es'), '¡Tiempo!', 'Cuenta atrás terminada'),
+    ]) {
+      testWidgets('${locale.languageCode}: "$timesUp" announced once; the '
+          'time reads "$finished" in the pulse and after it', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpRibbon(tester, locale: locale);
+        tester.takeAnnouncements();
+        await toEnd(tester);
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.getSemantics(pill()).label, finished);
+        await advance(tester, 15);
+        expect(tester.getSemantics(pill()).label, finished);
+        final said = tester.takeAnnouncements();
+        expect(said.map((a) => a.message), [timesUp]);
+        expect(said.single.assertiveness, Assertiveness.polite);
+        // Nothing more on reset.
+        countdown.reset();
+        await tester.pump();
+        expect(tester.takeAnnouncements(), isEmpty);
+        handle.dispose();
+      }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
+    }
+
+    testWidgets('back from the background after the 15 s: spent at once, '
+        '"Time\'s up!" still said once (P6 a)', (tester) async {
+      await pumpRibbon(tester);
+      tester.takeAnnouncements();
+      countdown.start();
+      await advance(tester, 640);
+      expect(countdown.status, CountdownStatus.finished);
+      await tester.pump();
+      expect(painter(tester).color, AppColors.light.countdownSpent);
+      expect(tester.takeAnnouncements().map((a) => a.message), ["Time's up!"]);
+    }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
+    testWidgets('a ribbon mounted already over announces nothing', (
+      tester,
+    ) async {
+      final mounts = ValueNotifier(0);
+      addTearDown(mounts.dispose);
+      await pumpRibbon(tester, mounts: mounts);
+      countdown.start();
+      await advance(tester, 640);
+      tester.takeAnnouncements();
+      mounts.value++;
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeAnnouncements(), isEmpty);
+    }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
+
+    testWidgets('Android and the web: a live region empty until the end, '
+        '"Time\'s up!" in the pulse and spent, empty again on reset', (
+      tester,
+    ) async {
+      await pumpRibbon(tester);
+      expect(liveRegion(tester), '');
+      countdown.start();
+      await advance(tester, 300);
+      expect(liveRegion(tester), '');
+      await advance(tester, 300);
+      expect(liveRegion(tester), "Time's up!");
+      await advance(tester, 15);
+      expect(liveRegion(tester), "Time's up!");
+      countdown.reset();
+      await tester.pump();
+      expect(liveRegion(tester), '');
+      // No announcement of its own on Android: the live region speaks.
+      expect(tester.takeAnnouncements(), isEmpty);
+    }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
+    // Android and the web speak a live region whose label differs from the
+    // last one it spoke, and a new node has spoken none: a ribbon mounted
+    // again (the 840 breakpoint, the countdown turned off and on) must not
+    // carry "Time's up!" in it. Every platform: on the web it is the
+    // browser's OS.
+    for (final status in [CountdownStatus.ending, CountdownStatus.finished]) {
+      testWidgets('a ribbon mounted again while ${status.name}: an empty live '
+          'region, still empty on reset', (tester) async {
+        final mounts = ValueNotifier(0);
+        addTearDown(mounts.dispose);
+        await pumpRibbon(tester, mounts: mounts);
+        countdown.start();
+        await advance(tester, status == CountdownStatus.ending ? 600 : 640);
+        expect(countdown.status, status);
+        expect(liveRegion(tester), "Time's up!");
+        mounts.value++;
+        await tester.pump();
+        expect(liveRegion(tester), '');
+        await advance(tester, 15);
+        expect(liveRegion(tester), '');
+        countdown.reset();
+        await tester.pump();
+        expect(liveRegion(tester), '');
+      }, variant: TargetPlatformVariant.all());
+    }
+
+    testWidgets('a ribbon mounted again, then a new end: "Time\'s up!" in '
+        'its live region from that 00:00', (tester) async {
+      final mounts = ValueNotifier(0);
+      addTearDown(mounts.dispose);
+      await pumpRibbon(tester, mounts: mounts);
+      countdown.start();
+      await advance(tester, 640);
+      mounts.value++;
+      await tester.pump();
+      countdown.reset();
+      await tester.pump();
+      countdown.start();
+      await advance(tester, 599);
+      expect(liveRegion(tester), '');
+      await advance(tester, 1);
+      expect(countdown.status, CountdownStatus.ending);
+      expect(liveRegion(tester), "Time's up!");
+      // Gone back to the background past the 15 s: spent, the label kept.
+      await advance(tester, 15);
+      expect(liveRegion(tester), "Time's up!");
+    }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
+    testWidgets('back from the background after the 15 s on Android: '
+        '"Time\'s up!" in the live region (P6 a)', (tester) async {
+      await pumpRibbon(tester);
+      countdown.start();
+      await advance(tester, 640);
+      expect(countdown.status, CountdownStatus.finished);
+      expect(liveRegion(tester), "Time's up!");
+    }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+
+    for (final expanded in [true, false]) {
+      for (final brightness in Brightness.values) {
+        final layout = expanded ? 'expanded' : 'compact';
+        testWidgets('$layout, ${brightness.name}, in the pulse: '
+            'accessibility guidelines', (tester) async {
+          await pumpRibbon(tester, expanded: expanded, brightness: brightness);
+          await toEnd(tester);
+          await tester.pump(const Duration(milliseconds: 500));
+          await expectAccessibilityGuidelines(tester);
+          countdown.reset();
+        });
+      }
+    }
+  });
+
   test('colorOf: green, amber, the app red and grey', () {
     const colors = AppColors.light;
     expect(
@@ -442,6 +802,31 @@ void main() {
             greaterThanOrEqualTo(4.5),
             reason: '00:00 over $where',
           );
+        }
+      });
+    }
+
+    for (final (name, colors) in [
+      ('light', AppColors.light),
+      ('dark', AppColors.dark),
+    ]) {
+      final glass = Color.alphaBlend(colors.glass, colors.canvas);
+      const dim = MotionTokens.countdownPulseMinOpacity;
+      test('$name, the pulse at its dimmest (HU-03): red segments ≥ 3:1, '
+          'the solid 00:00 ≥ 4.5:1 over its faded capsule', () {
+        for (final background in [glass, colors.glassSolid]) {
+          final segment = Color.alphaBlend(
+            colors.over.withValues(alpha: dim),
+            background,
+          );
+          expect(contrast(segment, background), greaterThanOrEqualTo(3));
+          final capsule = Color.alphaBlend(
+            colors.over.withValues(
+              alpha: AppColors.countdownPillFillOpacity * dim,
+            ),
+            background,
+          );
+          expect(contrast(colors.over, capsule), greaterThanOrEqualTo(4.5));
         }
       });
     }

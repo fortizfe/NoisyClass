@@ -256,3 +256,64 @@ compacto: el mismo contenido en la hoja (360 de ancho → 296 útiles)
 
 Sin destellos ni repeticiones automáticas: mantener pulsado − o + no repite
 (fuera de alcance: ver `tasks.md`).
+
+## HU-03 — El final se ve
+
+Las preguntas P3–P6 de `plan.md` (HU-03) se resolvieron con la opción
+recomendada (usuario, 2026-12-13): late la opacidad y no el texto (P3 a), un
+latido por segundo (P4 a), el lector dice «Cuenta atrás terminada» en el
+latido (P5 a) y «¡Tiempo!» se anuncia también al volver de segundo plano
+tras los 15 s (P6 a).
+
+### 13. Estados del final
+| Estado | Cinta | Reloj (expandido) | Tiempo | Lector de pantalla |
+|---|---|---|---|---|
+| Latido (`ending`, 15 s desde 00:00) | los 10 tramos en `over`, laten | `over`, late | «00:00» en `over` fijo; borde y relleno de la cápsula en `over`, laten | «Cuenta atrás terminada» (P5 a, usuario) · al entrar, se anuncia una vez «¡Tiempo!» |
+| Latido con movimiento reducido | los 10 tramos en `over`, fijos | `over`, fijo | «00:00» en `over`, cápsula `over`, fija | igual |
+| Agotada (`finished`) | 10 tramos `countdownSpent` | `countdownSpent` | «00:00» en `labelSecondary`, cápsula gris (HU-01 §3) | «Cuenta atrás terminada» |
+
+- Del latido a agotada: cambio de color al instante (como los cambios de
+  fase, §6).
+- El control en el latido es el de agotada (§10): selectores activos,
+  Aplicar activo aunque no haya cambios, **Empezar** (corre desde la
+  duración completa) y Reiniciar. Cualquiera de los tres acaba el latido al
+  momento.
+- Apagar la cuenta atrás en el latido: la fila se va como siempre (§6), sin
+  esperar al latido.
+- Segundo plano: al volver, latido solo si no han pasado 15 s desde el
+  00:00; si no, agotada. En los dos casos se anuncia «¡Tiempo!» una vez
+  (P6 a, usuario, 2026-12-13).
+
+### 14. El latido (P3 a, P4 a; usuario, 2026-12-13)
+| | Valor | Token |
+|---|---|---|
+| Qué late | opacidad de la capa roja de los tramos, del reloj y del borde y relleno de la cápsula; **no** el texto | — |
+| Recorrido | 1 → 0,7 → 1 | `MotionTokens.countdownPulseMinOpacity` |
+| Ritmo | 1 latido/s: 500 ms bajando, 500 ms subiendo (15 latidos) | `MotionTokens.countdownPulse` (500 ms) |
+| Curva | `Curves.easeInOut` (suave en los dos extremos: respira, no parpadea) | `MotionTokens.countdownPulseCurve` |
+| Duración | 15 s desde el instante del 00:00 | `Countdown.endingSeconds` |
+| Movimiento reducido (sistema o app) | sin latir: opacidad 1 los mismos 15 s | — |
+
+- WCAG 2.3.1: 1 ciclo/s, gradual, en un área pequeña (una fila de 12 u 8 px
+  de alto): lejos de 3 destellos/s.
+- No cambia el alto ni la posición de nada: solo opacidad.
+- Contraste en el punto más tenue (0,7), tramos sobre vidrio / vidrio sólido:
+  claro 3,79 / 3,84, oscuro 3,72 / 3,58 (≥ 3). Texto «00:00» siempre al 100 %:
+  4,55 / 5,78 sobre su cápsula (≥ 4,5), como §2.
+- Igual en compacto y expandido (en compacto no hay reloj).
+
+### 15. Lector de pantalla
+- Al llegar a 00:00: «¡Tiempo!» / «Time's up!» **una vez**, cortés (no
+  interrumpe): `AnnounceOnChange` (iOS, macOS, Windows, Linux) con el
+  contador de finales como disparador, sin anunciar al aparecer; y en
+  Android y la web la región viva de 1 × 1 de la fila (`LiveRegionOverlay`),
+  vacía hasta el final, con «¡Tiempo!» en el latido y agotada, vacía otra
+  vez al reiniciar, aplicar o empezar. Como las estrellas.
+- El tiempo sigue sin ser región viva.
+
+### 16. Movimiento (resumen, amplía §6)
+| | Normal | Movimiento reducido |
+|---|---|---|
+| Latido | opacidad 1 ↔ 0,7, 1 Hz, `easeInOut`, 15 s | rojo fijo 15 s |
+| Latido → agotada | al instante | igual |
+| Reiniciar / Aplicar / Empezar en el latido | se para al instante | igual |

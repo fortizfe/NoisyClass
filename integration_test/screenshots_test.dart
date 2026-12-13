@@ -359,8 +359,9 @@ void main() {
     }
   }
 
-  // Plan 012, HU-01: the countdown ribbon in green, amber, red and
-  // finished, and its control open (popover or sheet), on a fake clock.
+  // Plan 012, HU-01: the countdown ribbon in green, amber, red, the red
+  // pulse of HU-03 (start and mid-beat) and finished, and its control
+  // open (popover or sheet), on a fake clock.
   // HU-02: the control's steppers finished (control), with 1:30 pending
   // (Start off), applied (stopped at 01:30) and running (steppers off).
   for (final MapEntry(key: layout, value: size) in _sizes.entries) {
@@ -417,7 +418,18 @@ void main() {
         await shot(210, 'green');
         await shot(180, 'amber');
         await shot(120, 'red');
-        await shot(90, 'finished');
+        // HU-03: the red pulse as it starts, at its dimmest (half a beat
+        // in) and, 15 s later, spent.
+        await shot(90, 'ending');
+        for (var i = 0; i < 21; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capture(
+          tester,
+          key,
+          'countdown_${layout}_${brightness.name}_ending_mid',
+        );
+        await shot(15, 'finished');
 
         await tester.tap(find.byType(CountdownTimePill));
         for (var i = 0; i < 40; i++) {

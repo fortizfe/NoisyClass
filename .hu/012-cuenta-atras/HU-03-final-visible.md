@@ -21,9 +21,13 @@ tiempo terminó hasta que el docente ponga otro.
   los 10 tramos y el tiempo «00:00» se ponen en rojo (el `over` de la app) y
   laten suavemente durante 15 segundos. No suena nada.
 - **Dado** el latido, **cuando** se anima, **entonces** es una pulsación
-  suave (como mucho un latido por segundo, nunca más de 3 destellos por
-  segundo) y no mueve ni tapa la barra del ruido, los contadores ni los
-  botones.
+  suave de opacidad, de 1 a 0,7 y vuelta, un latido por segundo (500 ms
+  bajando y 500 ms subiendo, suave en los dos extremos), 15 latidos que
+  acaban a opacidad completa; nunca más de 3 destellos por segundo, y no
+  mueve ni tapa la barra del ruido, los contadores ni los botones.
+- **Dado** el latido, **cuando** se anima, **entonces** laten los 10 tramos,
+  el reloj (expandido) y el borde y el relleno de la cápsula del tiempo; el
+  texto «00:00» se queda rojo fijo, sin latir.
 - **Dado** el latido, **cuando** pasan 15 segundos, **entonces** se para y
   la cinta queda agotada: 10 tramos grises y «00:00» (como al terminar en
   HU-01).
@@ -41,14 +45,18 @@ tiempo terminó hasta que el docente ponga otro.
 - **Dado** la app en segundo plano o minimizada cuando llega a 00:00,
   **cuando** vuelvo a ella, **entonces** se ve el latido solo si no han
   pasado 15 s desde el final; si no, la cinta ya está agotada.
+- **Dado** la app en segundo plano o minimizada cuando llega a 00:00 y
+  con los 15 s ya pasados, **cuando** vuelvo a ella con el lector de
+  pantalla, **entonces** se anuncia una vez «¡Tiempo!» / «Time's up!»
+  aunque la cinta ya esté agotada.
 
 ### Accesibilidad y layouts
 - **Dado** el lector de pantalla, **cuando** la cuenta atrás llega a 00:00,
   **entonces** se anuncia una vez «¡Tiempo!» / «Time's up!» (por
   `AnnounceOnChange` en iOS y escritorio y por una región viva en Android y
   web, como las estrellas).
-- **Dado** la cinta agotada, **cuando** el lector llega a ella, **entonces**
-  lee «Cuenta atrás terminada» / «Countdown finished».
+- **Dado** la cinta latiendo o agotada, **cuando** el lector llega al
+  tiempo, **entonces** lee «Cuenta atrás terminada» / «Countdown finished».
 - **Dado** movimiento reducido (del sistema o de la app), **cuando** llega
   a 00:00, **entonces** la cinta se pone en rojo fijo, sin latir, durante
   los mismos 15 segundos, y después queda agotada.
@@ -70,6 +78,16 @@ Bloqueada por: HU-01 (la cinta y su estado agotado) · Bloquea a: —
   usuario (2026-12-13)
 - Con movimiento reducido, rojo fijo los mismos 15 s. — fuente: usuario
   (2026-12-13, aceptó el desglose)
+- Qué late (P3 a): la opacidad de los tramos, el reloj y el borde y el
+  relleno de la cápsula, de 1 a 0,7; el texto «00:00» queda rojo fijo. —
+  fuente: usuario (2026-12-13)
+- Ritmo (P4 a): un latido por segundo, 500 ms bajando y 500 ms subiendo,
+  `easeInOut`, 15 latidos que acaban en opacidad completa. — fuente: usuario
+  (2026-12-13)
+- El lector en el latido (P5 a): el tiempo dice «Cuenta atrás terminada»,
+  igual que agotada. — fuente: usuario (2026-12-13)
+- Vuelta de segundo plano tras los 15 s (P6 a): se anuncia «¡Tiempo!» una
+  vez igualmente. — fuente: usuario (2026-12-13)
 
 ## Buenas prácticas exigidas
 - Tests: Test-First (`test-first`). Unit de la regla en `lib/domain/`

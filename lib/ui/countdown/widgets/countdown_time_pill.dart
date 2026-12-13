@@ -13,7 +13,9 @@ import 'package:noisyclass/ui/countdown/widgets/show_countdown_control.dart';
 /// The countdown's time (plan 012, HU-01, design.md §1, §3, §5): "mm:ss"
 /// in tabular figures on a capsule of the phase [color] (a 2 px contour
 /// and an 8 % fill), with a pause icon while paused. Finished, the text is
-/// secondary and the capsule grey.
+/// secondary and the capsule grey. In the red pulse after 00:00 (HU-03),
+/// [pulse] scales the contour's and the fill's opacity; the text stays
+/// solid (any dimming of the red would fall under 4.5:1).
 ///
 /// A button the size of the whole row (48 at least): a tap, Enter or Space
 /// opens the control. Screen readers hear the state and the time left in
@@ -24,6 +26,7 @@ class CountdownTimePill extends StatelessWidget {
     required this.status,
     required this.color,
     required this.expanded,
+    required this.pulse,
     super.key,
   });
 
@@ -36,6 +39,9 @@ class CountdownTimePill extends StatelessWidget {
 
   /// Expanded meter strip: the bigger figures.
   final bool expanded;
+
+  /// Scales the capsule's opacity, 0–1: 1 but in the pulse.
+  final Animation<double> pulse;
 
   /// The time in words without the part that is 0 ("6 minutes 30
   /// seconds", "10 minutes", "45 seconds"), and its first number: the one
@@ -61,9 +67,30 @@ class CountdownTimePill extends StatelessWidget {
       CountdownStatus.stopped => l10n.countdownStopped(time),
       CountdownStatus.running => l10n.countdownRunning(lead, time),
       CountdownStatus.paused => l10n.countdownPaused(lead, time),
+      // The pulse reads as finished: "Time's up!" was announced (HU-03, P5).
+      CountdownStatus.ending ||
       CountdownStatus.finished => l10n.countdownFinished,
     };
   }
+
+  static const BorderRadius _radius = BorderRadius.all(
+    Radius.circular(AppSpacing.minTarget / 2),
+  );
+
+  /// The capsule around [child], its contour and fill at [opacity].
+  Widget _decorated(double opacity, Widget child) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: color.withValues(
+        alpha: color.a * AppColors.countdownPillFillOpacity * opacity,
+      ),
+      border: Border.all(
+        color: color.withValues(alpha: color.a * opacity),
+        width: AppSpacing.countdownPillBorder,
+      ),
+      borderRadius: _radius,
+    ),
+    child: child,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +104,6 @@ class CountdownTimePill extends StatelessWidget {
                 ? AppTypography.counterExpanded
                 : AppTypography.counterCompact)
             .copyWith(color: textColor);
-    const radius = BorderRadius.all(Radius.circular(AppSpacing.minTarget / 2));
 
     final capsule = MediaQuery.withClampedTextScaling(
       maxScaleFactor: AppTypography.numberMaxTextScale,
@@ -85,49 +111,42 @@ class CountdownTimePill extends StatelessWidget {
         builder: (context) {
           final lineHeight = MediaQuery.textScalerOf(context)
               .scale(style.fontSize! * style.height!);
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              color: color.withValues(
-                alpha: AppColors.countdownPillFillOpacity,
-              ),
-              border: Border.all(
-                color: color,
-                width: AppSpacing.countdownPillBorder,
-              ),
-              borderRadius: radius,
+          final content = ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.countdownPillMinHeight,
             ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: AppSpacing.countdownPillMinHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xxs,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xxs,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (status == CountdownStatus.paused) ...[
-                      Icon(
-                        Icons.pause_rounded,
-                        size: lineHeight,
-                        color: textColor,
-                      ),
-                      const SizedBox(width: AppSpacing.xxs),
-                    ],
-                    Text(Countdown.clockText(seconds), style: style),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (status == CountdownStatus.paused) ...[
+                    Icon(
+                      Icons.pause_rounded,
+                      size: lineHeight,
+                      color: textColor,
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
                   ],
-                ),
+                  Text(Countdown.clockText(seconds), style: style),
+                ],
               ),
             ),
+          );
+          return AnimatedBuilder(
+            animation: pulse,
+            builder: (context, child) => _decorated(pulse.value, child!),
+            child: content,
           );
         },
       ),
     );
 
     return Pressable(
-      borderRadius: radius,
+      borderRadius: _radius,
       onPressed: () => unawaited(showCountdownControl(context)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(

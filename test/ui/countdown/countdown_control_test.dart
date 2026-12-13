@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/data/repositories/settings_repository.dart';
+import 'package:noisyclass/domain/countdown/countdown.dart';
 import 'package:noisyclass/domain/countdown/countdown_status.dart';
 import 'package:noisyclass/domain/models/app_settings.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
@@ -127,6 +128,8 @@ void main() {
     expect(countdown.status, CountdownStatus.running);
 
     clock.advance(600);
+    await tester.pump(MotionTokens.countdownTick);
+    clock.advance(Countdown.endingSeconds.toDouble());
     await tester.pump(MotionTokens.countdownTick);
     expect(countdown.status, CountdownStatus.finished);
     await open(tester);
@@ -472,6 +475,8 @@ void main() {
       countdown.start();
       clock.advance(60);
       await tester.pump(MotionTokens.countdownTick);
+      clock.advance(Countdown.endingSeconds.toDouble());
+      await tester.pump(MotionTokens.countdownTick);
       expect(countdown.status, CountdownStatus.finished);
       await open(tester);
       expect(capsule(tester, 'Apply').onPressed, isNotNull);
@@ -495,6 +500,7 @@ void main() {
       await tester.pump();
       expect(tester.widget<CountdownStepper>(minutes()).onChanged, isNotNull);
       expect(capsule(tester, 'Apply').onPressed, isNotNull);
+      countdown.reset();
     });
 
     testWidgets('closed without applying (Esc, a tap outside): nothing '
@@ -693,6 +699,100 @@ void main() {
         await tapStep(tester, minutes(), Icons.add_rounded, 1);
         await tester.pumpAndSettle();
         await expectAccessibilityGuidelines(tester);
+      });
+    }
+  });
+
+  group('in the pulse (HU-03, design.md §13)', () {
+    // The pulse never settles: fixed frames instead of pumpAndSettle.
+    const settle = Duration(seconds: 1);
+
+    /// 1:00 run to 00:00: the pulse.
+    Future<void> toEnd(WidgetTester tester, {Size size = compactSize}) async {
+      await pumpMain(tester, seconds: 60, size: size);
+      countdown.start();
+      clock.advance(60);
+      await tester.pump(MotionTokens.countdownTick);
+      expect(countdown.status, CountdownStatus.ending);
+    }
+
+    Future<void> openPulsing(WidgetTester tester) async {
+      await tester.tap(pill());
+      await tester.pump();
+      await tester.pump(settle);
+      expect(control(), findsOneWidget);
+    }
+
+    Future<void> tapAndWait(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await tester.pump();
+      await tester.pump(settle);
+    }
+
+    CapsuleButton capsule(WidgetTester tester, String label) =>
+        tester.widget<CapsuleButton>(find.widgetWithText(CapsuleButton, label));
+
+    testWidgets('the steppers on, Apply on without a change, Start on', (
+      tester,
+    ) async {
+      await toEnd(tester);
+      await openPulsing(tester);
+      for (final stepper in tester.widgetList<CountdownStepper>(
+        find.byType(CountdownStepper),
+      )) {
+        expect(stepper.onChanged, isNotNull);
+      }
+      expect(capsule(tester, 'Apply').onPressed, isNotNull);
+      expect(capsule(tester, 'Start').onPressed, isNotNull);
+      expect(button('Pause'), findsNothing);
+      countdown.reset();
+    });
+
+    testWidgets('Apply: stopped and full at once, the pulse ends', (
+      tester,
+    ) async {
+      await toEnd(tester);
+      await openPulsing(tester);
+      await tapAndWait(tester, button('Apply'));
+      expect(countdown.status, CountdownStatus.stopped);
+      expect(countdown.remainingSeconds.value, 60);
+      await tester.pumpAndSettle();
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('Start: runs from the full duration and closes', (
+      tester,
+    ) async {
+      await toEnd(tester);
+      await openPulsing(tester);
+      await tapAndWait(tester, button('Start'));
+      expect(countdown.status, CountdownStatus.running);
+      expect(countdown.remainingSeconds.value, 60);
+      expect(control(), findsNothing);
+      countdown.reset();
+    });
+
+    testWidgets('Reset asks first, then stops it, full', (tester) async {
+      await toEnd(tester, size: boardSize);
+      await openPulsing(tester);
+      await tapAndWait(tester, button('Reset'));
+      await tapAndWait(tester, dialogButton('Reset'));
+      expect(countdown.status, CountdownStatus.stopped);
+      expect(countdown.remainingSeconds.value, 60);
+      expect(control(), findsNothing);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('${brightness.name}: accessibility guidelines', (
+        tester,
+      ) async {
+        await pumpMain(tester, seconds: 60, brightness: brightness);
+        countdown.start();
+        clock.advance(60);
+        await tester.pump(MotionTokens.countdownTick);
+        await openPulsing(tester);
+        await expectAccessibilityGuidelines(tester);
+        countdown.reset();
       });
     }
   });

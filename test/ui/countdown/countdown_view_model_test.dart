@@ -123,7 +123,8 @@ void main() {
     });
   });
 
-  test('at 10:00 it finishes: 00:00, nothing left, no timer', () {
+  test('at 10:00 it ends: 00:00 and the pulse, the timer goes on; 15 s '
+      'later finished, no timer (HU-03)', () {
     run((async, countdown, _, _) {
       var heard = 0;
       countdown
@@ -132,15 +133,127 @@ void main() {
       expect(heard, 1, reason: 'running');
       elapse(async, 599.5);
       expect(countdown.status, CountdownStatus.running);
+      expect(countdown.timesUp, 0);
       elapse(async, 0.6);
-      expect(countdown.status, CountdownStatus.finished);
-      expect(heard, 2, reason: 'finished');
+      expect(countdown.status, CountdownStatus.ending);
+      expect(heard, 2, reason: 'ending');
+      expect(countdown.timesUp, 1);
       expect(countdown.remainingSeconds.value, 0);
       expect(countdown.remainingFraction.value, 0);
+      expect(async.periodicTimerCount, 1, reason: 'ticks through the pulse');
+      elapse(async, 14.8);
+      expect(countdown.status, CountdownStatus.ending);
+      expect(heard, 2, reason: 'nothing to say during the pulse');
+      elapse(async, 0.2);
+      expect(countdown.status, CountdownStatus.finished);
+      expect(heard, 3, reason: 'finished');
+      expect(countdown.timesUp, 1, reason: 'one end');
       expect(async.periodicTimerCount, 0);
       countdown.start();
       expect(countdown.remainingSeconds.value, 600, reason: 'starts again');
       countdown.reset();
+    });
+  });
+
+  group('the end (plan 012, HU-03)', () {
+    /// Started at 0 and ended: 1 s into the pulse.
+    void pulsing(FakeAsync async, CountdownViewModel countdown) {
+      countdown.start();
+      elapse(async, 601);
+      expect(countdown.status, CountdownStatus.ending);
+    }
+
+    test('reset in the pulse: stopped and full, no timer; timesUp stays', () {
+      run((async, countdown, _, _) {
+        pulsing(async, countdown);
+        countdown.reset();
+        expect(countdown.status, CountdownStatus.stopped);
+        expect(countdown.remainingSeconds.value, 600);
+        expect(countdown.remainingFraction.value, 1);
+        expect(async.periodicTimerCount, 0);
+        expect(countdown.timesUp, 1);
+      });
+    });
+
+    test('applied in the pulse: stopped with it, no timer; timesUp stays', () {
+      run((async, countdown, settings, _) {
+        pulsing(async, countdown);
+        unawaited(countdown.applyDuration(90));
+        async.flushMicrotasks();
+        expect(countdown.status, CountdownStatus.stopped);
+        expect(countdown.remainingSeconds.value, 90);
+        expect(async.periodicTimerCount, 0);
+        expect(countdown.timesUp, 1);
+        expect(settings.saved.value.countdownSeconds, 90);
+      });
+    });
+
+    test('turned off in the pulse: stopped, no timer', () {
+      run((async, countdown, settings, _) {
+        pulsing(async, countdown);
+        save(settings, countdownEnabled: false);
+        async.flushMicrotasks();
+        expect(countdown.enabled, isFalse);
+        expect(countdown.status, CountdownStatus.stopped);
+        expect(async.periodicTimerCount, 0);
+        expect(countdown.timesUp, 1);
+      });
+    });
+
+    test('started in the pulse: running from the full duration, one timer', () {
+      run((async, countdown, _, _) {
+        pulsing(async, countdown);
+        countdown.start();
+        expect(countdown.status, CountdownStatus.running);
+        expect(countdown.remainingSeconds.value, 600);
+        expect(async.periodicTimerCount, 1, reason: 'the old one cancelled');
+        elapse(async, 10);
+        expect(countdown.remainingSeconds.value, 590);
+        countdown.reset();
+      });
+    });
+
+    test('the clock jumps past the 15 s in one tick (background): finished '
+        'at once, no timer, timesUp 1 (P6 a)', () {
+      run((async, countdown, _, jump) {
+        var heard = 0;
+        countdown
+          ..addListener(() => heard++)
+          ..start();
+        elapse(async, 599);
+        jump(21);
+        elapse(async, 0.1);
+        expect(countdown.status, CountdownStatus.finished);
+        expect(countdown.timesUp, 1);
+        expect(heard, 2, reason: 'running, finished');
+        expect(async.periodicTimerCount, 0);
+      });
+    });
+
+    test('back within the 15 s: the pulse, then finished on time', () {
+      run((async, countdown, _, jump) {
+        countdown.start();
+        elapse(async, 599);
+        jump(6);
+        elapse(async, 0.1);
+        expect(countdown.status, CountdownStatus.ending);
+        expect(countdown.timesUp, 1);
+        elapse(async, 9.9);
+        expect(countdown.status, CountdownStatus.finished);
+        expect(countdown.timesUp, 1);
+      });
+    });
+
+    test('each end counts once', () {
+      run(seconds: 60, (async, countdown, _, _) {
+        countdown.start();
+        elapse(async, 80);
+        expect(countdown.timesUp, 1);
+        countdown.start();
+        elapse(async, 61);
+        expect(countdown.timesUp, 2);
+        countdown.reset();
+      });
     });
   });
 
@@ -249,7 +362,7 @@ void main() {
     test('finished + the same duration: stopped again', () {
       run(seconds: 60, (async, countdown, settings, _) {
         countdown.start();
-        elapse(async, 60.1);
+        elapse(async, 75.1);
         expect(countdown.status, CountdownStatus.finished);
         var heard = 0;
         countdown.addListener(() => heard++);
@@ -290,7 +403,7 @@ void main() {
       });
     });
 
-    test('1:30 applied and started: finished 90 s later', () {
+    test('1:30 applied and started: ends 90 s later', () {
       run((async, countdown, _, _) {
         unawaited(countdown.applyDuration(90));
         async.flushMicrotasks();
@@ -299,8 +412,9 @@ void main() {
         expect(countdown.status, CountdownStatus.running);
         expect(countdown.remainingSeconds.value, 1);
         elapse(async, 0.6);
-        expect(countdown.status, CountdownStatus.finished);
+        expect(countdown.status, CountdownStatus.ending);
         expect(countdown.remainingSeconds.value, 0);
+        countdown.reset();
       });
     });
   });

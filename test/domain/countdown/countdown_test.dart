@@ -142,14 +142,13 @@ void main() {
       }
     });
 
-    test('update finishes exactly at 0, not before', () {
+    test('update ends exactly at 0, not before: the pulse (HU-03)', () {
       final countdown = tenMinutes()..start(0);
       expect(countdown.update(599.9), isFalse);
       expect(countdown.status, CountdownStatus.running);
       expect(countdown.update(600), isTrue);
-      expect(countdown.status, CountdownStatus.finished);
+      expect(countdown.status, CountdownStatus.ending);
       expect(countdown.remainingSeconds(700), 0);
-      expect(countdown.update(800), isFalse, reason: 'already finished');
     });
 
     test('update does nothing unless running', () {
@@ -179,6 +178,91 @@ void main() {
       final countdown = tenMinutes()..start(0);
       expect(countdown.remainingSeconds(900), 0);
       expect(countdown.remainingFraction(900), 0);
+    });
+  });
+
+  group('the end (plan 012, HU-03)', () {
+    Countdown ending() => tenMinutes()
+      ..start(0)
+      ..update(600);
+
+    test('15 s of pulse', () {
+      expect(Countdown.endingSeconds, 15);
+    });
+
+    test('ending at 600, still ending at 614.9, finished at 615', () {
+      final countdown = ending();
+      expect(countdown.status, CountdownStatus.ending);
+      expect(countdown.update(614.9), isFalse);
+      expect(countdown.status, CountdownStatus.ending);
+      expect(countdown.update(615), isTrue);
+      expect(countdown.status, CountdownStatus.finished);
+      expect(countdown.update(616), isFalse, reason: 'already finished');
+      expect(countdown.update(10000), isFalse);
+    });
+
+    test('the 15 s count from the exact end, not from the first update', () {
+      final countdown = tenMinutes()..start(0);
+      expect(countdown.update(610), isTrue, reason: 'back at 610');
+      expect(countdown.status, CountdownStatus.ending);
+      expect(countdown.update(615), isTrue);
+      expect(countdown.status, CountdownStatus.finished);
+    });
+
+    test('back from the background after the 15 s: finished at once', () {
+      final countdown = tenMinutes()..start(0);
+      expect(countdown.update(620), isTrue);
+      expect(countdown.status, CountdownStatus.finished);
+    });
+
+    test('ending: nothing left, red', () {
+      final countdown = ending();
+      expect(countdown.remainingSeconds(605), 0);
+      expect(countdown.remainingFraction(605), 0);
+      expect(
+        Countdown.phaseOf(0, 600, CountdownStatus.ending),
+        CountdownPhase.last,
+      );
+    });
+
+    test('ending: pause is ignored', () {
+      final countdown = ending()..pause(605);
+      expect(countdown.status, CountdownStatus.ending);
+    });
+
+    test('ending: start runs from the full duration', () {
+      final countdown = ending()..start(605);
+      expect(countdown.status, CountdownStatus.running);
+      expect(countdown.remainingSeconds(605), 600);
+      expect(countdown.update(1204), isFalse);
+      expect(countdown.update(1205), isTrue, reason: 'a new end');
+      expect(countdown.status, CountdownStatus.ending);
+    });
+
+    test('ending: reset and applyDuration stop it, full', () {
+      final reset = ending()..reset();
+      expect(reset.status, CountdownStatus.stopped);
+      expect(reset.remainingSeconds(605), 600);
+      final applied = ending();
+      expect(applied.applyDuration(90), isTrue);
+      expect(applied.status, CountdownStatus.stopped);
+      expect(applied.remainingSeconds(605), 90);
+    });
+
+    test('a clock that goes back keeps it ending, never running', () {
+      final countdown = ending();
+      expect(countdown.update(605), isFalse);
+      expect(countdown.update(500), isFalse);
+      expect(countdown.status, CountdownStatus.ending);
+      expect(countdown.remainingSeconds(500), 0);
+    });
+
+    test('isOver: ending and finished only', () {
+      expect(CountdownStatus.stopped.isOver, isFalse);
+      expect(CountdownStatus.running.isOver, isFalse);
+      expect(CountdownStatus.paused.isOver, isFalse);
+      expect(CountdownStatus.ending.isOver, isTrue);
+      expect(CountdownStatus.finished.isOver, isTrue);
     });
   });
 
