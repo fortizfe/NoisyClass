@@ -519,6 +519,39 @@ visibles (fuera de la semántica).
   `integration_test/settings_persistence_test.dart`) y la ve parada en
   «01:30». Capturas del control (compacto y expandido, claro y oscuro).
 
+### Notas de la implementación (HU-02)
+- **Desviación (tests, no diseño):** la «Estrategia de tests» pedía los
+  selectores «apilados sin cortar al 200 %» en el popover, pero según
+  `design.md` §9 las cifras crecen como mucho al 130 % y la regla de apilar
+  mide solo cifras, «:» y dianas; al 200 % miden lo mismo que al 130 % y
+  caben en una fila (≈ 279 ≤ 288 con Roboto). Se sigue §9: los tests
+  comprueban la fila al 100, 130 y 200 % midiendo con Roboto (como
+  `meter_strip_test`), y el apilado con la fuente de los tests, que dibuja
+  las cifras a un em y no caben («otra fuente con cifras más anchas»). Los
+  rótulos crecen al 200 % y pasan a dos líneas dentro del ancho del
+  selector.
+- La fila de los dos selectores es su propio widget,
+  `widgets/countdown_steppers.dart` (`CountdownSteppers`: fila centrada o
+  apilada), por la regla de una clase por fichero.
+- `CountdownStepper` recibe además `valueLabel` (`int → String`, los
+  plurales `countdownMinutes` / `countdownSeconds`), para el valor que dice
+  el lector y sus `increasedValue` / `decreasedValue`; y
+  `CountdownStepper.rowWidth(context)` para la medida, como
+  `LabeledControlButton.widthFor`.
+- `Pressable` y `CapsuleButton` admiten `focusNode`: Aplicar lleva el foco
+  a Empezar con él tras el frame.
+- El anuncio de Aplicar: `AnnounceOnChange` con un contador de aplicaciones
+  como disparador (también al aplicar la misma duración agotada) y, para
+  Android y la web, un punto de 1 × 1 con región viva como el de las
+  estrellas.
+- ↑ / ↓ aceptan también la repetición de tecla del sistema (mantener la
+  flecha); − y + no repiten, como pide §12.
+- `CountdownRibbon` selecciona `durationSeconds`, como decía la Decisión 10;
+  en la práctica aplicar siempre cambia el estado o los segundos enteros,
+  así que el test de la cinta con 99:59 pasa con o sin ese `select`.
+- `Countdown.remainingFraction` ya no protege la división por 0: la
+  duración nunca baja de 60.
+
 ### Preparado para HU-03 (NOISY-65), sin implementarlo ahora
 - HU-03 añade el estado del latido de 15 s a `CountdownStatus`. Para HU-02
   ese estado cuenta como **agotada**: selectores activos y Aplicar activo
