@@ -1,15 +1,16 @@
 import 'dart:ui';
 
-/// The colours of the Little elephant's sheet (plan 011, HU-05), from the
-/// sketch the user approved on 2026-12-12: the elephant's colours of plan
-/// 004, with a darker skin for the far legs and ear. [outline] or [body]
+/// The colours of the Little elephant's sheet (plan 011, HU-05, kept when
+/// plan 016 redrew it in profile): the elephant's colours of plan 004,
+/// with a darker skin for the far legs and ear. [outline] or [body]
 /// stands out ≥ 3:1 on every colour of its savanna, by day, at the
 /// sleeping night and by night.
 ///
 /// They live here and not in `lib/ui/core/theme/`: the app never draws the
 /// elephant, it only reads its sheet.
 abstract final class ElephantSheetColors {
-  /// Dark navy: the outline of the whole figure and the trunk's rings.
+  /// Dark navy: the outline of the whole figure, the trunk's rings and the
+  /// tail.
   static const Color outline = Color(0xFF2F3A52);
 
   /// The blue-grey skin.

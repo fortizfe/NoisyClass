@@ -161,6 +161,45 @@ void main() {
     }
   });
 
+  test('the darker skin is always the far side: some in idle, and never as '
+      'much as a whole near leg', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    final shade = ElephantSheetColors.bodyShade.toARGB32() & 0xFFFFFF;
+    int shaded(String state, int f) {
+      final r = m.rows.indexWhere((row) => row.state == state);
+      var n = 0;
+      for (var y = 0; y < m.cellHeight; y++) {
+        for (var x = 0; x < m.cellWidth; x++) {
+          final i =
+              ((r * m.cellHeight + y) * pixels.width + f * m.cellWidth + x) * 4;
+          final px = pixels.rgba;
+          if (px[i + 3] == 255 &&
+              (px[i] << 16 | px[i + 1] << 8 | px[i + 2]) == shade) {
+            n++;
+          }
+        }
+      }
+      return n;
+    }
+
+    // Standing in profile, the far legs peek out beside the near ones, a
+    // shade darker.
+    expect(shaded('idle', 0), greaterThan(0), reason: 'idle, frame 0');
+    // The far side, half hidden, never shows more than ~750 px of
+    // bodyShade; a near leg, drawn whole, is over 1500 px.
+    for (final row in m.rows) {
+      for (var f = 0; f < row.frames; f++) {
+        expect(
+          shaded(row.state, f),
+          lessThanOrEqualTo(1000),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
+  });
+
   test('the sheet in assets/ is up to date and checks clean', () async {
     final export = await PetSheetExporter.export(art);
 
