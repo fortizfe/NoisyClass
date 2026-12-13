@@ -161,3 +161,78 @@ PR terminado en `(plan 012 HU-02, NOISY-64)`.
   flechas): si los docentes se quejan. Un `Timer` en `CountdownStepper`.
 - Saltos de 5 en 5 o Re Pág / Av Pág: si se pide.
 - Escribir los números (fuera de alcance de la HU).
+
+## HU-03 — El final se ve: latido rojo de 15 s y cinta agotada (NOISY-65)
+
+Diseño: `plan.md` (HU-03: Handoff, P3–P6, decisiones 12–15) y `design.md`
+§13–16. Rama `hu-012-03-final-visible-NOISY-65`; título del PR terminado en
+`(plan 012 HU-03, NOISY-65)`.
+
+> **Abiertas P3–P6** (`plan.md`): qué late, ritmo, etiqueta del lector en el
+> latido, anuncio al volver de segundo plano. T03.1–T03.4 no dependen de
+> ellas; T03.5–T03.8 esperan respuesta (salvo lo marcado). Si el usuario
+> acepta las recomendadas (a, a, a, a), nada cambia en estas tareas.
+
+- [ ] **T03.1 Tests** (`flutter-agent`, unit)
+  `test/domain/countdown/countdown_test.dart`: lo de «Estrategia de tests»
+  de HU-03 (`ending` en 600, `finished` en 615, salto de segundo plano a 610
+  y a 620, `start`/`pause`/`reset`/`applyDuration` en `ending`, reloj hacia
+  atrás, `phaseOf` → `last`, `isOver`). Rojo: no compila.
+- [ ] **T03.2 Impl.** (`flutter-agent`)
+  `CountdownStatus.ending` + `isOver`; `Countdown.endingSeconds` (15),
+  `update`, `start`, `remainingSeconds`, `phaseOf` (Decisión 12). Arreglar
+  los `switch` exhaustivos que dejen de compilar del modo que dice la
+  Decisión 14 (pill: P5 provisional = a; control: `ending` con Empezar).
+- [ ] **T03.3 Tests** (`flutter-agent`, unit con `fake_async`)
+  `test/ui/countdown/countdown_view_model_test.dart`: Decisión 13 (latido y
+  agotada, `timesUp`, reiniciar/aplicar/apagar/empezar en el latido con un
+  solo temporizador, salto de reloj → `finished` directo). El caso de
+  `timesUp` en el salto espera P6.
+- [ ] **T03.4 Impl.** (`flutter-agent`)
+  `CountdownViewModel`: tick hasta `finished`, `_stopTimer()` al empezar,
+  `timesUp` (Decisión 13).
+- [ ] **T03.5 Tests** (`flutter-agent`, widget) — **espera P3, P4, P5**
+  `countdown_ribbon_test.dart` y `countdown_control_test.dart` (y una prueba
+  de `CountdownPulse` si no queda cubierto por la cinta): todo lo de
+  «Estrategia de tests» de HU-03 (rojo y `fillAll`, opacidad 0,7 a 500 ms y 1
+  a 1000 ms, texto fijo, reducido del sistema y de la app, también a mitad,
+  gris a los 15 s, alto 48 en los dos layouts, contraste en el punto más
+  tenue, anuncio una vez ES/EN y región viva, etiquetas, control en el
+  latido, `expectAccessibilityGuidelines` claro/oscuro).
+- [ ] **T03.6 Impl.** (`flutter-agent`) — **espera P3, P4, P5**
+  Tokens `MotionTokens.countdownPulse` (500 ms), `countdownPulseCurve`
+  (`easeInOut`), `countdownPulseMinOpacity` (0,7);
+  `lib/ui/countdown/widgets/countdown_pulse.dart` (nuevo);
+  `CountdownRibbon`, `CountdownRibbonPainter` (`fillAll`, `pulse`),
+  `CountdownTimePill` (`pulse`, etiqueta en `ending`), `CountdownControl`
+  (Decisión 14); ARB ES/EN `countdownTimesUp` (Decisión 15).
+- [ ] **T03.7 Integration** (`flutter-agent`)
+  Ampliar `integration_test/countdown_test.dart`: 1:00 → 00:00 latido rojo →
+  +15 s agotada → Reiniciar; Aplicar durante el latido. Vídeo/GIF del latido
+  y capturas de agotada (compacto y expandido, claro y oscuro) para el PR.
+- [ ] **T03.8 Docs** (`docs-agent`)
+  README (qué pasa al terminar: latido rojo 15 s, sin sonido, luego cinta
+  gris hasta Reiniciar o Aplicar). Guía de docentes: aún no existe (HU-12
+  del plan 001), nada que tocar. `specs/001-noisyclass-v1/design.md`: §2.5
+  (tokens `countdownPulse*`) y la nota de destellos (el latido: 1 Hz,
+  gradual, área pequeña). Marcar estas tareas y ajustar `plan.md` /
+  `design.md` si algo cambió.
+- [ ] **T03.9 Calidad** (`qa-agent`)
+  Test-first visible en el historial; `dart format`, `flutter analyze`,
+  cobertura ≥ 80 %. A mano: «¡Tiempo!» se oye **una** vez con VoiceOver
+  (iOS, macOS), TalkBack y el lector del navegador; al cruzar el punto de
+  corte (840) en agotada no se vuelve a oír (riesgo de `plan.md`); la app
+  minimizada durante el final (antes y después de 15 s) en Android, iOS y
+  la web (pestaña oculta).
+- [ ] **T03.10 Cierre del plan** (quien cierre la HU)
+  Al fusionar: **Close HU** de NOISY-65 y, por ser la última HU, la épica
+  NOISY-62 (En curso → En revisión → Listo).
+
+### Recortado (ponytail)
+- Sonido o vibración al terminar, reacción de la mascota o las bolas,
+  mensaje grande «¡Tiempo!»: fuera de alcance de la HU y del plan.
+- Duración del latido configurable: si los docentes la piden; hoy una
+  constante de la regla.
+- Observar el ciclo de vida de la app: la regla resuelve el segundo plano
+  con el reloj de pared; si algún navegador congela los temporizadores tanto
+  que el latido se ve tarde, `AppLifecycleListener` → `tick()` al volver.
