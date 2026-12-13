@@ -14,12 +14,14 @@ import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 /// the status or the time left.
 ///
 /// The time left comes from [Countdown] with the clock's instant: a
-/// [MotionTokens.countdownTick] timer runs only while counting and moves
+/// [MotionTokens.countdownTick] timer runs only while counting and during
+/// the red pulse after 00:00 (HU-03), and moves
 /// [remainingFraction] (the ribbon repaints with it) and
 /// [remainingSeconds] (the time, once a second). It does not listen to the
 /// microphone: it counts with it off, paused or lost.
 ///
-/// Listeners hear each change of [enabled] or [status].
+/// Listeners hear each change of [enabled] or [status]. [timesUp] counts
+/// each end, for the "Time's up!" announcement.
 class CountdownViewModel extends ChangeNotifier {
   /// [clock] gives the instant in seconds; by default the wall clock.
   new({required SettingsRepository settings, double Function()? clock})
@@ -41,6 +43,7 @@ class CountdownViewModel extends ChangeNotifier {
   late final ValueNotifier<int> _seconds = ValueNotifier(durationSeconds);
   late bool _enabled;
   Timer? _timer;
+  int _timesUp = 0;
 
   /// The ribbon is shown.
   bool get enabled => _enabled;
@@ -56,11 +59,18 @@ class CountdownViewModel extends ChangeNotifier {
   /// Whole seconds left, rounded up: changes once a second.
   ValueListenable<int> get remainingSeconds => _seconds;
 
-  /// "Start" (stopped or finished) or "Resume" (paused). Ignored while
-  /// running or off.
+  /// How many times the countdown has reached its end (HU-03): up by one
+  /// when it leaves running, to ending or, back from the background, right
+  /// to finished. Never with reset, apply or the switch.
+  int get timesUp => _timesUp;
+
+  /// "Start" (stopped, ending or finished) or "Resume" (paused). Ignored
+  /// while running or off.
   void start() {
     if (!_enabled || status == CountdownStatus.running) return;
     _countdown.start(_clock());
+    // Ending still ticks: one timer only.
+    _stopTimer();
     _timer = Timer.periodic(MotionTokens.countdownTick, (_) => _tick());
     _publish();
     notifyListeners();
@@ -82,8 +92,8 @@ class CountdownViewModel extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
-  /// Stopped, paused or finished: stopped and full with [seconds] (new or
-  /// the same) at once, then saved. Ignored while running.
+  /// Stopped, paused, ending or finished: stopped and full with [seconds]
+  /// (new or the same) at once, then saved. Ignored while running.
   Future<void> applyDuration(int seconds) async {
     // The rule first, then the save: the same duration on a finished
     // countdown changes no setting (nothing is heard from saved) and must
@@ -108,10 +118,12 @@ class CountdownViewModel extends ChangeNotifier {
 
   void _tick() {
     final now = _clock();
-    final finished = _countdown.update(now);
+    final wasRunning = status == CountdownStatus.running;
+    final changed = _countdown.update(now);
     _publish(now);
-    if (!finished) return;
-    _stopTimer();
+    if (!changed) return;
+    if (wasRunning) _timesUp++;
+    if (status == CountdownStatus.finished) _stopTimer();
     notifyListeners();
   }
 
