@@ -6,14 +6,14 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
+import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_point.dart';
+import '../../pet_sheet/rig/rig_view.dart';
 import 'fox_sheet_colors.dart';
 import 'fox_sheet_eyes.dart';
-import '../../pet_sheet/rig/rig_head.dart';
 import 'fox_sheet_leg.dart';
 import 'fox_sheet_mouth.dart';
-import '../../pet_sheet/rig/rig_point.dart';
 import 'fox_sheet_pose.dart';
-import '../../pet_sheet/rig/rig_view.dart';
 
 /// The Little fox, redrawn in pure profile with the crear-mascota skill
 /// (redo mode), from the sketch the user approved on 2026-12-13: a kawaii

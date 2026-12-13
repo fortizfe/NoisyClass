@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
-import 'fox_sheet_eyes.dart';
 import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_point.dart';
+import 'fox_sheet_eyes.dart';
 import 'fox_sheet_leg.dart';
 import 'fox_sheet_mouth.dart';
-import '../../pet_sheet/rig/rig_point.dart';
 
 /// The Little fox's pose in one frame of its sheet: where each part of its
 /// rig is, in its own frame (cell pixels, facing right, see [RigPoint]),
