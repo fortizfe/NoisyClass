@@ -111,6 +111,39 @@ void main() {
     }
   });
 
+  test('the darker socks are always the far ones: facing either way, the '
+      'legs nearest the viewer show more of the lighter socks', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    int count(Color c, int r, int f) {
+      final rgb = c.toARGB32() & 0xFFFFFF;
+      var n = 0;
+      for (var y = 0; y < m.cellHeight; y++) {
+        for (var x = 0; x < m.cellWidth; x++) {
+          final i =
+              ((r * m.cellHeight + y) * pixels.width + f * m.cellWidth + x) * 4;
+          final px = pixels.rgba;
+          if (px[i + 3] == 255 &&
+              (px[i] << 16 | px[i + 1] << 8 | px[i + 2]) == rgb) {
+            n++;
+          }
+        }
+      }
+      return n;
+    }
+
+    for (final (r, row) in m.rows.indexed) {
+      for (var f = 0; f < row.frames; f++) {
+        expect(
+          count(FoxSheetColors.socks, r, f),
+          greaterThanOrEqualTo(count(FoxSheetColors.socksShade, r, f)),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
+  });
+
   test('the sheet in assets/ is up to date and checks clean', () async {
     final export = await PetSheetExporter.export(art);
 
