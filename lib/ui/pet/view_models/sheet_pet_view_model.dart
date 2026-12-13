@@ -77,10 +77,6 @@ class SheetPetViewModel extends PetViewModel<PetSheetRow> {
   @override
   double gait(double dt) => (_player?.settling ?? false) ? 0 : 1;
 
-  /// Its postures are in its sheet.
-  @override
-  void blendPosture(double share) {}
-
   @override
   void resetPosture() => _player?.settle(PetActivity.walking);
 

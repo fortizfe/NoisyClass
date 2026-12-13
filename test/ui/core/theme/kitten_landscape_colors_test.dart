@@ -1,10 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
-import 'package:noisyclass/ui/core/theme/kitten_art_colors.dart';
 import 'package:noisyclass/ui/core/theme/kitten_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
@@ -122,39 +119,6 @@ void main() {
     double lum(Color c) => c.computeLuminance();
     for (final color in ground(night)..remove(night.orb)) {
       expect(lum(color), lessThan(lum(night.orb)), reason: '$color');
-    }
-  });
-
-  // Checked where the scene rests: by day, by night and at the end of the
-  // sleep fade. During the fade itself (a few seconds) a colour going from
-  // light to dark passes through the luminances (0.16 to 0.20) where
-  // neither the fur nor the outline reaches 3:1; no pair of colours could
-  // avoid that, and every pet's landscape, the fox's sky included, does the
-  // same (PR #37 review).
-  test("the kitten's silhouette reads 3:1 on every colour of the rooftops, "
-      'by day, in the sleep night of the light theme and by night (the '
-      'outline or the fur)', () {
-    for (final t in [0.0, FoxLandscapeColors.sleepNight, 1.0]) {
-      final palette = LandscapePalette.lerp(day, night, t);
-      for (final colour in [
-        palette.skyTop,
-        palette.skyBottom,
-        palette.orb,
-        palette.cloud,
-        palette.far,
-        palette.mid,
-        palette.meadow,
-        ..._details(palette),
-      ]) {
-        expect(
-          math.max(
-            contrast(KittenArtColors.outline, colour),
-            contrast(KittenArtColors.fur, colour),
-          ),
-          greaterThanOrEqualTo(3),
-          reason: '$colour at $t',
-        );
-      }
     }
   });
 

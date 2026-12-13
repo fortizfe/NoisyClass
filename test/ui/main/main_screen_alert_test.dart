@@ -6,7 +6,6 @@ import 'package:noisyclass/domain/pet/pet_activity.dart';
 import 'package:noisyclass/domain/pet/sky_mood.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/glass_surface.dart';
-import 'package:noisyclass/ui/kitten/view_models/kitten_view_model.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/meter_bar.dart';
@@ -91,7 +90,6 @@ void main() {
 
   /// The alert's sideways shake of [model]'s pet now; 0 without one.
   double shakeOf(PetViewModel<Object> model) => switch (model) {
-    KittenViewModel(:final pose) => pose.shake,
     // Plan 010: nothing drawn until its sheet loads, and nothing shakes.
     SheetPetViewModel(:final pose) => pose?.shake ?? 0,
     _ => throw StateError('Unknown pet: $model'),

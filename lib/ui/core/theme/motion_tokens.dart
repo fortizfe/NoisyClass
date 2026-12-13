@@ -91,61 +91,16 @@ abstract final class MotionTokens {
   /// The clouds drift at this share of the fox's walking speed.
   static const double cloudDriftShare = 0.1;
 
-  // The pets drawn in code (the kitten of plan 009).
-  // Procedural: everything is a function of time, no keyframes. The pet*
-  // tokens are shared; the others are each pet's own. The fox, the bunny,
-  // the elephant and the panda are drawn from their sheets since plan 011
-  // (HU-03 to HU-06).
+  // The pets: every one is drawn from its pet sheet (plans 010 and 011);
+  // its blinks, tears and breath are in the sheet. These shared tokens are
+  // how it moves across its area and the app's "z" over it.
 
   /// Walking speed, in pet heights per second; slower with reduced motion.
   static const double petWalkSpeed = 0.6;
   static const double petReducedWalkSpeed = 0.3;
 
-  /// Time constant of every change of posture (sitting down, ears
-  /// drooping): smooth, never a jump.
-  static const Duration petPoseBlend = Duration(milliseconds: 120);
-
-  /// A blink every few seconds, this long.
-  static const Duration petBlinkEvery = Duration(seconds: 4);
-  static const Duration petBlink = Duration(milliseconds: 150);
-
-  /// Paw strokes in a wave.
-  static const int petWaveStrokes = 3;
-
-  /// A tear falls this long; asleep, a "z" floats up this long; asleep,
-  /// one breath.
-  static const Duration petTear = Duration(milliseconds: 1600);
+  /// Asleep, a "z" floats up this long; with reduced motion it stays at
+  /// this point of its path (0–1).
   static const Duration petSnore = Duration(milliseconds: 3000);
-  static const Duration petBreath = Duration(milliseconds: 3200);
-
-  /// Where a tear and the "z" stay with reduced motion (0–1 of their path).
-  static const double petStillTear = 0.35;
   static const double petStillSnore = 0.5;
-
-  // Plan 009, HU-01: the kitten of the "Kitten" theme, as in the sketch the
-  // user approved on 2026-12-11. None of them changes any brightness: no
-  // flashes.
-
-  /// Its light trot: one stride takes this long; the body bobs this much
-  /// and each pair of feet steps this high (sketch units), as fast as the
-  /// fox. Its tail up swings this far (radians) on its base, faster while
-  /// it plays with its yarn.
-  static const Duration kittenStride = Duration(milliseconds: 900);
-  static const double kittenBob = 3;
-  static const double kittenStepHeight = 5;
-  static const Duration kittenTailWag = Duration(milliseconds: 1800);
-  static const Duration kittenFastTailWag = Duration(milliseconds: 600);
-  static const double kittenTailSwing = 0.12;
-
-  /// The tricks: how long each lasts. The yarn: bats in the trick and how
-  /// far the ball rolls out (sketch units). Washing: rubs in the trick.
-  /// Chasing its tail: whole turns in the trick.
-  static const Duration kittenChaseYarn = Duration(milliseconds: 2400);
-  static const int kittenBats = 3;
-  static const double kittenYarnRoll = 12;
-  static const Duration kittenWashFace = Duration(milliseconds: 2000);
-  static const int kittenRubs = 4;
-  static const Duration kittenStretch = Duration(milliseconds: 2400);
-  static const Duration kittenChaseTail = Duration(milliseconds: 1600);
-  static const int kittenChaseTurns = 2;
 }

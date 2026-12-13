@@ -95,11 +95,6 @@ abstract class PetViewModel<T extends Object> {
   @protected
   double gait(double dt) => 1;
 
-  /// Its posture (sitting, ears…) moves this share (0–1) of the way to
-  /// where [activity] and [trick] want it: smooth, never a jump.
-  @protected
-  void blendPosture(double share);
-
   /// Back to a happy posture at once (it comes on screen).
   @protected
   void resetPosture();
@@ -249,7 +244,6 @@ abstract class PetViewModel<T extends Object> {
       // several times a second (plan 002, HU-02).
       speed: track > 0 ? speed / math.max(track, _petWidth) : 0,
     );
-    blendPosture(1 - math.exp(-dt / seconds(MotionTokens.petPoseBlend)));
     final skyChanged = _sky.advance(
       dt,
       activity: _brain.activity,
@@ -280,54 +274,6 @@ abstract class PetViewModel<T extends Object> {
     null => 0,
   };
 
-  /// 1 open; down to 0.1 in a blink, every few seconds.
-  @protected
-  double eyeOpen() {
-    final every = seconds(MotionTokens.petBlinkEvery);
-    final blink = seconds(MotionTokens.petBlink);
-    final t = _time % every;
-    return t < every - blink ? 1 : 0.1;
-  }
-
-  /// The waving paw at [progress] of the wave: always raised high (as in
-  /// the approved sketches), waving from there; gentle with reduced motion.
-  @protected
-  double wave(double progress) {
-    final stroke = math.sin(
-      2 * math.pi * MotionTokens.petWaveStrokes * progress,
-    );
-    return _reducedMotion ? 0.75 + 0.1 * stroke : 0.75 + 0.25 * stroke;
-  }
-
-  /// 0 at the start of [phase]'s cycle, 1 halfway, 0 again: smooth.
-  @protected
-  double rise(double phase) => 0.5 * (1 - math.cos(2 * math.pi * phase));
-
-  /// 0 to 1, eased in and out (smoothstep); clamped outside 0–1.
-  @protected
-  double smooth(double t) {
-    final x = t.clamp(0.0, 1.0);
-    return x * x * (3 - 2 * x);
-  }
-
-  /// 0 to 1 over [start] of a trick's [progress], 1 until [end], back to 0
-  /// by its end: smooth.
-  @protected
-  double hold(double progress, double start, double end) => progress < start
-      ? smooth(progress / start)
-      : smooth((1 - progress) / (1 - end));
-
-  /// The first whole turn (a multiple of 2π) at or after [angle]: where a
-  /// spin cut short ends, always forwards.
-  @protected
-  double wholeTurnAhead(double angle) =>
-      (angle / (2 * math.pi) - 1e-6).ceil() * 2 * math.pi;
-
-  /// Where a falling tear is: still with reduced motion.
-  @protected
-  double get tearPhase =>
-      _reducedMotion ? MotionTokens.petStillTear : cycle(MotionTokens.petTear);
-
   /// Where the "z" of the sleeping pet is; null awake. Still with reduced
   /// motion.
   @protected
@@ -336,13 +282,6 @@ abstract class PetViewModel<T extends Object> {
             ? MotionTokens.petStillSnore
             : cycle(MotionTokens.petSnore))
       : null;
-
-  /// Breathing while asleep: vertical scale of the body (1 = none).
-  @protected
-  double get breath =>
-      _brain.activity == PetActivity.sleeping && !_reducedMotion
-      ? 1 + 0.03 * math.sin(2 * math.pi * cycle(MotionTokens.petBreath))
-      : 1;
 
   /// Where [period] is in its cycle, 0–1.
   @protected
