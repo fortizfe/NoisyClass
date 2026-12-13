@@ -19,7 +19,8 @@ import 'package:provider/provider.dart';
 /// What the countdown's time opens (plan 012, HU-01, design.md §4), the
 /// same in the popover (expanded) and the sheet (compact): the title, the
 /// duration's steppers and Apply (HU-02, design.md §9–11), the main action
-/// — Start (stopped or finished), Pause (running) or Resume (paused) —
+/// — Start (stopped, ending or finished), Pause (running) or Resume
+/// (paused) —
 /// which acts and closes, and Reset, which asks first. The focus starts on
 /// the main action.
 ///
@@ -87,6 +88,7 @@ class _CountdownControlState extends State<CountdownControl> {
     final pending = _draft != model.durationSeconds;
     final (label, action) = switch (status) {
       CountdownStatus.stopped ||
+      CountdownStatus.ending ||
       CountdownStatus.finished => (l10n.countdownStart, model.start),
       CountdownStatus.running => (l10n.countdownPause, model.pause),
       CountdownStatus.paused => (l10n.countdownResume, model.start),
@@ -135,9 +137,7 @@ class _CountdownControlState extends State<CountdownControl> {
             width: double.infinity,
             child: CapsuleButton(
               label: l10n.countdownApply,
-              onPressed: pending || status == CountdownStatus.finished
-                  ? () => _apply(model)
-                  : null,
+              onPressed: pending || status.isOver ? () => _apply(model) : null,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),

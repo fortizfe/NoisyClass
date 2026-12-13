@@ -61,6 +61,8 @@ class CountdownTimePill extends StatelessWidget {
       CountdownStatus.stopped => l10n.countdownStopped(time),
       CountdownStatus.running => l10n.countdownRunning(lead, time),
       CountdownStatus.paused => l10n.countdownPaused(lead, time),
+      // The pulse reads as finished: "Time's up!" was announced (HU-03, P5).
+      CountdownStatus.ending ||
       CountdownStatus.finished => l10n.countdownFinished,
     };
   }
