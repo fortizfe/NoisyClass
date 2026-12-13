@@ -558,6 +558,10 @@
   "@countdownFinished": {
     "description": "Plan 012 HU-01 screen reader label of the countdown time at 00:00."
   },
+  "countdownTimesUp": "Time's up!",
+  "@countdownTimesUp": {
+    "description": "Plan 012 HU-03 screen reader announcement, once, when the countdown reaches 00:00."
+  },
   "countdownOpenHint": "open the controls",
   "@countdownOpenHint": {
     "description": "Plan 012 HU-01 screen reader hint of the countdown time: what a tap does."

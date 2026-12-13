@@ -2,11 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/countdown/countdown.dart';
 import 'package:noisyclass/domain/countdown/countdown_phase.dart';
 import 'package:noisyclass/domain/countdown/countdown_status.dart';
+import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
+import 'package:noisyclass/ui/core/widgets/announce_on_change.dart';
+import 'package:noisyclass/ui/core/widgets/live_region_overlay.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/countdown/view_models/countdown_view_model.dart';
+import 'package:noisyclass/ui/countdown/widgets/countdown_pulse.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_ribbon_painter.dart';
 import 'package:noisyclass/ui/countdown/widgets/countdown_time_pill.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_slider.dart';
@@ -19,6 +23,13 @@ import 'package:provider/provider.dart';
 ///
 /// The ribbon repaints with the fraction left on every tick; only this row
 /// rebuilds, once a second, for the phase colour and the time.
+///
+/// At 00:00 (HU-03, design.md §13–15) the 10 segments go red and, for
+/// `Countdown.endingSeconds`, the segments, the clock and the time's
+/// capsule pulse together ([CountdownPulse]; solid red with reduced
+/// motion); then the ribbon is spent. "Time's up!" is announced once per
+/// end, like a new star: by [AnnounceOnChange] on iOS and the desktops, by
+/// a live region of its own on Android and the web.
 class CountdownRibbon extends StatelessWidget {
   const new({required this.expanded, super.key});
 
@@ -61,73 +72,98 @@ class CountdownRibbon extends StatelessWidget {
     final duration = context.select<CountdownViewModel, int>(
       (c) => c.durationSeconds,
     );
+    final timesUp = context.select<CountdownViewModel, int>((c) => c.timesUp);
+    final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final steps = isReducedMotion(context)
         ? CountdownRibbonPainter.reducedMotionSteps
         : null;
+    final ending = status == CountdownStatus.ending;
 
-    return ValueListenableBuilder<int>(
-      valueListenable: model.remainingSeconds,
-      builder: (context, seconds, _) {
-        final color = colorOf(
-          colors,
-          Countdown.phaseOf(seconds, duration, status),
-        );
-        final gap = expanded ? AppSpacing.sm : AppSpacing.xs;
-        final segmentHeight = expanded
-            ? AppSpacing.countdownSegmentExpanded
-            : AppSpacing.countdownSegmentCompact;
-        return Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: ThresholdSlider.inset,
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSpacing.minTarget),
-            child: Row(
-              children: [
-                if (expanded) ...[
-                  ExcludeSemantics(
-                    child: Icon(
-                      Icons.timer_outlined,
-                      size: AppSpacing.controlIcon,
-                      color: color,
+    final row = CountdownPulse(
+      active: ending,
+      builder: (context, pulse) => ValueListenableBuilder<int>(
+        valueListenable: model.remainingSeconds,
+        builder: (context, seconds, _) {
+          final color = colorOf(
+            colors,
+            Countdown.phaseOf(seconds, duration, status),
+          );
+          final gap = expanded ? AppSpacing.sm : AppSpacing.xs;
+          final segmentHeight = expanded
+              ? AppSpacing.countdownSegmentExpanded
+              : AppSpacing.countdownSegmentCompact;
+          return Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ThresholdSlider.inset,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppSpacing.minTarget,
+              ),
+              child: Row(
+                children: [
+                  if (expanded) ...[
+                    ExcludeSemantics(
+                      child: FadeTransition(
+                        opacity: pulse,
+                        child: Icon(
+                          Icons.timer_outlined,
+                          size: AppSpacing.controlIcon,
+                          color: color,
+                        ),
+                      ),
                     ),
-                  ),
-                  SizedBox(width: gap),
-                ],
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: RepaintBoundary(
-                      child: SizedBox(
-                        height: segmentHeight,
-                        child: CustomPaint(
-                          painter: CountdownRibbonPainter(
-                            remainingFraction: model.remainingFraction,
-                            color: color,
-                            spent: colors.countdownSpent,
-                            segmentHeight: segmentHeight,
-                            gap: expanded
-                                ? AppSpacing.countdownSegmentGapExpanded
-                                : AppSpacing.countdownSegmentGapCompact,
-                            steps: steps,
+                    SizedBox(width: gap),
+                  ],
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: RepaintBoundary(
+                        child: SizedBox(
+                          height: segmentHeight,
+                          child: CustomPaint(
+                            painter: CountdownRibbonPainter(
+                              remainingFraction: model.remainingFraction,
+                              color: color,
+                              spent: colors.countdownSpent,
+                              segmentHeight: segmentHeight,
+                              gap: expanded
+                                  ? AppSpacing.countdownSegmentGapExpanded
+                                  : AppSpacing.countdownSegmentGapCompact,
+                              steps: steps,
+                              fillAll: ending,
+                              pulse: pulse,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                SizedBox(width: gap),
-                CountdownTimePill(
-                  seconds: seconds,
-                  status: status,
-                  color: color,
-                  expanded: expanded,
-                ),
-              ],
+                  SizedBox(width: gap),
+                  CountdownTimePill(
+                    seconds: seconds,
+                    status: status,
+                    color: color,
+                    expanded: expanded,
+                    pulse: pulse,
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
+    );
+
+    return AnnounceOnChange(
+      message: l10n.countdownTimesUp,
+      trigger: timesUp,
+      announceOnAppear: false,
+      // Android and the web: "Time's up!" from the end until a new time.
+      child: LiveRegionOverlay(
+        label: status.isOver ? l10n.countdownTimesUp : '',
+        child: row,
+      ),
     );
   }
 }

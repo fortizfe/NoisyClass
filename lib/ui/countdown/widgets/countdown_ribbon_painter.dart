@@ -10,6 +10,10 @@ import 'package:noisyclass/domain/countdown/countdown.dart';
 /// Repaints with [remainingFraction] by itself, without rebuilding, like
 /// `StarRingPainter`. With [steps] (reduced motion) the segment in course
 /// moves by whole steps, rounded up, not on every tick.
+///
+/// The red pulse after 00:00 (HU-03): [fillAll] draws the 10 segments whole
+/// in [color], with no [spent] under them, and [pulse] scales that colour's
+/// opacity, repainting with it too.
 class CountdownRibbonPainter extends CustomPainter {
   new({
     required this.remainingFraction,
@@ -18,7 +22,13 @@ class CountdownRibbonPainter extends CustomPainter {
     required this.segmentHeight,
     required this.gap,
     this.steps,
-  }) : super(repaint: remainingFraction);
+    this.fillAll = false,
+    this.pulse,
+  }) : super(
+         repaint: pulse == null
+             ? remainingFraction
+             : Listenable.merge([remainingFraction, pulse]),
+       );
 
   /// Reduced motion: each segment empties in 4 steps (every 15 s at
   /// 10:00).
@@ -30,6 +40,12 @@ class CountdownRibbonPainter extends CustomPainter {
   final double segmentHeight;
   final double gap;
   final int? steps;
+
+  /// Every segment whole in [color], none in [spent] (the pulse).
+  final bool fillAll;
+
+  /// Scales [color]'s opacity, 0–1 (the pulse); none: 1.
+  final Animation<double>? pulse;
 
   /// The share of the ribbon in [color], 0–1.
   double get shownFraction {
@@ -49,10 +65,18 @@ class CountdownRibbonPainter extends CustomPainter {
     final top = (size.height - segmentHeight) / 2;
     final radius = Radius.circular(segmentHeight / 2);
     final fraction = shownFraction;
+    final opacity = pulse?.value ?? 1;
+    final shown = opacity == 1
+        ? color
+        : color.withValues(alpha: color.a * opacity);
     final paint = Paint();
     for (var i = 0; i < segments; i++) {
       final rect = Rect.fromLTWH(i * (width + gap), top, width, segmentHeight);
       final capsule = RRect.fromRectAndRadius(rect, radius);
+      if (fillAll) {
+        canvas.drawRRect(capsule, paint..color = shown);
+        continue;
+      }
       canvas.drawRRect(capsule, paint..color = spent);
       final fill = Countdown.segmentFill(i, fraction);
       if (fill <= 0) continue;
@@ -66,7 +90,7 @@ class CountdownRibbonPainter extends CustomPainter {
             rect.bottom,
           ),
         )
-        ..drawRRect(capsule, paint..color = color)
+        ..drawRRect(capsule, paint..color = shown)
         ..restore();
     }
   }
@@ -78,5 +102,7 @@ class CountdownRibbonPainter extends CustomPainter {
       oldDelegate.spent != spent ||
       oldDelegate.segmentHeight != segmentHeight ||
       oldDelegate.gap != gap ||
-      oldDelegate.steps != steps;
+      oldDelegate.steps != steps ||
+      oldDelegate.fillAll != fillAll ||
+      oldDelegate.pulse != pulse;
 }

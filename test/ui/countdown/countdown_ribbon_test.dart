@@ -530,7 +530,9 @@ void main() {
       expect(pulse(tester), 1);
       expect(textColor(tester, '00:00'), colors.labelSecondary);
       expect(capsule(tester).border!.top.color, colors.countdownSpent);
-      expect(tester.hasRunningAnimations, isFalse);
+      // Nothing left pulsing: it settles.
+      await tester.pumpAndSettle();
+      expect(pulse(tester), 1);
     });
 
     testWidgets('reset in the pulse: it stops at once, 10:00 green', (
