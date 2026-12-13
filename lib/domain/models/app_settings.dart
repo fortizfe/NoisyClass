@@ -27,6 +27,7 @@ class AppSettings {
     this.starsEnabled = true,
     this.starIntervalMinutes = 5,
     this.countdownEnabled = false,
+    this.countdownSeconds = 600,
   });
 
   /// Reads stored settings. Tolerant field by field: a value of the wrong
@@ -85,6 +86,13 @@ class AppSettings {
           defaults.starIntervalMinutes,
       countdownEnabled:
           _bool(map[countdownEnabledKey]) ?? defaults.countdownEnabled,
+      countdownSeconds:
+          _int(
+            map[countdownSecondsKey],
+            minCountdownSeconds,
+            maxCountdownSeconds,
+          ) ??
+          defaults.countdownSeconds,
     );
   }
 
@@ -107,6 +115,10 @@ class AppSettings {
   static const int minStarIntervalMinutes = 1;
   static const int maxStarIntervalMinutes = 30;
 
+  /// 1:00 to 99:59 (plan 012, HU-02).
+  static const int minCountdownSeconds = 60;
+  static const int maxCountdownSeconds = 5999;
+
   static const String thresholdKey = 'nc.threshold';
   static const String sensitivityKey = 'nc.sensitivity';
   static const String ballCountKey = 'nc.ballCount';
@@ -125,6 +137,7 @@ class AppSettings {
   static const String starsEnabledKey = 'nc.starsEnabled';
   static const String starIntervalMinutesKey = 'nc.starIntervalMinutes';
   static const String countdownEnabledKey = 'nc.countdownEnabled';
+  static const String countdownSecondsKey = 'nc.countdownSeconds';
 
   /// Alert threshold, 0–100.
   final int threshold;
@@ -172,6 +185,10 @@ class AppSettings {
   /// The countdown ribbon is shown (plan 012, HU-01). Off by default.
   final bool countdownEnabled;
 
+  /// The countdown's duration in total seconds, 60–5999 (1:00–99:59;
+  /// plan 012, HU-02). One value, so it is never half read.
+  final int countdownSeconds;
+
   /// The settings with the given fields changed. [ballCount] and
   /// [inputDeviceId] are functions so they can be set back to null
   /// (automatic, default microphone): `copyWith(ballCount: () => null)`.
@@ -193,6 +210,7 @@ class AppSettings {
     bool? starsEnabled,
     int? starIntervalMinutes,
     bool? countdownEnabled,
+    int? countdownSeconds,
   }) => AppSettings(
     threshold: threshold ?? this.threshold,
     sensitivity: sensitivity ?? this.sensitivity,
@@ -211,6 +229,7 @@ class AppSettings {
     starsEnabled: starsEnabled ?? this.starsEnabled,
     starIntervalMinutes: starIntervalMinutes ?? this.starIntervalMinutes,
     countdownEnabled: countdownEnabled ?? this.countdownEnabled,
+    countdownSeconds: countdownSeconds ?? this.countdownSeconds,
   );
 
   Map<String, Object?> toMap() => {
@@ -231,6 +250,7 @@ class AppSettings {
     starsEnabledKey: starsEnabled,
     starIntervalMinutesKey: starIntervalMinutes,
     countdownEnabledKey: countdownEnabled,
+    countdownSecondsKey: countdownSeconds,
   };
 
   @override
@@ -252,7 +272,8 @@ class AppSettings {
       other.themeMode == themeMode &&
       other.starsEnabled == starsEnabled &&
       other.starIntervalMinutes == starIntervalMinutes &&
-      other.countdownEnabled == countdownEnabled;
+      other.countdownEnabled == countdownEnabled &&
+      other.countdownSeconds == countdownSeconds;
 
   @override
   int get hashCode => Object.hash(
@@ -273,6 +294,7 @@ class AppSettings {
     starsEnabled,
     starIntervalMinutes,
     countdownEnabled,
+    countdownSeconds,
   );
 
   @override

@@ -24,6 +24,7 @@ void main() {
     starsEnabled: false,
     starIntervalMinutes: 12,
     countdownEnabled: true,
+    countdownSeconds: 90,
   );
 
   test('defaults of the plan', () {
@@ -47,6 +48,8 @@ void main() {
     expect(settings.starIntervalMinutes, 5);
     // Plan 012, HU-01: off on a new install or an update.
     expect(settings.countdownEnabled, isFalse);
+    // Plan 012, HU-02: 10:00.
+    expect(settings.countdownSeconds, 600);
   });
 
   test('every enum of the plan', () {
@@ -145,6 +148,7 @@ void main() {
       'nc.starsEnabled': false,
       'nc.starIntervalMinutes': 12,
       'nc.countdownEnabled': true,
+      'nc.countdownSeconds': 90,
     });
   });
 
@@ -172,6 +176,7 @@ void main() {
       'nc.starsEnabled': ['true', 1, null],
       'nc.starIntervalMinutes': ['5', 0, 31, 5.5, true, null],
       'nc.countdownEnabled': ['true', 1, null, 'on'],
+      'nc.countdownSeconds': [59, 6000, 90.0, '90', null, true],
     };
     final defaults = const AppSettings().toMap();
 
@@ -286,6 +291,8 @@ void main() {
         isFalse,
       );
       expect(changed.countdownEnabled, isTrue);
+      expect(custom.copyWith(countdownSeconds: 61).countdownSeconds, 61);
+      expect(changed.countdownSeconds, 90);
       expect(changed.starIntervalMinutes, 12);
       expect(changed.threshold, 40);
       expect(changed.themeId, BallThemeId.faces);
@@ -320,6 +327,15 @@ void main() {
       const AppSettings(countdownEnabled: true) == const AppSettings(),
       isFalse,
     );
+    expect(
+      const AppSettings(countdownSeconds: 90) == const AppSettings(),
+      isFalse,
+    );
+    expect(
+      const AppSettings(countdownSeconds: 90).hashCode ==
+          const AppSettings().hashCode,
+      isFalse,
+    );
   });
 
   test('a saved countdown switch is read back; a missing one is off', () {
@@ -328,5 +344,19 @@ void main() {
       isTrue,
     );
     expect(AppSettings.fromMap(const {}).countdownEnabled, isFalse);
+  });
+
+  test('a saved countdown duration within 1:00–99:59 is read back; '
+      'a missing one is 10:00 (plan 012, HU-02)', () {
+    for (final seconds in [60, 90, 5999]) {
+      expect(
+        AppSettings.fromMap({'nc.countdownSeconds': seconds}).countdownSeconds,
+        seconds,
+      );
+    }
+    expect(AppSettings.fromMap(const {}).countdownSeconds, 600);
+    expect(AppSettings.minCountdownSeconds, 60);
+    expect(AppSettings.maxCountdownSeconds, 5999);
+    expect(AppSettings.countdownSecondsKey, 'nc.countdownSeconds');
   });
 }
