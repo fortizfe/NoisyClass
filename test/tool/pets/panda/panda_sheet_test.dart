@@ -15,6 +15,8 @@ import '../../../../tool/pet_sheet/pet_sheet_exporter.dart';
 import '../../../../tool/pets/panda/panda_sheet_art.dart';
 import '../../../../tool/pets/panda/panda_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
+import '../../../helpers/sheet_cell_width.dart';
+import '../../../helpers/sheet_colour_count.dart';
 import '../../../helpers/sheet_drift.dart';
 
 /// Where to write the panda's sheet and contact sheet, for a look or for a
@@ -24,15 +26,15 @@ const String _out = String.fromEnvironment('PET_SHEET_OUT');
 
 const String _manifestPath = 'assets/pets/panda/pet.json';
 
-/// The Little panda (plan 011, HU-06), redrawn in code as a pet sheet with
-/// the crear-mascota skill (replace mode), from the sketch approved on
-/// 2026-12-12.
+/// The Little panda (plan 017, HU-01), redone from scratch in pure profile
+/// with the crear-mascota skill (redo mode), from the sketch approved on
+/// 2026-12-14. Its first sheet was plan 011, HU-06.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final art = PandaSheetArt();
 
-  test('has the six required states and four tricks, waving its paw '
+  test('has the six required states and four tricks, sitting to wave '
       'the gentle one, and its names', () {
     final manifest = art.manifest;
 
@@ -40,10 +42,10 @@ void main() {
       [for (final row in manifest.rows) row.state],
       [
         ...PetSheetFormat.requiredStates.keys,
-        'trick-paw-wave',
+        'trick-sit-wave',
         'trick-eat-bamboo',
-        'trick-roll',
-        'trick-belly-up',
+        'trick-back-scratch',
+        'trick-yawn-stretch',
       ],
     );
     expect(
@@ -51,7 +53,7 @@ void main() {
         for (final row in manifest.rows)
           if (row.gentle) row.state,
       ],
-      ['trick-paw-wave'],
+      ['trick-sit-wave'],
     );
     expect(manifest.id, 'panda');
     expect(manifest.name, (es: 'Pandita', en: 'Little panda'));
@@ -83,6 +85,102 @@ void main() {
     final b = await PetSheetExporter.export(art);
 
     expect(a.pixels.rgba, b.pixels.rgba);
+  });
+
+  test('standing in pure profile, it shows one eye (the side view of the '
+      'crear-mascota skill)', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    final r = m.rows.indexWhere((row) => row.state == 'idle');
+    // Its pupils are the only pixels of exactly this colour: the outline,
+    // the nose and the mouth are a different near-black.
+    final ink = PandaSheetColors.eye.toARGB32() & 0xFFFFFF;
+    bool isInk(int x, int y) {
+      final i = ((r * m.cellHeight + y) * pixels.width + x) * 4;
+      final px = pixels.rgba;
+      return px[i + 3] == 255 &&
+          (px[i] << 16 | px[i + 1] << 8 | px[i + 2]) == ink;
+    }
+
+    // The eyes are the blobs of pupil colour, even a far eye drawn small
+    // (the first sheet's, three-quarter, was 46 px); stray anti-aliased
+    // pixels are far smaller.
+    final seen = <int>{};
+    var eyes = 0;
+    for (var y = 0; y < m.cellHeight; y++) {
+      for (var x = 0; x < m.cellWidth; x++) {
+        if (!isInk(x, y) || !seen.add(y * m.cellWidth + x)) continue;
+        var size = 0;
+        final todo = [(x, y)];
+        while (todo.isNotEmpty) {
+          final (cx, cy) = todo.removeLast();
+          size++;
+          for (final (nx, ny) in [
+            (cx + 1, cy),
+            (cx - 1, cy),
+            (cx, cy + 1),
+            (cx, cy - 1),
+          ]) {
+            if (nx >= 0 &&
+                ny >= 0 &&
+                nx < m.cellWidth &&
+                ny < m.cellHeight &&
+                isInk(nx, ny) &&
+                seen.add(ny * m.cellWidth + nx)) {
+              todo.add((nx, ny));
+            }
+          }
+        }
+        if (size >= 30) eyes++;
+      }
+    }
+    expect(eyes, 1);
+  });
+
+  test('turning, it is never squashed into a sliver: every frame is at '
+      'least 100 px wide (the side view of the crear-mascota skill)', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    for (final (r, row) in m.rows.indexed) {
+      for (var f = 0; f < row.frames; f++) {
+        expect(
+          sheetCellWidth(m, pixels, r, f),
+          greaterThanOrEqualTo(100),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
+  });
+
+  test('the darker black is always the far side: some in idle, and never '
+      'as much as a whole near leg', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    int shaded(String state, int f) => sheetColourCount(
+      m,
+      pixels,
+      m.rows.indexWhere((row) => row.state == state),
+      f,
+      PandaSheetColors.patchFar,
+    );
+
+    // Standing in profile, the far legs peek out beside the near ones, a
+    // shade darker.
+    expect(shaded('idle', 0), greaterThan(0), reason: 'idle, frame 0');
+    // The far side, half hidden, never shows as much patchFar as a near
+    // leg drawn whole (over 1500 px).
+    for (final row in m.rows) {
+      for (var f = 0; f < row.frames; f++) {
+        expect(
+          shaded(row.state, f),
+          lessThanOrEqualTo(1000),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
   });
 
   test('the sheet in assets/ is up to date and checks clean', () async {
