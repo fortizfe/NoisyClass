@@ -139,12 +139,13 @@ void main() {
     // shade darker.
     expect(shaded('idle', 0), greaterThan(0), reason: 'idle, frame 0');
     // The far side, half hidden, never shows as much bodyFar as a near leg
-    // drawn whole (over 1500 px).
+    // drawn whole (1764 px the front one, 2419 px the hind one with its
+    // haunch); stepping, a far hind leg shows about half of one.
     for (final row in m.rows) {
       for (var f = 0; f < row.frames; f++) {
         expect(
           shaded(row.state, f),
-          lessThanOrEqualTo(1000),
+          lessThanOrEqualTo(1500),
           reason: '${row.state}, frame $f',
         );
       }
