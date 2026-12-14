@@ -15,6 +15,7 @@ import '../../../../tool/pet_sheet/pet_sheet_exporter.dart';
 import '../../../../tool/pets/panda/panda_sheet_art.dart';
 import '../../../../tool/pets/panda/panda_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
+import '../../../helpers/sheet_blob_count.dart';
 import '../../../helpers/sheet_cell_width.dart';
 import '../../../helpers/sheet_colour_count.dart';
 import '../../../helpers/sheet_drift.dart';
@@ -90,51 +91,19 @@ void main() {
   test('standing in pure profile, it shows one eye (the side view of the '
       'crear-mascota skill)', () async {
     final export = await PetSheetExporter.export(art);
-    final pixels = export.pixels;
     final m = art.manifest;
-    final r = m.rows.indexWhere((row) => row.state == 'idle');
-    // Its pupils are the only pixels of exactly this colour: the outline,
-    // the nose and the mouth are a different near-black.
-    final ink = PandaSheetColors.eye.toARGB32() & 0xFFFFFF;
-    bool isInk(int x, int y) {
-      final i = ((r * m.cellHeight + y) * pixels.width + x) * 4;
-      final px = pixels.rgba;
-      return px[i + 3] == 255 &&
-          (px[i] << 16 | px[i + 1] << 8 | px[i + 2]) == ink;
-    }
-
-    // The eyes are the blobs of pupil colour, even a far eye drawn small
-    // (the first sheet's, three-quarter, was 46 px); stray anti-aliased
-    // pixels are far smaller.
-    final seen = <int>{};
-    var eyes = 0;
-    for (var y = 0; y < m.cellHeight; y++) {
-      for (var x = 0; x < m.cellWidth; x++) {
-        if (!isInk(x, y) || !seen.add(y * m.cellWidth + x)) continue;
-        var size = 0;
-        final todo = [(x, y)];
-        while (todo.isNotEmpty) {
-          final (cx, cy) = todo.removeLast();
-          size++;
-          for (final (nx, ny) in [
-            (cx + 1, cy),
-            (cx - 1, cy),
-            (cx, cy + 1),
-            (cx, cy - 1),
-          ]) {
-            if (nx >= 0 &&
-                ny >= 0 &&
-                nx < m.cellWidth &&
-                ny < m.cellHeight &&
-                isInk(nx, ny) &&
-                seen.add(ny * m.cellWidth + nx)) {
-              todo.add((nx, ny));
-            }
-          }
-        }
-        if (size >= 30) eyes++;
-      }
-    }
+    // Its pupils are the only pixels of exactly this colour (the outline,
+    // the nose and the mouth are a different near-black). The eyes are its
+    // blobs, even a far eye drawn small (the first sheet's, three-quarter,
+    // was 46 px); stray anti-aliased pixels are far smaller.
+    final eyes = sheetBlobCount(
+      m,
+      export.pixels,
+      m.rows.indexWhere((row) => row.state == 'idle'),
+      0,
+      PandaSheetColors.eye,
+      minSize: 30,
+    );
     expect(eyes, 1);
   });
 

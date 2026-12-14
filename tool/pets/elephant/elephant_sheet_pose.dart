@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_leg.dart';
 import '../../pet_sheet/rig/rig_point.dart';
 import 'elephant_sheet_eyes.dart';
-import 'elephant_sheet_leg.dart';
 import 'elephant_sheet_mouth.dart';
 
 /// The Little elephant's pose in one frame of its sheet: where each part
@@ -244,7 +244,7 @@ class ElephantSheetPose {
   /// Far front, far hind, near front, near hind: by pairs, each far leg
   /// just beside its near one (peeking out behind the front one and ahead
   /// of the hind one), with a clear gap between the hind and front pairs.
-  List<ElephantSheetLeg> legs = [
+  List<RigLeg> legs = [
     (hip: (172, 262, -16), foot: (172, feet, -16), bend: 0),
     (hip: (118, 262, -16), foot: (118, feet, -16), bend: 0),
     (hip: (188, 264, 16), foot: (188, feet, 16), bend: 0),

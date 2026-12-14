@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_leg.dart';
 import '../../pet_sheet/rig/rig_point.dart';
 import 'panda_sheet_eyes.dart';
-import 'panda_sheet_leg.dart';
 import 'panda_sheet_mouth.dart';
 
 /// The Little panda's pose in one frame of its sheet: where each part of
@@ -98,17 +98,18 @@ class PandaSheetPose {
         return PandaSheetPose.lying()..breathe = math.sin(_tau * t);
       case 'trick-sit-wave':
         // The gentle trick: sits down sideways and waves its near front
-        // paw twice in front of its chest; no hop, no turn.
+        // paw twice in front of its chest; no hop, no turn. The paw rises
+        // as it sits (by k), so it never jumps from one frame to the next.
         final k = _sitRamp[frame];
         final p = PandaSheetPose._sitAt(k);
-        if (k < 1) return p;
-        final w = math.sin((frame - 3) / 5 * 2 * _tau);
+        final w = k == 1 ? math.sin((frame - 3) / 5 * 2 * _tau) : 0.0;
         final l = p.legs[2];
         p.legs[2] = (
           hip: l.hip,
-          foot: l.hip + (60 + 5 * w, -28 - 7 * w, 0),
-          bend: -10,
+          foot: l.foot.lerpTo(l.hip + (60 + 5 * w, -28 - 7 * w, 0), k),
+          bend: -10 * k,
         );
+        if (k < 1) return p;
         return p
           ..eyes = PandaSheetEyes.happy
           ..mouth = PandaSheetMouth.open;
@@ -297,7 +298,7 @@ class PandaSheetPose {
   /// Far front, far hind, near front, near hind: by pairs, each far leg
   /// just beside its near one (peeking out behind the front one and ahead
   /// of the hind one), with a clear gap between the hind and front pairs.
-  List<PandaSheetLeg> legs = [
+  List<RigLeg> legs = [
     (hip: (162, 264, -16), foot: (162, feet, -16), bend: 0),
     (hip: (116, 266, -16), foot: (116, feet, -16), bend: 0),
     (hip: (176, 266, 16), foot: (176, feet, 16), bend: 0),

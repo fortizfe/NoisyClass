@@ -7,12 +7,12 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
 import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_leg.dart';
 import '../../pet_sheet/rig/rig_painter.dart';
 import '../../pet_sheet/rig/rig_point.dart';
 import '../../pet_sheet/rig/rig_view.dart';
 import 'panda_sheet_colors.dart';
 import 'panda_sheet_eyes.dart';
-import 'panda_sheet_leg.dart';
 import 'panda_sheet_mouth.dart';
 import 'panda_sheet_pose.dart';
 
@@ -152,7 +152,7 @@ class PandaSheetArt implements PetSheetArt {
   (double, void Function()) _leg(
     Canvas canvas,
     RigView view,
-    PandaSheetLeg leg, {
+    RigLeg leg, {
     required bool far,
   }) => (
     (view.depth(leg.hip) + view.depth(leg.foot)) / 2,
@@ -388,15 +388,14 @@ class PandaSheetArt implements PetSheetArt {
     PandaSheetMouth mouth,
     Offset Function(RigPoint) at,
   ) {
-    if (mouth == PandaSheetMouth.none) return;
     final ink = _stroke(PandaSheetColors.outline, 2.6);
     final top = at((0.96, 0.29, 0));
     final corner = at((0.95, 0.39, 0));
-    canvas.drawLine(top, corner, ink);
     switch (mouth) {
       case PandaSheetMouth.none:
         return;
       case PandaSheetMouth.smile || PandaSheetMouth.sad || PandaSheetMouth.chew:
+        canvas.drawLine(top, corner, ink);
         final sad = mouth == PandaSheetMouth.sad;
         final end = at(sad ? (0.8, 0.49, 0) : (0.8, 0.42, 0));
         final c = at(switch (mouth) {
@@ -411,6 +410,7 @@ class PandaSheetArt implements PetSheetArt {
           ink,
         );
       case PandaSheetMouth.open || PandaSheetMouth.yawn:
+        canvas.drawLine(top, corner, ink);
         final yawn = mouth == PandaSheetMouth.yawn;
         final deep = yawn ? 0.17 : 0.1;
         final back = at(yawn ? (0.7, 0.4, 0) : (0.78, 0.41, 0));
