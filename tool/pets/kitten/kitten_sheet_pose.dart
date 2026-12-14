@@ -239,11 +239,7 @@ class KittenSheetPose {
                     l.foot +
                     (i.isEven ? 8 * crouch : 0, 0, 0) +
                     lift +
-                    (
-                      hop > 0 ? (i.isOdd ? -14 : 18) * hop : 0,
-                      hop > 0 ? 4 : 0,
-                      0,
-                    ),
+                    ((i.isOdd ? -14 : 18) * hop, hop > 0 ? 4 : 0, 0),
                 bend: i.isOdd ? -10 * crouch : l.bend,
               ),
           ];
