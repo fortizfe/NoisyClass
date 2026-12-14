@@ -185,19 +185,22 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-09.
 <!-- /plan 004, HU-03 -->
 
-<!-- plan 011, HU-06 -->
+<!-- plan 017, HU-01 -->
 ### Little panda art, pet sheet (`assets/pets/panda/`)
 - Author: NoisyClass project (own work), drawn in code by
   [`tool/pets/panda/panda_sheet_art.dart`](tool/pets/panda/panda_sheet_art.dart)
   with the colours of `PandaSheetColors`, from the sketch the user approved
-  on 2026-12-12: a kawaii cream-and-charcoal panda in profile with its face
-  in three-quarter view, a clumsy rocking waddle, and its tricks (waving
-  its paw, eating its own bamboo stalk, rolling over as a ball, kicking on
-  its back). No image, font, icon set or third-party drawing is used or
-  traced. It replaces the earlier code-drawn art of plan 008, HU-01.
+  on 2026-12-14: a kawaii white-and-black panda in pure profile, built as a
+  small 3D rig of balls and tapered capsules turned and projected (a barrel
+  body with the black shoulder band, a big head with a short soft muzzle in
+  one outline, a button nose, one eye on its black patch, round ears in
+  depth, thick black legs by pairs, a little white tail); it waddles, sits
+  to wave, eats a bamboo cane, scratches its back standing up and yawns
+  with a stretch. No image, font, icon set or third-party drawing is used
+  or traced. It replaces the earlier sheet of plan 011, HU-06.
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
-- Created: 2026-12-12.
-<!-- /plan 011 -->
+- Created: 2026-12-14.
+<!-- /plan 017 -->
 
 <!-- plan 008, HU-02 -->
 ### Bamboo forest of the panda (no files: drawn at run time)

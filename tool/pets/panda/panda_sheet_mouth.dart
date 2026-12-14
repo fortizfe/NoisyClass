@@ -1,2 +1,2 @@
 /// The Little panda's mouth in a frame.
-enum PandaSheetMouth { smile, open, sad, none }
+enum PandaSheetMouth { smile, open, chew, yawn, sad, none }

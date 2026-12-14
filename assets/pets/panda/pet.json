@@ -22,14 +22,14 @@
       "state": "walk",
       "mode": "loop",
       "durations": [
-        110,
-        110,
-        110,
-        110,
-        110,
-        110,
-        110,
-        110
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
       ]
     },
     {
@@ -91,7 +91,7 @@
       ]
     },
     {
-      "state": "trick-paw-wave",
+      "state": "trick-sit-wave",
       "mode": "once",
       "gentle": true,
       "durations": [
@@ -113,39 +113,22 @@
       "state": "trick-eat-bamboo",
       "mode": "once",
       "durations": [
-        160,
-        160,
-        160,
-        160,
-        160,
-        160,
-        160,
-        160,
-        160,
-        160,
-        160,
-        160
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
       ]
     },
     {
-      "state": "trick-roll",
-      "mode": "once",
-      "durations": [
-        110,
-        110,
-        110,
-        110,
-        110,
-        110,
-        110,
-        110,
-        110,
-        110,
-        110
-      ]
-    },
-    {
-      "state": "trick-belly-up",
+      "state": "trick-back-scratch",
       "mode": "once",
       "durations": [
         140,
@@ -160,6 +143,24 @@
         140,
         140,
         140
+      ]
+    },
+    {
+      "state": "trick-yawn-stretch",
+      "mode": "once",
+      "durations": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
       ]
     }
   ]

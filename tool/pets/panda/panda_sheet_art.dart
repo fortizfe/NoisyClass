@@ -6,19 +6,29 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
+import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_leg.dart';
+import '../../pet_sheet/rig/rig_painter.dart';
+import '../../pet_sheet/rig/rig_point.dart';
+import '../../pet_sheet/rig/rig_view.dart';
 import 'panda_sheet_colors.dart';
 import 'panda_sheet_eyes.dart';
 import 'panda_sheet_mouth.dart';
 import 'panda_sheet_pose.dart';
 
-/// The Little panda (plan 011, HU-06), redrawn in code as a pet sheet with
-/// the crear-mascota skill (replace mode), from the sketch the user
-/// approved on 2026-12-12: a kawaii cream-and-black panda in profile, its
-/// face in three-quarter view (the far eye and patch narrower, one cheek),
-/// a little muzzle, round ears, dark legs and shoulders and a white tail.
-/// It waddles clumsily, rocking from side to side; its tricks are waving
-/// its paw (the gentle one), eating bamboo, rolling over as a ball and
-/// kicking its legs on its back.
+/// The Little panda, redone from scratch in pure profile with the
+/// crear-mascota skill (redo mode), from the sketch the user approved on
+/// 2026-12-14: a kawaii white-and-black panda built, like the Little fox,
+/// the Little bunny and the Little elephant, as a small 3D rig of balls and
+/// tapered capsules (a barrel body with a round belly and the black
+/// shoulder band, a big head whose short soft muzzle is in one outline
+/// with it, round black ears, thick black legs, a little white tail),
+/// turned round its axis and projected. In profile it shows one eye on its
+/// black patch, a small button nose and a short mouth under the muzzle;
+/// the far ear peeks out behind, and the legs go by pairs, each far one
+/// beside its near one and a shade darker. It waddles; its tricks are
+/// sitting to wave (the gentle one), eating a bamboo cane, scratching its
+/// back standing up, and yawning with a stretch. None turns it.
 ///
 /// The sheet lives in `assets/pets/panda/`; the panda test checks that it
 /// is the one this code draws.
@@ -26,21 +36,30 @@ class PandaSheetArt implements PetSheetArt {
   new();
 
   static const int _ground = 318;
+
+  /// The outline round every part: drawn outside its fill.
   static const double _line = 5;
+  static const double _foot = 13;
+  static const double _legR = 16;
 
   /// The frames of each row (milliseconds each), as in the sketch.
   static final Map<String, List<int>> _rows = {
-    'walk': List.filled(8, 110),
+    'walk': List.filled(8, 130),
     'idle': [3850, 150],
     'sad-enter': List.filled(4, 120),
     'sad': List.filled(8, 200),
     'sleep-enter': List.filled(6, 120),
     'sleep': List.filled(8, 400),
-    'trick-paw-wave': List.filled(12, 167),
-    'trick-eat-bamboo': List.filled(12, 160),
-    'trick-roll': List.filled(11, 110),
-    'trick-belly-up': List.filled(12, 140),
+    'trick-sit-wave': List.filled(12, 167),
+    'trick-eat-bamboo': List.filled(12, 150),
+    'trick-back-scratch': List.filled(12, 140),
+    'trick-yawn-stretch': List.filled(12, 170),
   };
+
+  /// The ears in the head's frame: the near one on top, the far one
+  /// further back, peeking out behind it.
+  static const RigPoint _nearEar = (-0.2, -0.86, 0.42);
+  static const RigPoint _farEar = (-0.44, -0.8, -0.42);
 
   @override
   final PetSheetManifest manifest = PetSheetManifest(
@@ -66,7 +85,7 @@ class PandaSheetArt implements PetSheetArt {
           state: state,
           durations: durations,
           mode: PetSheetFormat.modeOf(state)!,
-          gentle: state == 'trick-paw-wave',
+          gentle: state == 'trick-sit-wave',
         ),
     ],
   );
@@ -74,300 +93,359 @@ class PandaSheetArt implements PetSheetArt {
   @override
   void paint(Canvas canvas, String state, int frame) {
     final p = PandaSheetPose.of(state, frame, _rows[state]!.length);
-    if (p.ball) {
-      _ball(canvas, p);
-      return;
-    }
-    // Waddling, the whole panda rocks on the ground.
-    canvas
-      ..save()
-      ..translate(138, 316)
-      ..rotate(p.rock)
-      ..translate(-138, -316);
-    _leg(canvas, p.legs[0], far: true);
-    _leg(canvas, p.legs[1], far: false);
-    _leg(canvas, p.legs[2], far: true);
-    _body(canvas, p);
-    // Sitting, the bamboo goes between its arms and its body.
-    if (p.bamboo > 0.01) _bamboo(canvas, p);
-    if (!p.wave) _leg(canvas, p.legs[3], far: false);
-    _head(canvas, p);
-    // The waving paw, raised in front of its chin.
-    if (p.wave) _leg(canvas, p.legs[3], far: false);
-    canvas.restore();
+    // Always in profile, facing right: the far side is z < 0. No row
+    // turns it, so it never needs another view.
+    final view = RigView(0);
+    final body = _body(canvas, view, p);
+    // Far to near: each part with its depth; ties keep this order. The
+    // head goes after the body, so that the neck never crosses it.
+    RigPainter.farToNear([
+      body,
+      (
+        body.$1 - 1,
+        () => _rig(
+          canvas,
+          view,
+        ).group([(p.tail, 10, p.tail, 10)], PandaSheetColors.body),
+      ),
+      for (final leg in p.legs) _leg(canvas, view, leg, far: leg.hip.$3 < 0),
+      if (p.bamboo > 0.01) _bamboo(canvas, view, p),
+      _head(canvas, view, p, after: body.$1),
+    ]);
   }
 
-  /// A leg: a dark capsule from under the body to its paw.
-  void _leg(Canvas canvas, PandaSheetLeg leg, {required bool far}) {
-    final (ax, ay, fx, fy) = leg;
-    final colour = far ? PandaSheetColors.patchFar : PandaSheetColors.patch;
-    final a = Offset(ax, ay);
-    final f = Offset(fx, fy);
-    canvas
-      ..drawLine(a, f, _stroke(28 + _line))
-      ..drawLine(a, f, _stroke(28)..color = colour);
-    _oval(canvas, Offset(fx + 2, fy + 4), 15, 10, colour);
-  }
-
-  /// The cream body with its dark band over the shoulders and its little
-  /// white tail.
-  void _body(Canvas canvas, PandaSheetPose p) {
+  /// The barrel, its round belly and the neck in one outline, with the
+  /// black shoulder band inside it.
+  (double, void Function()) _body(
+    Canvas canvas,
+    RigView view,
+    PandaSheetPose p,
+  ) {
     // Breathing, it grows upwards: its belly stays on the ground.
-    final grow = 1 + p.breathe * 0.03;
-    canvas
-      ..save()
-      ..translate(p.bodyX, p.bodyY)
-      ..rotate(p.bodyTilt);
-    final body = Rect.fromCenter(
-      center: Offset(0, -p.bodyRy * (grow - 1)),
-      width: 2 * p.bodyRx * grow,
-      height: 2 * p.bodyRy * grow,
+    final grow = 1 + 0.03 * p.breathe;
+    final rumpR = p.rumpR * grow;
+    final chestR = p.chestR * grow;
+    final rump = p.rump + (0, -(rumpR - p.rumpR), 0);
+    final chest = p.chest + (0, -(chestR - p.chestR), 0);
+    final neck = p.head.point((-0.3, 0.45, 0));
+    final body = <RigShape>[
+      (rump, rumpR, chest, chestR),
+      (p.belly, p.bellyR * grow, p.belly, p.bellyR * grow),
+      (chest, chestR * 0.8, neck, 30),
+    ];
+    final bandTop = chest.lerpTo(neck, 0.35);
+    final bandLow = chest + (4, chestR, 0);
+    return (
+      (view.depth(rump) + view.depth(chest)) / 2,
+      () {
+        _rig(canvas, view)
+          ..group(body, PandaSheetColors.body)
+          ..fillInside(body, [
+            (bandTop + (-6, -40, 0), 24, bandLow, 26),
+          ], PandaSheetColors.patch);
+      },
     );
-    canvas
-      ..drawOval(body, Paint()..color = PandaSheetColors.body)
-      ..save()
-      ..clipPath(Path()..addOval(body))
-      ..drawOval(
-        Rect.fromCenter(
-          center: Offset(p.bodyRx * 0.42, 0),
-          width: p.bodyRx * 0.6,
-          height: p.bodyRy * 2.6,
-        ),
-        Paint()..color = PandaSheetColors.patch,
-      )
-      ..restore()
-      ..drawOval(body, _stroke(_line));
-    _oval(
-      canvas,
-      Offset(-p.bodyRx * 0.98, -p.bodyRy * 0.35),
-      10,
-      9,
-      PandaSheetColors.body,
-    );
-    canvas.restore();
   }
 
-  /// Its bamboo stalk, from the ground up to its mouth: the cane with two
-  /// rings and two leaves near the top. It fades in as it sits.
-  void _bamboo(Canvas canvas, PandaSheetPose p) {
-    final from = Offset(p.headX - 2, 300);
-    final to = Offset(p.headX + p.headR * 1.1, p.headY + p.headR * 0.05);
-    final alpha = math.min(1, p.bamboo * 2).toDouble();
-    canvas
-      ..saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, alpha))
-      ..drawLine(from, to, _stroke(14 + _line))
-      ..drawLine(from, to, _stroke(14)..color = PandaSheetColors.bamboo);
-    final across = math.atan2(to.dy - from.dy, to.dx - from.dx) + math.pi / 2;
-    final half = Offset(math.cos(across), math.sin(across)) * 8;
-    for (final k in [0.3, 0.62]) {
-      final at = Offset.lerp(from, to, k)!;
-      canvas.drawLine(
-        at - half,
-        at + half,
-        _stroke(3.5)..color = PandaSheetColors.bambooNode,
-      );
-    }
-    final leaves = Offset.lerp(from, to, 0.8)!;
-    for (final (turn, size) in [(-0.3, 1.0), (0.6, 0.8)]) {
-      final leaf = Rect.fromCenter(
-        center: Offset(16 * size, 0),
-        width: 32 * size,
-        height: 11 * size,
-      );
-      canvas
-        ..save()
-        ..translate(leaves.dx, leaves.dy)
-        ..rotate(turn)
-        ..drawOval(leaf, Paint()..color = PandaSheetColors.bambooLeaf)
-        ..drawOval(leaf, _stroke(3))
-        ..restore();
-    }
-    canvas.restore();
+  /// A thick black leg from the hip through the knee to the paw; the far
+  /// ones a shade darker.
+  (double, void Function()) _leg(
+    Canvas canvas,
+    RigView view,
+    RigLeg leg, {
+    required bool far,
+  }) => (
+    (view.depth(leg.hip) + view.depth(leg.foot)) / 2,
+    () {
+      final knee = leg.hip.lerpTo(leg.foot, 0.5) + (leg.bend, 0, 0);
+      _rig(canvas, view).group([
+        (leg.hip + (0, -10, 0), _legR + 2, knee, _legR),
+        (knee, _legR, leg.foot, _foot),
+      ], far ? PandaSheetColors.patchFar : PandaSheetColors.patch);
+    },
+  );
+
+  /// The bamboo cane held in the front paws, in front of the muzzle, with
+  /// two nodes and two leaves at its top; the near paw goes over it.
+  (double, void Function()) _bamboo(
+    Canvas canvas,
+    RigView view,
+    PandaSheetPose p,
+  ) {
+    final paw = p.legs[2].foot;
+    final length = 120 * p.bamboo;
+    final top = paw + (16, -length * 0.6 + 14 * p.bambooBite, 8);
+    final bottom = paw + (-8, length * 0.4, 8);
+    return (
+      60,
+      () {
+        final rig = _rig(canvas, view)
+          ..group([(bottom, 7, top, 7)], PandaSheetColors.bamboo);
+        final node = _stroke(PandaSheetColors.bambooNode, 2.5);
+        for (final t in [0.3, 0.62]) {
+          final a = view.project(bottom.lerpTo(top, t));
+          canvas.drawLine(
+            a + const Offset(-7, 1),
+            a + const Offset(7, -1),
+            node,
+          );
+        }
+        final tip = view.project(top);
+        for (final (dx, dy, angle) in [
+          (10.0, -6.0, -0.5),
+          (-8.0, -10.0, -2.2),
+        ]) {
+          final leaf = Rect.fromCenter(
+            center: const Offset(10, 0),
+            width: 24,
+            height: 9,
+          );
+          canvas
+            ..save()
+            ..translate(tip.dx + dx * 0.4, tip.dy + dy * 0.4)
+            ..rotate(angle)
+            ..drawOval(leaf, Paint()..color = PandaSheetColors.bambooLeaf)
+            ..drawOval(leaf, _stroke(PandaSheetColors.outline, 2.5))
+            ..restore();
+        }
+        final at = view.project(paw);
+        rig.outlined(
+          Path()..addOval(Rect.fromCircle(center: at, radius: _foot)),
+          PandaSheetColors.patch,
+        );
+      },
+    );
   }
 
-  void _head(Canvas canvas, PandaSheetPose p) {
-    final r = p.headR;
-    canvas
-      ..save()
-      ..translate(p.headX, p.headY)
-      ..rotate(p.headTilt);
-    // Ears: the far one peeks out behind, the near one on top.
-    _oval(
-      canvas,
-      Offset(r * 0.22, -r * 0.88),
-      r * 0.26,
-      r * 0.26,
-      PandaSheetColors.patchFar,
+  /// The head: the far ear, the skull with its muzzle, the near ear, and
+  /// the eye patch, cheek, nose, eye, mouth and tear. It goes after the
+  /// part at depth [after].
+  (double, void Function()) _head(
+    Canvas canvas,
+    RigView view,
+    PandaSheetPose p, {
+    required double after,
+  }) {
+    final h = p.head;
+    final r = h.r;
+    Offset at(RigPoint q) => view.project(h.point(q));
+    return (
+      math.max(view.depth(h.c), after) + 1,
+      () {
+        final rig = _rig(canvas, view);
+        RigShape ear(RigPoint q) => (h.point(q), r * 0.3, h.point(q), r * 0.3);
+        rig.group([ear(_farEar)], PandaSheetColors.patchFar);
+        final skull = <RigShape>[
+          (h.c, r, h.c, r),
+          (
+            h.point((0.6, 0.3, 0)),
+            r * 0.36,
+            h.point((0.76, 0.33, 0)),
+            r * 0.31,
+          ),
+        ];
+        rig
+          ..group(skull, PandaSheetColors.body)
+          ..group([ear(_nearEar)], PandaSheetColors.patch);
+        final skullPath = view.path(skull);
+        // The eye patch, a slanted oval, and the near cheek, a little
+        // squashed as they curve away; both inside the head.
+        const patch = (0.5, -0.02, 0.84);
+        const cheek = (0.42, 0.42, 0.8);
+        final patchAt = at(patch.scaled(0.95));
+        canvas
+          ..save()
+          ..clipPath(skullPath)
+          ..save()
+          ..translate(patchAt.dx, patchAt.dy)
+          ..rotate(0.55 + h.pitch)
+          ..scale(math.sqrt(view.facing(h.direction(patch))), 1)
+          ..drawOval(
+            Rect.fromCenter(center: Offset.zero, width: 26, height: 38),
+            Paint()..color = PandaSheetColors.patch,
+          )
+          ..restore()
+          ..drawOval(
+            Rect.fromCenter(
+              center: at(cheek.scaled(0.97)),
+              width: 18 * math.sqrt(view.facing(h.direction(cheek))),
+              height: 12,
+            ),
+            Paint()..color = PandaSheetColors.blush,
+          )
+          ..restore();
+        _nose(canvas, at((0.97, 0.2, 0)), h);
+        const eye = (0.52, -0.04, 0.84);
+        final eyeAt = at(eye.scaled(0.95));
+        final squash = math.max(0.35, math.sqrt(view.facing(h.direction(eye))));
+        _eye(canvas, p.eyes, eyeAt + const Offset(2, -2), squash, r / 50);
+        canvas
+          ..save()
+          ..clipPath(skullPath);
+        _mouth(canvas, p.mouth, at);
+        canvas.restore();
+        if (p.tears > 0.05) {
+          final drop = 6 * math.sin(p.tearPhase * 2 * math.pi);
+          _tear(
+            canvas,
+            eyeAt + const Offset(4, 12),
+            math.max(0, drop).toDouble(),
+            math.sqrt(view.facing(h.direction(eye))),
+            p.tears,
+          );
+        }
+      },
     );
-    _oval(
-      canvas,
-      Offset(-r * 0.58, -r * 0.7),
-      r * 0.3,
-      r * 0.3,
-      PandaSheetColors.patch,
-    );
-    // The head and its little muzzle (forward and low) share one outline:
-    // filled again over their strokes, so no line shows between them.
-    final head = Rect.fromCenter(
-      center: Offset.zero,
-      width: 2 * r,
-      height: 2 * r * 0.92,
-    );
-    final muzzle = Rect.fromCenter(
-      center: Offset(r * 0.8, r * 0.3),
-      width: 2 * r * 0.3,
-      height: 2 * r * 0.24,
-    );
-    final fur = Paint()..color = PandaSheetColors.body;
-    canvas
-      ..drawOval(head, fur)
-      ..drawOval(muzzle, fur)
-      ..drawOval(head, _stroke(_line))
-      ..drawOval(muzzle, _stroke(_line))
-      ..drawOval(head, fur)
-      ..drawOval(muzzle, fur);
-    // Eye patches: the near one slanting down and out, the far one
-    // narrower.
-    _rotatedOval(
-      canvas,
-      Offset(r * 0.26, 0),
-      15,
-      21,
-      -0.55,
-      PandaSheetColors.patch,
-    );
-    canvas
-      ..save()
-      ..translate(r * 0.7, -r * 0.06)
-      ..scale(0.6, 1);
-    _rotatedOval(canvas, Offset.zero, 13, 19, -0.35, PandaSheetColors.patch);
-    canvas.restore();
-    // The nose at the muzzle's tip, and only the near cheek.
-    _rotatedOval(
-      canvas,
-      Offset(r * 1.03, r * 0.18),
-      8,
-      6,
-      0.2,
-      PandaSheetColors.outline,
-    );
-    _rotatedOval(
-      canvas,
-      Offset(r * 0.08, r * 0.46),
-      10,
-      7,
-      -0.2,
-      PandaSheetColors.blush,
-    );
-    // The eyes inside their patches: the far one smaller and narrower.
-    final near = (Offset(r * 0.3, -r * 0.04), 1.0, 1.0);
-    final far = (Offset(r * 0.72, -r * 0.08), 0.8, 0.6);
-    _eye(canvas, p.eyes, far);
-    _eye(canvas, p.eyes, near);
-    _mouth(canvas, p.mouth, Offset(r * 0.98, r * 0.3));
-    if (p.tears > 0.05) {
-      final k = 6 * math.sin(p.tearPhase * 2 * math.pi);
-      final tear = PandaSheetColors.tear.withValues(
-        alpha: p.tears.clamp(0, 1).toDouble(),
-      );
-      _tear(canvas, near.$1 + const Offset(2, 20), math.max(0, k), 1, tear);
-      _tear(canvas, far.$1 + const Offset(0, 18), math.max(0, -k), 0.7, tear);
-    }
-    canvas.restore();
   }
 
-  /// An eye at its centre, size and horizontal squash (perspective). Its
-  /// closed and happy lines are white, so they read on the dark patch.
-  void _eye(Canvas canvas, PandaSheetEyes eyes, (Offset, double, double) e) {
-    final (at, s, squash) = e;
+  /// A small rounded button nose on the top front of the muzzle.
+  void _nose(Canvas canvas, Offset at, RigHead h) {
+    final s = h.r / 50;
     canvas
       ..save()
       ..translate(at.dx, at.dy)
-      ..scale(squash, 1);
-    final line = _stroke(4.5)..color = PandaSheetColors.shine;
+      ..rotate(h.pitch)
+      ..scale(s, s)
+      ..drawPath(
+        Path()
+          ..moveTo(-7, -4)
+          ..quadraticBezierTo(0, -8, 7, -4)
+          ..quadraticBezierTo(7, 3, 0, 5)
+          ..quadraticBezierTo(-7, 3, -7, -4)
+          ..close(),
+        Paint()..color = PandaSheetColors.outline,
+      )
+      ..restore();
+  }
+
+  /// The eye over its black patch, at its centre, with its horizontal
+  /// squash (it turns away) and its size: a white eye with a dark pupil
+  /// and its shine, or a white line when closed.
+  void _eye(
+    Canvas canvas,
+    PandaSheetEyes eyes,
+    Offset at,
+    double squash,
+    double size,
+  ) {
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..scale(squash * size, size);
+    final white = _stroke(PandaSheetColors.eyeWhite, 4);
     switch (eyes) {
       case PandaSheetEyes.closed:
         canvas.drawArc(
-          Rect.fromCircle(center: const Offset(0, 2), radius: 8 * s),
+          Rect.fromCircle(center: const Offset(0, -2), radius: 8),
           0.15 * math.pi,
           0.7 * math.pi,
           false,
-          line,
+          white,
         );
       case PandaSheetEyes.happy:
         canvas.drawArc(
-          Rect.fromCircle(center: const Offset(0, 6), radius: 8 * s),
+          Rect.fromCircle(center: const Offset(0, 5), radius: 8),
           1.15 * math.pi,
           0.7 * math.pi,
           false,
-          line,
+          white,
         );
       case PandaSheetEyes.blink:
-        canvas.drawLine(Offset(-8 * s, 2), Offset(8 * s, 2), line);
+        canvas.drawLine(const Offset(-8, 1), const Offset(8, 1), white);
       case PandaSheetEyes.open || PandaSheetEyes.sad:
-        final eye = Rect.fromCenter(
-          center: Offset.zero,
-          width: 19 * s,
-          height: 23 * s,
-        );
-        final shine = Paint()..color = PandaSheetColors.shine;
+        final shine = Paint()..color = PandaSheetColors.eyeWhite;
         canvas
-          ..drawOval(eye, Paint()..color = PandaSheetColors.eye)
-          ..drawOval(eye, _stroke(2)..color = PandaSheetColors.eyeRing)
-          ..drawCircle(Offset(3 * s, -4 * s), 4 * s, shine)
-          ..drawCircle(Offset(-3 * s, 4.5 * s), 1.9 * s, shine);
+          ..drawOval(
+            Rect.fromCenter(center: Offset.zero, width: 19, height: 22),
+            Paint()..color = PandaSheetColors.eyeWhite,
+          )
+          ..drawOval(
+            Rect.fromCenter(
+              center: const Offset(1.5, 1),
+              width: 14,
+              height: 17,
+            ),
+            Paint()..color = PandaSheetColors.eye,
+          )
+          ..drawCircle(const Offset(4, -3), 3, shine)
+          ..drawCircle(const Offset(-1, 5), 1.5, shine);
         if (eyes == PandaSheetEyes.sad) {
           canvas.drawLine(
-            Offset(-11 * s, -19 * s),
-            Offset(8 * s, -24 * s),
-            _stroke(4),
+            const Offset(-10, -24),
+            const Offset(8, -28),
+            _stroke(PandaSheetColors.outline, 3.5),
           );
         }
     }
     canvas.restore();
   }
 
-  /// The mouth under the nose, at [at]: a little «ω» when it smiles.
-  void _mouth(Canvas canvas, PandaSheetMouth mouth, Offset at) {
-    final Offset(dx: x, dy: y) = at;
-    final ink = _stroke(3);
+  /// The mouth under the muzzle ([at] takes points of the head's frame): a
+  /// short line down from the nose and a small curve back, or a small open
+  /// mouth with its tongue. The caller clips it to the head.
+  void _mouth(
+    Canvas canvas,
+    PandaSheetMouth mouth,
+    Offset Function(RigPoint) at,
+  ) {
+    final ink = _stroke(PandaSheetColors.outline, 2.6);
+    final top = at((0.96, 0.29, 0));
+    final corner = at((0.95, 0.39, 0));
     switch (mouth) {
-      case PandaSheetMouth.smile:
-        canvas.drawPath(
-          Path()
-            ..moveTo(x - 9, y + 4)
-            ..quadraticBezierTo(x - 5, y + 9, x, y + 3)
-            ..quadraticBezierTo(x + 5, y + 9, x + 9, y + 4),
-          ink,
-        );
-      case PandaSheetMouth.open:
-        final open = Rect.fromCenter(
-          center: Offset(x - 2, y + 10),
-          width: 14,
-          height: 16,
-        );
-        canvas
-          ..drawOval(open, Paint()..color = PandaSheetColors.tongue)
-          ..drawOval(open, ink);
-      case PandaSheetMouth.sad:
-        canvas.drawPath(
-          Path()
-            ..moveTo(x - 8, y + 11)
-            ..quadraticBezierTo(x, y + 2, x + 8, y + 11),
-          ink,
-        );
       case PandaSheetMouth.none:
         return;
+      case PandaSheetMouth.smile || PandaSheetMouth.sad || PandaSheetMouth.chew:
+        canvas.drawLine(top, corner, ink);
+        final sad = mouth == PandaSheetMouth.sad;
+        final end = at(sad ? (0.8, 0.49, 0) : (0.8, 0.42, 0));
+        final c = at(switch (mouth) {
+          PandaSheetMouth.sad => (0.89, 0.38, 0),
+          PandaSheetMouth.chew => (0.88, 0.47, 0),
+          _ => (0.89, 0.52, 0),
+        });
+        canvas.drawPath(
+          Path()
+            ..moveTo(corner.dx, corner.dy)
+            ..quadraticBezierTo(c.dx, c.dy, end.dx, end.dy),
+          ink,
+        );
+      case PandaSheetMouth.open || PandaSheetMouth.yawn:
+        canvas.drawLine(top, corner, ink);
+        final yawn = mouth == PandaSheetMouth.yawn;
+        final deep = yawn ? 0.17 : 0.1;
+        final back = at(yawn ? (0.7, 0.4, 0) : (0.78, 0.41, 0));
+        final low = at((0.84, 0.39 + deep, 0));
+        final shape = Path()
+          ..moveTo(corner.dx, corner.dy)
+          ..quadraticBezierTo(low.dx + 6, low.dy, low.dx, low.dy)
+          ..quadraticBezierTo(back.dx, low.dy, back.dx, back.dy)
+          ..quadraticBezierTo(
+            (back.dx + corner.dx) / 2,
+            corner.dy + 2,
+            corner.dx,
+            corner.dy,
+          )
+          ..close();
+        canvas
+          ..drawPath(shape, Paint()..color = PandaSheetColors.outline)
+          ..save()
+          ..clipPath(shape)
+          ..drawOval(
+            Rect.fromCenter(center: low, width: 12, height: 2 * (3 + 8 * deep)),
+            Paint()..color = PandaSheetColors.tongue,
+          )
+          ..restore()
+          ..drawPath(shape, ink);
     }
   }
 
-  /// A tear stuck under an eye, bobbing down by [drop].
+  /// A tear stuck under the eye, bobbing down by [drop].
   void _tear(
     Canvas canvas,
     Offset at,
     double drop,
     double width,
-    Color colour,
+    double alpha,
   ) {
     final Offset(dx: x, dy: y) = at;
     final path = Path()
@@ -376,97 +454,20 @@ class PandaSheetArt implements PetSheetArt {
       ..quadraticBezierTo(x - 7 * width, y + 9 + drop, x, y)
       ..close();
     canvas
-      ..drawPath(path, Paint()..color = colour)
-      ..drawPath(path, _stroke(2.5));
+      ..drawPath(
+        path,
+        Paint()..color = PandaSheetColors.tear.withValues(alpha: alpha),
+      )
+      ..drawPath(path, _stroke(PandaSheetColors.outline, 2.5));
   }
 
-  /// Curled into a ball that rolls over where it is: its ears and two paws
-  /// show, the dark band across it.
-  void _ball(Canvas canvas, PandaSheetPose p) {
-    const r = 58.0;
-    canvas
-      ..save()
-      ..translate(156, 254)
-      ..rotate(p.spin);
-    _oval(
-      canvas,
-      const Offset(r * 0.4, -r * 0.69),
-      14,
-      14,
-      PandaSheetColors.patch,
-    );
-    _oval(
-      canvas,
-      const Offset(r * 0.69, -r * 0.4),
-      13,
-      13,
-      PandaSheetColors.patchFar,
-    );
-    final ball = Rect.fromCircle(center: Offset.zero, radius: r);
-    canvas
-      ..drawOval(ball, Paint()..color = PandaSheetColors.body)
-      ..save()
-      ..clipPath(Path()..addOval(ball));
-    _rotatedOval(
-      canvas,
-      const Offset(-r * 0.2, 0),
-      r * 0.26,
-      r * 1.2,
-      0.5,
-      PandaSheetColors.patch,
-    );
-    canvas
-      ..restore()
-      ..drawOval(ball, _stroke(_line));
-    _rotatedOval(
-      canvas,
-      const Offset(r * 0.45, r * 0.55),
-      15,
-      11,
-      -0.6,
-      PandaSheetColors.patch,
-      stroke: true,
-    );
-    _rotatedOval(
-      canvas,
-      const Offset(r * 0.1, r * 0.78),
-      15,
-      11,
-      -0.2,
-      PandaSheetColors.patch,
-      stroke: true,
-    );
-    canvas.restore();
-  }
+  /// The rig's painter for this frame: every part outlined in
+  /// [PandaSheetColors.outline], [_line] wide.
+  static RigPainter _rig(Canvas canvas, RigView view) =>
+      RigPainter(canvas, view, outline: PandaSheetColors.outline, line: _line);
 
-  void _oval(Canvas canvas, Offset c, double rx, double ry, Color fill) =>
-      _rotatedOval(canvas, c, rx, ry, 0, fill, stroke: true);
-
-  void _rotatedOval(
-    Canvas canvas,
-    Offset centre,
-    double rx,
-    double ry,
-    double angle,
-    Color fill, {
-    bool stroke = false,
-  }) {
-    canvas
-      ..save()
-      ..translate(centre.dx, centre.dy)
-      ..rotate(angle);
-    final rect = Rect.fromCenter(
-      center: Offset.zero,
-      width: 2 * rx,
-      height: 2 * ry,
-    );
-    canvas.drawOval(rect, Paint()..color = fill);
-    if (stroke) canvas.drawOval(rect, _stroke(_line));
-    canvas.restore();
-  }
-
-  static Paint _stroke(double width) => Paint()
-    ..color = PandaSheetColors.outline
+  static Paint _stroke(Color color, double width) => Paint()
+    ..color = color
     ..style = PaintingStyle.stroke
     ..strokeWidth = width
     ..strokeJoin = StrokeJoin.round

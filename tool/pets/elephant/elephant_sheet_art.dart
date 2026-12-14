@@ -8,12 +8,12 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 import '../../pet_sheet/pet_sheet_art.dart';
 import '../../pet_sheet/rig/rig_curve.dart';
 import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_leg.dart';
 import '../../pet_sheet/rig/rig_painter.dart';
 import '../../pet_sheet/rig/rig_point.dart';
 import '../../pet_sheet/rig/rig_view.dart';
 import 'elephant_sheet_colors.dart';
 import 'elephant_sheet_eyes.dart';
-import 'elephant_sheet_leg.dart';
 import 'elephant_sheet_mouth.dart';
 import 'elephant_sheet_pose.dart';
 
@@ -204,7 +204,7 @@ class ElephantSheetArt implements PetSheetArt {
   (double, void Function()) _leg(
     Canvas canvas,
     RigView view,
-    ElephantSheetLeg leg, {
+    RigLeg leg, {
     required bool far,
   }) => (
     (view.depth(leg.hip) + view.depth(leg.foot)) / 2,
