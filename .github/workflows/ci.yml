@@ -125,10 +125,16 @@ jobs:
       - name: Integration tests (Linux, fake services)
         run: xvfb-run --auto-servernum flutter test integration_test -d linux
 
+  # The macOS and iOS builds are informative, not required: GitHub's hosted
+  # macOS arm64 runners are often short of capacity, and a job that gets no
+  # runner is cancelled without building anything. Their failure neither
+  # turns the run red nor holds back deploy-web; they are not required
+  # checks on main either.
   build:
     name: build (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    continue-on-error: ${{ matrix.optional == true }}
     strategy:
       fail-fast: false
       matrix:
@@ -143,8 +149,10 @@ jobs:
             os: windows-latest
           - platform: macos
             os: macos-latest
+            optional: true
           - platform: ios
             os: macos-latest
+            optional: true
     steps:
       - uses: actions/checkout@v4
 
