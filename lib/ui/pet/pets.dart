@@ -75,6 +75,15 @@ abstract final class Pets {
       sheet: _penguinSheet,
       landscape: IceFloeScenery.landscape,
     ),
+    // Plan 019, HU-01: drawn from its pet sheet; on the fox's mountains
+    // until its snowy forest (HU-02).
+    _sheetPet(
+      id: BallThemeId.fawn,
+      label: (l10n) => l10n.themeFawn,
+      semantics: (l10n) => l10n.fawnSemantics,
+      sheet: _fawnSheet,
+      landscape: MountainScenery.landscape,
+    ),
   ];
 
   /// A pet drawn from [sheet] on [landscape] (plan 010): its play area and
@@ -146,6 +155,9 @@ abstract final class Pets {
   );
   static final PetSheetRepository _penguinSheet = PetSheetRepository(
     folder: 'assets/pets/penguin/',
+  );
+  static final PetSheetRepository _fawnSheet = PetSheetRepository(
+    folder: 'assets/pets/fawn/',
   );
 
   /// The pet of [id] (a `BallThemeId` with `isPet`).

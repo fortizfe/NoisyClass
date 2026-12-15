@@ -13,10 +13,10 @@
   y validar, copiar a `assets/pets/fawn/`, revisar la hoja de contacto;
   T01.2 en verde; entrada en `ASSETS_LICENSES.md`. — `crear-mascota`,
   `test-first`
-- [ ] **T01.4 Tests de registro** `test/ui/pet/fawn_entry_test.dart` y
+- [x] **T01.4 Tests de registro** `test/ui/pet/fawn_entry_test.dart` y
   listas de `app_settings_test`, `theme_picker_test`,
   `settings_panel_test`, en rojo. — `test-first`, `flutter-architecture`
-- [ ] **T01.5 Registro** `BallThemeId.fawn`, entrada en `Pets`,
+- [x] **T01.5 Registro** `BallThemeId.fawn`, entrada en `Pets`,
   `pubspec.yaml`, ARB ES/EN y l10n regenerado; T01.4 y todo `test/` en
   verde. — `flutter-architecture`
 - [ ] **T01.6 Docs y gates** README (tema Cervatillo); `dart format`,
