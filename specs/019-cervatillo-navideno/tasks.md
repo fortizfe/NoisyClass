@@ -19,7 +19,7 @@
 - [x] **T01.5 Registro** `BallThemeId.fawn`, entrada en `Pets`,
   `pubspec.yaml`, ARB ES/EN y l10n regenerado; T01.4 y todo `test/` en
   verde. — `flutter-architecture`
-- [ ] **T01.6 Docs y gates** README (tema Cervatillo); `dart format`,
+- [x] **T01.6 Docs y gates** README (tema Cervatillo); `dart format`,
   `flutter analyze --fatal-infos --fatal-warnings`, `flutter test
   --coverage` ≥ 80 %, greps de red y disco; capturas con
   `NOISYCLASS_PET=fawn`. — `test-first`, `user-docs`
