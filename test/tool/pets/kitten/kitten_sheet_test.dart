@@ -15,6 +15,9 @@ import '../../../../tool/pet_sheet/pet_sheet_exporter.dart';
 import '../../../../tool/pets/kitten/kitten_sheet_art.dart';
 import '../../../../tool/pets/kitten/kitten_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
+import '../../../helpers/sheet_blob_count.dart';
+import '../../../helpers/sheet_cell_width.dart';
+import '../../../helpers/sheet_colour_count.dart';
 import '../../../helpers/sheet_drift.dart';
 
 /// Where to write the kitten's sheet and contact sheet, for a look or for a
@@ -24,9 +27,9 @@ const String _out = String.fromEnvironment('PET_SHEET_OUT');
 
 const String _manifestPath = 'assets/pets/kitten/pet.json';
 
-/// The Kitten (plan 011, HU-07), redrawn in code as a pet sheet with
-/// the crear-mascota skill (replace mode), from the sketch approved on
-/// 2026-12-13.
+/// The Kitten (plan 018, HU-01), redone from scratch in pure profile with
+/// the crear-mascota skill (redo mode), from the sketch approved on
+/// 2026-12-14. Its first sheet was plan 011, HU-07.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -41,9 +44,9 @@ void main() {
       [
         ...PetSheetFormat.requiredStates.keys,
         'trick-wash-face',
+        'trick-knead',
         'trick-chase-yarn',
-        'trick-stretch',
-        'trick-chase-tail',
+        'trick-pounce',
       ],
     );
     expect(
@@ -60,8 +63,8 @@ void main() {
           'Animación decorativa: un gatito que pasea feliz y llora '
           'cuando hay demasiado ruido. El nivel se lee en el medidor.',
       en:
-          'Decorative animation: a kitten that walks happily and '
-          'cries when it is too noisy. The level is on the meter.',
+          'Decorative animation: a kitten that walks happily and cries '
+          'when it is too noisy. The level is on the meter.',
     ));
     expect(manifest.cellWidth, PetSheetFormat.defaultCellWidth);
     expect(manifest.cellHeight, PetSheetFormat.defaultCellHeight);
@@ -83,6 +86,70 @@ void main() {
     final b = await PetSheetExporter.export(art);
 
     expect(a.pixels.rgba, b.pixels.rgba);
+  });
+
+  test('standing in pure profile, it shows one eye (the side view of the '
+      'crear-mascota skill)', () async {
+    final export = await PetSheetExporter.export(art);
+    final m = art.manifest;
+    // Its eyes are the only pixels of exactly this colour (the outline is a
+    // different dark brown). The eyes are its blobs, even a far eye drawn
+    // small; stray anti-aliased pixels are far smaller.
+    final eyes = sheetBlobCount(
+      m,
+      export.pixels,
+      m.rows.indexWhere((row) => row.state == 'idle'),
+      0,
+      KittenSheetColors.eye,
+      minSize: 30,
+    );
+    expect(eyes, 1);
+  });
+
+  test('turning, it is never squashed into a sliver: every frame is at '
+      'least 100 px wide (the side view of the crear-mascota skill)', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    for (final (r, row) in m.rows.indexed) {
+      for (var f = 0; f < row.frames; f++) {
+        expect(
+          sheetCellWidth(m, pixels, r, f),
+          greaterThanOrEqualTo(100),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
+  });
+
+  test('the darker orange is always the far side: some in idle, and never '
+      'as much as a whole near leg', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    int shaded(String state, int f) => sheetColourCount(
+      m,
+      pixels,
+      m.rows.indexWhere((row) => row.state == state),
+      f,
+      KittenSheetColors.bodyFar,
+    );
+
+    // Standing in profile, the far legs peek out beside the near ones, a
+    // shade darker.
+    expect(shaded('idle', 0), greaterThan(0), reason: 'idle, frame 0');
+    // The far side, half hidden, never shows as much bodyFar as a near leg
+    // drawn whole (1764 px the front one, 2419 px the hind one with its
+    // haunch); stepping, a far hind leg shows about half of one.
+    for (final row in m.rows) {
+      for (var f = 0; f < row.frames; f++) {
+        expect(
+          shaded(row.state, f),
+          lessThanOrEqualTo(1500),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
   });
 
   test('the sheet in assets/ is up to date and checks clean', () async {

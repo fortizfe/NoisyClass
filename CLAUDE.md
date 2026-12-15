@@ -15,7 +15,7 @@ accounts, no network.
 - Privacy: audio only in memory; never written to disk. CI greps lib/ for File(/path_provider.
 - Breakpoint: compact < 840 ≤ expanded (window width).
 - Tokens: lib/ui/core/theme/ only (app code; pets drawn as sheets keep their colours in tool/pets/<id>/, since the app only reads their sheet). Web font: bundled Roboto; native: system font.
-- Gates: dart format, flutter analyze (very_good_analysis), coverage ≥ 80 % (generated l10n excluded), build of 6 platforms.
+- Gates: dart format, flutter analyze (very_good_analysis), coverage ≥ 80 % (generated l10n excluded), build of 6 platforms (the macOS and iOS builds are informative: not required checks on main and `continue-on-error`, as GitHub's macOS runners often get no capacity).
 - i18n: ES + EN via gen-l10n (lib/l10n/*.arb); fallback EN.
 - CI: `.github/workflows/ci.yml` (jobs `test`, `integration`, `build` × 6). Release script: none (versions in `pubspec.yaml`, `x.y.z+build`).
 - App icon: art in `tool/generate_app_icon.dart` → `dart run tool/generate_app_icon.dart && dart run flutter_launcher_icons` (Linux window icon set in `linux/runner/my_application.cc`).

@@ -215,20 +215,23 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-11.
 <!-- /plan 008, HU-02 -->
 
-<!-- plan 011, HU-07 -->
+<!-- plan 018, HU-01 -->
 ### Kitten art, pet sheet (`assets/pets/kitten/`)
 - Author: NoisyClass project (own work), drawn in code by
   [`tool/pets/kitten/kitten_sheet_art.dart`](tool/pets/kitten/kitten_sheet_art.dart)
   with the colours of `KittenSheetColors`, from the sketch the user approved
-  on 2026-12-13: a kawaii orange tabby in profile with its face in
-  three-quarter view, two cream whisker pads, a striped tail and its own
-  ball of yarn; it trots lightly and washes its face, bats its yarn,
-  stretches with a yawn and turns round after its tail. No image, font, icon
-  set or third-party drawing is used or traced. It replaces the earlier
-  code-drawn art of plan 009, HU-01.
+  on 2026-12-14: a kawaii orange tabby in pure profile, built as a small 3D
+  rig of balls and tapered capsules turned and projected (a slender body
+  with a cream chest and tabby stripes, a big head with a short muzzle in
+  one outline, a pink nose, whiskers, one eye, pointed ears in depth,
+  slender legs by pairs with a cat's haunch, a long round tail along a
+  Bézier curve, and its own ball of yarn); it stalks, washes its face,
+  kneads, bats its yarn and pounces. No image, font, icon set or
+  third-party drawing is used or traced. It replaces the earlier sheet of
+  plan 011, HU-07.
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
-- Created: 2026-12-13.
-<!-- /plan 011 -->
+- Created: 2026-12-14.
+<!-- /plan 018 -->
 
 <!-- plan 009, HU-02 -->
 ### City rooftops of the kitten (no files: drawn at run time)
