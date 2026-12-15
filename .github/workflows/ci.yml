@@ -125,11 +125,38 @@ jobs:
       - name: Integration tests (Linux, fake services)
         run: xvfb-run --auto-servernum flutter test integration_test -d linux
 
+  # The web build has its own job (same check name, `build (web)`), so that
+  # deploy-web waits for it alone and not for every platform of the matrix.
+  build-web:
+    name: build (web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build web
+        run: flutter build web --release --no-web-resources-cdn
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: build/web
+          retention-days: 7
+
   # The macOS and iOS builds are informative, not required: GitHub's hosted
   # macOS arm64 runners are often short of capacity, and a job that gets no
-  # runner is cancelled without building anything. Their failure neither
-  # turns the run red nor holds back deploy-web; they are not required
-  # checks on main either.
+  # runner is cancelled without building anything. Their failure does not
+  # turn the run red, and they are not required checks on main either.
   build:
     name: build (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
@@ -139,8 +166,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: web
-            os: ubuntu-latest
           - platform: android
             os: ubuntu-latest
           - platform: linux
@@ -177,18 +202,6 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Build web
-        if: matrix.platform == 'web'
-        run: flutter build web --release --no-web-resources-cdn
-
-      - name: Upload web build
-        if: matrix.platform == 'web'
-        uses: actions/upload-artifact@v4
-        with:
-          name: web-build
-          path: build/web
-          retention-days: 7
 
       # Release APK signed with the template's debug key: no store signing in v1.
       - name: Build Android
@@ -227,9 +240,10 @@ jobs:
   # Vercel neither builds nor deploys from Git. Pull requests from this repo
   # get a protected preview (D4). Only main goes to production: on push, or
   # re-deployed by hand (workflow_dispatch) in an emergency. Fork PRs have no
-  # secrets, so the job is skipped for them.
+  # secrets, so the job is skipped for them. It waits for the tests, the
+  # integration tests and the web build, not for the other platforms.
   deploy-web:
-    needs: [test, integration, build]
+    needs: [test, integration, build-web]
     if: >-
       github.ref == 'refs/heads/main' ||
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
