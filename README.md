@@ -125,8 +125,16 @@ flutter test integration_test -d macos           # or -d linux / -d windows / a 
 Integration tests run the real app with fake microphone and services, and use
 the same settings storage as an installed NoisyClass: the settings test
 resets it, so an installed copy on that device loses its settings.
-`--dart-define=NOISYCLASS_PET=<id>` runs the pet screenshots and performance
-tests with one pet (the fox by default).
+`--dart-define=NOISYCLASS_PET=<id>` runs the pet screenshots with one pet
+(the fox by default). The pet performance test is off unless asked for, in
+profile mode (the report goes to `build/perf/report.json`):
+
+```sh
+NOISYCLASS_REPORT_DIR=build/perf flutter drive --profile -d macos \
+  --driver=test_driver/integration_test.dart \
+  --target=integration_test/pet_performance_test.dart \
+  --dart-define=NOISYCLASS_PERF=true --dart-define=NOISYCLASS_PET=<id>
+```
 
 ## CI and deployment
 
