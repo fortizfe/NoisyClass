@@ -12,7 +12,7 @@ se vuelve a donde estabas con el foco donde estaba. El texto son cadenas
 ARB (ES/EN). Una función pura, `manualSections`, las agrupa en secciones y
 pasos (texto con icono opcional) y añade los pasos del permiso de la
 plataforma reutilizando `permissionInstructions`. Hay dos puntos de entrada:
-`ManualLink`, un botón de texto en `StartBody`, y
+un `TextActionButton` en `StartBody`, y
 `ManualSettingsSection` («Ayuda» › «Manual de uso») al final de
 `SettingsPanel`, antes de `ResetSettingsButton`.
 
@@ -37,14 +37,17 @@ Nuevos (una clase por fichero):
 | `lib/ui/manual/widgets/show_manual.dart` | función `showManual(context)` |
 | `lib/ui/manual/widgets/manual_screen.dart` | `ManualScreen`: barra de título, índice, secciones, Esc, columna de lectura |
 | `lib/ui/manual/widgets/manual_section_view.dart` | `ManualSectionView`: encabezado + pasos (icono decorativo) |
-| `lib/ui/manual/widgets/manual_link.dart` | `ManualLink`: botón de texto secundario de la vista inicial |
 | `lib/ui/settings/widgets/manual_settings_section.dart` | `ManualSettingsSection`: sección «Ayuda» con la fila «Manual de uso» |
+| `lib/ui/core/widgets/text_action_button.dart` | `TextActionButton`: botón de texto sin fondo, compartido con «Restablecer ajustes» (review de la PR #62) |
+| `lib/ui/core/widgets/chevron_row.dart` | `ChevronRow`: fila con icono opcional, título y flecha, compartida por el índice y la fila «Manual de uso» (review de la PR #62) |
 | `lib/ui/core/widgets/large_title_bar.dart` | `LargeTitleBar`: título grande + «Cerrar», extraído de `SettingsPanel` para usarlo en los dos sitios |
 
 Cambian:
 - `lib/ui/settings/widgets/settings_panel.dart`: usa `LargeTitleBar` y añade
   `ManualSettingsSection` antes de `ResetSettingsButton`.
-- `lib/ui/start/widgets/start_body.dart`: `ManualLink` bajo «Empezar a
+- `lib/ui/settings/widgets/reset_settings_button.dart`: dibuja su texto con
+  `TextActionButton`.
+- `lib/ui/start/widgets/start_body.dart`: `TextActionButton` bajo «Empezar a
   escuchar» y bajo `PermissionMessage`.
 - `lib/ui/core/theme/app_spacing.dart`: `manualMaxWidth = 680` (columna de
   lectura, ~70 caracteres con `bodyLarge`).

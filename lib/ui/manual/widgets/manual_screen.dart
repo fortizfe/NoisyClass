@@ -6,12 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_breakpoints.dart';
-import 'package:noisyclass/ui/core/theme/app_colors.dart';
-import 'package:noisyclass/ui/core/theme/app_radii.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
+import 'package:noisyclass/ui/core/widgets/chevron_row.dart';
 import 'package:noisyclass/ui/core/widgets/large_title_bar.dart';
-import 'package:noisyclass/ui/core/widgets/pressable.dart';
 import 'package:noisyclass/ui/core/widgets/reduced_motion.dart';
 import 'package:noisyclass/ui/manual/manual_section.dart';
 import 'package:noisyclass/ui/manual/manual_sections.dart';
@@ -130,40 +128,14 @@ class _ManualScreenState extends State<ManualScreen> {
     // The label colour, not the accent: the accent on the group fill is
     // under 4.5:1 in light mode. The chevron says it goes somewhere.
     final style = Theme.of(context).textTheme.bodyLarge;
-    final chevron = context.appColors.labelSecondary;
     return SettingsSection(
       title: l10n.manualIndexTitle,
       children: [
         for (final (i, section) in sections.indexed)
-          Pressable(
+          ChevronRow(
+            title: section.title,
+            textStyle: style,
             onPressed: () => _jumpTo(i, section.title),
-            borderRadius: const BorderRadius.all(
-              Radius.circular(AppRadii.control),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: AppSpacing.minTarget,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(section.title, style: style)),
-                    const SizedBox(width: AppSpacing.xs),
-                    ExcludeSemantics(
-                      child: Icon(
-                        Icons.chevron_right_rounded,
-                        size: AppSpacing.controlIcon,
-                        color: chevron,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ),
       ],
     );

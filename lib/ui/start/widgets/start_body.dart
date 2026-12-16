@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
-import 'package:noisyclass/ui/manual/widgets/manual_link.dart';
+import 'package:noisyclass/ui/core/widgets/text_action_button.dart';
+import 'package:noisyclass/ui/manual/widgets/show_manual.dart';
 import 'package:noisyclass/ui/start/widgets/brand_mark.dart';
 import 'package:noisyclass/ui/start/widgets/permission_message.dart';
 
@@ -69,7 +72,11 @@ class StartBody extends StatelessWidget {
         // Plan 020: under the main action, and under the permission
         // message too, where the guide helps the most.
         const SizedBox(height: AppSpacing.md),
-        const ManualLink(),
+        TextActionButton(
+          label: l10n.manualOpen,
+          color: colors.accent,
+          onPressed: () => unawaited(showManual(context)),
+        ),
         const SizedBox(height: AppSpacing.xl),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
