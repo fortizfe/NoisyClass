@@ -129,6 +129,10 @@ class _PetViewState extends State<PetView> with SingleTickerProviderStateMixin {
                       children: [
                         layer(LandscapeLayer.sky, viewModel.skyFrame),
                         layer(LandscapeLayer.hills, viewModel.nightFrame),
+                        // Plan 019, HU-02: only where it snows, falling
+                        // with the sky's frames.
+                        if (widget.landscape.snowfall != null)
+                          layer(LandscapeLayer.snow, viewModel.skyFrame),
                         layer(LandscapeLayer.orb, viewModel.skyFrame),
                       ],
                     );

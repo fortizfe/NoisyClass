@@ -44,7 +44,7 @@
 - [x] **T02.5 Paleta** `fawn_landscape_colors_test` y `fawn_sheet_test`
   (contraste) en rojo → `SnowyForestPalette`, `FawnLandscapeColors`. —
   `test-first`, `flutter-design`
-- [ ] **T02.6 Escena** `snowy_forest_scenery_test` y `fawn_view_test` en
+- [x] **T02.6 Escena** `snowy_forest_scenery_test` y `fawn_view_test` en
   rojo → `SnowyForestScenery`, su registro en `Pets` y la capa `snow` en
   `PetView` solo si el paisaje nieva. — `test-first`,
   `flutter-design`

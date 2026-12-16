@@ -5,6 +5,7 @@ import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/bunny/widgets/meadow_scenery.dart';
 import 'package:noisyclass/ui/elephant/widgets/savanna_scenery.dart';
+import 'package:noisyclass/ui/fawn/widgets/snowy_forest_scenery.dart';
 import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/kitten/widgets/rooftops_scenery.dart';
 import 'package:noisyclass/ui/panda/widgets/bamboo_scenery.dart';
@@ -75,14 +76,14 @@ abstract final class Pets {
       sheet: _penguinSheet,
       landscape: IceFloeScenery.landscape,
     ),
-    // Plan 019, HU-01: drawn from its pet sheet; on the fox's mountains
-    // until its snowy forest (HU-02).
+    // Plan 019, HU-01: drawn from its pet sheet; in its snowy forest,
+    // where it snows (HU-02).
     _sheetPet(
       id: BallThemeId.fawn,
       label: (l10n) => l10n.themeFawn,
       semantics: (l10n) => l10n.fawnSemantics,
       sheet: _fawnSheet,
-      landscape: MountainScenery.landscape,
+      landscape: SnowyForestScenery.landscape,
     ),
   ];
 
