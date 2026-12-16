@@ -34,7 +34,7 @@
 - [x] **T02.2 Nieve en el cielo** `pet_sky_test` en rojo → `PetSky.snowShift`
   y `snowRate`, `MotionTokens.snowFallSeconds`, `PetViewModel`. —
   `test-first`, `flutter-architecture`
-- [ ] **T02.3 Copos** `snowfall_test` en rojo → `Snowfall`. — `test-first`,
+- [x] **T02.3 Copos** `snowfall_test` en rojo → `Snowfall`. — `test-first`,
   `flutter-design`
 - [ ] **T02.4 Capa de nieve** tests de `landscape_painter` y `pet_view` en
   rojo → `LandscapeLayer.snow`, `PetLandscape.snowfall`,
