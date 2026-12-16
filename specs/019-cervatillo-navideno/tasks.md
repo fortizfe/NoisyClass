@@ -41,7 +41,7 @@
   `PetLandscape.snowfall`, `LandscapePainter`. La capa en `PetView` va
   en T02.6, con la primera mascota que nieva (su test la necesita). —
   `test-first`, `flutter-architecture`
-- [ ] **T02.5 Paleta** `fawn_landscape_colors_test` y `fawn_sheet_test`
+- [x] **T02.5 Paleta** `fawn_landscape_colors_test` y `fawn_sheet_test`
   (contraste) en rojo → `SnowyForestPalette`, `FawnLandscapeColors`. —
   `test-first`, `flutter-design`
 - [ ] **T02.6 Escena** `snowy_forest_scenery_test` y `fawn_view_test` en
