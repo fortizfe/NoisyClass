@@ -610,5 +610,217 @@
         "type": "String"
       }
     }
+  },
+  "manualTitle": "User guide",
+  "@manualTitle": {
+    "description": "Plan 020 HU-01 teacher guide: title of the guide screen and of its row in Settings."
+  },
+  "manualOpen": "How does it work? Read the guide",
+  "@manualOpen": {
+    "description": "Plan 020 HU-01 teacher guide: text link under \"Start listening\" on the start screen."
+  },
+  "manualHelpSection": "Help",
+  "@manualHelpSection": {
+    "description": "Plan 020 HU-01 teacher guide: Settings section that holds the \"User guide\" row."
+  },
+  "manualIndexTitle": "In this guide",
+  "@manualIndexTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the list of sections at the top of the guide."
+  },
+  "manualRetry": "Then press Try again.",
+  "@manualRetry": {
+    "description": "Plan 020 HU-01 teacher guide: appended to the permission steps that do not already say it."
+  },
+  "manualStartTitle": "Getting started and the microphone permission",
+  "@manualStartTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Getting started and the microphone permission\" section."
+  },
+  "manualStart1": "NoisyClass listens to the noise in the classroom and shows it from 0 to 100. The class sees it on the screen and gets an alert when it is too noisy.",
+  "@manualStart1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Getting started and the microphone permission\" section."
+  },
+  "manualStart2": "Press Start listening. The first time, your device asks for permission to use the microphone: allow it.",
+  "@manualStart2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Getting started and the microphone permission\" section."
+  },
+  "manualStart3": "To turn the microphone off or on during the lesson, press the microphone button. While it is off, nothing is measured.",
+  "@manualStart3": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 3 of the \"Getting started and the microphone permission\" section."
+  },
+  "manualLevelTitle": "Reading the level and setting the threshold",
+  "@manualLevelTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Reading the level and setting the threshold\" section."
+  },
+  "manualLevel1": "The bar at the top shows the noise level: 0 is silence and 100 is very noisy.",
+  "@manualLevel1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Reading the level and setting the threshold\" section."
+  },
+  "manualLevel2": "The threshold is the level from which it is too noisy. It is the Threshold label on the bar. It starts at 60.",
+  "@manualLevel2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Reading the level and setting the threshold\" section."
+  },
+  "manualLevel3": "To change it, drag the Threshold label left or right. Tapping the bar does not move it. You can also change it in Settings › Alert › Threshold.",
+  "@manualLevel3": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 3 of the \"Reading the level and setting the threshold\" section."
+  },
+  "manualLevel4": "If the alert goes off too often, raise the threshold. If it never goes off, lower it.",
+  "@manualLevel4": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 4 of the \"Reading the level and setting the threshold\" section."
+  },
+  "manualAlertTitle": "The alert",
+  "@manualAlertTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"The alert\" section."
+  },
+  "manualAlert1": "When the noise stays over the threshold for a while, a big message such as \"Shhh!\" appears and a sound plays.",
+  "@manualAlert1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"The alert\" section."
+  },
+  "manualAlert2": "In Settings › Alert you can turn it on or off and pick the sound: Shh, Beep or No sound.",
+  "@manualAlert2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"The alert\" section."
+  },
+  "manualAlert3": "\"Time over the threshold\" is how many seconds the noise must stay over the threshold before the alert (2 at first). \"Pause between alerts\" is how many seconds to wait before the next alert (5 at first).",
+  "@manualAlert3": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 3 of the \"The alert\" section."
+  },
+  "manualAlert4": "The Alerts counter counts the alerts in this session. To set it back to zero, press the reset button next to it and confirm.",
+  "@manualAlert4": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 4 of the \"The alert\" section."
+  },
+  "manualStarsTitle": "Stars",
+  "@manualStarsTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Stars\" section."
+  },
+  "manualStars1": "The class earns a star for each calm stretch without alerts: at first, one every 5 minutes.",
+  "@manualStars1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Stars\" section."
+  },
+  "manualStars2": "If an alert goes off, that stretch starts again, but the stars already earned stay. While the microphone is off, the stretch is paused.",
+  "@manualStars2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Stars\" section."
+  },
+  "manualStars3": "In Settings › Stars you can turn them on or off and choose how often one is earned. To set them back to zero, press the reset button next to the counter.",
+  "@manualStars3": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 3 of the \"Stars\" section."
+  },
+  "manualCountdownTitle": "Countdown",
+  "@manualCountdownTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Countdown\" section."
+  },
+  "manualCountdown1": "Turn it on in Settings › Countdown. A time ribbon appears under the noise bar.",
+  "@manualCountdown1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Countdown\" section."
+  },
+  "manualCountdown2": "Tap the time to open its controls. Choose the minutes and seconds, press Apply and then Start.",
+  "@manualCountdown2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Countdown\" section."
+  },
+  "manualCountdown3": "From there you can also Pause, Resume or Reset.",
+  "@manualCountdown3": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 3 of the \"Countdown\" section."
+  },
+  "manualCountdown4": "The ribbon goes from green to amber and, at the end, to red. When time runs out, \"Time's up!\" appears.",
+  "@manualCountdown4": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 4 of the \"Countdown\" section."
+  },
+  "manualThemesTitle": "Themes and pets",
+  "@manualThemesTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Themes and pets\" section."
+  },
+  "manualThemes1": "In Settings › Animation › Theme you choose what the class sees: a pet (Little fox, Little bunny, Little elephant, Little panda, Kitten, Little penguin or Little fawn) or balls (Colored balls, Faces, Numbers or Eyes).",
+  "@manualThemes1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Themes and pets\" section."
+  },
+  "manualThemes2": "The pets walk around happily when it is calm, get sad with the alert and fall asleep when you turn the microphone off.",
+  "@manualThemes2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Themes and pets\" section."
+  },
+  "manualThemes3": "The balls jump higher the noisier it is. Sensitivity changes how much they jump (the threshold stays the same) and Number of balls, how many there are.",
+  "@manualThemes3": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 3 of the \"Themes and pets\" section."
+  },
+  "manualThemes4": "Animated background moves the pets' landscape. Reduce motion calms every animation.",
+  "@manualThemes4": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 4 of the \"Themes and pets\" section."
+  },
+  "manualClassroomTitle": "Full screen and keeping the screen on",
+  "@manualClassroomTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Full screen and keeping the screen on\" section."
+  },
+  "manualClassroom1": "Press Full screen to make the app fill the whole screen, for example on the interactive whiteboard. To leave, press the same button or the Esc key. If you don't see the button, your device doesn't allow it.",
+  "@manualClassroom1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Full screen and keeping the screen on\" section."
+  },
+  "manualClassroom2": "While the app is listening, the screen does not turn off by itself. If your browser or device can't keep it on, the app tells you once.",
+  "@manualClassroom2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Full screen and keeping the screen on\" section."
+  },
+  "manualMicrophoneTitle": "Choosing the microphone",
+  "@manualMicrophoneTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Choosing the microphone\" section."
+  },
+  "manualMicrophone1": "If you have several microphones connected, choose which one to use in Settings › Microphone. The change is immediate.",
+  "@manualMicrophone1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Choosing the microphone\" section."
+  },
+  "manualMicrophone2": "If the chosen microphone is not connected, the app uses the system default and tells you.",
+  "@manualMicrophone2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Choosing the microphone\" section."
+  },
+  "manualMicrophone3": "On iPhone and iPad, the system chooses the microphone.",
+  "@manualMicrophone3": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 3 of the \"Choosing the microphone\" section."
+  },
+  "manualLookTitle": "Appearance and language",
+  "@manualLookTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Appearance and language\" section."
+  },
+  "manualLook1": "In Settings › Appearance you choose Light, Dark or System (the same as your device).",
+  "@manualLook1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Appearance and language\" section."
+  },
+  "manualLook2": "In Settings › Language you choose Español, English or System.",
+  "@manualLook2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Appearance and language\" section."
+  },
+  "manualLook3": "Reset settings, at the end of Settings, puts every setting back as it was at the start.",
+  "@manualLook3": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 3 of the \"Appearance and language\" section."
+  },
+  "manualPrivacyTitle": "Privacy",
+  "@manualPrivacyTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Privacy\" section."
+  },
+  "manualPrivacy1": "The microphone only measures the noise level. Nothing is recorded or sent.",
+  "@manualPrivacy1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Privacy\" section."
+  },
+  "manualPrivacy2": "The only thing saved is your settings, on this device.",
+  "@manualPrivacy2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Privacy\" section."
+  },
+  "manualTroubleTitle": "Common problems",
+  "@manualTroubleTitle": {
+    "description": "Plan 020 HU-01 teacher guide: heading of the \"Common problems\" section."
+  },
+  "manualTrouble1": "\"NoisyClass can't measure without the microphone\": the microphone permission is missing.",
+  "@manualTrouble1": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 1 of the \"Common problems\" section."
+  },
+  "manualTrouble2": "\"No microphone found\": connect a microphone, or check that no other app is using it. Then press Try again.",
+  "@manualTrouble2": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 2 of the \"Common problems\" section."
+  },
+  "manualTrouble3": "\"The microphone was disconnected\": check that it is connected and press Try again.",
+  "@manualTrouble3": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 3 of the \"Common problems\" section."
+  },
+  "manualTrouble4": "The alert makes no sound: check that No sound is not chosen in Settings › Alert › Sound, and that the device volume is up.",
+  "@manualTrouble4": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 4 of the \"Common problems\" section."
+  },
+  "manualTrouble5": "\"This browser can't use the microphone\": open NoisyClass in a recent version of Chrome, Edge, Firefox or Safari.",
+  "@manualTrouble5": {
+    "description": "Plan 020 HU-01 teacher guide: paragraph 5 of the \"Common problems\" section."
   }
 }
