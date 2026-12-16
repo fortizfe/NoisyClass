@@ -276,19 +276,22 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-16.
 <!-- /plan 019, HU-02 -->
 
-<!-- plan 010, HU-03 -->
+<!-- plan 021, HU-01 -->
 ### Little penguin art, pet sheet (`assets/pets/penguin/`)
 - Author: NoisyClass project (own work), drawn in code by
   [`tool/pets/penguin/penguin_sheet_art.dart`](tool/pets/penguin/penguin_sheet_art.dart)
   with the colours of `PenguinSheetColors`, from the sketch the user
-  approved on 2026-12-12: a kawaii penguin with a very light slate back, a
-  white belly and face, an orange beak and feet and pink cheeks, made of
-  ovals and curves; it waddles, slides on its belly, flaps, waves and hops
-  with a turn. No image, font, icon set or third-party drawing is used or
-  traced.
+  approved on 2026-12-16: a cheerful kawaii penguin in pure profile, built
+  on the shared 3D rig of balls and tapered capsules, with a very light
+  slate back, a white belly and face, one eye, a pink cheek, a beak of two
+  rounded orange mandibles in one outline with the head, flippers, orange
+  webbed feet (the far flipper and foot a shade darker) and a little fish;
+  it waddles, waves, slides on its belly, flaps and catches a fish. No
+  image, font, icon set or third-party drawing is used or traced. It
+  replaces the earlier sheet of plan 010, HU-03.
 - Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
-- Created: 2026-12-12.
-<!-- /plan 010, HU-03 -->
+- Created: 2026-12-16.
+<!-- /plan 021, HU-01 -->
 
 <!-- plan 019, HU-01 -->
 ### Little fawn art, pet sheet (`assets/pets/fawn/`)

@@ -1,2 +1,2 @@
-/// How the Little penguin's eyes look in a frame.
-enum PenguinSheetEyes { open, sad, blink, sleep, happy }
+/// How the Little penguin's eye looks in a frame.
+enum PenguinSheetEyes { open, blink, sad, closed, happy }
