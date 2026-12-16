@@ -4,11 +4,13 @@ import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/ui/core/theme/app_colors.dart';
 import 'package:noisyclass/ui/core/theme/app_spacing.dart';
 import 'package:noisyclass/ui/core/widgets/capsule_button.dart';
+import 'package:noisyclass/ui/manual/widgets/manual_link.dart';
 import 'package:noisyclass/ui/start/widgets/brand_mark.dart';
 import 'package:noisyclass/ui/start/widgets/permission_message.dart';
 
 /// Mark, name, what the app does, "Start listening" (or why it cannot
-/// listen) and the privacy note. Shared by both start layouts.
+/// listen), the link to the teacher guide and the privacy note. Shared
+/// by both start layouts.
 class StartBody extends StatelessWidget {
   const new({
     required this.status,
@@ -64,6 +66,10 @@ class StartBody extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxl),
           CapsuleButton(label: l10n.startButton, onPressed: onStart),
         ],
+        // Plan 020: under the main action, and under the permission
+        // message too, where the guide helps the most.
+        const SizedBox(height: AppSpacing.md),
+        const ManualLink(),
         const SizedBox(height: AppSpacing.xl),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,

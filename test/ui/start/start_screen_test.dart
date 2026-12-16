@@ -10,6 +10,7 @@ import 'package:noisyclass/domain/models/microphone_exception.dart';
 import 'package:noisyclass/domain/models/microphone_failure.dart';
 import 'package:noisyclass/l10n/app_localizations_en.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
+import 'package:noisyclass/ui/manual/widgets/manual_screen.dart';
 import 'package:noisyclass/ui/start/widgets/permission_instructions.dart';
 import 'package:noisyclass/ui/start/widgets/start_compact_layout.dart';
 import 'package:noisyclass/ui/start/widgets/start_expanded_layout.dart';
@@ -366,6 +367,63 @@ void main() {
         await expectAccessibilityGuidelines(tester);
         handle.dispose();
         debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  });
+
+  group('user guide link (plan 020)', () {
+    const link = 'How does it work? Read the guide';
+
+    testWidgets('sits under Start listening and opens the guide', (
+      tester,
+    ) async {
+      await pumpStart(tester);
+      final button = tester.getRect(find.text('Start listening'));
+      final linkBox = tester.getRect(find.text(link));
+      expect(linkBox.top, greaterThan(button.bottom));
+
+      await tester.tap(find.text(link));
+      await tester.pumpAndSettle();
+      expect(find.byType(ManualScreen), findsOneWidget);
+      expect(microphone.permissionRequests, 0, reason: 'does not listen');
+    });
+
+    testWidgets('is still there with the permission message', (tester) async {
+      microphone.permissionGranted = false;
+      await pumpStart(tester);
+      await failWith(tester, ListeningStatus.denied);
+
+      expect(find.text(link), findsOneWidget);
+      expect(
+        tester.getRect(find.text(link)).top,
+        greaterThan(tester.getRect(find.text('Try again')).bottom),
+      );
+    });
+
+    testWidgets('Tab reaches it after the button; closing the guide gives '
+        'it the focus back', (tester) async {
+      await pumpStart(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      bool linkFocused() => Focus.of(tester.element(find.text(link))).hasFocus;
+      expect(linkFocused(), isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(find.byType(ManualScreen), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ManualScreen), findsNothing);
+      expect(linkFocused(), isTrue);
+    });
+
+    for (final size in [compactSize, expandedSize]) {
+      testWidgets('meets the guidelines at $size', (tester) async {
+        await pumpStart(tester, size: size);
+        expect(find.text(link), findsOneWidget);
+        await expectAccessibilityGuidelines(tester);
       });
     }
   });
