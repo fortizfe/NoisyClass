@@ -326,6 +326,21 @@ the dark one. Nothing on the ice or the sea moves; its own colours are an
 body together read 3:1 on every colour of it, all through the fade between
 day and night.
 
+### The "Little fawn" theme (plan 019, HU-01)
+A seventh pet, after the penguin, drawn from its pet sheet
+(`assets/pets/fawn/`, made with the `crear-mascota` skill) and dressed for
+Christmas: a happy kawaii fawn in pure profile, light fawn with white
+spots and a cream belly, with little forked antlers, a Santa hat whose tip
+flops back with a white pompom and a tiny bell, and holly on its near
+antler. It trots lightly. Its tricks are catching a snowflake on its tongue
+(the only one with reduced motion), a pronk with its four legs stiff,
+shaking off the snow that settles on it, and nodding so its bell swings
+(no sound). Like the other pets, it gets sad with an alert until a second
+of quiet, lies down to sleep with the microphone off, and does a trick when
+tapped. It is always in the picker, not only at Christmas. Until its snowy
+forest (HU-02) it walks on the fox's mountains, and shares **Pet size** and
+**Animated background** with the other pets.
+
 ### Adding a pet (plan 004, HU-02)
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main
 screen, the "Pets" group of the theme picker, the pet rows of the settings,

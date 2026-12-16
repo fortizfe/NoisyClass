@@ -31,7 +31,8 @@ import '../../helpers/pump_app.dart';
 /// The theme picker of the settings (HU-06) with the four themes of balls
 /// (HU-08 T08.1), the fox (HU-13), the bunny (plan 003, HU-01), the
 /// elephant (plan 004, HU-02), the panda (plan 008, HU-01), the kitten
-/// (plan 009, HU-01) and the little penguin (plan 010, HU-03).
+/// (plan 009, HU-01), the little penguin (plan 010, HU-03) and the little
+/// fawn (plan 019, HU-01).
 void main() {
   late FakeMicrophoneService microphone;
   late SettingsRepository settings;
@@ -48,6 +49,7 @@ void main() {
     'Little panda',
     'Kitten',
     'Little penguin',
+    'Little fawn',
   ];
   const englishBalls = ['Colored balls', 'Faces', 'Numbers', 'Eyes'];
   const english = [...englishPets, ...englishBalls];
@@ -58,6 +60,7 @@ void main() {
     'Pandita',
     'Gatito',
     'Pingüinito',
+    'Cervatillo',
     'Bolas de colores',
     'Caras',
     'Números',
@@ -308,7 +311,7 @@ void main() {
     testWidgets('Tab goes from the last pet to the first ball: the titles '
         'are not stops', (tester) async {
       await openThemes(tester);
-      await tabTo(tester, card('Little penguin'));
+      await tabTo(tester, card('Little fawn'));
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       final focused = FocusManager.instance.primaryFocus!.context!;
@@ -335,7 +338,7 @@ void main() {
     }
   });
 
-  group('lists the ten themes', () {
+  group('lists the eleven themes', () {
     for (final (locale, names) in [
       (const Locale('en'), english),
       (const Locale('es'), spanish),
@@ -344,17 +347,24 @@ void main() {
         tester,
       ) async {
         await openThemes(tester, locale: locale);
-        expect(find.byType(ThemeCard), findsNWidgets(10));
+        expect(find.byType(ThemeCard), findsNWidgets(11));
         final rects = [for (final name in names) tester.getRect(card(name))];
         // Picker order: left to right, then the next row; the pets (the
-        // fox, the bunny, the elephant, the panda, the kitten and the
-        // penguin, two per row) first, the balls after them.
-        for (var i = 0; i < names.length; i += 2) {
-          expect(rects[i].top, rects[i + 1].top, reason: names[i]);
-          expect(rects[i].left, lessThan(rects[i + 1].left));
-          expect(rects[i].left, rects[0].left);
-          if (i > 0) {
-            expect(rects[i].top, greaterThan(rects[i - 2].bottom - 1));
+        // fox, the bunny, the elephant, the panda, the kitten, the penguin
+        // and the fawn, two per row, the fawn alone on the last one) first,
+        // the balls after them, from a new row.
+        for (final (from, to) in [
+          (0, englishPets.length),
+          (englishPets.length, names.length),
+        ]) {
+          for (var i = from; i < to; i += 2) {
+            expect(rects[i].left, rects[0].left, reason: names[i]);
+            if (i > from) {
+              expect(rects[i].top, greaterThan(rects[i - 2].bottom - 1));
+            }
+            if (i + 1 == to) continue;
+            expect(rects[i].top, rects[i + 1].top, reason: names[i]);
+            expect(rects[i].left, lessThan(rects[i + 1].left));
           }
         }
       });
@@ -819,11 +829,11 @@ void main() {
 
   for (final size in [compactSize, expandedSize]) {
     for (final brightness in Brightness.values) {
-      testWidgets('$size, ${brightness.name}: ten cards, accessible', (
+      testWidgets('$size, ${brightness.name}: eleven cards, accessible', (
         tester,
       ) async {
         await openThemes(tester, size: size, brightness: brightness);
-        expect(find.byType(ThemeCard), findsNWidgets(10));
+        expect(find.byType(ThemeCard), findsNWidgets(11));
         for (final name in english) {
           expect(tester.getSize(card(name)).height, greaterThanOrEqualTo(48));
         }

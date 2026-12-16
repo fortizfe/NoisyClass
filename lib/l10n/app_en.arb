@@ -471,6 +471,14 @@
   "@penguinSemantics": {
     "description": "Plan 010 HU-03 screen reader label of the play area with the little penguin theme: one decorative node; the meter gives the level. The same text as semantics in assets/pets/penguin/pet.json."
   },
+  "themeFawn": "Little fawn",
+  "@themeFawn": {
+    "description": "Plan 019 HU-01. Name of the theme with a kawaii fawn in a Santa hat drawn from its pet sheet (theme picker), in the Pets group after the little penguin. The same text as the name in assets/pets/fawn/pet.json."
+  },
+  "fawnSemantics": "A little fawn in a Santa hat walks through the snowy forest. The noise level is shown on the meter.",
+  "@fawnSemantics": {
+    "description": "Plan 019 HU-01 screen reader label of the play area with the little fawn theme: one decorative node; the meter gives the level. The same text as semantics in assets/pets/fawn/pet.json."
+  },
   "countdownTitle": "Countdown",
   "@countdownTitle": {
     "description": "Plan 012 HU-01 title (a heading) of the control opened from the countdown time."

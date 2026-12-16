@@ -274,6 +274,21 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-12.
 <!-- /plan 010, HU-03 -->
 
+<!-- plan 019, HU-01 -->
+### Little fawn art, pet sheet (`assets/pets/fawn/`)
+- Author: NoisyClass project (own work), drawn in code by
+  [`tool/pets/fawn/fawn_sheet_art.dart`](tool/pets/fawn/fawn_sheet_art.dart)
+  with the colours of `FawnSheetColors`, from the sketch the user approved
+  on 2026-12-15: a happy kawaii fawn in pure profile with white spots, a
+  cream belly, little forked antlers, a Santa hat with a pompom and a tiny
+  bell, and holly on its near antler, built on the shared 3D rig of
+  `tool/pet_sheet/rig/`; it trots, catches a snowflake, pronks, shakes off
+  snow and jingles its bell. No image, font, icon set or third-party drawing
+  is used or traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-15.
+<!-- /plan 019, HU-01 -->
+
 <!-- HU-04 -->
 ## Sounds
 
