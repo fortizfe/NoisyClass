@@ -36,14 +36,17 @@
   `test-first`, `flutter-architecture`
 - [x] **T02.3 Copos** `snowfall_test` en rojo → `Snowfall`. — `test-first`,
   `flutter-design`
-- [ ] **T02.4 Capa de nieve** tests de `landscape_painter` y `pet_view` en
-  rojo → `LandscapeLayer.snow`, `PetLandscape.snowfall`,
-  `LandscapePainter`, `PetView`. — `test-first`, `flutter-architecture`
+- [x] **T02.4 Capa de nieve** tests de `landscape_painter` (y el pingüino
+  sigue con tres capas) en rojo → `LandscapeLayer.snow`,
+  `PetLandscape.snowfall`, `LandscapePainter`. La capa en `PetView` va
+  en T02.6, con la primera mascota que nieva (su test la necesita). —
+  `test-first`, `flutter-architecture`
 - [ ] **T02.5 Paleta** `fawn_landscape_colors_test` y `fawn_sheet_test`
   (contraste) en rojo → `SnowyForestPalette`, `FawnLandscapeColors`. —
   `test-first`, `flutter-design`
 - [ ] **T02.6 Escena** `snowy_forest_scenery_test` y `fawn_view_test` en
-  rojo → `SnowyForestScenery` y su registro en `Pets`. — `test-first`,
+  rojo → `SnowyForestScenery`, su registro en `Pets` y la capa `snow` en
+  `PetView` solo si el paisaje nieva. — `test-first`,
   `flutter-design`
 - [ ] **T02.7 Docs y gates** README, `ASSETS_LICENSES.md`, comentario de
   `fawn_sheet_colors.dart`; `dart format`, `flutter analyze

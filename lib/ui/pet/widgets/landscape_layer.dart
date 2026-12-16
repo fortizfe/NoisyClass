@@ -8,6 +8,10 @@ enum LandscapeLayer {
   /// night.
   hills,
 
+  /// Plan 019, HU-02: the falling snow, over the hills, only in the
+  /// landscapes with a snowfall.
+  snow,
+
   /// The sun (or the moon) and its face, always whole, on top.
   orb,
 }
