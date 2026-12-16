@@ -19,7 +19,10 @@
   línea, «Cerrar» baja a la siguiente (`Wrap`).
 - Debajo hay una sola página con scroll:
   1. **Índice** «En este manual»: tarjeta `groupFill` con una fila por
-     sección (texto `bodyLarge` en `accent`, alto mínimo 48).
+     sección: texto `bodyLarge` en `labelPrimary` y `chevron_right_rounded`
+     en `labelSecondary`, con alto mínimo 48. En la implementación se pasó
+     de `accent` a `labelPrimary`, porque `accent` sobre `groupFill` en
+     claro da 4,24:1 (< 4,5:1, lo detectó `textContrastGuideline`).
   2. **Secciones**: título `titleLarge` como encabezado de Semantics, y
      después los pasos. Cada paso es un párrafo `bodyLarge`, con su icono
      (22, `labelSecondary`, `ExcludeSemantics`) a la izquierda cuando lo
