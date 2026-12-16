@@ -260,6 +260,22 @@ licence; Roboto declares no Reserved Font Name).
 - Created: 2026-12-12.
 <!-- /plan 010, HU-04 -->
 
+<!-- plan 019, HU-02 -->
+### Snowy Christmas forest of the fawn (no files: drawn at run time)
+- Author: NoisyClass project (own work), drawn in code by
+  [`lib/ui/fawn/widgets/snowy_forest_scenery.dart`](lib/ui/fawn/widgets/snowy_forest_scenery.dart)
+  and [`lib/ui/pet/widgets/snowfall.dart`](lib/ui/pet/widgets/snowfall.dart)
+  with the colours of `FawnLandscapeColors`, from the sketch the user
+  approved on 2026-12-16: two rows of snowy firs, a log cabin with a snowy
+  roof, a Christmas tree with baubles, lights and a star, gifts, the snowy
+  ground and round falling snowflakes, made of simple shapes (triangles,
+  rectangles, circles, ovals, curves, lines), under the sky of the fox's
+  landscape. No image, font, icon set or third-party drawing is used or
+  traced.
+- Licence: GPL-3.0 (same licence as the repository, see [`LICENSE`](LICENSE)).
+- Created: 2026-12-16.
+<!-- /plan 019, HU-02 -->
+
 <!-- plan 010, HU-03 -->
 ### Little penguin art, pet sheet (`assets/pets/penguin/`)
 - Author: NoisyClass project (own work), drawn in code by

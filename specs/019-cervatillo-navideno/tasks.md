@@ -48,7 +48,7 @@
   rojo → `SnowyForestScenery`, su registro en `Pets` y la capa `snow` en
   `PetView` solo si el paisaje nieva. — `test-first`,
   `flutter-design`
-- [ ] **T02.7 Docs y gates** README, `ASSETS_LICENSES.md`, comentario de
+- [x] **T02.7 Docs y gates** README, `ASSETS_LICENSES.md`, comentario de
   `fawn_sheet_colors.dart`; `dart format`, `flutter analyze
   --fatal-infos --fatal-warnings`, `flutter test --coverage` ≥ 80 %, greps;
   capturas y fps (`NOISYCLASS_PET=fawn`). — `test-first`, `user-docs`

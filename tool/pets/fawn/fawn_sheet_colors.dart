@@ -4,9 +4,10 @@ import 'dart:ui';
 /// sketch the user approved on 2026-12-15: a light fawn with white spots
 /// and a cream belly, little light-wood antlers, a Santa hat with its
 /// white fur and tiny bell, and holly on the near antler. [outline] or
-/// [body] stands out ≥ 3:1 on every colour of the fox mountains all
-/// through the fade from day to night: a darker fawn left a band of mid
-/// tones (the hills fading at the sleeping night) where neither did.
+/// [body] stands out ≥ 3:1 on every colour of its snowy forest (plan 019,
+/// HU-02) all through the fade from day to night, as it did on the fox
+/// mountains: the two cover every luminance. A darker fawn left a band of
+/// mid tones (the hills fading at the sleeping night) where neither did.
 ///
 /// They live here and not in `lib/ui/core/theme/`: the app never draws the
 /// fawn, it only reads its sheet.
