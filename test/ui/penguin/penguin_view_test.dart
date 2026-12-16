@@ -84,7 +84,15 @@ void main() {
           .map((paint) => paint.painter)
           .whereType<LandscapePainter>()
           .toList();
-      expect(painters, hasLength(LandscapeLayer.values.length));
+      // No snow on the ice floe: no snow layer (plan 019, HU-02).
+      expect(
+        [for (final painter in painters) ...painter.layers],
+        unorderedEquals([
+          LandscapeLayer.sky,
+          LandscapeLayer.hills,
+          LandscapeLayer.orb,
+        ]),
+      );
       for (final painter in painters) {
         expect(painter.landscape, same(IceFloeScenery.landscape));
         expect(painter.palette, palette);

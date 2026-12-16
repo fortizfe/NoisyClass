@@ -10,6 +10,8 @@ import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
 import 'package:noisyclass/ui/fox/widgets/mountain_scenery.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_layer.dart';
 import 'package:noisyclass/ui/pet/widgets/landscape_painter.dart';
+import 'package:noisyclass/ui/pet/widgets/pet_landscape.dart';
+import 'package:noisyclass/ui/pet/widgets/snowfall.dart';
 
 /// The fox's landscape painter with its living sky (plan 002, HU-04),
 /// read back as pixels.
@@ -167,6 +169,99 @@ void main() {
     );
     final round = await clouds();
     expect(round.buffer.asUint8List(), start.buffer.asUint8List());
+  });
+
+  group('the snow layer (plan 019, HU-02)', () {
+    // The fox's mountains with a snowfall: any landscape may snow.
+    const snowy = PetLandscape(
+      scenery: MountainScenery(),
+      day: FoxLandscapeColors.day,
+      night: FoxLandscapeColors.night,
+      snowfall: Snowfall(),
+    );
+
+    test('only the landscapes with a snowfall have one: the others draw '
+        'nothing in it', () async {
+      expect(MountainScenery.landscape.snowfall, isNull);
+      final bytes = await render(
+        const LandscapePainter(
+          landscape: MountainScenery.landscape,
+          night: 0,
+          layers: {LandscapeLayer.snow},
+        ),
+      );
+      expect(bytes.buffer.asUint8List().every((byte) => byte == 0), isTrue);
+    });
+
+    test('its flakes, alone in the layer, in the snow colour of the '
+        'look, where the sky puts them', () async {
+      final sky = PetSky(faceSeconds: 0.4, nightSeconds: 3)
+        ..advance(
+          3,
+          activity: PetActivity.walking,
+          animated: true,
+          cloudRate: 0,
+          snowRate: 0.1,
+        );
+      for (final (night, palette) in [
+        (0.0, FoxLandscapeColors.day),
+        (1.0, FoxLandscapeColors.night),
+      ]) {
+        final bytes = await render(
+          LandscapePainter(
+            landscape: snowy,
+            night: night,
+            sky: sky,
+            layers: const {LandscapeLayer.snow},
+          ),
+        );
+        expect(pixel(bytes, 0, 0).a, 0);
+        for (final (centre, _) in const Snowfall().flakes(size, 0.3)) {
+          if (!(Offset.zero & size).contains(centre)) continue;
+          expectColor(
+            pixel(bytes, centre.dx.round(), centre.dy.round()),
+            palette.snow,
+          );
+        }
+      }
+    });
+
+    test(
+      'no living sky (the picker): the snow where it starts, still',
+      () async {
+        final bytes = await render(
+          const LandscapePainter(
+            landscape: snowy,
+            night: 0,
+            layers: {LandscapeLayer.snow},
+          ),
+        );
+        final (centre, _) = const Snowfall().flakes(size, 0).first;
+        expectColor(
+          pixel(bytes, centre.dx.round(), centre.dy.round()),
+          FoxLandscapeColors.day.snow,
+        );
+      },
+    );
+
+    test('drawn with every layer, over the hills and under the sun', () async {
+      final bytes = await render(
+        const LandscapePainter(landscape: snowy, night: 1),
+      );
+      final layout = LandscapeLayout.of(size.width, size.height);
+      for (final (centre, radius) in const Snowfall().flakes(size, 0)) {
+        final sun = Offset(layout.sunX, layout.sunY);
+        if ((centre - sun).distance <
+                layout.sunRadius * LandscapeLayout.glowFactor + radius ||
+            !(Offset.zero & size).contains(centre)) {
+          continue;
+        }
+        expectColor(
+          pixel(bytes, centre.dx.round(), centre.dy.round()),
+          FoxLandscapeColors.night.snow,
+        );
+      }
+    });
   });
 
   test('repaints for a new look, sky or layers', () {

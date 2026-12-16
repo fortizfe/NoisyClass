@@ -337,9 +337,29 @@ antler. It trots lightly. Its tricks are catching a snowflake on its tongue
 shaking off the snow that settles on it, and nodding so its bell swings
 (no sound). Like the other pets, it gets sad with an alert until a second
 of quiet, lies down to sleep with the microphone off, and does a trick when
-tapped. It is always in the picker, not only at Christmas. Until its snowy
-forest (HU-02) it walks on the fox's mountains, and shares **Pet size** and
-**Animated background** with the other pets.
+tapped. It is always in the picker, not only at Christmas. It walks in its
+snowy Christmas forest (HU-02), and shares **Pet size** and **Animated
+background** with the other pets.
+
+### The snowy Christmas forest of the fawn (plan 019, HU-02)
+The fawn walks on snowy ground that crosses the bottom of the scene. Behind
+it are a log cabin with a snowy roof and a window, a Christmas tree with
+baubles, lights and a star, and gifts at its foot, repeated across wide
+windows. Further back are two rows of snowy firs: small pale ones on a far
+hill, bigger and darker ones nearer. Above it is the sky every pet shares.
+It is day in the light theme and night in the dark one. By night the
+tree's lights, its star and the window glow warm and still; nothing blinks.
+Snow falls over the forest, behind the fawn and the sun: a few big round
+flakes that take about 14 s to cross the scene and come back in at the
+top. With **Animated background** off or with reduced motion, the flakes
+stay still. Its own colours are a `SnowyForestPalette`
+(`LandscapeDetails`). The fawn's dark outline and light body together read
+3:1 on every colour of it, all through the fade between day and night.
+
+The snow is the only part of a landscape that some pets have and others
+don't: a `PetLandscape` with a `Snowfall` gets a fourth layer, `snow`,
+between its hills and the sun, which repaints with the sky; the others
+keep their three layers.
 
 ### Adding a pet (plan 004, HU-02)
 Every pet is in one registry, `Pets` (`lib/ui/pet/pets.dart`): the main

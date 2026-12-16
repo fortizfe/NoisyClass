@@ -23,7 +23,9 @@ import 'package:noisyclass/ui/pet/widgets/pet_landscape.dart';
 /// Plan 002, HU-04: with a [sky], the clouds drift, the sun (or moon)
 /// changes face, and the night comes while the pet sleeps; `repaint` says
 /// when. Each of the [layers] can be its own painter, so the hills are not
-/// redrawn with every cloud.
+/// redrawn with every cloud. Plan 019, HU-02: where it snows
+/// ([PetLandscape.snowfall]), the snow falls in its own layer, over the
+/// hills and under the sun.
 class LandscapePainter extends CustomPainter {
   const new({
     required this.landscape,
@@ -87,6 +89,12 @@ class LandscapePainter extends CustomPainter {
         starts: [for (var i = 0; i < layout.tiles; i++) i * layout.sceneWidth],
       );
       canvas.restore();
+    }
+    // Plan 019, HU-02: in the area's coordinates, like the clouds, so the
+    // flakes are never scaled or cut with the scene.
+    final snowfall = landscape.snowfall;
+    if (snowfall != null && layers.contains(LandscapeLayer.snow)) {
+      snowfall.paint(canvas, size, palette.snow, sky?.snowShift ?? 0);
     }
     // Last, in the area's coordinates: always whole, never behind a
     // mountain however the scene is cut.

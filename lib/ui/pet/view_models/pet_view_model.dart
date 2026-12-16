@@ -255,6 +255,7 @@ abstract class PetViewModel<T extends Object> {
                 petHeight /
                 _width
           : 0,
+      snowRate: 1 / MotionTokens.snowFallSeconds,
     );
     if (skyChanged) _skyFrame.value++;
     if (_sky.nightChanged) _nightFrame.value++;

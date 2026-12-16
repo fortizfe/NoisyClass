@@ -4,8 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_format.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_validator.dart';
-import 'package:noisyclass/ui/core/theme/fox_landscape_colors.dart';
+import 'package:noisyclass/ui/core/theme/fawn_landscape_colors.dart';
 import 'package:noisyclass/ui/core/theme/landscape_palette.dart';
+import 'package:noisyclass/ui/core/theme/snowy_forest_palette.dart';
 
 import '../../../../tool/pet_sheet/check_pet_sheet.dart';
 import '../../../../tool/pet_sheet/decode_pet_sheet.dart';
@@ -171,16 +172,17 @@ void main() {
     expect(issues, isEmpty, reason: issues.join('\n'));
   });
 
-  test('its silhouette stands out ≥ 3:1 on the fox mountains it walks on '
-      'until its snowy forest (HU-02), by day, at the sleeping night and by '
-      'night, and all through the fade', () {
+  test('its silhouette stands out ≥ 3:1 on its snowy forest (HU-02), its '
+      'tree, gifts, cabin and falling snow included, by day, at the '
+      'sleeping night and by night, and all through the fade', () {
     for (var i = 0; i <= 100; i++) {
       final t = i / 100;
       final p = LandscapePalette.lerp(
-        FoxLandscapeColors.day,
-        FoxLandscapeColors.night,
+        FawnLandscapeColors.day,
+        FawnLandscapeColors.night,
         t,
       );
+      final d = p.details! as SnowyForestPalette;
       final ground = <Color>[
         p.skyTop,
         p.skyBottom,
@@ -190,6 +192,18 @@ void main() {
         p.snow,
         p.mid,
         p.meadow,
+        d.snowShade,
+        d.trunk,
+        d.christmasTree,
+        d.ornament,
+        d.star,
+        d.lights,
+        d.giftA,
+        d.giftB,
+        d.ribbon,
+        d.wood,
+        d.woodDark,
+        d.window,
       ];
       for (final c in ground) {
         final ratio = [

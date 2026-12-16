@@ -110,6 +110,10 @@ abstract final class MotionTokens {
   /// The clouds drift at this share of the fox's walking speed.
   static const double cloudDriftShare = 0.1;
 
+  /// Plan 019, HU-02: the slowest snowflakes take this long to fall
+  /// across the play area (the others, half), whatever its size.
+  static const double snowFallSeconds = 14;
+
   // The pets: every one is drawn from its pet sheet (plans 010 and 011);
   // its blinks, tears and breath are in the sheet. These shared tokens are
   // how it moves across its area and the app's "z" over it.
