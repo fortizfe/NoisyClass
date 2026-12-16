@@ -48,6 +48,13 @@ unsigned: store signing is out of scope for v1. To run on a real iPhone, open
 `ios/Runner.xcworkspace` in Xcode once and pick your team under *Signing &
 Capabilities*.
 
+## Teacher guide
+
+The app has a built-in user guide for teachers, in Spanish and English: open
+it with **How does it work? Read the guide** on the start screen or with
+**Settings > Help > User guide**. Its texts live in `lib/l10n/*.arb`
+(`manual*` keys); keep them in step with the app when a feature changes.
+
 ## Microphone permission
 
 NoisyClass asks for the microphone only when you press **Start listening**.
