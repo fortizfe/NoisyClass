@@ -44,6 +44,10 @@ abstract final class AppSpacing {
   /// Widest the start screen content gets in the expanded layout.
   static const double startMaxWidth = 480;
 
+  /// Reading column of the teacher guide: about 70 characters of body
+  /// text (plan 020, design.md §2).
+  static const double manualMaxWidth = 680;
+
   /// Meter bar thickness.
   static const double meterBarCompact = 14;
   static const double meterBarExpanded = 24;
