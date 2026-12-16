@@ -11,6 +11,7 @@ import 'package:noisyclass/domain/models/app_theme_mode.dart';
 import 'package:noisyclass/domain/models/ball_theme_id.dart';
 import 'package:noisyclass/domain/models/input_device_kind.dart';
 import 'package:noisyclass/domain/models/input_device_option.dart';
+import 'package:noisyclass/domain/models/listening_status.dart';
 import 'package:noisyclass/domain/models/microphone_position.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
 import 'package:noisyclass/ui/core/widgets/confirm_dialog.dart';
@@ -21,8 +22,10 @@ import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/main/widgets/noise_meter.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_pill.dart';
 import 'package:noisyclass/ui/main/widgets/threshold_slider.dart';
+import 'package:noisyclass/ui/manual/widgets/manual_screen.dart';
 import 'package:noisyclass/ui/playground/view_models/playground_view_model.dart';
 import 'package:noisyclass/ui/settings/view_models/settings_view_model.dart';
+import 'package:noisyclass/ui/settings/widgets/manual_settings_section.dart';
 import 'package:noisyclass/ui/settings/widgets/reset_settings_button.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_panel.dart';
 import 'package:noisyclass/ui/settings/widgets/settings_slider_row.dart';
@@ -128,6 +131,59 @@ void main() {
     }
     fail('Could not reach $target with Tab');
   }
+
+  group('user guide row (plan 020)', () {
+    for (final (name, size) in [
+      ('compact', compactSize),
+      ('expanded', expandedSize),
+    ]) {
+      testWidgets('$name: Help › User guide sits right before Reset '
+          'settings and opens the guide over the settings', (tester) async {
+        await openSettings(tester, size: size);
+        final row = find.text('User guide');
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        expect(find.text('HELP'), findsOneWidget);
+        expect(
+          tester.getRect(row).bottom,
+          lessThan(tester.getRect(find.text('Reset settings')).top),
+        );
+
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(find.byType(ManualScreen), findsOneWidget);
+
+        await tester.tap(find.bySemanticsLabel('Close').last);
+        await tester.pumpAndSettle();
+        expect(find.byType(ManualScreen), findsNothing);
+        expect(find.byType(SettingsPanel), findsOneWidget, reason: 'open');
+        expect(listening.status, ListeningStatus.listening);
+      });
+    }
+
+    testWidgets('closing the guide gives the focus back to the row', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      await tabTo(tester, find.byType(ManualSettingsSection));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byType(ManualScreen), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ManualScreen), findsNothing);
+      expect(find.byType(SettingsPanel), findsOneWidget);
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      var inRow = false;
+      focused.visitAncestorElements((a) {
+        inRow = a.widget is ManualSettingsSection;
+        return !inRow;
+      });
+      expect(inRow, isTrue);
+    });
+  });
 
   group('opens and closes', () {
     testWidgets('compact: a bottom sheet over the main screen', (tester) async {
@@ -248,6 +304,8 @@ void main() {
         ),
         // The languages are one stop: the arrow keys move within them.
         'Language': find.widgetWithText(RadioListTile<AppLanguage>, 'System'),
+        // Plan 020: the teacher guide, right before Reset.
+        'User guide': find.byType(ManualSettingsSection),
         'Reset': find.byType(ResetSettingsButton),
       };
       String? focused() {
