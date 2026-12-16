@@ -11,6 +11,7 @@ import 'package:noisyclass/l10n/app_localizations.dart';
 import 'package:noisyclass/l10n/app_localizations_en.dart';
 import 'package:noisyclass/l10n/app_localizations_es.dart';
 import 'package:noisyclass/ui/alert/view_models/alert_view_model.dart';
+import 'package:noisyclass/ui/core/theme/motion_tokens.dart';
 import 'package:noisyclass/ui/listening/view_models/listening_view_model.dart';
 import 'package:noisyclass/ui/main/widgets/main_screen.dart';
 import 'package:noisyclass/ui/pet/pet_models.dart';
@@ -262,6 +263,25 @@ void main() {
             await run(3);
           }
           expect(tricks, hasLength(1));
+        });
+
+        test('the snow falls at its own pace while the background is '
+            'animated, and stays still with reduced motion (plan 019, '
+            'HU-02)', () {
+          model.show();
+          for (var i = 0; i < 10; i++) {
+            model.advance(0.1);
+          }
+          expect(
+            model.sky.snowShift,
+            closeTo(1 / MotionTokens.snowFallSeconds, 1e-9),
+          );
+          final snow = model.sky.snowShift;
+          model.reducedMotion = true;
+          for (var i = 0; i < 10; i++) {
+            model.advance(0.1);
+          }
+          expect(model.sky.snowShift, snow);
         });
       });
 
