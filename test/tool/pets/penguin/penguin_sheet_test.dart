@@ -15,6 +15,9 @@ import '../../../../tool/pet_sheet/pet_sheet_exporter.dart';
 import '../../../../tool/pets/penguin/penguin_sheet_art.dart';
 import '../../../../tool/pets/penguin/penguin_sheet_colors.dart';
 import '../../../helpers/contrast.dart';
+import '../../../helpers/sheet_blob_count.dart';
+import '../../../helpers/sheet_cell_width.dart';
+import '../../../helpers/sheet_colour_count.dart';
 import '../../../helpers/sheet_drift.dart';
 
 /// Where to write the penguin's sheet and contact sheet, for a look or for
@@ -24,25 +27,26 @@ const String _out = String.fromEnvironment('PET_SHEET_OUT');
 
 const String _manifestPath = 'assets/pets/penguin/pet.json';
 
-/// The Little penguin (plan 010, HU-03), drawn in code as a pet sheet with
-/// the crear-mascota skill, from the sketch approved on 2026-12-12.
+/// The Little penguin (plan 021, HU-01), redone from scratch in pure
+/// profile with the crear-mascota skill (redo mode), from the sketch
+/// approved on 2026-12-16. Its first sheet was plan 010, HU-03.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final art = PenguinSheetArt();
 
   test('has the six required states and four tricks, waving the gentle '
-      'one, and its names', () {
+      'one, its names and its screen-reader text of always', () {
     final manifest = art.manifest;
 
     expect(
       [for (final row in manifest.rows) row.state],
       [
         ...PetSheetFormat.requiredStates.keys,
+        'trick-wave',
         'trick-belly-slide',
         'trick-flap',
-        'trick-wave',
-        'trick-hop-spin',
+        'trick-fish',
       ],
     );
     expect(
@@ -82,6 +86,65 @@ void main() {
     final b = await PetSheetExporter.export(art);
 
     expect(a.pixels.rgba, b.pixels.rgba);
+  });
+
+  test('standing in pure profile, it shows one eye (the side view of the '
+      'crear-mascota skill)', () async {
+    final export = await PetSheetExporter.export(art);
+    final m = art.manifest;
+    // Its eye is the only blob of exactly this colour (the outline is a
+    // different night blue); stray anti-aliased pixels are far smaller.
+    final eyes = sheetBlobCount(
+      m,
+      export.pixels,
+      m.rows.indexWhere((row) => row.state == 'idle'),
+      0,
+      PenguinSheetColors.eye,
+      minSize: 30,
+    );
+    expect(eyes, 1);
+  });
+
+  test('it is never squashed into a sliver: every frame is at least 100 px '
+      'wide (the side view of the crear-mascota skill)', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    for (final (r, row) in m.rows.indexed) {
+      for (var f = 0; f < row.frames; f++) {
+        expect(
+          sheetCellWidth(m, pixels, r, f),
+          greaterThanOrEqualTo(100),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
+  });
+
+  test('the darker tones are always the far side: some in idle (the far '
+      'foot), and never as much as a whole near flipper', () async {
+    final export = await PetSheetExporter.export(art);
+    final pixels = export.pixels;
+    final m = art.manifest;
+    int far(String state, int f) {
+      final row = m.rows.indexWhere((r) => r.state == state);
+      return sheetColourCount(m, pixels, row, f, PenguinSheetColors.bodyFar) +
+          sheetColourCount(m, pixels, row, f, PenguinSheetColors.feetFar);
+    }
+
+    // Standing in profile, the far foot peeks out behind the near one.
+    expect(far('idle', 0), greaterThan(0), reason: 'idle, frame 0');
+    // Half hidden behind the body, the far side never shows as much as a
+    // near flipper drawn whole (about 1900 px).
+    for (final row in m.rows) {
+      for (var f = 0; f < row.frames; f++) {
+        expect(
+          far(row.state, f),
+          lessThanOrEqualTo(1500),
+          reason: '${row.state}, frame $f',
+        );
+      }
+    }
   });
 
   test('the sheet in assets/ is up to date and checks clean', () async {

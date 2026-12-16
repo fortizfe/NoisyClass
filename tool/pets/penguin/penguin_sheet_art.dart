@@ -6,57 +6,46 @@ import 'package:noisyclass/domain/pet_sheet/pet_sheet_manifest.dart';
 import 'package:noisyclass/domain/pet_sheet/pet_sheet_row.dart';
 
 import '../../pet_sheet/pet_sheet_art.dart';
+import '../../pet_sheet/rig/rig_head.dart';
+import '../../pet_sheet/rig/rig_painter.dart';
+import '../../pet_sheet/rig/rig_point.dart';
+import '../../pet_sheet/rig/rig_view.dart';
 import 'penguin_sheet_colors.dart';
 import 'penguin_sheet_eyes.dart';
 import 'penguin_sheet_pose.dart';
 
-/// The Little penguin (plan 010, HU-03), drawn in code as a pet sheet with
-/// the crear-mascota skill, from the sketch the user approved on
-/// 2026-12-12: kawaii, with a very light slate back, a white belly and
-/// face, an orange beak and feet and pink cheeks. It waddles; its tricks
-/// are a belly slide, flapping, waving (the gentle one) and a hop with a
-/// turn.
+/// The Little penguin, redone from scratch in pure profile with the
+/// crear-mascota skill (redo mode, plan 021, HU-01), from the sketch the
+/// user approved on 2026-12-16: a cheerful kawaii penguin built, like the
+/// other pets, as a small 3D rig of balls and tapered capsules (a round
+/// belly and chest with the big head on them in one outline, a beak of two
+/// rounded mandibles coming out of that same outline, flippers, short legs
+/// with webbed feet and a little pointed tail), seen from its side. It
+/// shows one eye and one cheek, its white face and belly; the far flipper
+/// and the far foot sit behind, a shade darker, the far foot peeking out
+/// beside the near one. It waddles; its tricks are waving (the gentle
+/// one), a belly slide, flapping and catching a fish. None turns it.
 ///
-/// The sheet lives in `assets/pets/penguin/`; the penguin test checks
-/// that it is the one this code draws.
+/// The sheet lives in `assets/pets/penguin/`; the penguin test checks that
+/// it is the one this code draws.
 class PenguinSheetArt implements PetSheetArt {
   new();
 
   static const int _ground = 318;
-
-  /// It is drawn in a 384 × 416 cell (ground line 392.3) and scaled down
-  /// to the format's default cell, 312 × 338.
-  static const double _scale = 312 / 384;
-  static const double _line = 5;
-
-  /// How far above the ground line the feet rest.
-  static const double _clearance = 1.5;
+  static const double _line = PenguinSheetPose.line;
 
   /// The frames of each row (milliseconds each), as in the sketch.
-  static const Map<String, List<int>> _rows = {
-    'walk': [112, 112, 112, 112, 112, 112, 112, 112],
+  static final Map<String, List<int>> _rows = {
+    'walk': List.filled(8, 112),
     'idle': [3850, 150],
-    'sad-enter': [120, 120, 120, 120],
-    'sad': [200, 200, 200, 200, 200, 200, 200, 200],
-    'sleep-enter': [120, 120, 120, 120, 120, 120],
-    'sleep': [400, 400, 400, 400, 400, 400, 400, 400],
-    'trick-belly-slide': [
-      150,
-      150,
-      150,
-      150,
-      150,
-      150,
-      150,
-      150,
-      150,
-      150,
-      150,
-      150,
-    ],
-    'trick-flap': [120, 120, 120, 120, 120, 120, 120, 120, 120, 120],
-    'trick-wave': [167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167, 167],
-    'trick-hop-spin': [120, 120, 120, 120, 120, 120, 120, 120, 120, 120],
+    'sad-enter': List.filled(4, 120),
+    'sad': List.filled(8, 200),
+    'sleep-enter': List.filled(6, 120),
+    'sleep': List.filled(8, 400),
+    'trick-wave': List.filled(12, 167),
+    'trick-belly-slide': List.filled(12, 150),
+    'trick-flap': List.filled(12, 130),
+    'trick-fish': List.filled(12, 150),
   };
 
   @override
@@ -91,214 +80,327 @@ class PenguinSheetArt implements PetSheetArt {
   @override
   void paint(Canvas canvas, String state, int frame) {
     final p = PenguinSheetPose.of(state, frame, _rows[state]!.length);
+    // Always in profile, facing right: no row turns it, so the parts go
+    // from far to near in a fixed order.
+    final view = RigView(0);
+    final rig = RigPainter(
+      canvas,
+      view,
+      outline: PenguinSheetColors.outline,
+      line: _line,
+    );
+    _foot(canvas, rig, p.feet[0], far: true);
+    _flipper(rig, p.flips[0], far: true);
+    rig.group([(p.tail[0], 10, p.tail[1], 4)], PenguinSheetColors.body);
+    _bodyAndHead(canvas, rig, p);
+    _foot(canvas, rig, p.feet[1], far: false);
+    _flipper(rig, p.flips[1], far: false);
+    final fish = p.fish;
+    if (fish != null && fish.at != null) _fish(canvas, fish.at!, fish.angle!);
+  }
+
+  /// The body, the head and the beak in one outline, with the white belly,
+  /// face and cheek inside, then the open beak's mouth, the fish in the
+  /// beak, the eye and the tears.
+  void _bodyAndHead(Canvas canvas, RigPainter rig, PenguinSheetPose p) {
+    final view = rig.view;
+    final h = p.head;
+    final r = h.r;
+    RigPoint hp(double u, double v) => h.point((u, v, 0));
+    Offset at(double u, double v) => view.project(hp(u, v));
+
+    // Breathing, it grows upwards: its belly stays on the ground.
+    final grow = 1 + 0.025 * p.breathe;
+    final bellyR = p.bellyR * grow;
+    final chestR = p.chestR * grow + 3 * p.puff;
+    final belly = p.belly + (0, -(bellyR - p.bellyR), 0);
+    final chest = p.chest;
+    final body = <RigShape>[
+      (belly, bellyR, chest, chestR),
+      (chest, chestR, hp(-0.1, 0.55), r * 0.82),
+    ];
+    final skull = <RigShape>[(h.c, r, h.c, r)];
+
+    // The beak: two rounded mandibles in the head's outline (no line at
+    // their base); open, a smile with a pink tongue between them.
+    final o = p.beak;
+    final open = o > 0.02;
+    final upper = (hp(0.88, 0.13), r * 0.15, hp(1.3, 0.17 - 0.1 * o), r * 0.05);
+    final lower = (
+      hp(0.9, 0.24),
+      r * 0.1,
+      hp(1.17, 0.26 + 0.34 * o),
+      r * 0.045,
+    );
+    final gap = [
+      at(0.94, 0.2),
+      at(1.27, 0.21 - 0.1 * o),
+      at(1.15, 0.24 + 0.34 * o),
+    ];
+    final mandibles = open
+        ? <RigShape>[upper, lower]
+        : <RigShape>[(hp(0.88, 0.17), r * 0.17, hp(1.3, 0.2), r * 0.055)];
+    final beakPath = view.path(mandibles);
+    if (open) beakPath.addPolygon(gap, true);
+    rig.outlined(
+      view.path([...body, ...skull])..addPath(beakPath, Offset.zero),
+      PenguinSheetColors.body,
+    );
+    final white = Paint()..color = PenguinSheetColors.belly;
     canvas
       ..save()
-      ..scale(_scale)
-      // The point between its feet, just above the ground line (the
-      // outline included): the ground line is the first row below the feet.
-      ..translate(
-        manifest.cellWidth / _scale / 2 + p.shiftX,
-        _ground / _scale - _line / 2 - _clearance - p.lift,
-      );
-    if (p.lie > 0) {
-      // Lying: it turns forward round its middle, onto its belly.
+      ..clipPath(view.path(body));
+    _oval(
+      canvas,
+      view.project(belly + (16, 2, 0)),
+      bellyR * 0.84,
+      bellyR * 1.1,
+      -0.18,
+      white,
+    );
+    _oval(
+      canvas,
+      view.project(chest + (20, 4, 0)),
+      chestR * 0.72,
+      chestR * 1.1,
+      -0.3,
+      white,
+    );
+    canvas
+      ..restore()
+      ..save()
+      ..clipPath(view.path(skull));
+    _oval(canvas, at(0.42, 0.3), r * 0.8, r * 0.64, h.pitch, white);
+    _oval(
+      canvas,
+      at(0.42, 0.38),
+      12.5,
+      8,
+      h.pitch,
+      Paint()..color = PenguinSheetColors.cheeks,
+    );
+    canvas.restore();
+    final beak = Paint()..color = PenguinSheetColors.beak;
+    if (open) {
+      final mouth = Path()..addPolygon(gap, true);
       canvas
-        ..translate(0, 43 * p.lie)
-        ..translate(0, -138)
-        ..rotate(1.45 * p.lie)
-        ..translate(0, 138);
-    }
-    canvas
-      ..rotate(p.tilt)
-      ..scale(math.cos(p.spin), 1)
-      ..scale(1 + (1 - p.squash) * 0.6, p.squash);
-
-    // Feet, behind the belly; tucked in when sitting or lying.
-    final foot = p.lie > 0 ? 0.0 : 1 - p.sit;
-    if (foot > 0.4) {
-      for (final (x, up) in [(-26.0, p.feet.$1), (26.0, p.feet.$2)]) {
-        _oval(
-          canvas,
-          Offset(x + 10, -9 * foot - up),
-          22 * foot,
-          9 * foot,
-          PenguinSheetColors.feet,
-          stroke: _line * math.max(foot, 0.5),
+        ..save()
+        ..clipPath(mouth)
+        ..drawPath(mouth, Paint()..color = PenguinSheetColors.mouth);
+      _oval(
+        canvas,
+        at(1.08, 0.3 + 0.2 * o),
+        9,
+        6,
+        h.pitch + 0.3,
+        Paint()..color = PenguinSheetColors.tongue,
+      );
+      final mandiblesPath = view.path(mandibles);
+      canvas
+        ..restore()
+        ..save()
+        ..clipPath(mandiblesPath)
+        ..drawPath(mandiblesPath, beak)
+        ..restore()
+        // Where the mandibles meet the mouth, a thin line.
+        ..drawPath(
+          Path()
+            ..moveTo(gap[1].dx, gap[1].dy)
+            ..lineTo(gap[0].dx, gap[0].dy)
+            ..lineTo(gap[2].dx, gap[2].dy),
+          _stroke(PenguinSheetColors.outline, 2.5),
         );
-      }
+    } else {
+      canvas.drawPath(beakPath, beak);
     }
-    canvas.translate(0, 12 * p.sit);
-
-    _wing(canvas, const Offset(-76, -150), p.wingFar, -1);
-    // Body, with its white belly.
-    final bodyWidth = 88 * (1 + 0.05 * p.sit);
-    const bodyCentre = Offset(0, -112);
-    _oval(canvas, bodyCentre, bodyWidth, 100, PenguinSheetColors.body);
-    canvas
-      ..save()
-      ..clipPath(_ovalPath(bodyCentre, bodyWidth - 2, 98));
-    _oval(
-      canvas,
-      const Offset(18, -100),
-      64,
-      84,
-      PenguinSheetColors.belly,
-      stroke: 0,
-    );
-    canvas.restore();
-
-    _head(canvas, p);
-    _wing(canvas, const Offset(80, -150), p.wingNear, 1);
-    canvas.restore();
+    final fish = p.fish;
+    if (fish != null && fish.at == null) {
+      final tip = at(1.36, 0.2);
+      _fish(canvas, (
+        tip.dx + 6,
+        tip.dy + (fish.angle != null ? -14 : 2),
+        0,
+      ), fish.angle ?? h.pitch + 0.2);
+    }
+    final eye = at(0.4, -0.06);
+    _eye(canvas, p.eyes, eye, r / 54);
+    if (p.tears > 0.05) {
+      final drop = math.max(0, 6 * math.sin(p.tearPhase * 2 * math.pi));
+      _tear(canvas, eye + const Offset(2, 14), drop.toDouble(), p.tears);
+    }
   }
 
-  void _head(Canvas canvas, PenguinSheetPose p) {
-    canvas
-      ..save()
-      ..translate(8, -206 + p.headDy)
-      // Lying, the face still looks ahead.
-      ..rotate(p.headTilt - 1.25 * p.lie);
-    _oval(canvas, Offset.zero, 76, 70, PenguinSheetColors.body);
-    // The white face: two lobes round the eyes and the chin.
-    canvas
-      ..save()
-      ..clipPath(_ovalPath(Offset.zero, 74, 68));
-    for (final (x, y, rx, ry) in [
-      (8.0, 10.0, 40.0, 42.0),
-      (48.0, 10.0, 36.0, 40.0),
-      (28.0, 34.0, 44.0, 30.0),
-    ]) {
-      _oval(canvas, Offset(x, y), rx, ry, PenguinSheetColors.belly, stroke: 0);
-    }
-    canvas.restore();
-    _oval(
-      canvas,
-      const Offset(-6, 30),
-      12,
-      8,
-      PenguinSheetColors.cheeks,
-      stroke: 0,
-    );
-    _oval(
-      canvas,
-      const Offset(66, 30),
-      11,
-      8,
-      PenguinSheetColors.cheeks,
-      stroke: 0,
-    );
-    _eye(canvas, const Offset(6, 4), p.eyes, inner: 1);
-    _eye(canvas, const Offset(50, 4), p.eyes, inner: -1);
-    final beak = Path()
-      ..moveTo(18, 22)
-      ..quadraticBezierTo(28, 14, 40, 20)
-      ..quadraticBezierTo(48, 26, 40, 30)
-      ..quadraticBezierTo(28, 38, 18, 22)
-      ..close();
-    _fill(canvas, beak, PenguinSheetColors.beak, _line * 0.8);
-    if (p.tear case final tear?) {
-      // The tear runs down the cheek, stuck to the face.
-      final y = 18 + tear * 24;
-      const x = 2.0;
-      final drop = Path()
-        ..moveTo(x, y - 9)
-        ..quadraticBezierTo(x + 7, y, x, y + 6)
-        ..quadraticBezierTo(x - 7, y, x, y - 9)
-        ..close();
-      _fill(canvas, drop, PenguinSheetColors.tear, _line * 0.6);
-    }
-    canvas.restore();
-  }
-
-  /// A flipper hanging from the shoulder at [shoulder], [angle] out from
-  /// the body; [side] −1 is the far one, 1 the near one.
-  void _wing(Canvas canvas, Offset shoulder, double angle, double side) {
-    canvas
-      ..save()
-      ..translate(shoulder.dx, shoulder.dy)
-      ..rotate(-side * angle)
-      ..translate(side * 6, 34)
-      ..rotate(side * 0.12);
-    _oval(canvas, Offset.zero, 17, 40, PenguinSheetColors.body);
-    canvas.restore();
-  }
-
-  /// An eye; [inner] says which way the middle of the face is (1 right).
-  void _eye(
+  /// A short feathered leg from under the body to the heel, and the webbed
+  /// foot with two toes; the far one a shade darker.
+  void _foot(
     Canvas canvas,
-    Offset at,
-    PenguinSheetEyes eyes, {
-    required double inner,
+    RigPainter rig,
+    PenguinFoot f, {
+    required bool far,
   }) {
-    final ink = _stroke(_line * 0.9);
-    final Offset(dx: x, dy: y) = at;
+    final dir = (math.cos(f.toe), math.sin(f.toe));
+    RigPoint along(double k) =>
+        f.heel +
+        (
+          dir.$1 * PenguinSheetPose.footLength * k,
+          dir.$2 * PenguinSheetPose.footLength * k,
+          0,
+        );
+    final leg = (f.heel.$1 - f.hip.$1, f.heel.$2 - f.hip.$2);
+    if (math.sqrt(leg.$1 * leg.$1 + leg.$2 * leg.$2) > 2) {
+      rig.group([
+        (f.hip, 10, f.heel, 8),
+      ], far ? PenguinSheetColors.bodyFar : PenguinSheetColors.body);
+    }
+    rig.group([
+      (f.heel, 8, along(1), 8),
+    ], far ? PenguinSheetColors.feetFar : PenguinSheetColors.feet);
+    final ink = _stroke(PenguinSheetColors.outline, 2.5);
+    for (final k in [0.55, 0.8]) {
+      final a = rig.view.project(along(k));
+      canvas.drawLine(
+        a + Offset(-dir.$2 * 2, dir.$1 * 2),
+        a + Offset(-dir.$2 * 8, dir.$1 * 8),
+        ink,
+      );
+    }
+  }
+
+  /// A flipper from its shoulder: thick, then thinning to its round tip;
+  /// the far one a shade darker.
+  void _flipper(RigPainter rig, PenguinFlipper f, {required bool far}) {
+    const l = PenguinSheetPose.flipperLength;
+    final d = (
+      math.sin(f.swing) * math.cos(f.open),
+      math.cos(f.swing) * math.cos(f.open),
+      0.0,
+    );
+    final tip = f.sh + d.scaled(l);
+    final mid = f.sh + d.scaled(l * 0.45);
+    rig.group([
+      (f.sh, 14, mid, 13),
+      (mid, 13, tip, 6),
+    ], far ? PenguinSheetColors.bodyFar : PenguinSheetColors.body);
+  }
+
+  /// The eye, big and dark with two shines; closed, happy and blinking it
+  /// is an arc or a line.
+  void _eye(Canvas canvas, PenguinSheetEyes eyes, Offset at, double size) {
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..scale(size, size);
+    final line = _stroke(PenguinSheetColors.eye, 4);
     switch (eyes) {
-      case PenguinSheetEyes.open || PenguinSheetEyes.sad:
-        _oval(canvas, at, 11, 13, PenguinSheetColors.eye, stroke: 0);
-        _oval(
-          canvas,
-          Offset(x + 3.5, y - 5),
-          4.5,
-          4.5,
-          PenguinSheetColors.shine,
-          stroke: 0,
-        );
-        _oval(
-          canvas,
-          Offset(x - 3.5, y + 5),
-          2,
-          2,
-          PenguinSheetColors.shine,
-          stroke: 0,
-        );
-        if (eyes == PenguinSheetEyes.sad) {
-          // The brow goes up towards the middle: sad, not cross.
-          canvas.drawLine(
-            Offset(x - inner * 10, y - 15),
-            Offset(x + inner * 8, y - 22),
-            _stroke(_line * 0.7),
-          );
-        }
-      case PenguinSheetEyes.blink:
-        canvas.drawLine(Offset(x - 10, y + 1), Offset(x + 10, y + 1), ink);
-      case PenguinSheetEyes.sleep:
+      case PenguinSheetEyes.closed:
         canvas.drawArc(
-          Rect.fromCircle(center: Offset(x, y - 2), radius: 9),
+          Rect.fromCircle(center: const Offset(0, -3), radius: 9),
           0.15 * math.pi,
           0.7 * math.pi,
           false,
-          ink,
+          line,
         );
       case PenguinSheetEyes.happy:
         canvas.drawArc(
-          Rect.fromCircle(center: Offset(x, y + 6), radius: 9),
+          Rect.fromCircle(center: const Offset(0, 6), radius: 9),
           1.15 * math.pi,
           0.7 * math.pi,
           false,
-          ink,
+          line,
         );
+      case PenguinSheetEyes.blink:
+        canvas.drawLine(const Offset(-9, 1), const Offset(9, 1), line);
+      case PenguinSheetEyes.open || PenguinSheetEyes.sad:
+        final shine = Paint()..color = PenguinSheetColors.shine;
+        canvas
+          ..drawOval(
+            Rect.fromCenter(center: Offset.zero, width: 19, height: 24),
+            Paint()..color = PenguinSheetColors.eye,
+          )
+          ..drawCircle(const Offset(3.2, -4.5), 3.6, shine)
+          ..drawCircle(const Offset(-2.5, 5), 1.8, shine);
+        if (eyes == PenguinSheetEyes.sad) {
+          canvas.drawLine(
+            const Offset(-10, -21),
+            const Offset(9, -26),
+            _stroke(PenguinSheetColors.outline, 3.5),
+          );
+        }
     }
+    canvas.restore();
   }
 
-  static Path _ovalPath(Offset centre, double rx, double ry) => Path()
-    ..addOval(Rect.fromCenter(center: centre, width: 2 * rx, height: 2 * ry));
+  /// A tear stuck under the eye, bobbing down by [drop].
+  void _tear(Canvas canvas, Offset at, double drop, double alpha) {
+    final Offset(dx: x, dy: y) = at;
+    final path = Path()
+      ..moveTo(x, y)
+      ..quadraticBezierTo(x + 7, y + 9 + drop, x, y + 14 + drop)
+      ..quadraticBezierTo(x - 7, y + 9 + drop, x, y)
+      ..close();
+    canvas
+      ..drawPath(
+        path,
+        Paint()..color = PenguinSheetColors.tear.withValues(alpha: alpha),
+      )
+      ..drawPath(path, _stroke(PenguinSheetColors.outline, 2.5));
+  }
 
+  /// The little fish at [at], turned [angle]: an oval body, a forked tail,
+  /// a fin and an eye, in the figure's outline.
+  void _fish(Canvas canvas, RigPoint at, double angle) {
+    final shape = Path()
+      ..addOval(Rect.fromCenter(center: Offset.zero, width: 34, height: 18))
+      ..moveTo(-13, 0)
+      ..lineTo(-26, -9)
+      ..lineTo(-23, 0)
+      ..lineTo(-26, 9)
+      ..close();
+    canvas
+      ..save()
+      ..translate(at.$1, at.$2)
+      ..rotate(angle)
+      ..drawPath(shape, _stroke(PenguinSheetColors.outline, 6))
+      ..drawPath(shape, Paint()..color = PenguinSheetColors.fish);
+    _oval(
+      canvas,
+      const Offset(-2, 1),
+      6,
+      3,
+      0.3,
+      Paint()..color = PenguinSheetColors.fishFin,
+    );
+    canvas
+      ..drawCircle(
+        const Offset(9, -2),
+        2.2,
+        Paint()..color = PenguinSheetColors.outline,
+      )
+      ..restore();
+  }
+
+  /// An oval of radii [rx] and [ry] at [c], turned [angle].
   static void _oval(
     Canvas canvas,
-    Offset centre,
+    Offset c,
     double rx,
     double ry,
-    Color colour, {
-    double stroke = _line,
-  }) => _fill(canvas, _ovalPath(centre, rx, ry), colour, stroke);
-
-  static void _fill(Canvas canvas, Path path, Color colour, double stroke) {
-    canvas.drawPath(path, Paint()..color = colour);
-    if (stroke > 0) canvas.drawPath(path, _stroke(stroke));
+    double angle,
+    Paint paint,
+  ) {
+    canvas
+      ..save()
+      ..translate(c.dx, c.dy)
+      ..rotate(angle)
+      ..drawOval(
+        Rect.fromCenter(center: Offset.zero, width: 2 * rx, height: 2 * ry),
+        paint,
+      )
+      ..restore();
   }
 
-  static Paint _stroke(double width) => Paint()
-    ..color = PenguinSheetColors.outline
+  static Paint _stroke(Color color, double width) => Paint()
+    ..color = color
     ..style = PaintingStyle.stroke
     ..strokeWidth = width
     ..strokeJoin = StrokeJoin.round
